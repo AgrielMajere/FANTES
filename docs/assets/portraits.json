@@ -1,0 +1,46 @@
+[
+  {
+    "classId": "strongman",
+    "source": "User-provided character reference",
+    "original_filename": "1. Силач.png",
+    "library_file_id": "libfile_4e6a31ec4c608191a3296a44671558fd",
+    "source_sha256": "3629f840262f4bacfc8cd7bc9c9f6103c0b93aef63883c9dd69e05e5b7a03447",
+    "file": "public/portraits/strongman.webp",
+    "sha256": "dfa27a4427c7fc8cfe77d15b9b1646d65c7e3c6ee77d66438409e9e0c0a4cbe6",
+    "preparation": "WebP encoding, quality 92; original dimensions and complete composition retained. No repainting or 3D conversion.",
+    "usage": "2D portrait in the menu and character selection"
+  },
+  {
+    "classId": "thinker",
+    "source": "User-provided character reference",
+    "original_filename": "1. Мислитель.png",
+    "library_file_id": "libfile_0e5616d30d948191a8ac7c8f9ab8fe7d",
+    "source_sha256": "fc34ebc0482f41235bf2b2cde6a22844b3b4a89bd3fe3261cf41e0ed929ab04f",
+    "file": "public/portraits/thinker.webp",
+    "sha256": "c3deceab22c091ad6b6ab9d69510ebbb1398c4e5fab36636c78772838fc68c26",
+    "preparation": "WebP encoding, quality 92; original dimensions and complete composition retained. No repainting or 3D conversion.",
+    "usage": "2D portrait in the menu and character selection"
+  },
+  {
+    "classId": "longlived",
+    "source": "User-provided character reference",
+    "original_filename": "1. Довгожитель.png",
+    "library_file_id": "libfile_12215ecd43f08191a3ffb0a87e2cbabe",
+    "source_sha256": "1a60bffd8a7b9927ed2cb08367533b5056d110a935d85758bfbb753143071190",
+    "file": "public/portraits/longlived.webp",
+    "sha256": "edbf95bb7845c7ced71d658764bbd260d1e6d8e2593537342fd3e29250d74b47",
+    "preparation": "WebP encoding, quality 92; original dimensions and complete composition retained. No repainting or 3D conversion.",
+    "usage": "2D portrait in the menu and character selection"
+  },
+  {
+    "classId": "ascetic",
+    "source": "User-provided character reference",
+    "original_filename": "1. Аскет.png",
+    "library_file_id": "libfile_07b6765a4ae48191ad16a155bf2ab7eb",
+    "source_sha256": "6a0eb13e6bfa497c3b8fc89cc61650a62883bce894b55d6121445b7d6dcb4a77",
+    "file": "public/portraits/ascetic.webp",
+    "sha256": "95aab30fc5f536924d2f03da9c9dff2786d7a85d150c40b92a2cbb22b3f862fb",
+    "preparation": "WebP encoding, quality 92; original dimensions and complete composition retained. No repainting or 3D conversion.",
+    "usage": "2D portrait in the menu and character selection"
+  }
+]
