@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.godot/
+research/sources/
+research/spikes/public/
+research/spikes/godot/CesiumMan.glb*
+research/spikes/godot/report.json
+research/results/*.log

@@ -1,0 +1,5 @@
+config_version=5
+[application]
+config/name="FANTES engine research"
+[rendering]
+renderer/rendering_method="gl_compatibility"

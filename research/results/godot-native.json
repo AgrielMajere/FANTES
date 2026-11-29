@@ -1,0 +1,38 @@
+{
+  "animation_clips": [
+    "Animation"
+  ],
+  "animation_players": 1,
+  "closest_start": "(-4.0, 0.0, 0.0)",
+  "engine": "4.7.2-stable (official)",
+  "mode": "headless native; not a web export",
+  "navigation_iteration": 1,
+  "navmesh_polygons": 4,
+  "navmesh_vertices": 8,
+  "pass": true,
+  "path_points": [
+    [
+      -4.0,
+      0.0,
+      0.0
+    ],
+    [
+      -1.0,
+      0.0,
+      -1.0
+    ],
+    [
+      1.0,
+      0.0,
+      -1.0
+    ],
+    [
+      4.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "region_count": 1,
+  "region_enabled": true,
+  "skeletons": 1
+}
