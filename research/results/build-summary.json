@@ -1,0 +1,8 @@
+{
+  "verified_on": "2026-11-29",
+  "vite": "8.4.0",
+  "node": "v24.22.3",
+  "file_count": 1014,
+  "bytes_uncompressed": 11940110,
+  "purpose": "Combined diagnostic build containing three separate engines. Not a game build and not a comparative engine size benchmark."
+}

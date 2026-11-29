@@ -1,0 +1,80 @@
+[
+  {
+    "uid": "7e8485a272784e6cb3b5bda68ff319fa",
+    "name": "Lowpoly PBR Knight Armour",
+    "author": "soidev",
+    "author_url": "https://sketchfab.com/soidev",
+    "model_url": "https://sketchfab.com/3d-models/lowpoly-pbr-knight-armour-7e8485a272784e6cb3b5bda68ff319fa",
+    "api_url": "https://api.sketchfab.com/v3/models/7e8485a272784e6cb3b5bda68ff319fa",
+    "checked_on": "2026-11-29",
+    "license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "triangles_in_viewer": 118365,
+    "animation_clips_in_viewer": 0,
+    "downloadable_on_card": true,
+    "archive_imported": false,
+    "preview_file": "docs/media/knight-armour-soidev.jpg",
+    "preview_source_url": "https://media.sketchfab.com/models/7e8485a272784e6cb3b5bda68ff319fa/thumbnails/f856e650cff54e739a7d1aad51467c5f/99bbd81f0335471b8b184e47fa34622f.jpeg",
+    "preview_sha256": "825517032fd0a21c613cab082bc3583fe2c61479351242522100f224b51aa9b9",
+    "preview_modifications": "none; renamed locally",
+    "acceptance": "candidate only; not approved FANTES character"
+  },
+  {
+    "uid": "d14eb14d83bd4e7ba7cbe443d76a10fd",
+    "name": "⛨ The Forgotten Knight ⛨",
+    "author": "dark_igorek",
+    "author_url": "https://sketchfab.com/dark_igorek",
+    "model_url": "https://sketchfab.com/3d-models/the-forgotten-knight-d14eb14d83bd4e7ba7cbe443d76a10fd",
+    "api_url": "https://api.sketchfab.com/v3/models/d14eb14d83bd4e7ba7cbe443d76a10fd",
+    "checked_on": "2026-11-29",
+    "license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "triangles_in_viewer": 223719,
+    "animation_clips_in_viewer": 0,
+    "downloadable_on_card": true,
+    "archive_imported": false,
+    "preview_file": "docs/media/forgotten-knight-dark-igorek.jpg",
+    "preview_source_url": "https://media.sketchfab.com/models/d14eb14d83bd4e7ba7cbe443d76a10fd/thumbnails/8156e3bdd3e149d48e23f2977cc08bdf/d03634237e4140b2a370f37291626475.jpeg",
+    "preview_sha256": "8274d7bfa9a7a2f32718542163aee567b76571cf65d5d4e72c9acc518944e644",
+    "preview_modifications": "none; renamed locally",
+    "acceptance": "candidate only; not approved FANTES character"
+  },
+  {
+    "uid": "9210377c7a514cf6b48a31b9d3991ff3",
+    "name": "Skeleton animated",
+    "author": "danielmclogan",
+    "author_url": "https://sketchfab.com/danielmclogan",
+    "model_url": "https://sketchfab.com/3d-models/skeleton-animated-9210377c7a514cf6b48a31b9d3991ff3",
+    "api_url": "https://api.sketchfab.com/v3/models/9210377c7a514cf6b48a31b9d3991ff3",
+    "checked_on": "2026-11-29",
+    "license": {
+      "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b",
+      "label": "CC Attribution",
+      "fullName": "Creative Commons Attribution",
+      "requirements": "Author must be credited. Commercial use is allowed.",
+      "url": "http://creativecommons.org/licenses/by/4.0/",
+      "slug": "by"
+    },
+    "triangles_in_viewer": 6821,
+    "animation_clips_in_viewer": 1,
+    "downloadable_on_card": true,
+    "archive_imported": false,
+    "preview_file": "docs/media/skeleton-danielmclogan.jpg",
+    "preview_source_url": "https://media.sketchfab.com/models/9210377c7a514cf6b48a31b9d3991ff3/thumbnails/1dda4e2751f34fe58222bdf9701d3db3/dfde79e6f8844d889302b32f8f5edb96.jpeg",
+    "preview_sha256": "bdc49e7a1cbd23ff08d0d24d88b7cace83fd2da67d0aaa72b7bb0c8428fe1610",
+    "preview_modifications": "none; renamed locally",
+    "acceptance": "candidate only; not approved FANTES character"
+  }
+]
