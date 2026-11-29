@@ -1,0 +1,112 @@
+{
+  "verifiedAt": "2026-11-29T15:07:19.192Z",
+  "browserRestartTest": true,
+  "results": [
+    {
+      "pass": true,
+      "phase": "create",
+      "nativeIndexedDB": true,
+      "classes": [
+        "strongman",
+        "longlived",
+        "ascetic",
+        "thinker"
+      ],
+      "selectedHero": {
+        "schemaVersion": 1,
+        "id": "327c48f4-6d1e-4348-bb32-6fbd17d29c9d",
+        "revision": 2,
+        "name": "Силач",
+        "classId": "strongman",
+        "createdAt": "2026-11-29T15:07:18.927Z",
+        "updatedAt": "2026-11-29T15:07:18.945Z",
+        "appearance": {
+          "preset": "strongman",
+          "palette": "bronze"
+        },
+        "progression": {
+          "level": 3,
+          "experience": 127
+        },
+        "gold": 45,
+        "inventory": [
+          {
+            "instanceId": "native-item-1",
+            "definitionId": "test-shield",
+            "quantity": 1
+          }
+        ],
+        "quests": {
+          "integration-quest": {
+            "stepId": "talked",
+            "completed": false
+          }
+        },
+        "checkpoint": {
+          "regionId": "starting-settlement",
+          "spawnId": "arrival",
+          "position": {
+            "x": 3,
+            "y": 0,
+            "z": 2
+          }
+        }
+      },
+      "pageErrors": [],
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36"
+    },
+    {
+      "pass": true,
+      "phase": "resume",
+      "nativeIndexedDB": true,
+      "classes": [
+        "strongman",
+        "longlived",
+        "ascetic",
+        "thinker"
+      ],
+      "selectedHero": {
+        "schemaVersion": 1,
+        "id": "327c48f4-6d1e-4348-bb32-6fbd17d29c9d",
+        "revision": 2,
+        "name": "Силач",
+        "classId": "strongman",
+        "createdAt": "2026-11-29T15:07:18.927Z",
+        "updatedAt": "2026-11-29T15:07:18.945Z",
+        "appearance": {
+          "preset": "strongman",
+          "palette": "bronze"
+        },
+        "progression": {
+          "level": 3,
+          "experience": 127
+        },
+        "gold": 45,
+        "inventory": [
+          {
+            "instanceId": "native-item-1",
+            "definitionId": "test-shield",
+            "quantity": 1
+          }
+        ],
+        "quests": {
+          "integration-quest": {
+            "stepId": "talked",
+            "completed": false
+          }
+        },
+        "checkpoint": {
+          "regionId": "starting-settlement",
+          "spawnId": "arrival",
+          "position": {
+            "x": 3,
+            "y": 0,
+            "z": 2
+          }
+        }
+      },
+      "pageErrors": [],
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36"
+    }
+  ]
+}
