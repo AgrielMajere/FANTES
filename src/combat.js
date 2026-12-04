@@ -377,7 +377,7 @@ export function createCombat(o){
     P.hp = Math.round(H.hp); P.mp = Math.round(H.mp);
 
     // lazy monster creation when the hero approaches
-    lazyT -= dt; if(lazyT <= 0){ lazyT = .5; monsters.forEach(m => { if(!m.fig && !m.loading && Math.hypot(m.sx - p.x, m.sz - p.z) < (m.def.calamity ? 200 : 95)) ensureFig(m); }); }
+    lazyT -= dt; if(lazyT <= 0){ lazyT = .5; monsters.forEach(m => { if(!m.fig && !m.loading && Math.hypot(m.sx - p.x, m.sz - p.z) < (m.def.calamity ? 140 : 65)) ensureFig(m); }); }
 
     // hero auto-attack
     const tg = H.target;
@@ -394,7 +394,7 @@ export function createCombat(o){
     monsters.forEach(m => {
       const f = m.fig;
       const dme = Math.hypot(m.x - p.x, m.z - p.z);
-      if(f){ f.obj.visible = dme < (m.def.calamity ? 230 : 120) && !(m.dead && m.deadT > 4.5); }
+      if(f){ f.obj.visible = dme < (m.def.calamity ? 120 : 55) && !(m.dead && m.deadT > 4.5); }
       if(!host){ clientMonster(m, f, dt, dme); return; }
       let tg = null, dh = 1e9, dAny = 1e9;
       for(const t of T){ const d = Math.hypot(m.x - t.x, m.z - t.z); if(d < dAny) dAny = d; if(t.dead || inTownSafe(t.x, t.z)) continue; if(d < dh){ dh = d; tg = t; } }

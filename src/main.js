@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { frameDelta, fpsFromWindow, nextQuality, pixelRatio } from './performance.mjs';
 import { AZIMUTH,ELEVATION,DEFAULT_DISTANCE,clampZoom,cameraOffset,cameraFov,screenMovement } from './arpg-camera.mjs';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -83,9 +84,9 @@ const CSS = `
 `;
 
 const QUALITY = {
-  low: { pr: 1, ao: false, post: false, shadow: 1024, grassK: 60, grassRC: 2, flowersK: 10, lights: 3, npcs: 12, treeR: 40, treeMax: 14, leaf: 1.0, shadowR: 30 },
-  medium: { pr: 1.25, ao: false, post: true, shadow: 2048, grassK: 140, grassRC: 3, flowersK: 18, lights: 6, npcs: 99, treeR: 60, treeMax: 22, leaf: 1.4, shadowR: 40 },
-  high: { pr: 1.75, ao: 'half', post: true, shadow: 2048, grassK: 230, grassRC: 3, flowersK: 26, lights: 8, npcs: 99, treeR: 85, treeMax: 32, shadowR: 48 }
+  low: { pr: .85, ao: false, post: false, shadow: 1024, grassK: 36, grassRC: 2, flowersK: 6, lights: 2, npcs: 99, treeR: 31, treeMax: 8, leaf: .8, shadowR: 30, drawR: 75, shadowHz: 12 },
+  medium: { pr: 1, ao: false, post: false, shadow: 1536, grassK: 85, grassRC: 2, flowersK: 12, lights: 3, npcs: 99, treeR: 40, treeMax: 12, leaf: 1.05, shadowR: 35, drawR: 90, shadowHz: 20 },
+  high: { pr: 1.25, ao: 'half', post: true, shadow: 2048, grassK: 140, grassRC: 3, flowersK: 18, lights: 5, npcs: 99, treeR: 52, treeMax: 18, leaf: 1.4, shadowR: 40, drawR: 115, shadowHz: 30 }
 };
 const OUTFITS = [
   { top: '#3c4a5c', bottom: '#2b2a2e', shoes: '#2a201a' }, { top: '#6a2e2a', bottom: '#2e2a26', shoes: '#3a2a1e' },
@@ -127,12 +128,12 @@ export function open(ctx){
 
   // ---------- quality ----------
   const isMobile = matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) < 700;
-  let qName = lsGet('fantes-game-quality', isMobile ? 'medium' : 'high'); if(!QUALITY[qName]) qName = 'medium';
+  let qName = lsGet('fantes-game-quality-v2', isMobile ? 'low' : 'medium'); if(!QUALITY[qName]) qName = 'medium';
   let Q = QUALITY[qName];
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.pr));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setPixelRatio(pixelRatio(window.devicePixelRatio,root.clientWidth,root.clientHeight,Q.pr));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate=false; renderer.shadowMap.needsUpdate=true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .9;
   setAnisotropy(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
   root.insertBefore(renderer.domElement, root.firstChild);
@@ -155,7 +156,7 @@ export function open(ctx){
   const dun = town.dungeon; scene.add(dun.group); dun.group.visible = false;
   const surface = new Set(); const surf = o => { surface.add(o); return o; };
   const terrain = createTerrain(groundMaterial(town.mask, town.wmask, town.mask2));
-  terrain.update(0, 30, true); scene.add(terrain.group); surf(terrain.group); surf(town.group);
+  terrain.update(0, 6.2, true); scene.add(terrain.group); surf(terrain.group); surf(town.group);
   const ground = { mesh: terrain.group };
   // light pool: a fixed number of real point lights assigned to the nearest active sources
   scene.updateMatrixWorld(true);
@@ -313,7 +314,7 @@ export function open(ctx){
       const near = town.treeSpots.slice();
       town.wild.treeSpots.forEach(t => near.push(t)); town.wild.deadTrees.forEach(t => near.push(t));
       allTrees = near.filter(t => t.type !== 6 && t.type !== 7).map(t => { const H = ({ 0: 11, 1: 12, 2: 10, 3: 13, 4: 7, 5: 8, dead: 10 })[t.type] || 10; return { x: t.x, z: t.z, y: H*.62*t.s, r: H*.33*t.s }; });
-      forest = createForest(renderer, near, { variants: 2, nearR: Q.treeR, maxFull: Q.treeMax || 26, leaf: Q.leaf || 1.9 });
+      forest = createForest(renderer, near, { variants: 1, nearR: Q.treeR, maxFull: Q.treeMax || 12, leaf: Q.leaf || 1.05, farR: Q.drawR });
       scene.add(surf(forest.group)); forest.update(agent.x, agent.z, true);
       setProg(.55, 'Розкладаємо каміння…');
       await new Promise(r => setTimeout(r, 20));
@@ -330,10 +331,11 @@ export function open(ctx){
         const [d] = town.mask.at(x, z); return d < .3;
       };
       const tint = (x, z, col) => { const m = town.mask.at(x, z); if(m[2] > .2) col.lerp(new THREE.Color('#2a3a1c'), m[2]*.6); if(m[3] > .2) col.lerp(new THREE.Color('#7a6a3a'), m[3]*.55); };
-      grassField = await createField({ kind: 'grass', k: Q.grassK, rc: Q.grassRC, cell: 12, accept, tint });
+      grassField = await createField({ kind: 'grass', k: 140, rc: 2, cell: 12, accept, tint });
+      grassField.setDensity(Q.grassK/140);
       scene.add(surf(grassField.group)); grassField.update(agent.x, agent.z, true);
-      flowerField = await createField({ kind: 'flowers', k: Q.flowersK, rc: 2, cell: 16, accept: (x, z, R2) => accept(x, z) && Math.hypot(x, z) > 14 && R2() < .55 });
-      scene.add(surf(flowerField.group)); flowerField.update(agent.x, agent.z, true);
+      flowerField = await createField({ kind: 'flowers', k: 18, rc: 1, cell: 16, accept: (x, z, R2) => accept(x, z) && Math.hypot(x, z) > 14 && R2() < .55 });
+      flowerField.setDensity(Q.flowersK/18); scene.add(surf(flowerField.group)); flowerField.update(agent.x, agent.z, true);
       // birds
       try{
         const sg = await loadModel('stork');
@@ -578,14 +580,16 @@ export function open(ctx){
   }
   function qualitySheet(){
     const names = [['low', 'Низька — для слабких телефонів'], ['medium', 'Середня — баланс'], ['high', 'Висока — максимум реалізму']];
-    sheetOpts({ title: 'Якість графіки', html: '<p>Зараз: <b>' + ({ low: 'низька', medium: 'середня', high: 'висока' })[qName] + '</b>. Висока вмикає повну SSAO-тінь, 4K тіні й густу траву.</p>', buttons: names.map(([k, l]) => ({ label: l, primary: k === qName, fn: () => { setQuality(k); autoLocked = true; qualitySheet(); } })).concat([{ label: 'Закрити', ghost: true, fn: hideSheet }]) });
+    sheetOpts({ title: 'Якість графіки', html: '<p>Зараз: <b>' + ({ low: 'низька', medium: 'середня', high: 'висока' })[qName] + '</b>. Середня: оптимізований ARPG-режим. Висока: SSAO, 2K тіні та густіша рослинність.</p>', buttons: names.map(([k, l]) => ({ label: l, primary: k === qName, fn: () => { setQuality(k); autoLocked = true; qualitySheet(); } })).concat([{ label: 'Закрити', ghost: true, fn: hideSheet }]) });
   }
   function setQuality(k){
-    qName = k; Q = QUALITY[k]; lsSet('fantes-game-quality', k);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.pr));
+    qName = k; Q = QUALITY[k]; lsSet('fantes-game-quality-v2', k);
+    renderer.setPixelRatio(pixelRatio(window.devicePixelRatio,root.clientWidth,root.clientHeight,Q.pr));
     sky.sun.shadow.mapSize.set(Q.shadow, Q.shadow); if(sky.sun.shadow.map){ sky.sun.shadow.map.dispose(); sky.sun.shadow.map = null; }
-    if(grassField) grassField.setDensity(Q.grassK/230);
-    if(forest) forest.setNear(Q.treeR, Q.treeMax);
+    if(grassField) grassField.setDensity(Q.grassK/140);
+    if(flowerField) flowerField.setDensity(Q.flowersK/18);
+    if(forest) forest.setNear(Q.treeR, Q.treeMax,Q.drawR);
+    renderer.shadowMap.needsUpdate=true;
     buildPool(Q.lights); poolT = 0;
     resize(); buildComposer();
   }
@@ -604,10 +608,11 @@ export function open(ctx){
     const rc = renderer.domElement.getBoundingClientRect();
     ndc.set(((cx - rc.left)/rc.width)*2 - 1, -((cy - rc.top)/rc.height)*2 + 1);
     ray.setFromCamera(ndc, camera);
-    const hits = ray.intersectObjects(combat ? combat.pickables().concat(town.pickables) : town.pickables, false);
+    const candidates=(combat ? combat.pickables().concat(town.pickables) : town.pickables).filter(o=>{const p=o.matrixWorld.elements;return Math.abs(p[12]-agent.x)<90&&Math.abs(p[14]-agent.z)<90;});
+    const hits=ray.intersectObjects(candidates,false);
     if(hits.length){ const m = hits[0].object; if(m.userData.mon) return { mon: m.userData.mon }; if(m.userData.npc) return { npc: m.userData.npc }; if(m.userData.interact) return { building: m.userData.interact }; }
     const wh = town.where(agent.x, agent.z);
-    if(wh !== 'town' && wh !== 'dungeon'){ const gh = ray.intersectObject(ground.mesh, true); if(gh.length) return { point: gh[0].point }; }
+    if(wh !== 'town' && wh !== 'dungeon'){ const gh = ray.intersectObjects(terrain.chunks.filter(c=>c.mesh&&c.mesh.visible&&Math.abs(c.x0+32-agent.x)<110&&Math.abs(c.z0+32-agent.z)<110).map(c=>c.mesh), false); if(gh.length) return { point: gh[0].point }; }
     const p = new THREE.Vector3();
     if(ray.ray.intersectPlane(groundPlane, p)) return { point: p };
     return null;
@@ -796,7 +801,7 @@ export function open(ctx){
     else if(k === 'cam'){ cam.tDist = DEFAULT_DISTANCE; }
   });
 
-  function resize(){ const w = root.clientWidth, h = root.clientHeight; renderer.setSize(w, h, false); camera.aspect = w/Math.max(1,h); camera.fov = cameraFov(camera.aspect); camera.updateProjectionMatrix(); if(composer){ composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); } }
+  function resize(){ const w = root.clientWidth, h = root.clientHeight; renderer.setPixelRatio(pixelRatio(window.devicePixelRatio,w,h,Q.pr)); renderer.setSize(w, h, false); camera.aspect = w/Math.max(1,h); camera.fov = cameraFov(camera.aspect); camera.updateProjectionMatrix(); if(composer){ composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); } }
   window.addEventListener('resize', resize); resize();
   buildComposer();
 
@@ -840,17 +845,17 @@ export function open(ctx){
       WOPT.hero = a === agent; const [rx, rz] = town.resolve(a.x, a.z, .38); WOPT.hero = false; a.x = rx; a.z = rz;
     }
   }
-  let paused = false, lowFps = 0, autoLocked = false, hudT = 0;
+  let paused = false, lowFps = 0, autoLocked = false, hudT = 0, shadowT=0, labelT=0, uiT=0, npcT=0;
   let skipRender = false;
   function frame(fixedDt){
     if(!paused) raf = requestAnimationFrame(() => frame());
-    const dt = fixedDt || Math.min(.05, clock.getDelta()); T += dt;
+    const elapsed = fixedDt || clock.getDelta(); const dt=frameDelta(elapsed); T+=dt; shadowT-=dt; if(shadowT<=0){renderer.shadowMap.needsUpdate=true;shadowT=1/Q.shadowHz;}
     if(life.inInterior()){ syncRemotes(dt); presenceOut(performance.now()); life.interiorFrame(dt); return; }
-    fpsAcc += dt; fpsN++;
+    fpsAcc += elapsed; fpsN++;
     if(fpsAcc > 1){
-      const fps = fpsN/fpsAcc; fpsEl.textContent = Math.round(fps) + ' fps · ' + qName; fpsAcc = 0; fpsN = 0;
+      const fps = fpsFromWindow(fpsN,fpsAcc); fpsEl.textContent = Math.round(fps) + ' fps · ' + qName + ' · ' + renderer.info.render.calls + ' calls · ' + Math.round(renderer.info.render.triangles/1000) + 'k tris'; fpsAcc = 0; fpsN = 0;
       // adaptive quality: step down once per level if the device struggles for ~5 s
-      if(ready && !paused && !document.hidden){ lowFps = fps < 24 ? lowFps + 1 : 0; if(lowFps >= 5 && qName !== 'low' && !autoLocked){ const next = qName === 'high' ? 'medium' : 'low'; setQuality(next); lowFps = 0; hint.textContent = 'Якість графіки знижено до «' + (next === 'medium' ? 'середньої' : 'низької') + '» для плавності. Змінити — ⚙️'; hint.style.opacity = 1; setTimeout(() => hint.style.opacity = 0, 5000); } }
+      if(ready && !paused && !document.hidden){ lowFps = fps < 30 ? lowFps + 1 : 0; const next=nextQuality(qName,fps,lowFps); if(next !== qName && !autoLocked){ setQuality(next); lowFps = 0; hint.textContent = 'Якість графіки знижено до «' + (next === 'medium' ? 'середньої' : 'низької') + '» для плавності. Змінити — ⚙️'; hint.style.opacity = 1; setTimeout(() => hint.style.opacity = 0, 5000); } }
     }
     // keyboard
     let kx = 0, kz = 0;
@@ -869,21 +874,21 @@ export function open(ctx){
     if(heroInst){ heroInst.obj.rotation.y = lerpAngle(heroInst.obj.rotation.y, agent.heading, Math.min(1, dt*10)); heroInst.update(dt, agent.moving); heroInst.tick(dt); if(!heroBusy && !heroInst.busy() && !(combat && combat.H.dead) && !life.blocking() && !life.riding()) heroInst.play(agent.moving ? (agent.run ? 'Run' : 'Walk') : 'Idle'); }
     life.update(dt);
     if(combat){ combat.update(dt, T); }
-    if(forest) forest.update(agent.x, agent.z);
+    if(forest&&!under) forest.update(agent.x, agent.z);
     if(!under){ terrain.update(agent.x, agent.z); if(grassField) grassField.update(agent.x, agent.z); if(flowerField) flowerField.update(agent.x, agent.z); }
     syncRemotes(dt); presenceOut(performance.now()); questTick(dt);
     if(advs) advs.update(dt);
     if(nav) nav.update(dt);
     if(agent.moving && heroInst && !(combat && combat.H.dead)){ stepT -= dt; if(stepT <= 0){ stepT = agent.run ? .3 : .45; sfx('step'); } } else stepT = .1;
     ambT -= dt; if(ambT <= 0){ ambT = .25; const wh = town.where(agent.x, agent.z); ambience(.25, { day: sky.state.lampLevel < .5 ? 1 : 0, town: wh === 'town' || Math.hypot(agent.x - CITY2.x, agent.z - CITY2.z) < CITY2.R, quiet: under }); }
-    if(town.cull) town.cull(agent.x, agent.z, Q.drawR || 340);
+    if(town.cull&&!under) town.cull(agent.x, agent.z, Q.drawR);
     ringMat.opacity = .35 + Math.sin(T*2.5)*.1;
 
     npcs.forEach(n => {
       const a = n.a;
       if(n.def.adv) return;
       const dA = Math.hypot(a.x - agent.x, a.z - agent.z);
-      if(dA > 140 && !a.path.length){ n.obj.visible = false; return; }
+      if(dA > 75){ n.obj.visible=false; return; }
       if(n.def.stat || n.def.post || n.def.at){ /* stays on post */ }
       else if(!a.path.length && n.wait > 0){ n.wait -= dt; }
       else if(!a.path.length){
@@ -891,12 +896,12 @@ export function open(ctx){
         else { const home = n.def.home ? n.homePos : [0, 0], rad = n.def.home ? 5 : 16;
           const [x, z] = town.randomFree(home[0], home[1], rad); a.path = town.where(home[0], home[1]) === 'town' ? town.findPath(a.x, a.z, x, z) : town.findPathWild(a.x, a.z, x, z); n.wait = 3 + Math.random()*7; }
       }
-      const far = dA > 55; n.obj.visible = !far;
+      const far = dA > 46; n.obj.visible = !far;
       if(far && !a.path.length) return;
       stepAgent(a, dt);
       n.obj.position.set(a.x, heightAt(a.x, a.z), a.z);
       n.obj.rotation.y = lerpAngle(n.obj.rotation.y, a.heading, Math.min(1, dt*6));
-      if(n.inst && !far){ n.inst.update(dt, a.moving); if(!n.inst.busy()) n.inst.play(a.moving ? 'Walk' : 'Idle', { speed: a.moving ? .95 : 1 }); }
+      if(n.inst && !far){ n.inst.update(dt, a.moving); n.inst.tick(dt); if(!n.inst.busy()) n.inst.play(a.moving ? 'Walk' : 'Idle', { speed: a.moving ? .95 : 1 }); }
       if(n.bubbleT > 0){ n.bubbleT -= dt; if(n.bubbleT <= 0 && bubbleNpc === n){ bubble.classList.remove('on'); bubbleNpc = null; } }
     });
     town.anim.forEach(f => f(T, dt));
@@ -942,6 +947,7 @@ export function open(ctx){
 
     // labels
     const w = root.clientWidth, h = root.clientHeight;
+    labelT-=dt; if(labelT<=0){labelT=1/24;
     labels.forEach(l => {
       if(l.npc){ v3.set(l.npc.a.x, heightAt(l.npc.a.x, l.npc.a.z) + 2.25, l.npc.a.z); } else v3.copy(l.pos);
       const dist = camera.position.distanceTo(v3);
@@ -950,9 +956,10 @@ export function open(ctx){
       l.el.style.opacity = vis ? 1 : 0;
       if(vis) l.el.style.transform = 'translate(-50%,-100%) translate(' + ((v3.x*.5 + .5)*w).toFixed(1) + 'px,' + ((-v3.y*.5 + .5)*h).toFixed(1) + 'px)';
     });
+    }
     if(bubbleNpc){ v3.set(bubbleNpc.a.x, heightAt(bubbleNpc.a.x, bubbleNpc.a.z) + 2.15, bubbleNpc.a.z); v3.project(camera); bubble.style.transform = 'translate(-50%,-100%) translate(' + ((v3.x*.5 + .5)*w).toFixed(1) + 'px,' + ((-v3.y*.5 + .5)*h - 6).toFixed(1) + 'px)'; }
 
-    if(combat){ ui.frame(dt, agent, agent.heading, combat.monsters, npcs); hudT -= dt; if(hudT <= 0){ hudT = .25; ui.hud(); } }
+    if(combat){ uiT+=dt; if(uiT>=1/30){ui.frame(uiT, agent, agent.heading, combat.monsters, npcs);uiT=0;} hudT -= dt; if(hudT <= 0){ hudT = .25; ui.hud(); } }
     if(skipRender) return;
     if(composer) composer.render(dt); else renderer.render(scene, camera);
   }

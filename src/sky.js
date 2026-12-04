@@ -170,7 +170,7 @@ export function createSky(renderer, scene){
         let d = state.target - state.tod; if(d > 12) d -= 24; if(d < -12) d += 24;
         const step = Math.sign(d)*Math.min(Math.abs(d), dt*3.2);
         state.tod = (state.tod + step + 24) % 24; apply();
-        state.envT += dt; if(state.envT > .35){ state.envT = 0; updateEnv(); }
+        state.envT += dt; if(state.envT > 1.0){ state.envT = 0; updateEnv(); }
       } else if(state.dirty){ updateEnv(); }
       // shadow box follows focus
       const L = state.lightDir || state.sunDir;

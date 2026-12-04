@@ -118,9 +118,10 @@ export function createTerrain(material, opts){
     let built = 0;
     for(const c of chunks){
       const cx = c.x0 + CH/2, cz = c.z0 + CH/2, d = Math.max(0, Math.hypot(cx - x, cz - z) - CH*.71);
-      const lod = d < 110 ? 0 : d < 300 ? 1 : 2;
+      if(d>145){if(c.mesh)c.mesh.visible=false;continue;} if(c.mesh)c.mesh.visible=true;
+      const lod = d < 52 ? 0 : d < 100 ? 1 : 2;
       if(lod === c.lod) continue;
-      if(!c.geo[lod]){ if(built > (force ? 999 : 3)){ lx = 1e9; continue; } c.geo[lod] = build(c, lod); built++; }
+      if(!c.geo[lod]){ if(built >= (force ? 999 : 2)){ lx = 1e9; continue; } c.geo[lod] = build(c, lod); built++; }
       c.lod = lod;
       if(!c.mesh){ c.mesh = new THREE.Mesh(c.geo[lod], material); c.mesh.receiveShadow = true; group.add(c.mesh); } else c.mesh.geometry = c.geo[lod];
     }
@@ -267,7 +268,7 @@ export async function createField(opts){
     for(const key of need){ if(cellSlot.has(key) && !force) continue; let sl = cellSlot.get(key); if(sl == null){ sl = slots.indexOf(null); if(sl < 0) continue; slots[sl] = key; cellSlot.set(key, sl); } const [ci, cj] = key.split(',').map(Number); fill(sl, ci, cj); dirty = true; }
     if(dirty) meshes.forEach(im => { im.instanceMatrix.needsUpdate = true; if(im.instanceColor) im.instanceColor.needsUpdate = true; });
   }
-  return { group, update, setDensity(k){ kMul = k; update(lcx*CELL + 1, lcz*CELL + 1, true); } };
+  return { group, update, setDensity(k){ kMul=Math.max(0,Math.min(1,k));if(lcx!==1e9)update(lcx*CELL+1,lcz*CELL+1,true); } };
 }
 
 // ---------- rocks ----------
@@ -431,21 +432,22 @@ export function createForest(renderer, placements, opts){
   let lx = 1e9, lz = 1e9;
   function update(x, z, force){
     if(!force && Math.hypot(x - lx, z - lz) < 4) return; lx = x; lz = z;
-    const R = opts.nearR || 60;
+    const R = opts.nearR || 40,farR=opts.farR||90;
     sets.forEach(S => {
       let n = 0, f = 0; const near = [];
       const cap = S.imp ? (opts.maxFull || 30) : 1e9;
       for(const it of S.list){
         const dd = Math.hypot(it.p.x - x, it.p.z - z);
-        if(dd < R || !S.imp){ if(dd < (S.isBush ? R*.8 : 1e9)){ it.dd = dd; near.push(it); } }
-        else { S.imp.setMatrixAt(f++, it.m); }
+        if(dd>farR)continue;
+        if(dd<R||!S.imp){if(dd<(S.isBush?R*.8:S.imp?R:Math.min(farR,55))){it.dd=dd;near.push(it);}}
+        else S.imp.setMatrixAt(f++,it.m);
       }
       if(near.length > cap) near.sort((a, b) => a.dd - b.dd);
       near.forEach((it, k) => { if(k < cap){ S.ib.setMatrixAt(n, it.m); if(S.il) S.il.setMatrixAt(n, it.m); n++; } else S.imp.setMatrixAt(f++, it.m); });
       S.ib.count = n; S.ib.instanceMatrix.needsUpdate = true; if(S.il){ S.il.count = n; S.il.instanceMatrix.needsUpdate = true; }
       if(S.imp){ S.imp.count = f; S.imp.instanceMatrix.needsUpdate = true; }
-      S.ib.computeBoundingSphere(); if(S.il) S.il.computeBoundingSphere();
+      S.ib.computeBoundingSphere(); if(S.il) S.il.computeBoundingSphere(); if(S.imp)S.imp.computeBoundingSphere();
     });
   }
-  return { group, update, variants, setNear(r, mx){ opts.nearR = r; if(mx) opts.maxFull = mx; update(lx, lz, true); } };
+  return { group, update, variants, setNear(r,mx,farR){opts.nearR=r;if(mx)opts.maxFull=mx;if(farR)opts.farR=farR;update(lx,lz,true);} };
 }

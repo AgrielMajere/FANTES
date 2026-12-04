@@ -724,12 +724,12 @@ export function buildTown(opts){
       interactives.push(info); waystones.push({ id, n, x, z, door: info.door }); });
   }
 
-  const merged = mergeStatic(world, interactives, pickables, 96);
+  const merged = mergeStatic(world, interactives, pickables, 40);
   // distance culling for baked props and small lights/sprites far from the viewer (big draw-call saver on a 1 km map)
   const cullList = merged.map(m => ({ o: m, c: m.geometry.boundingSphere.center.clone(), r: m.geometry.boundingSphere.radius }));
   world.children.forEach(o => { if(merged.includes(o) || o.isLight) return; const b = new THREE.Box3().setFromObject(o); if(b.isEmpty()) return; const sp = b.getBoundingSphere(new THREE.Sphere()); if(sp.radius > 60) return; cullList.push({ o, c: sp.center, r: sp.radius }); });
-  let cullX = 1e9, cullZ = 1e9;
-  function cull(x, z, R){ if(Math.hypot(x - cullX, z - cullZ) < 6) return; cullX = x; cullZ = z; for(const it of cullList){ const d = Math.hypot(it.c.x - x, it.c.z - z) - it.r; it.o.visible = d < R; } }
+  let cullX = 1e9, cullZ = 1e9, cullR=-1;
+  function cull(x, z, R){ if(R===cullR&&Math.hypot(x-cullX,z-cullZ)<6)return;cullX=x;cullZ=z;cullR=R; for(const it of cullList){ const d = Math.hypot(it.c.x - x, it.c.z - z) - it.r; it.o.visible = d < R; } }
   dungeon.interactives.forEach(i => interactives.push(i)); dungeon.pickables.forEach(p => pickables.push(p));
 
   return { group: world, colliders, pickables, interactives, anim, lights, glows, fires, blocked, resolve, findPath, findPathWild, randomFree, walkable, where, nearestGate, wild, dungeon, buildings: B, homes, treeSpots, rimRocks, mask: { canvas: cv, size: MASK, at: maskAt }, wmask: { canvas: wcv, size: WMS }, mask2: { canvas: cv2, size: M2S, x: C2.x, z: C2.z }, city2: B2, cull, waystones, M };

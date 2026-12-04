@@ -218,7 +218,7 @@ export function createUI(o){
     // cooldowns
     const cb = o.combat();
     if(cb && B.sk){ const C = RPG.CLASSES[P.cls]; B.sk.forEach((b, i) => { const s = C.skills[i]; const cd = cb.H.cd[s.id] || 0; b.querySelector('.cd').style.setProperty('--p', (cd/s.cd).toFixed(3)); b.classList.toggle('off', cb.H.mp < s.mp); }); B.main.querySelector('.cd').style.setProperty('--p', 0); }
-    miniT -= dt; if(miniT <= 0){ miniT = .12; drawMini(hero.x, hero.z, heading, monsters, npcs); }
+    miniT -= dt; if(miniT <= 0){ miniT = .25; drawMini(hero.x, hero.z, heading, monsters, npcs); }
     // zone banner
     const dfi = isDun(hero.x) ? Math.max(0, Math.min(DFLOORS.length - 1, Math.round((hero.x - floorX(0))/(floorX(1) - floorX(0))))) : -1;
     const z = dfi < 0 ? zoneAt(hero.x, hero.z) : null; const key = dfi >= 0 ? 'dun' + dfi : z ? z.id : Math.hypot(hero.x, hero.z) > WALL_R + 4 ? 'wild' : Math.hypot(hero.x, hero.z) < TOWN_R - 2 ? 'town' : curZone;
