@@ -1,0 +1,1 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {MODELS,OLD_WARDROBE} from '../src/model-catalog.mjs';test('all former wardrobe models are selectable',()=>{for(const id of OLD_WARDROBE)assert.ok(MODELS.some(m=>m.id===id),id);assert.equal(new Set(MODELS.map(m=>m.id)).size,MODELS.length);});

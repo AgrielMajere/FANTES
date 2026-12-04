@@ -635,7 +635,7 @@ export function buildTown(opts){
     const cells = []; for(let k = goal; k !== s0 && k !== -1; k = from[k]) cells.push(k); cells.reverse();
     const pts = cells.map(c => [(c % N)*CELL - OFF + CELL/2, Math.floor(c/N)*CELL - OFF + CELL/2]);
     const out = []; let ax = sx, az = sz, idx = 0;
-    while(idx < pts.length){ let far = idx; for(let j = pts.length - 1; j >= idx; j--){ if(lineClear(ax, az, pts[j][0], pts[j][1])){ far = j; break; } } out.push(pts[far]); ax = pts[far][0]; az = pts[far][1]; idx = far + 1; }
+    while(idx < pts.length){ let far = idx; for(let j = Math.min(pts.length-1,idx+48); j >= idx; j--){ if(lineClear(ax, az, pts[j][0], pts[j][1])){ far = j; break; } } out.push(pts[far]); ax = pts[far][0]; az = pts[far][1]; idx = far + 1; }
     if(!blocked(tx, tz, .42)) out.push([tx, tz]);
     return out;
   }

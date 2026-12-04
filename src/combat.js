@@ -390,16 +390,16 @@ export function createCombat(o){
 
     // monsters: the host simulates, everyone else follows the host's snapshot
     const host = isHost();
-    const T = host ? targets() : null;
+    const T = host ? targets().map(t=>({...t,safe:inTownSafe(t.x,t.z)})) : null;
     monsters.forEach(m => {
       const f = m.fig;
       const dme = Math.hypot(m.x - p.x, m.z - p.z);
       if(f){ f.obj.visible = dme < (m.def.calamity ? 120 : 55) && !(m.dead && m.deadT > 4.5); }
       if(!host){ clientMonster(m, f, dt, dme); return; }
       let tg = null, dh = 1e9, dAny = 1e9;
-      for(const t of T){ const d = Math.hypot(m.x - t.x, m.z - t.z); if(d < dAny) dAny = d; if(t.dead || inTownSafe(t.x, t.z)) continue; if(d < dh){ dh = d; tg = t; } }
+      for(const t of T){ const d = Math.hypot(m.x - t.x, m.z - t.z); if(d < dAny) dAny = d; if(t.dead || t.safe) continue; if(d < dh){ dh = d; tg = t; } }
       // keep chasing the same player while they stay close
-      if(m.tgtKey && (m.state === 'chase' || m.state === 'attack')){ const keep = T.find(t => (t.me ? 'me' : t.peer) === m.tgtKey && !t.dead && !inTownSafe(t.x, t.z)); if(keep){ const d = Math.hypot(m.x - keep.x, m.z - keep.z); if(d < dh + 4){ tg = keep; dh = d; } } }
+      if(m.tgtKey && (m.state === 'chase' || m.state === 'attack')){ const keep = T.find(t => (t.me ? 'me' : t.peer) === m.tgtKey && !t.dead && !t.safe); if(keep){ const d = Math.hypot(m.x - keep.x, m.z - keep.z); if(d < dh + 4){ tg = keep; dh = d; } } }
       m.active = dAny < (m.def.calamity ? 200 : 118);
       if(m.dead){
         m.deadT += dt;

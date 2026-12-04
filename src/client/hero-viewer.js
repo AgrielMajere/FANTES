@@ -3,7 +3,7 @@ import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {make,BODIES} from '../figures.js';
 import {NEW_MODELS} from '../newmodels.js';
 import {DEFAULT_MODELS} from '../profiles.mjs';
-export const MODELS=[{id:'man',name:'Мандрівник'},{id:'woman',name:'Мандрівниця'},{id:'soldier',name:'Лицар'},{id:'gen_berserker',name:'Берсерк'},{id:'gen_berserker2',name:'Берсерк II'},...NEW_MODELS.filter(m=>m.g==='hero'&&!m.static&&!['nm_mx_ch05','nm_mx_pirate','nm_catfig','nm_mx_maria_w','nm_mx_paladin_w'].includes(m.id)).map(m=>({id:m.id,name:m.n}))];
+export { MODELS } from '../model-catalog.mjs';
 export const defaultModel=id=>DEFAULT_MODELS[id]||'soldier';
 export const resolveModel=(id,cls)=>BODIES[id]?id:defaultModel(cls);
 export function mountViewer(host,id){

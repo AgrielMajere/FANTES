@@ -20,7 +20,7 @@ let classId:HeroClassId='strongman',draftName='',busy=false,storageError='',noti
 
 const className=(id:HeroClassId)=>HERO_CLASSES.find(c=>c.id===id)!.name;
 const selected=()=>heroes.find(h=>h.id===selectedId);
-const portrait=(id:HeroClassId,cls='',alt:string=className(id))=>`<img class="${cls}" src="${portraitUrl(id)}" alt="${esc(alt)}" style="--portrait-focus:${visuals[id].focus}" draggable="false">`;
+const portrait=(id:HeroClassId,cls='',alt:string=className(id))=>`<span class="class-glyph ${cls}" aria-label="${esc(alt)}">${classIcon(id)}</span>`;
 const ornament='<span class="ornament" aria-hidden="true"><i></i><b></b><i></i></span>';
 const toolButtons=()=>`<div class="tools"><button class="icon-button" data-action="sound" aria-label="${preferences.value.muted?'Увімкнути звуки':'Вимкнути звуки'}" title="Звуки інтерфейсу">${icon(preferences.value.muted?'mute':'sound')}</button><button class="icon-button fullscreen" data-action="fullscreen" aria-label="Повний екран" title="Повний екран">${icon('full')}</button></div>`;
 
@@ -37,7 +37,7 @@ function errorPanel(){return storageError?`<div class="storage-error" role="aler
 function menu(){
   const hero=selected();
   return `<main class="main-menu screen">
-    <div class="menu-art" aria-hidden="true">${HERO_CLASSES.map(c=>`<div class="art-panel art-${c.id}">${portrait(c.id,'','')}</div>`).join('')}</div>
+    <div class="menu-atmosphere" aria-hidden="true"><div class="menu-sigil">◇</div></div>
     <div class="menu-shade"></div><div class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     ${toolButtons()}
     <div class="menu-content"><div class="brand"><span class="brand-crown" aria-hidden="true">◇</span><h1>FANTES</h1>${ornament}<p>Чотири шляхи. Твоя історія.</p></div>
@@ -49,20 +49,21 @@ function menu(){
 }
 function header(title:string,eyebrow:string){return `<header class="screen-header"><button class="back-button" data-action="menu">Головне меню</button><div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1></div>${toolButtons()}</header>`;}
 function classPicker(){return `<nav class="class-picker" aria-label="Клас персонажа">${HERO_CLASSES.map(c=>`<button data-action="class" data-class="${c.id}" class="class-option ${classId===c.id?'active':''}" aria-pressed="${classId===c.id}"><span class="class-thumb">${portrait(c.id)}</span><span><strong>${c.name}</strong><small>${visuals[c.id].attribute}</small></span><span class="class-symbol">${classIcon(c.id)}</span></button>`).join('')}</nav>`;}
-function showcase(id:HeroClassId,detail=''){return `<div class="portrait-stage" style="--class-color:${visuals[id].color}"><div class="portrait-light"></div><div class="portrait-border"></div>${portrait(id,'hero-portrait')}<div class="hero-viewer" aria-label="Інтерактивний 3D-перегляд"></div><span class="stage-sigil" aria-hidden="true">${classIcon(id)}</span>${detail}</div>`;}
+function modelPicker(){return `<nav class="model-catalog" aria-label="3D-персонажі">${[...new Set(MODELS.map(m=>m.group))].map(group=>`<div class="model-group">${esc(group)}</div>${MODELS.filter(m=>m.group===group).map(m=>`<button class="model-option ${modelId===m.id?'active':''}" data-action="model" data-model="${esc(m.id)}" aria-pressed="${modelId===m.id}">${esc(m.name)}</button>`).join('')}`).join('')}</nav>`;}
+function showcase(id:HeroClassId,detail=''){return `<div class="portrait-stage" style="--class-color:${visuals[id].color}"><div class="portrait-light"></div><div class="portrait-border"></div><div class="hero-viewer" aria-label="Інтерактивний 3D-перегляд"></div><span class="stage-sigil" aria-hidden="true">${classIcon(id)}</span>${detail}</div>`;}
 function createScreen(){
   const v=visuals[classId];
   return `<main class="character-screen screen" style="--class-color:${v.color}">${header('Створення персонажа','Оберіть свій шлях')}
-    <div class="character-grid"><aside class="class-sidebar"><p class="side-label">Чотири початки</p>${classPicker()}<button class="text-button saved-link" data-action="heroes">Мої персонажі${heroes.length?` <span>${heroes.length}</span>`:''}</button></aside>
+    <div class="character-grid"><aside class="class-sidebar"><p class="side-label">3D-персонажі · ${MODELS.length}</p>${modelPicker()}<button class="text-button saved-link" data-action="heroes">Мої персонажі${heroes.length?` <span>${heroes.length}</span>`:''}</button></aside>
     ${showcase(classId)}
-    <section class="character-info" aria-label="Опис класу"><div class="class-heading"><span class="class-emblem">${classIcon(classId)}</span><span class="eyebrow">${v.attribute}</span></div><h2>${className(classId)}</h2><p class="class-motto">${v.title}</p>${ornament}<p class="class-description">${v.description}</p><div class="class-tags">${v.tags.map(t=>`<span>${t}</span>`).join('')}</div>
-    <label class="model-field">3D-образ (незмінний після створення)<select id="model-choice">${MODELS.map(m=>`<option value="${esc(m.id)}" ${modelId===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label><form id="create-form" class="create-form"><label for="hero-name">Ім’я персонажа</label><div class="name-field"><input id="hero-name" name="heroName" autocomplete="off" spellcheck="false" maxlength="48" placeholder="Введи ім’я героя" value="${esc(draftName)}" aria-describedby="name-hint" ${busy?'disabled':''}><span id="name-count">${Array.from(draftName).length}/24</span></div><p id="name-hint" class="field-hint">Від 1 до 24 символів</p><button type="submit" class="gold-button" id="create-submit" ${busy||!validName(draftName)||storageError?'disabled':''}>${busy?'Зберігаємо…':'Створити персонажа'}</button></form>${errorPanel()}
+    <section class="character-info" aria-label="Опис класу"><div class="class-heading"><span class="class-emblem">${classIcon(classId)}</span><span class="eyebrow">${v.attribute}</span></div><h2 class="model-title">${esc(MODELS.find(m=>m.id===modelId)?.name||'Герой')}</h2><p class="class-motto">${v.title}</p>${ornament}<p class="class-description">${v.description}</p><div class="class-tags">${v.tags.map(t=>`<span>${t}</span>`).join('')}</div>
+    <label class="model-field">Бойовий клас<select id="combat-class">${HERO_CLASSES.map(c=>`<option value="${esc(c.id)}" ${classId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label><form id="create-form" class="create-form"><label for="hero-name">Ім’я персонажа</label><div class="name-field"><input id="hero-name" name="heroName" autocomplete="off" spellcheck="false" maxlength="48" placeholder="Введи ім’я героя" value="${esc(draftName)}" aria-describedby="name-hint" ${busy?'disabled':''}><span id="name-count">${Array.from(draftName).length}/24</span></div><p id="name-hint" class="field-hint">Від 1 до 24 символів</p><button type="submit" class="gold-button" id="create-submit" ${busy||!validName(draftName)||storageError?'disabled':''}>${busy?'Зберігаємо…':'Створити й грати'}</button></form>${errorPanel()}
     <p class="quiet-note">У кожного героя — власний прогрес.</p></section></div>
     <footer class="character-footer"><span>${icon('book')} Книга героїв</span><span>Силач · Мислитель · Довгожитель · Аскет</span></footer></main>`;
 }
 function rosterScreen(){
   const hero=heroes.find(h=>h.id===previewId)??selected()??heroes[0];
-  if(!hero)return `<main class="character-screen screen">${header('Ваші персонажі','Книга героїв')}<section class="empty-roster"><div class="empty-portraits">${HERO_CLASSES.map(c=>`<button data-action="new-class" data-class="${c.id}">${portrait(c.id)}<span>${c.name}</span></button>`).join('')}</div><h2>Почни свою історію</h2><p>Обери один із чотирьох шляхів і дай ім’я першому герою.</p><button class="gold-button" data-action="create">Створити персонажа</button>${errorPanel()}</section></main>`;
+  if(!hero)return `<main class="character-screen screen">${header('Ваші персонажі','Книга героїв')}<section class="empty-roster"><h2>Почни свою історію</h2><p>Обери 3D-персонажа, бойовий клас та ім’я.</p><button class="gold-button" data-action="create">Створити персонажа</button>${errorPanel()}</section></main>`;
   const v=visuals[hero.classId],isSelected=hero.id===selectedId;
   return `<main class="character-screen screen" style="--class-color:${v.color}">${header('Ваші персонажі','Книга героїв')}
     <div class="character-grid roster-grid"><aside class="roster-sidebar"><div class="sidebar-label"><span class="side-label">Ваші герої</span><span>${heroes.length}</span></div><div class="hero-list">${heroes.map(h=>`<button class="hero-slot ${h.id===hero.id?'active':''}" data-action="preview" data-id="${esc(h.id)}" aria-pressed="${h.id===hero.id}"><span class="slot-image">${portrait(h.classId)}</span><span><strong>${esc(h.name)}</strong><small>${className(h.classId)} · Рівень ${h.progression.level}</small></span>${h.id===selectedId?icon('check'):''}</button>`).join('')}</div><button class="new-hero-button" data-action="create">${icon('plus')}Новий персонаж</button></aside>
@@ -120,6 +121,7 @@ async function action(button:HTMLElement){
   if(command==='new-class'||command==='class'){
     if(isHeroClassId(button.dataset.class)){classId=button.dataset.class;modelId=defaultModel(classId);route(`create/${classId}`);}
   }
+  if(command==='model'&&MODELS.some(m=>m.id===button.dataset.model)){modelId=button.dataset.model!;const y=app.querySelector('.model-catalog')?.scrollTop||0;render();const nav=app.querySelector('.model-catalog');if(nav)nav.scrollTop=y;}
   if(command==='preview'){previewId=button.dataset.id??null;render();}
   if(command==='select'&&flow&&button.dataset.id){
     busy=true;
@@ -157,7 +159,7 @@ document.addEventListener('input',event=>{
 });
 document.addEventListener('change',event=>{
   const input=event.target as HTMLInputElement;
-  if(input.id==='model-choice'){modelId=input.value;render();return;}
+  if(input.id==='combat-class'&&isHeroClassId(input.value)){classId=input.value;history.replaceState(null,'',`#/create/${classId}`);render();return;}
   if(input.dataset.setting==='muted'){
     preferences.set('muted',!input.checked);
     document.querySelectorAll<HTMLButtonElement>('[data-action="sound"]').forEach(button=>{

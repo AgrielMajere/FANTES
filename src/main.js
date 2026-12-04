@@ -107,7 +107,7 @@ export function open(ctx){
   if(state) close();
   ctx = ctx || {};
   if(ctx.hero?.id)configureHero(ctx.hero);
-  if(!document.getElementById('gm-css')){ const st = document.createElement('style'); st.id = 'gm-css'; st.textContent = CSS + RP_CSS + NAV_CSS + '\n.gm-root .gm-net,.gm-root .gm-chatlog,.gm-root .gm-chatin{display:none}.gm-root .gm-side{top:190px}.gm-root .gm-btn{border-radius:8px;border-color:#a28a5a80;background:#211d18e8}.gm-root .rp-mini{border-color:#b99a64}.gm-root canvas{cursor:crosshair}'; document.head.appendChild(st); }
+  if(!document.getElementById('gm-css')){ const st = document.createElement('style'); st.id = 'gm-css'; st.textContent = CSS + RP_CSS + NAV_CSS + '\n.gm-root .gm-net,.gm-root .gm-chatlog,.gm-root .gm-chatin{display:none}.gm-root .gm-side{top:190px}.gm-root .gm-btn{border-radius:8px;border-color:#a28a5a80;background:#211d18e8}.gm-root .rp-mini{border-color:#b99a64}.gm-root canvas{cursor:crosshair}.gm-root .gm-label,.gm-root .gm-btn,.gm-root .gm-hero{backdrop-filter:none;-webkit-backdrop-filter:none}'; document.head.appendChild(st); }
   const root = document.createElement('div'); root.className = 'gm-root';
   root.innerHTML = '<div class="gm-labels"></div><div class="gm-title">FANTES</div><div class="gm-res"></div>' +
     '<div class="gm-top"><button class="gm-btn" data-gm="back" title="Зберегти та вийти">← Меню</button><div class="gm-hero"><b></b><span></span></div></div>' +
@@ -261,7 +261,7 @@ export function open(ctx){
     else { const a = Math.random()*6.28; x = Math.cos(a)*6; z = Math.sin(a)*6; }
     [x, z] = town.resolve(x, z, .5);
     o.position.set(x, heightAt(x, z), z); scene.add(o);
-    const npc = { def: d, obj: o, a: { x, z, path: [], speed: 1.25 + Math.random()*.2, moving: false, heading: d.stat ? Math.PI : d.face != null ? d.face : Math.random()*6.28 }, wait: Math.random()*4, bubbleT: 0, homePos: [x, z], inst: null };
+    const npc = { animT:Math.random()/30, shadowOn:false, def: d, obj: o, a: { x, z, path: [], speed: 1.25 + Math.random()*.2, moving: false, heading: d.stat ? Math.PI : d.face != null ? d.face : Math.random()*6.28 }, wait: Math.random()*4, bubbleT: 0, homePos: [x, z], inst: null };
     const proxy = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, 2.0, 8), new THREE.MeshBasicMaterial({ visible: false })); proxy.position.y = 1.0; proxy.userData.npc = npc; o.add(proxy);
     town.pickables.push(proxy);
     if(d.stat) o.rotation.y = Math.PI; if(d.face != null) o.rotation.y = d.face;
@@ -303,7 +303,7 @@ export function open(ctx){
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: softSprite(), color: i < 2 ? '#fff0c0' : f.color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
         grp.add(sp); parts.push({ sp, t: Math.random(), k: i < 2 ? 0 : 1 });
       }
-      fireObjs.push({ grp, parts, s: f.s });
+      fireObjs.push({ grp, parts, s: f.s, wp:grp.getWorldPosition(new THREE.Vector3()) });
     });
   }
   makeFires();
@@ -347,7 +347,7 @@ export function open(ctx){
       setProg(.82, 'Кличемо мешканців…');
       await F.preload(['man', 'woman', 'soldier'], ['Idle', 'Walk', 'Run', 'Nod']);
       await spawnHero();
-      for(const n of npcs){ const inst = await F.make({ body: n.def.body, look: n.def.look, gear: n.def.gear, width: n.def.width, height: n.def.height || (n.def.body === 'woman' ? 1.64 + Math.random()*.06 : n.def.body === 'soldier' ? 1.84 : 1.76 + Math.random()*.1) }); n.obj.add(inst.obj); n.inst = inst; }
+      for(const n of npcs){ const inst = await F.make({ body: n.def.body, look: n.def.look, gear: n.def.gear, width: n.def.width, height: n.def.height || (n.def.body === 'woman' ? 1.64 + Math.random()*.06 : n.def.body === 'soldier' ? 1.84 : 1.76 + Math.random()*.1) }); n.obj.add(inst.obj); n.inst = inst; n.shadowOn=true; }
       setProg(.92, 'Будимо монстрів…');
       await F.preload(['bones'], ['Idle', 'Walk', 'Run']);
       setProg(1, 'Готово'); console.log('dressing done', performance.now()|0);
@@ -846,7 +846,7 @@ export function open(ctx){
     advancePath(a,distance,(x,z)=>resolveAgent(a,x,z));
   }
   let paused = false, lowFps = 0, autoLocked = false, hudT = 0, shadowT=0, labelT=0, uiT=0, npcT=0;
-  let skipRender = false,checkpointT=0;
+  let skipRender = false,checkpointT=0,cityFxT=0,cityScanT=0,cityNPCs=new Set();
   function saveCheckpoint(){if(!hero.id)return;if(!life.inInterior()&&!isDun(agent.x)&&Number.isFinite(agent.x)&&Number.isFinite(agent.z))saveGet().checkpoint={x:agent.x,z:agent.z,heading:agent.heading};}
   const persist=()=>{saveCheckpoint();RPG.saveNow();};window.addEventListener('pagehide',persist);
   function frame(fixedDt){
@@ -885,6 +885,9 @@ export function open(ctx){
     if(town.cull&&!under) town.cull(agent.x, agent.z, Q.drawR);
     ringMat.opacity = .35 + Math.sin(T*2.5)*.1;
 
+    const inCity=!under&&(town.where(agent.x,agent.z)==='town'||Math.hypot(agent.x-CITY2.x,agent.z-CITY2.z)<CITY2.R);
+    cityScanT-=dt;if(cityScanT<=0){cityScanT=.25;cityNPCs=new Set(npcs.filter(n=>!n.def.adv&&Math.hypot(n.a.x-agent.x,n.a.z-agent.z)<48).sort((a,b)=>Math.hypot(a.a.x-agent.x,a.a.z-agent.z)-Math.hypot(b.a.x-agent.x,b.a.z-agent.z)).slice(0,qName==='low'?8:qName==='medium'?14:24));}
+    let npcRouteBudget=1;
     npcs.forEach(n => {
       const a = n.a;
       if(n.def.adv) return;
@@ -892,7 +895,8 @@ export function open(ctx){
       if(dA > 75){ n.obj.visible=false; return; }
       if(n.def.stat || n.def.post || n.def.at){ /* stays on post */ }
       else if(!a.path.length && n.wait > 0){ n.wait -= dt; }
-      else if(!a.path.length){
+      else if(!a.path.length && npcRouteBudget>0){
+        npcRouteBudget--;
         if(n.def.area){ const [x, z] = town.randomFree(n.def.area[0], n.def.area[1], n.def.area[2]); a.path = town.findPathWild(a.x, a.z, x, z); n.wait = 4 + Math.random()*8; }
         else { const home = n.def.home ? n.homePos : [0, 0], rad = n.def.home ? 5 : 16;
           const [x, z] = town.randomFree(home[0], home[1], rad); a.path = town.where(home[0], home[1]) === 'town' ? town.findPath(a.x, a.z, x, z) : town.findPathWild(a.x, a.z, x, z); n.wait = 3 + Math.random()*7; }
@@ -902,10 +906,10 @@ export function open(ctx){
       stepAgent(a, dt);
       n.obj.position.set(a.x, heightAt(a.x, a.z), a.z);
       n.obj.rotation.y = lerpAngle(n.obj.rotation.y, a.heading, Math.min(1, dt*6));
-      if(n.inst && !far){ n.inst.update(dt, a.moving); n.inst.tick(dt); if(!n.inst.busy()) n.inst.play(a.moving ? 'Walk' : 'Idle', { speed: a.moving ? .95 : 1 }); }
+      if(n.inst && !far){const shadows=!inCity||cityNPCs.has(n);if(n.shadowOn!==shadows){n.shadowOn=shadows;n.inst.obj.traverse(o=>{if(o.isMesh)o.castShadow=shadows;});}n.animT+=dt;const hz=!inCity||dA<12?60:cityNPCs.has(n)?30:12;if(n.animT>=1/hz){const step=n.animT;n.animT=0;n.inst.update(step,a.moving);n.inst.tick(step);if(!n.inst.busy())n.inst.play(a.moving?'Walk':'Idle',{speed:a.moving?.95:1});}}
       if(n.bubbleT > 0){ n.bubbleT -= dt; if(n.bubbleT <= 0 && bubbleNpc === n){ bubble.classList.remove('on'); bubbleNpc = null; } }
     });
-    town.anim.forEach(f => f(T, dt));
+    cityFxT+=dt;const updateCityFx=!inCity||cityFxT>=1/24;const cityFxDt=cityFxT;if(updateCityFx){cityFxT=0;town.anim.forEach(f=>f(T,cityFxDt));}
     wind.time.value = T;
 
     // night lighting
@@ -925,10 +929,10 @@ export function open(ctx){
       const d = Math.hypot(sr.pos.x - heroObj.position.x, sr.pos.z - heroObj.position.z);
       p.light.intensity = sr.l.base*Math.max(lamp, sr.always)*(sr.l.light.userData.flicker || 1)*p.fade*(1 - THREE.MathUtils.smoothstep(d, 24, 34));
     });
-    town.glows.forEach(g => { const op = Math.max(lamp, g.always)*.75; g.s.material.opacity = op; if(!g.wp) g.wp = g.s.getWorldPosition(new THREE.Vector3()); g.s.visible = op > .01 && Math.abs(g.wp.x - agent.x) < 260 && Math.abs(g.wp.z - agent.z) < 260; });
+    if(updateCityFx)town.glows.forEach(g => { const op = Math.max(lamp, g.always)*.75; g.s.material.opacity = op; if(!g.wp) g.wp = g.s.getWorldPosition(new THREE.Vector3()); g.s.visible = op > .01 && Math.abs(g.wp.x - agent.x) < 55 && Math.abs(g.wp.z - agent.z) < 55; });
     town.M.glass.emissiveIntensity = town.M.glass.userData.nightGlow*Math.pow(lamp, 1.5);
     town.M.lampGlass.emissiveIntensity = town.M.lampGlass.userData.nightGlow*lamp + .05;
-    fireObjs.forEach(f => f.parts.forEach((p, i) => { p.t += dt*(1.3 + i*.15); const k = p.t % 1; const s = f.s*(p.k ? (1 - k)*.9 + .2 : .5 + Math.sin(T*20 + i)*.08); p.sp.position.set(Math.sin(T*7 + i*2)*.05*f.s, k*f.s*.9*(p.k ? 1 : .3), Math.cos(T*6 + i)*.05*f.s); p.sp.scale.set(s, s*1.4, 1); p.sp.material.opacity = (p.k ? (1 - k)*.8 : .9); }));
+    if(updateCityFx)fireObjs.forEach(f=>{f.grp.visible=Math.hypot(f.wp.x-agent.x,f.wp.z-agent.z)<42;if(!f.grp.visible)return;f.parts.forEach((p,i)=>{p.t+=cityFxDt*(1.3 + i*.15); const k = p.t % 1; const s = f.s*(p.k ? (1 - k)*.9 + .2 : .5 + Math.sin(T*20 + i)*.08); p.sp.position.set(Math.sin(T*7 + i*2)*.05*f.s, k*f.s*.9*(p.k ? 1 : .3), Math.cos(T*6 + i)*.05*f.s); p.sp.scale.set(s, s*1.4, 1); p.sp.material.opacity = (p.k ? (1 - k)*.8 : .9); });});
     birds.forEach(b => { b.mx.update(dt); const a = T*b.sp + b.ph; b.b.position.set(Math.cos(a)*b.r, b.h + Math.sin(T*.4 + b.ph)*2, Math.sin(a)*b.r); b.b.rotation.y = -a; });
 
     // Smooth fixed-angle follow; zoom never changes the viewing direction.
