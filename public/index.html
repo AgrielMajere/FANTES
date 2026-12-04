@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>FANTES — світ</title>
+<style>html,body{margin:0;width:100%;height:100%;background:#151910;color:#f0dfbd;font-family:system-ui;overflow:hidden}#boot{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:12px}#boot h1{font:42px Georgia;letter-spacing:.22em;margin:0}#error{white-space:pre-wrap;max-width:80vw;color:#fda}</style></head>
+<body><div id="boot"><h1>FANTES</h1><div>Завантаження світу…</div><pre id="error"></pre></div>
+<script>window.RITM_GAME_MODEL_EXT='.glb';window.RITM_P2P=false;window.addEventListener('error',e=>{const el=document.getElementById('error');if(el)el.textContent=e.message;});</script>
+<script src="game.js"></script><script>try{FantesGame.open({hero:{name:'Мандрівник',accent:'#e6a23c',stats:[]}});document.getElementById('boot').remove();}catch(e){document.getElementById('error').textContent=e.stack||e.message;}</script></body></html>
