@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { frameDelta, fpsFromWindow, nextQuality, pixelRatio } from './performance.mjs';
+import { advancePath, advanceDirection, smoothFactor } from './movement.mjs';
 import { AZIMUTH,ELEVATION,DEFAULT_DISTANCE,clampZoom,cameraOffset,cameraFov,screenMovement } from './arpg-camera.mjs';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -84,8 +85,8 @@ const CSS = `
 `;
 
 const QUALITY = {
-  low: { pr: .85, ao: false, post: false, shadow: 1024, grassK: 36, grassRC: 2, flowersK: 6, lights: 2, npcs: 99, treeR: 31, treeMax: 8, leaf: .8, shadowR: 30, drawR: 75, shadowHz: 12 },
-  medium: { pr: 1, ao: false, post: false, shadow: 1536, grassK: 85, grassRC: 2, flowersK: 12, lights: 3, npcs: 99, treeR: 40, treeMax: 12, leaf: 1.05, shadowR: 35, drawR: 90, shadowHz: 20 },
+  low: { pr: .85, ao: false, post: false, shadow: 512, grassK: 36, grassRC: 2, flowersK: 6, lights: 2, npcs: 99, treeR: 31, treeMax: 8, leaf: .8, shadowR: 30, drawR: 75, shadowHz: 12 },
+  medium: { pr: 1, ao: false, post: false, shadow: 1024, grassK: 85, grassRC: 2, flowersK: 12, lights: 3, npcs: 99, treeR: 40, treeMax: 12, leaf: 1.05, shadowR: 35, drawR: 90, shadowHz: 20 },
   high: { pr: 1.25, ao: 'half', post: true, shadow: 2048, grassK: 140, grassRC: 3, flowersK: 18, lights: 5, npcs: 99, treeR: 52, treeMax: 18, leaf: 1.4, shadowR: 40, drawR: 115, shadowHz: 30 }
 };
 const OUTFITS = [
@@ -133,7 +134,7 @@ export function open(ctx){
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: false });
   renderer.setPixelRatio(pixelRatio(window.devicePixelRatio,root.clientWidth,root.clientHeight,Q.pr));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate=false; renderer.shadowMap.needsUpdate=true;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate=true; renderer.shadowMap.needsUpdate=true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .9;
   setAnisotropy(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
   root.insertBefore(renderer.domElement, root.firstChild);
@@ -806,7 +807,7 @@ export function open(ctx){
   buildComposer();
 
   // ---------- loop ----------
-  const clock = new THREE.Clock(); let raf = 0, T = 0, fpsAcc = 0, fpsN = 0;
+  const clock = new THREE.Clock(); let raf = 0, T = 0, fpsAcc = 0, fpsN = 0, frameTimes=[];
   const v3 = new THREE.Vector3(), focus = new THREE.Vector3(), camSmooth = new THREE.Vector3(), _cv = new THREE.Vector3(); let camHitPrev = 1;
   // camera occlusion vs. tall colliders (oriented boxes with a height)
   const tallAll = town.colliders.filter(c => c.h); let tall = [], tallC = [];
@@ -835,25 +836,21 @@ export function open(ctx){
       const t0 = (-B - Math.sqrt(disc))/A; if(t0 <= .05 || t0 >= best) continue; const yAt = ay + (by - ay)*t0; if(yAt > c.h) continue; best = t0; }
     return best;
   }
-  function stepAgent(a, dt, speed){
-    a.moving = false;
-    if(a.path.length){
-      const [tx, tz] = a.path[0]; const dx = tx - a.x, dz = tz - a.z, d = Math.hypot(dx, dz);
-      const step = (speed || a.speed)*dt;
-      if(d <= step + .02){ a.x = tx; a.z = tz; a.path.shift(); if(!a.path.length && a.onArrive){ const f = a.onArrive; a.onArrive = null; f(); } }
-      else { a.x += dx/d*step; a.z += dz/d*step; a.heading = Math.atan2(dx, dz); a.moving = true; }
-      WOPT.hero = a === agent; const [rx, rz] = town.resolve(a.x, a.z, .38); WOPT.hero = false; a.x = rx; a.z = rz;
-    }
+  function resolveAgent(a,x,z){WOPT.hero=a===agent;try{return town.resolve(x,z,.38);}finally{WOPT.hero=false;}}
+  function stepAgent(a,dt,speed){
+    const distance=(speed||a.speed)*dt;
+    if(!a.path.length){a.moving=false;return;}
+    advancePath(a,distance,(x,z)=>resolveAgent(a,x,z));
   }
   let paused = false, lowFps = 0, autoLocked = false, hudT = 0, shadowT=0, labelT=0, uiT=0, npcT=0;
   let skipRender = false;
   function frame(fixedDt){
-    if(!paused) raf = requestAnimationFrame(() => frame());
-    const elapsed = fixedDt || clock.getDelta(); const dt=frameDelta(elapsed); T+=dt; shadowT-=dt; if(shadowT<=0){renderer.shadowMap.needsUpdate=true;shadowT=1/Q.shadowHz;}
+    if(!paused&&fixedDt==null) raf=requestAnimationFrame(()=>frame());
+    const elapsed = fixedDt || clock.getDelta(); const dt=frameDelta(elapsed); T+=dt;
     if(life.inInterior()){ syncRemotes(dt); presenceOut(performance.now()); life.interiorFrame(dt); return; }
-    fpsAcc += elapsed; fpsN++;
+    fpsAcc += elapsed; fpsN++; frameTimes.push(elapsed*1000);
     if(fpsAcc > 1){
-      const fps = fpsFromWindow(fpsN,fpsAcc); fpsEl.textContent = Math.round(fps) + ' fps · ' + qName + ' · ' + renderer.info.render.calls + ' calls · ' + Math.round(renderer.info.render.triangles/1000) + 'k tris'; fpsAcc = 0; fpsN = 0;
+      const fps = fpsFromWindow(fpsN,fpsAcc); fpsEl.textContent = Math.round(fps) + ' fps · ' + qName + ' · ' + renderer.info.render.calls + ' calls · ' + Math.round(renderer.info.render.triangles/1000) + 'k tris · p95 ' + Math.round(frameTimes.sort((a,b)=>a-b)[Math.min(frameTimes.length-1,Math.ceil(frameTimes.length*.95)-1)]) + 'ms'; fpsAcc=0;fpsN=0;frameTimes=[];
       // adaptive quality: step down once per level if the device struggles for ~5 s
       if(ready && !paused && !document.hidden){ lowFps = fps < 30 ? lowFps + 1 : 0; const next=nextQuality(qName,fps,lowFps); if(next !== qName && !autoLocked){ setQuality(next); lowFps = 0; hint.textContent = 'Якість графіки знижено до «' + (next === 'medium' ? 'середньої' : 'низької') + '» для плавності. Змінити — ⚙️'; hint.style.opacity = 1; setTimeout(() => hint.style.opacity = 0, 5000); } }
     }
@@ -866,12 +863,11 @@ export function open(ctx){
       const run = !(keys.has('ShiftLeft') || keys.has('ShiftRight'));
       const sp = (run ? 4.4 : 1.6)*(combat ? combat.D.mods.spd : 1)*life.speedMul(), c = Math.cos(cam.yaw), s = Math.sin(cam.yaw);
       const [wx,wz] = screenMovement(kx,kz), l = Math.hypot(wx,wz);
-      agent.x += wx/l*sp*dt; agent.z += wz/l*sp*dt; agent.heading = Math.atan2(wx, wz); agent.moving = true; agent.run = run;
-      WOPT.hero = true; const [rx, rz] = town.resolve(agent.x, agent.z, .38); WOPT.hero = false; agent.x = rx; agent.z = rz;
+      advanceDirection(agent,wx,wz,sp*dt,(x,z)=>resolveAgent(agent,x,z)); agent.run=run;
     } else stepAgent(agent, dt, (agent.run ? 4.4 : 1.6)*(combat ? combat.D.mods.spd : 1)*life.speedMul());
     heroObj.position.set(agent.x, life.heroY(heightAt(agent.x, agent.z)), agent.z);
     dungeonTick(dt);
-    if(heroInst){ heroInst.obj.rotation.y = lerpAngle(heroInst.obj.rotation.y, agent.heading, Math.min(1, dt*10)); heroInst.update(dt, agent.moving); heroInst.tick(dt); if(!heroBusy && !heroInst.busy() && !(combat && combat.H.dead) && !life.blocking() && !life.riding()) heroInst.play(agent.moving ? (agent.run ? 'Run' : 'Walk') : 'Idle'); }
+    if(heroInst){ heroInst.obj.rotation.y = lerpAngle(heroInst.obj.rotation.y, agent.heading, smoothFactor(dt,14)); heroInst.update(dt, agent.moving); heroInst.tick(dt); if(!heroBusy && !heroInst.busy() && !(combat && combat.H.dead) && !life.blocking() && !life.riding()) heroInst.play(agent.moving ? (agent.run ? 'Run' : 'Walk') : 'Idle'); }
     life.update(dt);
     if(combat){ combat.update(dt, T); }
     if(forest&&!under) forest.update(agent.x, agent.z);
@@ -934,7 +930,7 @@ export function open(ctx){
     cam.yaw=cam.tYaw=AZIMUTH;cam.pitch=cam.tPitch=ELEVATION;
     cam.dist+=(clampZoom(cam.tDist)-cam.dist)*(1-Math.exp(-dt*9));
     const tx=heroObj.position.x,tz=heroObj.position.z,lookY=heroObj.position.y+.75;
-    focus.set(tx,lookY,tz);camSmooth.lerp(focus,camSmooth.lengthSq()&&camSmooth.distanceTo(focus)<20?1-Math.exp(-dt*10):1);
+    focus.set(tx,lookY,tz);if(!camSmooth.lengthSq()||camSmooth.distanceTo(focus)>20)camSmooth.copy(focus);else{camSmooth.x=tx;camSmooth.z=tz;camSmooth.y+=(lookY-camSmooth.y)*smoothFactor(dt,12);}
     const [ox,oy,oz]=cameraOffset(cam.dist);camera.position.set(camSmooth.x+ox,camSmooth.y+oy,camSmooth.z+oz);camera.lookAt(camSmooth);
     if(under){DCUT.hero.value.set(tx,lookY,tz);DCUT.cam.value.copy(camera.position);lantern.position.set(tx,heroObj.position.y+3.4,tz);}
     camera.updateMatrixWorld();
@@ -966,7 +962,7 @@ export function open(ctx){
   frame();
 
   function goTo(id){ const b = town.interactives.find(q => q.id === id); if(!b) return; walkTo(b.door.x, b.door.z, () => { agent.heading = Math.atan2(b.pos.x - agent.x, b.pos.z - agent.z); doInteract(); openBuilding(b); }); }
-  state = { T3: THREE, life, nav: () => nav, goTo, pause(v){ paused = v; if(!v){ clock.getDelta(); frame(); } }, step(n, d){ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); }, sim(n, d){ skipRender = true; try{ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); } finally { skipRender = false; } }, setTime(h){ sky.setTime(h, true); }, root, renderer, raf: () => raf, resize, scene, town, agent, npcs, cam, camera, heroObj, sky, setQuality, kd, ku, isReady: () => ready, combat: () => combat, ui, P, spawnHero: () => spawnHero(), teleport: (x, z) => { agent.x = x; agent.z = z; agent.path = []; camSmooth.set(0, 0, 0); }, enterFloor, toSurface, dun, dungeonSheet, under: () => under };
+  state = { T3: THREE, life, nav: () => nav, goTo, pause(v){ if(paused===v)return; paused=v; if(v)cancelAnimationFrame(raf); else{clock.getDelta();frame();} }, step(n, d){ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); }, sim(n, d){ skipRender = true; try{ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); } finally { skipRender = false; } }, setTime(h){ sky.setTime(h, true); }, root, renderer, raf: () => raf, resize, scene, town, agent, npcs, cam, camera, heroObj, sky, setQuality, kd, ku, isReady: () => ready, combat: () => combat, ui, P, spawnHero: () => spawnHero(), teleport: (x, z) => { agent.x = x; agent.z = z; agent.path = []; camSmooth.set(0, 0, 0); }, enterFloor, toSurface, dun, dungeonSheet, under: () => under };
   window.__gm = state;
 }
 

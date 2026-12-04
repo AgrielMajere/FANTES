@@ -5,16 +5,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  pages: write
-  id-token: write
 concurrency:
   group: fantes-world-preview
   cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
-    outputs:
-      pages: ${{ steps.pages.outcome }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,25 +44,3 @@ jobs:
             git -C "$dest" commit -m "Publish FANTES isometric world preview"
             git -C "$dest" push origin HEAD:refs/heads/gh-pages
           fi
-      - name: Configure GitHub Pages
-        id: pages
-        uses: actions/configure-pages@v5
-        continue-on-error: true
-        with:
-          enablement: true
-      - name: Upload GitHub Pages artifact
-        if: steps.pages.outcome == 'success'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist/
-  deploy:
-    needs: build
-    if: needs.build.outputs.pages == 'success'
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
