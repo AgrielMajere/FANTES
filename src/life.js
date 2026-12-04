@@ -70,11 +70,12 @@ export function createLife(A){
   const sideBtn = (icon, title, fn) => { const b = document.createElement('button'); b.className = 'gm-btn'; b.title = title; b.textContent = icon; b.onclick = e => { e.stopPropagation(); fn(); }; side && side.appendChild(b); return b; };
   sideBtn('📖', 'Книга пригод (B)', () => book());
   sideBtn('⚗️', 'Ремесло (C)', () => craftSheet());
-  sideBtn('🎚️', 'Налаштування: гучність, камера, розмір інтерфейсу', () => settingsSheet());
+
   const acts = document.createElement('div'); acts.className = 'lf-acts'; root.appendChild(acts);
   const actBtn = (icon, title, key) => { const b = document.createElement('button'); b.className = 'gm-btn'; b.title = title; b.innerHTML = icon + (key ? '<small>' + key + '</small>' : ''); acts.appendChild(b); return b; };
   const bRoll = actBtn('🤸', 'Перекат (R)', 'R'), bBlock = actBtn('🛡️', 'Блок — утримуйте (F)', 'F'), bJump = actBtn('⤴️', 'Стрибок (пробіл)', '␣');
   const bHorse = actBtn('🐎', 'Кінь (H)', 'H'), bFish = actBtn('🎣', 'Рибалити', ''), bPing = actBtn('📍', 'Позначка «сюди!» для загону (G)', 'G');
+  side.append(bHorse,bFish,bPing);
   bFish.style.display = 'none'; bPing.style.display = 'none';
   const stop = e => { e.stopPropagation(); e.preventDefault(); };
   bRoll.addEventListener('pointerdown', e => { stop(e); roll(); });
@@ -407,7 +408,7 @@ export function createLife(A){
   let lastKind = null;
   function weatherTick(dt){
     const k = weatherKind(); W.kind = k;
-    if(k !== lastKind){ if(lastKind) ui.toast('Погода: ' + W_N[k]); lastKind = k; }
+    if(k !== lastKind){const w=root.querySelector('.gm-weather');if(w){w.textContent=({clear:'☀️',cloudy:'⛅',rain:'🌧️',fog:'🌫️',storm:'⛈️'})[k];w.setAttribute('aria-label',W_N[k]);w.title=W_N[k];}if(lastKind)ui.toast('Погода: '+W_N[k]);lastKind=k;}
     const tr = { clear: [0, 0, 0], cloudy: [0, 0, 0], rain: [.85, .1, 0], fog: [0, 1, 0], storm: [1, .2, 1] }[k];
     const s = Math.min(1, dt*.15); W.rain += (tr[0] - W.rain)*s; W.fog += (tr[1] - W.fog)*s; W.storm += (tr[2] - W.storm)*s;
     const hide = A.under() || interior;
@@ -658,9 +659,10 @@ export function createLife(A){
   function settingsSheet(){
     const v = volumes();
     const sl = (k, n, val, a, b, st) => '<label>' + n + ' · <b data-v="' + k + '">' + Math.round(val*100) + '%</b></label><input type="range" data-s="' + k + '" min="' + a + '" max="' + b + '" step="' + st + '" value="' + val + '">';
-    const h = '<div class="lf-set">' + sl('sfx', '🔊 Звуки (удари, кроки)', v.sfx, 0, 1, .05) + sl('amb', '🌲 Атмосфера (вітер, птахи, дощ)', v.amb, 0, 1, .05) + sl('music', '🎵 Музика', v.music, 0, 1, .05) +
-      sl('ui', '🔠 Розмір інтерфейсу', SET.ui, .75, 1.4, .05) + '</div><p class="gm-note">Якість графіки — кнопка нижче. Налаштування зберігаються в цьому браузері.</p>';
-    A.sheet({ title: 'Налаштування', html: h, buttons: [{ label: 'Якість графіки', fn: () => A.quality() }, { label: 'Автори моделей', fn: creditsSheet }, { label: 'Готово', primary: true, fn: A.hide }], after: s => {
+    const h = '<div class="lf-set"><button class="gm-btn" data-mute type="button">'+(A.soundOn()?'🔊 Звук увімкнено':'🔇 Звук вимкнено')+'</button><h4>Звук та музика</h4>' + sl('sfx', '🔊 Звуки (удари, кроки)', v.sfx, 0, 1, .05) + sl('amb', '🌲 Атмосфера (вітер, птахи, дощ)', v.amb, 0, 1, .05) + sl('music', '🎵 Музика', v.music, 0, 1, .05) +
+      '<h4>Інтерфейс</h4>'+sl('ui', '🔠 Розмір інтерфейсу', SET.ui, .75, 1.4, .05) + '</div><p class="gm-note">Якість графіки — кнопка нижче. Налаштування зберігаються в цьому браузері.</p>';
+    A.sheet({ title: 'Налаштування', html: h, buttons: [{ label: 'Якість графіки', fn: () => A.quality() }, {label:'Скинути масштаб камери',fn:()=>{A.resetCamera();A.hide();}}, { label: 'Автори моделей', fn: creditsSheet }, { label: 'Готово', primary: true, fn: A.hide }], after: s => {
+      const mute=s.querySelector('[data-mute]');if(mute)mute.onclick=()=>{A.setSound(!A.soundOn());mute.textContent=A.soundOn()?'🔊 Звук увімкнено':'🔇 Звук вимкнено';};
       s.querySelectorAll('[data-s]').forEach(r => r.oninput = () => { const k = r.dataset.s, val = +r.value; s.querySelector('[data-v="' + k + '"]').textContent = Math.round(val*100) + '%';
         if(k === 'cam' || k === 'ui'){ SET[k] = val; lsSet('fantes-game-settings', SET); if(k === 'ui') applyUi(); } else setVolumes({ [k]: val }); });
     } });
@@ -843,5 +845,5 @@ export function createLife(A){
   }
   drawTut(); dailyList();
   return { update, post, key, tap, noteTap, presence, remote, gone, guard, mods, onKill, partyShare, preSpawns, postCombat, talk, shop, building, heroY, speedMul,
-    swimming: () => M.swim, force: o => Object.assign(FORCE, o), nearWater: () => nearWater(), state: () => ({ M, W: Object.assign({}, W), EV: { cur: EV.cur }, fishing: fishing && fishing.state, interior: interior && interior.music, horse: horse.on, L }), riding: () => horse.on, camSens: () => SET.cam, inInterior: () => !!interior, interiorFrame, blocking, partySheet, book };
+    swimming: () => M.swim, force: o => Object.assign(FORCE, o), nearWater: () => nearWater(), state: () => ({ M, W: Object.assign({}, W), EV: { cur: EV.cur }, fishing: fishing && fishing.state, interior: interior && interior.music, horse: horse.on, L }), riding: () => horse.on, camSens: () => SET.cam, inInterior: () => !!interior, interiorFrame, blocking, partySheet, book, settingsSheet };
 }

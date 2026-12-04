@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { sfx } from './audio.js';
 import * as RPG from './rpg.js';
+import { ATTRS, MAX_SKILL_RANK, allocations, investAttribute, investSkill, effectiveSkill } from './progression.mjs';
 import { ZONES, zoneAt } from './nature.js';
 import { ROADS, LAKE, SWAMP, WORLD_R, WALL_R, TOWN_R, LANDS, PASSES, CITY2 } from './world.js';
 import { FLOORS as DFLOORS, ENTRY as DENTRY, isDun, floorX } from './dungeon.js';
@@ -91,6 +92,7 @@ export function createUI(o){
   const { root, camera, P } = o;
   const el = (cls, html, parent) => { const d = document.createElement('div'); d.className = cls; if(html != null) d.innerHTML = html; (parent || root).appendChild(d); return d; };
   const hud = el('rp-hud', '<div class="rp-badge"></div><div class="rp-who"><b></b><small></small><div class="rp-bar hp"><i></i><span></span></div><div class="rp-bar mp"><i></i><span></span></div><div class="rp-bar xp"><i></i></div><div class="rp-coins"></div><div class="rp-buffs"></div></div>');
+  root.querySelector('.gm-bottom').prepend(hud);const coins=hud.querySelector('.rp-coins'),buffs=hud.querySelector('.rp-buffs');root.append(coins,buffs);
   const tgt = el('rp-target', '<b></b><div class="rp-bar hp"><i></i><span></span></div>');
   const acts = el('rp-actions', '');
   const mini = document.createElement('canvas'); mini.className = 'rp-mini'; mini.width = mini.height = 236; root.appendChild(mini);
@@ -139,10 +141,10 @@ export function createUI(o){
     if(cb){ const D = cb.D, H = cb.H;
       const s = (q, a, b) => { const bar = hud.querySelector(q); bar.querySelector('i').style.width = (Math.max(0, a)/b*100).toFixed(1) + '%'; const sp = bar.querySelector('span'); if(sp) sp.textContent = Math.round(a) + ' / ' + b; };
       s('.hp', H.hp, D.maxHp); s('.mp', H.mp, D.maxMp); s('.xp', P.xp, RPG.xpNeed(P.lvl));
-      hud.querySelector('.rp-buffs').innerHTML = H.buffs.map(b => '<span title="' + esc(b.n) + '">' + b.i + ' ' + Math.ceil(b.t) + '</span>').join('');
+      const nextBuffs=H.buffs.map(b=>'<span title="'+esc(b.n)+'">'+b.i+(b.t>86400?'':' '+Math.ceil(b.t))+'</span>').join('');if(buffs.innerHTML!==nextBuffs)buffs.innerHTML=nextBuffs;
     }
     const S = saveGet();
-    hud.querySelector('.rp-coins').innerHTML = '💰 ' + P.gold + ' &nbsp; ✦ ' + (S.sparks || 0) + (P.reg ? ' &nbsp; 🏅 ' + P.gp : '');
+    coins.innerHTML = '💰 ' + P.gold + ' &nbsp; ✦ ' + (S.sparks || 0) + (P.reg ? ' &nbsp; 🏅 ' + P.gp : '');
     const cnt = ids => P.inv.filter(x => x.k === 'use' && ids.includes(x.id)).reduce((a, x) => a + x.q, 0);
     if(B.hp){ B.hp.querySelector('.q').textContent = cnt(['hp1', 'hp2', 'hp3']); B.mp.querySelector('.q').textContent = cnt(['mp1', 'mp2']); }
   }
@@ -217,7 +219,7 @@ export function createUI(o){
       tgt.querySelector('i').style.width = (shown.hp/shown.maxHp*100) + '%'; tgt.querySelector('span').textContent = Math.max(0, Math.round(shown.hp)) + ' / ' + shown.maxHp; }
     // cooldowns
     const cb = o.combat();
-    if(cb && B.sk){ const C = RPG.CLASSES[P.cls]; B.sk.forEach((b, i) => { const s = C.skills[i]; const cd = cb.H.cd[s.id] || 0; b.querySelector('.cd').style.setProperty('--p', (cd/s.cd).toFixed(3)); b.classList.toggle('off', cb.H.mp < s.mp); }); B.main.querySelector('.cd').style.setProperty('--p', 0); }
+    if(cb && B.sk){ const C = RPG.CLASSES[P.cls]; B.sk.forEach((b, i) => { const s = effectiveSkill(P,C.skills[i]); const cd = cb.H.cd[s.id] || 0; b.querySelector('.cd').style.setProperty('--p', (cd/s.cd).toFixed(3)); b.classList.toggle('off', cb.H.mp < s.mp); }); B.main.querySelector('.cd').style.setProperty('--p', 0); }
     miniT -= dt; if(miniT <= 0){ miniT = .25; drawMini(hero.x, hero.z, heading, monsters, npcs); }
     // zone banner
     const dfi = isDun(hero.x) ? Math.max(0, Math.min(DFLOORS.length - 1, Math.round((hero.x - floorX(0))/(floorX(1) - floorX(0))))) : -1;
@@ -338,6 +340,15 @@ export function createUI(o){
       '<div class="gp"><i style="width:' + (prog*100).toFixed(0) + '%"></i></div>' + (N ? '<div style="font-size:10.5px;margin-top:5px;opacity:.75">До рангу ' + N.r + ': ' + Math.max(0, N.gp - P.gp) + ' очок і рівень ' + N.lvl + '</div>' : '<div style="font-size:11px;margin-top:5px">Найвищий ранг досягнуто</div>') +
       (bosses.length ? '<div style="font-size:10.5px;margin-top:6px">Повалені боси: ' + bosses.join(', ') + '</div>' : '') + '</div>';
   }
+  function character(tab='stats'){
+    const C=RPG.CLASSES[P.cls]||RPG.CLASSES.warrior,cb=o.combat(),D=cb?.D||RPG.derived(P,[]),A=allocations(P,C.skills),rank=RPG.rankOf(P.rank);
+    const labels={str:'Сила',agi:'Спритність',int:'Інтелект',vit:'Живучість'};
+    const summary='<div class="hero-summary"><div class="hero-emblem">'+C.i+'</div><div><b>'+esc(o.heroName())+'</b><small>'+C.n+' · рівень '+P.lvl+' · ранг '+rank.r+'</small></div></div>';
+    const tabs='<div class="rp-tabs" role="tablist"><button data-tab="stats" role="tab" aria-selected="'+(tab==='stats')+'" class="'+(tab==='stats'?'on':'')+'">Характеристики</button><button data-tab="skills" role="tab" aria-selected="'+(tab==='skills')+'" class="'+(tab==='skills'?'on':'')+'">Гілки навичок</button></div>';
+    const stats='<div class="hero-points">Вільні очки характеристик: <b>'+A.statLeft+'</b> · +2 за рівень</div><div class="hero-attr-grid">'+ATTRS.map(k=>'<div class="hero-attr"><span>'+labels[k]+'<small>Вкладено: '+A.attributes[k]+'</small></span><b>'+D.st[k]+'</b><button data-attr="'+k+'" aria-label="Підвищити '+labels[k]+'" '+(A.statLeft?'':'disabled')+'>+</button></div>').join('')+'</div><div class="hero-derived">'+[['Здоров’я',D.maxHp],['Мана',D.maxMp],['Атака',D.atk],['Захист',D.def],['Критичний удар',D.crit.toFixed(1)+'%'],['Досвід',P.xp+' / '+RPG.xpNeed(P.lvl)]].map(([n,val])=>'<div>'+n+'<b>'+val+'</b></div>').join('')+'</div>';
+    const skills='<div class="hero-points">Вільні очки навичок: <b>'+A.skillLeft+'</b> · +1 за рівень</div><div class="hero-skill-tree">'+C.skills.map(s=>{const e=effectiveSkill(P,s);return '<section class="hero-skill"><span class="skill-emblem">'+s.i+'</span><strong>'+esc(s.n)+'</strong><small>Ранг '+e.rank+' / '+MAX_SKILL_RANK+'</small><div class="skill-nodes">'+Array.from({length:MAX_SKILL_RANK},(_,i)=>'<span class="rank-node '+(i<e.rank?'on':'')+'">'+(i+1)+'</span>').join('')+'</div><small>Мана '+s.mp+' · '+e.cd.toFixed(1)+' с</small><small>'+(s.mult?'Множник ×'+e.mult.toFixed(2):s.heal?'Лікування '+Math.round(e.heal*100)+'%':'Перезарядка −'+(e.rank-1)*5+'%')+'</small><button data-skill="'+s.id+'" '+(A.skillLeft&&e.rank<MAX_SKILL_RANK?'':'disabled')+'>Покращити</button></section>';}).join('')+'</div><p class="gm-note">Кожен наступний ранг: −5% базової перезарядки; для атак і лікування з множником також +8% базової сили. Усі стартові навички доступні з першого рівня.</p>';
+    sheet({title:'Персонаж',heroPanel:true,html:summary+tabs+(tab==='stats'?stats:skills),buttons:[{label:'Закрити',fn:hide}],after:el=>{el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>character(b.dataset.tab));el.querySelectorAll('[data-attr]').forEach(b=>b.onclick=()=>{if(investAttribute(P,b.dataset.attr,C.skills)){cb?.recalc();RPG.saveNow();updHud();character(tab);}});el.querySelectorAll('[data-skill]').forEach(b=>b.onclick=()=>{if(investSkill(P,b.dataset.skill,C.skills)){RPG.saveNow();updHud();character(tab);}});}});
+  }
   function showCard(){ sheet({ title: 'Картка авантюриста', html: card(), buttons: [{ label: 'Закрити', fn: hide }] }); }
 
   function questBoard(){
@@ -442,5 +453,5 @@ export function createUI(o){
     sheet({ title: 'Ви знепритомніли', html: '<p>' + esc(src || 'Монстр') + ' виявився сильнішим. Вартові принесли вас до Гільдії, а цілителі поставили на ноги.</p><p class="gm-note">Втрачено ' + lost + ' 💰. Порада: беріть більше зілля в Крамниці й заточуйте спорядження в Кузні.</p>', buttons: [{ label: 'Повернутися до справ', primary: true, fn: () => { hide(); done(); } }] });
   }
 
-  return { npcQuests, hud: updHud, target: setTarget, float, toast, hurt, frame, inventory, shop, forge, guild, questBoard, showCard, tavern, gate, death, register, buildActions, zoneBanner };
+  return { npcQuests, hud: updHud, target: setTarget, float, toast, hurt, frame, inventory, shop, forge, guild, questBoard, showCard, character, tavern, gate, death, register, buildActions, zoneBanner };
 }

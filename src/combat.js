@@ -1,3 +1,4 @@
+import {effectiveSkill} from './progression.mjs';
 import * as THREE from 'three';
 import { sfx } from './audio.js';
 import * as F from './figures.js';
@@ -289,7 +290,7 @@ export function createCombat(o){
 
   function useSkill(idx){
     if(H.dead) return;
-    const c = C(); const sk = c.skills[idx]; if(!sk) return;
+    const c = C(); const sk = effectiveSkill(P,c.skills[idx]); if(!sk) return;
     if((H.cd[sk.id] || 0) > 0){ ui.toast('Ще перезаряджається'); return; }
     if(H.mp < sk.mp){ ui.toast('Не вистачає мани'); return; }
     const inst = hero.inst(); if(inst && inst.busy()) { H.queued = idx; return; }

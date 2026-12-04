@@ -1,4 +1,5 @@
 import { get as saveGet, commit as saveCommit } from './save.js';
+import { allocations } from './progression.mjs';
 import { PATRONS, RUNES } from './features.js';
 
 // ================= classes =================
@@ -279,7 +280,7 @@ export function saveNow(){ clearTimeout(saveT); saveCommit(); }
 
 export function derived(P, appStats){
   const C = CLASSES[P.cls] || CLASSES.warrior;
-  const st = {}; ['str', 'agi', 'int', 'vit'].forEach(k => st[k] = C.base[k] + C.grow[k]*(P.lvl - 1));
+  const st = {},training=allocations(P,C.skills); ['str', 'agi', 'int', 'vit'].forEach(k => st[k] = C.base[k] + C.grow[k]*(P.lvl - 1)+training.attributes[k]);
   // real-life training from the host app gives a small bonus
   (appStats || []).forEach(s => { const map = { 'Сила': 'str', 'Інтелект': 'int', 'Живучість': 'vit', 'Духовна сила': 'agi' }; const k = map[s.label]; if(k) st[k] += Math.min(10, Math.floor((s.value || 0)/3)); });
   let wAtk = 4, def = 0, hp = 0, mp = 0, crit = 0;
