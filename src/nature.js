@@ -121,7 +121,7 @@ export function createTerrain(material, opts){
       if(d>145){if(c.mesh)c.mesh.visible=false;continue;} if(c.mesh)c.mesh.visible=true;
       const lod = d < 52 ? 0 : d < 100 ? 1 : 2;
       if(lod === c.lod) continue;
-      if(!c.geo[lod]){ if(built >= (force ? 999 : 2)){ lx = 1e9; continue; } c.geo[lod] = build(c, lod); built++; }
+      if(!c.geo[lod]){ if(built >= (force ? 999 : 1)){ lx = 1e9; continue; } c.geo[lod] = build(c, lod); built++; }
       c.lod = lod;
       if(!c.mesh){ c.mesh = new THREE.Mesh(c.geo[lod], material); c.mesh.receiveShadow = true; group.add(c.mesh); } else c.mesh.geometry = c.geo[lod];
     }

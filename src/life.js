@@ -824,10 +824,10 @@ export function createLife(A){
   })();
   const statues = [];
   // ---------- cat companion: follows the hero, +8% damage reduction while out ----------
-  const cat = { on: !!lsGet('fantes-game-cat', false), inst: null, x: 0, z: 0, h: 0, loading: false };
+  const cat = { on: !!!!L.cat, inst: null, x: 0, z: 0, h: 0, loading: false };
   const bCat = ROSTER_ON ? sideBtn('🐈', 'Кіт-компаньйон', () => toggleCat()) : document.createElement('button');
   async function toggleCat(force){
-    cat.on = force != null ? force : !cat.on; lsSet('fantes-game-cat', cat.on); bCat.classList.toggle('primary', cat.on);
+    cat.on = force != null ? force : !cat.on; L.cat=cat.on;save(); bCat.classList.toggle('primary', cat.on);
     if(cat.on && !cat.inst && !cat.loading){ cat.loading = true; try{ cat.inst = await F.make({ body: 'nm_cat', height: .75 }); scene.add(cat.inst.obj); cat.x = A.agent.x - 1; cat.z = A.agent.z - 1; }catch(e){ console.warn('cat', e); } cat.loading = false; }
     if(cat.inst) cat.inst.obj.visible = cat.on;
     const c = C(); if(c){ c.H.buffs = c.H.buffs.filter(b => b.id !== 'catpal'); if(cat.on) c.H.buffs.push({ id: 'catpal', buff: { dr: .08 }, t: 1e9, n: 'Кіт-охоронець', i: '🐈' }); }

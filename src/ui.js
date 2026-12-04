@@ -389,7 +389,7 @@ export function createUI(o){
       { label: '📜 Дошка завдань', primary: !ready, fn: questBoard },
       { label: '✅ Здати завдання' + (ready ? ' (' + ready + ')' : ''), primary: !!ready, fn: () => { const n = turnIn(); if(!n) toast('Немає виконаних завдань'); guild(); } },
       canRank ? { label: '🏅 Іспит на ранг ' + N.r, primary: true, fn: () => rankUp() } : { label: N ? '🏅 Ранг ' + N.r + ': потрібно ' + N.gp + ' очок і рівень ' + N.lvl : '🏅 Найвищий ранг', fn: () => {} },
-      { label: '🔁 Змінити клас (100 💰)', fn: () => register(true) },
+      ...(saveGet().lockedHero?[]:[{ label: '🔁 Змінити клас (100 💰)', fn: () => register(true) }]),
       { label: 'Закрити', ghost: true, fn: hide }] });
   }
   function rankUp(){
@@ -397,6 +397,7 @@ export function createUI(o){
     sheet({ title: 'Новий ранг: ' + R.r, html: '<p class="gm-quote">«Гільдія визнає вашу силу. Відтепер ви — ' + R.n + ' рангу ' + R.r + '!»</p>' + card() + '<p class="gm-note">Відкрито нові завдання й товари в крамниці.</p>', buttons: [{ label: 'Дякую!', primary: true, fn: guild }] });
   }
   function register(change){
+    if(saveGet().lockedHero&&change)return;
     let pick = P.cls || 'warrior'; let nameDraft = saveGet().heroName || '';
     const render = () => {
       const C = RPG.CLASSES[pick];

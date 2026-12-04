@@ -1,7 +1,15 @@
 import {build} from 'esbuild';
 import {cpSync,rmSync,mkdirSync,writeFileSync,existsSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 if(!existsSync('public/models/man.glb')||!existsSync('public/tex/grass.jpg'))throw Error('Run npm run assets first');
+const menuRev='087ad9b8eb5544c13afe8075941806ec59488d4a';
+execFileSync('git',['fetch','--depth=1','origin',menuRev],{stdio:'inherit'});
+const tar=execFileSync('git',['archive',menuRev,'public/fonts','public/portraits','public/favicon.svg'],{maxBuffer:20*1024*1024});
+execFileSync('tar',['-xf','-'],{input:tar});
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist',{recursive:true});
-await build({entryPoints:['src/main.js'],bundle:true,format:'iife',globalName:'FantesGame',loader:{'.jpg':'file','.png':'file'},assetNames:'assets/[name]-[hash]',publicPath:'./',target:'es2019',minify:true,outfile:'dist/game.js'});
-for(const n of ['models','tex'])cpSync('public/'+n,'dist/'+n,{recursive:true});
-cpSync('public/index.html','dist/index.html');writeFileSync('dist/.nojekyll','');
+const opts={bundle:true,format:'iife',loader:{'.jpg':'file','.png':'file'},assetNames:'assets/[name]-[hash]',publicPath:'./',target:'es2019',minify:true,external:['./fonts/*']};
+await build({...opts,entryPoints:['src/client/main.ts'],outfile:'dist/menu.js'});
+await build({...opts,entryPoints:['src/client/world-entry.ts'],outfile:'dist/world.js'});
+for(const n of ['models','tex','fonts','portraits'])cpSync('public/'+n,'dist/'+n,{recursive:true});
+for(const n of ['index.html','world.html','favicon.svg'])cpSync('public/'+n,'dist/'+n);
+writeFileSync('dist/.nojekyll','');

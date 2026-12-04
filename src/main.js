@@ -22,7 +22,7 @@ import * as RPG from './rpg.js';
 import { createCombat } from './combat.js';
 import { createUI, RP_CSS } from './ui.js';
 import * as Features from './features.js';
-import { get as saveGet, commit as saveCommit, cloudInit } from './save.js';
+import { get as saveGet, commit as saveCommit, cloudInit, configureHero } from './save.js';
 import { FLOORS as DFLOORS, ENTRY as DENTRY, isDun, CUT as DCUT } from './dungeon.js';
 
 const CSS = `
@@ -86,7 +86,7 @@ const CSS = `
 
 const QUALITY = {
   low: { pr: .85, ao: false, post: false, shadow: 512, grassK: 36, grassRC: 2, flowersK: 6, lights: 2, npcs: 99, treeR: 31, treeMax: 8, leaf: .8, shadowR: 30, drawR: 75, shadowHz: 12 },
-  medium: { pr: 1, ao: false, post: false, shadow: 1024, grassK: 85, grassRC: 2, flowersK: 12, lights: 3, npcs: 99, treeR: 40, treeMax: 12, leaf: 1.05, shadowR: 35, drawR: 90, shadowHz: 20 },
+  medium: { pr: 1, ao: false, post: false, shadow: 768, grassK: 85, grassRC: 2, flowersK: 12, lights: 3, npcs: 99, treeR: 40, treeMax: 12, leaf: 1.05, shadowR: 35, drawR: 90, shadowHz: 20 },
   high: { pr: 1.25, ao: 'half', post: true, shadow: 2048, grassK: 140, grassRC: 3, flowersK: 18, lights: 5, npcs: 99, treeR: 52, treeMax: 18, leaf: 1.4, shadowR: 40, drawR: 115, shadowHz: 30 }
 };
 const OUTFITS = [
@@ -106,15 +106,16 @@ import { OPT as WOPT } from './world.js';
 export function open(ctx){
   if(state) close();
   ctx = ctx || {};
+  if(ctx.hero?.id)configureHero(ctx.hero);
   if(!document.getElementById('gm-css')){ const st = document.createElement('style'); st.id = 'gm-css'; st.textContent = CSS + RP_CSS + NAV_CSS + '\n.gm-root .gm-net,.gm-root .gm-chatlog,.gm-root .gm-chatin{display:none}.gm-root .gm-side{top:190px}.gm-root .gm-btn{border-radius:8px;border-color:#a28a5a80;background:#211d18e8}.gm-root .rp-mini{border-color:#b99a64}.gm-root canvas{cursor:crosshair}'; document.head.appendChild(st); }
   const root = document.createElement('div'); root.className = 'gm-root';
   root.innerHTML = '<div class="gm-labels"></div><div class="gm-title">FANTES</div><div class="gm-res"></div>' +
-    '<div class="gm-top"><div></div><div class="gm-hero"><b></b><span></span></div></div>' +
+    '<div class="gm-top"><button class="gm-btn" data-gm="back" title="Зберегти та вийти">← Меню</button><div class="gm-hero"><b></b><span></span></div></div>' +
     '<div class="gm-net"><button class="gm-btn" data-gm="players">👥 <span>1</span></button><button class="gm-btn" data-gm="chat">💬</button></div>' +
     '<div class="gm-chatlog"></div><form class="gm-chatin" hidden><input id="gm-chat-input" maxlength="120" autocomplete="off" placeholder="Повідомлення для всіх поруч… (Enter)"></form>' +
     '<div class="gm-side"><button class="gm-btn" data-gm="map" title="Карта світу (M)">🗺</button><button class="gm-btn" data-gm="sound" title="Звук">🔊</button><button class="gm-btn" data-gm="time" title="Час доби">🌅</button><button class="gm-btn" data-gm="quality" title="Якість графіки">⚙️</button><button class="gm-btn" data-gm="cam" title="Скинути масштаб">🎥</button></div>' +
     '<div class="gm-bottom"><div class="gm-hint">Торкніться землі — іти, монстра — атакувати · колесо — масштаб · WASD · R перекат · F блок · пробіл стрибок · Tab ціль · 1–3</div>' +
-    '<div class="gm-bar"><button class="gm-btn" data-gm="bag"><i>🎒</i><span>Рюкзак</span></button><button class="gm-btn" data-gm="quests"><i>📜</i><span>Квести</span></button><button class="gm-btn" data-gm="card"><i>📇</i><span>Картка</span></button><button class="gm-btn" data-gm="wardrobe"><i>🧥</i><span>Вигляд</span></button></div></div>' +
+    '<div class="gm-bar"><button class="gm-btn" data-gm="bag"><i>🎒</i><span>Рюкзак</span></button><button class="gm-btn" data-gm="quests"><i>📜</i><span>Квести</span></button><button class="gm-btn" data-gm="card"><i>📇</i><span>Картка</span></button></div></div>' +
     '<div class="gm-sheet"><div class="gm-soon">СКОРО</div><h3></h3><div class="gm-body"></div><div class="gm-btns"></div></div>' +
     '<div class="gm-fps"></div>' +
     '<div class="gm-load"><h2>FANTES</h2><div class="gm-prog"><i></i></div><p>Будуємо світ…</p></div>';
@@ -134,7 +135,7 @@ export function open(ctx){
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: false });
   renderer.setPixelRatio(pixelRatio(window.devicePixelRatio,root.clientWidth,root.clientHeight,Q.pr));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate=true; renderer.shadowMap.needsUpdate=true;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate=true; renderer.shadowMap.needsUpdate=true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .9;
   setAnisotropy(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
   root.insertBefore(renderer.domElement, root.firstChild);
@@ -178,6 +179,7 @@ export function open(ctx){
   const heroRing = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), ringMat); heroRing.rotation.x = -Math.PI/2; heroRing.position.y = .04; heroRing.renderOrder = 20; heroObj.add(heroRing);
   heroObj.position.set(0, 0, 6.2);
   const agent = { x: 0, z: 6.2, path: [], speed: 1.6, moving: false, run: false, heading: Math.PI, onArrive: null };
+  const cp=S0.checkpoint;if(cp&&Number.isFinite(cp.x)&&Number.isFinite(cp.z)&&Math.abs(cp.x)<2500&&Math.abs(cp.z)<2500){agent.x=cp.x;agent.z=cp.z;agent.heading=Number.isFinite(cp.heading)?cp.heading:Math.PI;heroObj.position.set(agent.x,heightAt(agent.x,agent.z),agent.z);}
 
   // ---------- NPCs ----------
   const npcDefs = [
@@ -435,6 +437,7 @@ export function open(ctx){
   const featApi = { sheet: sheetOpts, hide: hideSheet, hero, refresh: refreshRes };
   root.querySelector('.gm-res').style.display = 'none';
   const P = RPG.state();
+  if(hero.id&&!P.reg){const cls=RPG.CLASSES[hero.engineClass]?hero.engineClass:'warrior',C=RPG.CLASSES[cls];P.reg=true;P.cls=cls;P.eq={weapon:RPG.makeEquip(C.wpn,0,0),armor:RPG.makeEquip('armor',0,0)};if(C.off)P.eq.shield=RPG.makeEquip('shield',0,0);RPG.addItem(P,{k:'use',id:'hp1',q:4});RPG.addItem(P,{k:'use',id:'mp1',q:3});RPG.saveNow();}
   let combat = null;
   const ui = createUI({ root, camera, P, dungeon: () => town.dungeon, others: () => remotePlayers(), sheet: sheetOpts, hide: hideSheet, combat: () => combat, heroName: () => saveGet().heroName || hero.name || 'Мандрівник',
     onAttack: () => { if(!combat || !P.reg) return; if(!combat.H.target || combat.H.target.dead){ const n = combat.nearestMonster(16); if(n) combat.setTarget(n); else ui.toast('Немає цілі поруч'); } },
@@ -788,13 +791,13 @@ export function open(ctx){
   root.addEventListener('click', e => {
     const a = e.target.closest('[data-gm]'); if(!a) return;
     const k = a.getAttribute('data-gm');
-    if(k === 'back'){ close(); if(ctx.onExit) ctx.onExit(); }
+    if(k === 'back'){sheetOpts({title:'Вийти до меню?',html:'<p>Прогрес персонажа буде збережено.</p>',buttons:[{label:'Зберегти й вийти',primary:true,fn:()=>{saveCheckpoint();if(saveCommit()){RPG.saveNow();if(ctx.onExit)ctx.onExit();else close();}else ui.toast('Не вдалося зберегти прогрес');}},{label:'Продовжити гру',fn:hideSheet}]});}
     else if(k === 'bag') ui.inventory();
     else if(k === 'players') playersSheet();
     else if(k === 'chat') openChat();
     else if(k === 'quests') P.reg ? ui.questBoard() : ui.guild();
     else if(k === 'card') P.reg ? ui.showCard() : ui.guild();
-    else if(k === 'wardrobe') wardrobe();
+    else if(k === 'wardrobe') { if(!hero.id)wardrobe(); }
     else if(k === 'quality') qualitySheet();
     else if(k === 'time'){ todIdx = (todIdx + 1) % todPresets.length; sky.setTime(todPresets[todIdx].h); a.textContent = todPresets[todIdx].i; lsSet('fantes-game-tod', String(todIdx)); }
     else if(k === 'sound'){ setSound(!soundOn()); root.querySelector('[data-gm=sound]').textContent = soundOn() ? '🔊' : '🔇'; ui.toast(soundOn() ? '🔊 Звук увімкнено' : '🔇 Звук вимкнено'); }
@@ -843,7 +846,9 @@ export function open(ctx){
     advancePath(a,distance,(x,z)=>resolveAgent(a,x,z));
   }
   let paused = false, lowFps = 0, autoLocked = false, hudT = 0, shadowT=0, labelT=0, uiT=0, npcT=0;
-  let skipRender = false;
+  let skipRender = false,checkpointT=0;
+  function saveCheckpoint(){if(!hero.id)return;if(!life.inInterior()&&!isDun(agent.x)&&Number.isFinite(agent.x)&&Number.isFinite(agent.z))saveGet().checkpoint={x:agent.x,z:agent.z,heading:agent.heading};}
+  const persist=()=>{saveCheckpoint();RPG.saveNow();};window.addEventListener('pagehide',persist);
   function frame(fixedDt){
     if(!paused&&fixedDt==null) raf=requestAnimationFrame(()=>frame());
     const elapsed = fixedDt || clock.getDelta(); const dt=frameDelta(elapsed); T+=dt;
@@ -852,7 +857,7 @@ export function open(ctx){
     if(fpsAcc > 1){
       const fps = fpsFromWindow(fpsN,fpsAcc); fpsEl.textContent = Math.round(fps) + ' fps · ' + qName + ' · ' + renderer.info.render.calls + ' calls · ' + Math.round(renderer.info.render.triangles/1000) + 'k tris · p95 ' + Math.round(frameTimes.sort((a,b)=>a-b)[Math.min(frameTimes.length-1,Math.ceil(frameTimes.length*.95)-1)]) + 'ms'; fpsAcc=0;fpsN=0;frameTimes=[];
       // adaptive quality: step down once per level if the device struggles for ~5 s
-      if(ready && !paused && !document.hidden){ lowFps = fps < 30 ? lowFps + 1 : 0; const next=nextQuality(qName,fps,lowFps); if(next !== qName && !autoLocked){ setQuality(next); lowFps = 0; hint.textContent = 'Якість графіки знижено до «' + (next === 'medium' ? 'середньої' : 'низької') + '» для плавності. Змінити — ⚙️'; hint.style.opacity = 1; setTimeout(() => hint.style.opacity = 0, 5000); } }
+      if(ready && !paused && !document.hidden){ lowFps = fps < 36 ? lowFps + 1 : 0; const next=nextQuality(qName,fps,lowFps); if(next !== qName && !autoLocked){ setQuality(next); lowFps = 0; hint.textContent = 'Якість графіки знижено до «' + (next === 'medium' ? 'середньої' : 'низької') + '» для плавності. Змінити — ⚙️'; hint.style.opacity = 1; setTimeout(() => hint.style.opacity = 0, 5000); } }
     }
     // keyboard
     let kx = 0, kz = 0;
@@ -955,6 +960,7 @@ export function open(ctx){
     }
     if(bubbleNpc){ v3.set(bubbleNpc.a.x, heightAt(bubbleNpc.a.x, bubbleNpc.a.z) + 2.15, bubbleNpc.a.z); v3.project(camera); bubble.style.transform = 'translate(-50%,-100%) translate(' + ((v3.x*.5 + .5)*w).toFixed(1) + 'px,' + ((-v3.y*.5 + .5)*h - 6).toFixed(1) + 'px)'; }
 
+    if(ready&&hero.id){checkpointT+=dt;if(checkpointT>=8){checkpointT=0;persist();}}
     if(combat){ uiT+=dt; if(uiT>=1/30){ui.frame(uiT, agent, agent.heading, combat.monsters, npcs);uiT=0;} hudT -= dt; if(hudT <= 0){ hudT = .25; ui.hud(); } }
     if(skipRender) return;
     if(composer) composer.render(dt); else renderer.render(scene, camera);
@@ -963,14 +969,15 @@ export function open(ctx){
 
   function goTo(id){ const b = town.interactives.find(q => q.id === id); if(!b) return; walkTo(b.door.x, b.door.z, () => { agent.heading = Math.atan2(b.pos.x - agent.x, b.pos.z - agent.z); doInteract(); openBuilding(b); }); }
   state = { T3: THREE, life, nav: () => nav, goTo, pause(v){ if(paused===v)return; paused=v; if(v)cancelAnimationFrame(raf); else{clock.getDelta();frame();} }, step(n, d){ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); }, sim(n, d){ skipRender = true; try{ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); } finally { skipRender = false; } }, setTime(h){ sky.setTime(h, true); }, root, renderer, raf: () => raf, resize, scene, town, agent, npcs, cam, camera, heroObj, sky, setQuality, kd, ku, isReady: () => ready, combat: () => combat, ui, P, spawnHero: () => spawnHero(), teleport: (x, z) => { agent.x = x; agent.z = z; agent.path = []; camSmooth.set(0, 0, 0); }, enterFloor, toSurface, dun, dungeonSheet, under: () => under };
-  window.__gm = state;
+  state.persist=persist;window.__gm = state;
 }
 
 function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; }; }
 
 export function close(){
   if(!state) return;
-  try{ RPG.saveNow(); }catch(e){}
+  try{ state.persist?.(); RPG.saveNow(); }catch(e){}
+  window.removeEventListener('pagehide',state.persist);
   cancelAnimationFrame(state.raf());
   window.removeEventListener('resize', state.resize);
   window.removeEventListener('keydown', state.kd); window.removeEventListener('keyup', state.ku);

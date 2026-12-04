@@ -1,0 +1,23 @@
+import * as THREE from 'three';
+import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
+import {make,BODIES} from '../figures.js';
+import {NEW_MODELS} from '../newmodels.js';
+import {DEFAULT_MODELS} from '../profiles.mjs';
+export const MODELS=[{id:'man',name:'Мандрівник'},{id:'woman',name:'Мандрівниця'},{id:'soldier',name:'Лицар'},{id:'gen_berserker',name:'Берсерк'},{id:'gen_berserker2',name:'Берсерк II'},...NEW_MODELS.filter(m=>m.g==='hero'&&!m.static&&!['nm_mx_ch05','nm_mx_pirate','nm_catfig','nm_mx_maria_w','nm_mx_paladin_w'].includes(m.id)).map(m=>({id:m.id,name:m.n}))];
+export const defaultModel=id=>DEFAULT_MODELS[id]||'soldier';
+export const resolveModel=(id,cls)=>BODIES[id]?id:defaultModel(cls);
+export function mountViewer(host,id){
+ let renderer;try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});}catch(e){host.parentElement?.classList.add('viewer-failed');host.textContent='3D недоступне в цьому браузері';return ()=>{};}
+ renderer.setPixelRatio(Math.min(1.5,devicePixelRatio||1));renderer.setClearColor(0,0);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;host.append(renderer.domElement);
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.01,60),controls=new OrbitControls(camera,renderer.domElement);
+ camera.position.set(2.6,1.65,4.8);controls.target.set(0,.95,0);controls.enablePan=false;controls.enableDamping=true;controls.minDistance=2;controls.maxDistance=8;controls.maxPolarAngle=Math.PI*.86;controls.minPolarAngle=.22;controls.update();controls.saveState();
+ scene.add(new THREE.HemisphereLight(0xffeee0,0x777c8f,2.2));for(const [x,y,z,k,c] of [[3,5,4,3,0xffdfb7],[-3,2,1,1.7,0xbad3ff],[0,3,-4,2,0xffe3bb]]){const a=new THREE.DirectionalLight(c,k);a.position.set(x,y,z);scene.add(a);}
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(1.12,64),new THREE.MeshStandardMaterial({color:0x494135,roughness:.95,transparent:true,opacity:.8}));floor.rotation.x=-Math.PI/2;floor.position.y=-.025;scene.add(floor);
+ const status=document.createElement('div');status.className='viewer-status';status.textContent='Завантаження 3D-моделі…';host.append(status);
+ const bar=document.createElement('div');bar.className='viewer-controls';bar.innerHTML='<button data-angle="0">Спереду</button><button data-angle="1.57">Збоку</button><button data-angle="3.14">Ззаду</button><button data-spin>360°</button><button data-reset>Скинути</button>';host.append(bar);
+ bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-spin')){controls.autoRotate=!controls.autoRotate;b.setAttribute('aria-pressed',String(controls.autoRotate));}else if(b.hasAttribute('data-reset')){controls.autoRotate=false;controls.reset();}else if(b.dataset.angle!==undefined){controls.autoRotate=false;const a=+b.dataset.angle,r=camera.position.distanceTo(controls.target);camera.position.set(Math.sin(a)*r,1.45,Math.cos(a)*r);controls.update();}});
+ let active=true,inst=null,raf=0,last=performance.now();const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};const ro=new ResizeObserver(resize);ro.observe(host);resize();
+ make({body:resolveModel(id),height:BODIES[resolveModel(id)].height,look:{hat:false},gear:{}}).then(v=>{if(!active)return;inst=v;scene.add(v.obj);v.play('Idle');v.obj.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(v.obj,true),sz=box.getSize(new THREE.Vector3()),mid=box.getCenter(new THREE.Vector3());if(Number.isFinite(sz.y)&&sz.y>.1){controls.target.set(mid.x,mid.y,mid.z);const radius=Math.max(sz.y,sz.x/Math.max(.5,camera.aspect),sz.z)*1.65;camera.position.set(mid.x+radius*.45,mid.y+radius*.15,mid.z+radius);controls.minDistance=radius*.45;controls.maxDistance=radius*2.2;controls.update();controls.saveState();}status.textContent='Оберніть мишею · колесо — масштаб';}).catch(e=>{if(active){status.textContent='Не вдалося завантажити модель';host.parentElement?.classList.add('viewer-failed');console.error(e);}});
+ function draw(now){if(!active)return;const dt=Math.min(.05,(now-last)/1000);last=now;inst?.update(dt,false);controls.update();renderer.render(scene,camera);raf=requestAnimationFrame(draw);}raf=requestAnimationFrame(draw);
+ return ()=>{active=false;cancelAnimationFrame(raf);ro.disconnect();controls.dispose();floor.geometry.dispose();floor.material.dispose();renderer.dispose();renderer.forceContextLoss();};
+}
