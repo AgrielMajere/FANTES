@@ -90,3 +90,20 @@ jobs:
           node-version: '22'
       - run: npm install --prefix server --no-audit --no-fund
       - run: npm test --prefix server
+
+  public-discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        peer: [A, B]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-public-discovery.mjs ${{ matrix.peer }}

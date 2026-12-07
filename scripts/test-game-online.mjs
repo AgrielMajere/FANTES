@@ -19,8 +19,12 @@ try{
  await page.waitForFunction(()=>!!window.__gm?.net,{},{timeout:120000});
  await page.evaluate(()=>window.__gm.setQuality('low'));
  console.log('WORLD START',await page.evaluate(()=>window.__gm.net.diagnostics()));
+ await page.locator('[data-gm=players]').click({force:true});
+ await page.waitForSelector('[data-online-list]',{timeout:15000});
  await page.waitForFunction(other=>window.__gm.net.others().some(r=>r.presence.n==='FANTES test '+other),other,{timeout:180000});
  await page.waitForFunction(other=>window.__gm.remotePlayers().some(r=>r.name==='FANTES test '+other),other,{timeout:90000});
+ await page.waitForFunction(other=>document.querySelector('[data-online-list]')?.textContent.includes('FANTES test '+other),other,{timeout:15000});
+ console.log('PASS online roster automatically updated without reopening');
  console.log('PASS full game sees remote peer',await page.evaluate(()=>({net:window.__gm.net.diagnostics(),remotes:window.__gm.remotePlayers()})));
  await page.waitForFunction(other=>window.__gm.remotePlayers().some(r=>r.name==='FANTES test '+other&&r.modelReady&&r.visible),other,{timeout:120000});
  console.log('PASS remote 3D model is visible');

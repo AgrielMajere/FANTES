@@ -1,4 +1,6 @@
 import {build} from 'esbuild';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {cpSync,rmSync,mkdirSync,writeFileSync,existsSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 if(!existsSync('public/models/man.glb')||!existsSync('public/tex/grass.jpg'))throw Error('Run npm run assets first');
@@ -7,9 +9,15 @@ execFileSync('git',['fetch','--depth=1','origin',menuRev],{stdio:'inherit'});
 const tar=execFileSync('git',['archive',menuRev,'public/fonts','public/favicon.svg'],{maxBuffer:20*1024*1024});
 execFileSync('tar',['-xf','-'],{input:tar});
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist',{recursive:true});
-const opts={bundle:true,format:'iife',loader:{'.jpg':'file','.png':'file'},assetNames:'assets/[name]-[hash]',publicPath:'./',target:'es2019',minify:true,define:{__FANTES_TEST_WORLD__:JSON.stringify(process.env.FANTES_TEST_WORLD||'world'),__FANTES_RELAY_URL__:JSON.stringify(process.env.FANTES_RELAY_URL||'')},external:['./fonts/*']};
+const opts={bundle:true,format:'iife',loader:{'.jpg':'file','.png':'file'},assetNames:'assets/[name]-[hash]',publicPath:'./',target:'es2019',minify:true,define:{__FANTES_TEST_WORLD__:JSON.stringify(process.env.FANTES_TEST_WORLD||''),__FANTES_RELAY_URL__:JSON.stringify(process.env.FANTES_RELAY_URL||'')},external:['./fonts/*']};
 await build({...opts,entryPoints:['src/client/main.ts'],outfile:'dist/menu.js'});
 await build({...opts,entryPoints:['src/client/world-entry.ts'],outfile:'dist/world.js'});
 for(const n of ['models','tex','fonts'])cpSync('public/'+n,'dist/'+n,{recursive:true});
 for(const n of ['index.html','world.html','favicon.svg'])cpSync('public/'+n,'dist/'+n);
+// Content-specific script URLs prevent old game code from joining the old namespace.
+for(const [html,js] of [['index.html','menu.js'],['world.html','world.js']]){
+ const hash=createHash('sha256').update(readFileSync('dist/'+js)).digest('hex').slice(0,16);
+ const page=readFileSync('dist/'+html,'utf8').replace(new RegExp(js.replace('.','\\.')+'(?:\\?v=[^" ]*)?','g'),js+'?v='+hash);
+ writeFileSync('dist/'+html,page);
+}
 writeFileSync('dist/.nojekyll','');

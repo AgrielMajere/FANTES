@@ -1,0 +1,7 @@
+// Real production namespace, no gameplay presence (g:0) or monster traffic.
+import {build} from 'esbuild';import {chromium} from 'playwright-core';import {createServer} from 'node:http';
+const label=process.argv[2],run=process.env.GITHUB_RUN_ID+'-'+process.env.GITHUB_RUN_ATTEMPT,other=label==='A'?'B':'A';
+const b=await build({stdin:{contents:`import {p2pRoom} from './src/p2p.js';window.start=(run,label)=>{const r=p2pRoom();window.r=r;window.seen=false;r.onPeers(c=>{window.seen=c.peers.some(p=>p.presence?.probe===run+'-'+(label==='A'?'B':'A'))});setInterval(()=>r.presence({g:0,probe:run+'-'+label}),1000);};`,resolveDir:process.cwd(),sourcefile:'public-probe.js'},bundle:true,write:false,format:'iife'});
+const server=createServer((q,r)=>{if(q.url==='/probe.js'){r.setHeader('Content-Type','text/javascript');r.end(b.outputFiles[0].text);}else{r.setHeader('Content-Type','text/html');r.end('<script src="/probe.js"></script>');}});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});const p=await browser.newPage();
+try{await p.goto('http://127.0.0.1:'+server.address().port);await p.evaluate(({run,label})=>window.start(run,label),{run,label});await p.waitForFunction(()=>window.seen,{},{timeout:120000});console.log('PASS production namespace discovery',await p.evaluate(()=>window.r.diagnostics()));await p.waitForTimeout(15000);}finally{console.log('final diagnostic',await p.evaluate(()=>window.r?.diagnostics()).catch(()=>null));await browser.close();server.close();}

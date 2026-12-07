@@ -549,18 +549,34 @@ export function open(ctx){
       if(combat && combat.isHost() && Array.isArray(p.hits)) combat.absorbHits(o2.peer, p.hits);
     });
     remotes.forEach((r, peer) => { if(!seen.has(peer)){ life.gone(peer); scene.remove(r.obj); r.label.remove(); remotes.delete(peer); logChat('', '🚪 ' + (r.name || 'Гравець') + ' виходить', true); } });
-    const onlineBtn=root.querySelector('[data-gm=players]'),count=String(net.count());if(onlineBtn.querySelector('span').textContent!==count)onlineBtn.querySelector('span').textContent=count;onlineBtn.dataset.status=net.status;onlineBtn.title=net.status==='connected'?'Гравці спільного світу':net.status==='error'?'Не вдалося підключити мережу':'Пошук гравців у світі';
+    refreshOnlineUI();
     // labels & bubbles over remote players
     const w2 = root.clientWidth, h2 = root.clientHeight;
     remotes.forEach(r => { if(!r.obj.visible){ r.label.style.opacity = 0; return; } v3.set(r.x, r.obj.position.y + 2.25, r.z); const dist = camera.position.distanceTo(v3); v3.project(camera); const vis = v3.z < 1 && dist < 45 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1; r.label.style.opacity = vis ? 1 : 0; if(vis) r.label.style.transform = 'translate(-50%,-100%) translate(' + ((v3.x*.5 + .5)*w2).toFixed(1) + 'px,' + ((-v3.y*.5 + .5)*h2).toFixed(1) + 'px)'; });
     for(let i = bubbles.length - 1; i >= 0; i--){ const b = bubbles[i]; b.t -= dt; if(b.t <= 0){ b.el.remove(); bubbles.splice(i, 1); continue; } const o3 = b.r.obj; v3.set(o3.position.x, o3.position.y + 2.6, o3.position.z); v3.project(camera); b.el.style.opacity = v3.z < 1 ? Math.min(1, b.t) : 0; b.el.style.transform = 'translate(-50%,-100%) translate(' + ((v3.x*.5 + .5)*w2).toFixed(1) + 'px,' + ((-v3.y*.5 + .5)*h2 - 6).toFixed(1) + 'px)'; }
   }
-  function playersSheet(){
-    const url=menuUrl(location.href);
+  function onlineInfo(){
     const rows=['<div><span><b>'+esc(myName())+'</b> (ви)</span><span>'+P.lvl+' рів.</span></div>'];
     net.others().forEach(({presence:p})=>rows.push('<div><span>'+esc(cleanText(p.n||'Гравець'))+'</span><span>'+esc(RPG.CLASSES[p.c]?.n||'')+' · '+Math.max(1,Math.floor(Number(p.l)||1))+' рів.'+(p.d?' · 💀':'')+'</span></div>'));
-    const diag=net.diagnostics(),status=net.status==='connected'?(diag.mode==='server'?'Підключено до сервера FANTES':'Підключено до інших гравців'):net.status==='error'?'Помилка мережі: '+(diag.error||'не вдалося запустити WebRTC'):diag.mode==='server'?'Підключення до сервера FANTES…':diag.joinErrors?'Не вдалося встановити пряме з’єднання. Мережеві обмеження можуть заважати.':diag.openRelays?'Пошук інших гравців…':'Підключення до ретрансляторів…';
-    sheetOpts({title:'Гравці онлайн · '+net.count(),html:'<p class="gm-note">'+esc(status)+'</p><div class="gm-pl">'+rows.join('')+'</div><p class="gm-note">Мережа: '+(diag.mode==='server'?'WebSocket · '+(diag.transportPeers??0)+' інших гравців':(diag.openRelays??0)+' / '+(diag.relays??0)+' ретрансляторів · '+(diag.transportPeers??0)+' WebRTC-з’єднань')+(diag.joinErrors?' · '+diag.joinErrors+' помилок':'')+'</p><p class="gm-note">Єдиний світ FANTES для всіх. Друзі можуть зайти за звичайним посиланням гри та обрати власного персонажа.</p><input class="gm-room-input" data-room-link readonly aria-label="Посилання на гру">',buttons:[{label:'Скопіювати посилання',primary:true,fn:async()=>{try{await navigator.clipboard.writeText(url);ui.toast('Посилання скопійовано');}catch{const e=sheet.querySelector('[data-room-link]');e.focus();e.select();}}},{label:'Написати всім',fn:()=>{hideSheet();openChat();}},{label:'Скопіювати діагностику',fn:async()=>{const report=JSON.stringify({version:'online12',...net.diagnostics(),browser:navigator.userAgent},null,2);try{await navigator.clipboard.writeText(report);ui.toast('Діагностику скопійовано');}catch{prompt('Скопіюйте діагностику',report);}}},{label:'Оновити список',fn:playersSheet},{label:'Закрити',fn:hideSheet}],after:el=>{el.querySelector('[data-room-link]').value=url;}});
+    const diag=net.diagnostics(),status=net.count()>1?'Підключено до інших гравців':net.status==='error'?'Помилка мережі: '+(diag.error||'не вдалося запустити WebRTC'):diag.mode==='server'?(diag.connected?'Підключено до сервера. Інших гравців поки немає.':'Підключення до сервера FANTES…'):diag.transportPeers?'З’єднання встановлено, очікуємо дані гравців…':diag.joinErrors?'Помилка прямого з’єднання. '+(diag.lastError||''):diag.openRelays?'Пошук інших гравців…':'Підключення до ретрансляторів…';
+    const detail=(diag.mode==='server'?'WebSocket · '+(diag.transportPeers??0)+' інших гравців':(diag.openRelays??0)+' / '+(diag.relays??0)+' ретрансляторів · '+(diag.transportPeers??0)+' WebRTC-з’єднань')+(diag.joinErrors?' · '+diag.joinErrors+' помилок':'')+' · online13';
+    return {rows:rows.join(''),status,detail};
+  }
+  let lastOnlineRender=0;
+  function refreshOnlineUI(force=false){
+    const now=performance.now(),onlineBtn=root.querySelector('[data-gm=players]'),count=String(net.count());
+    if(onlineBtn.querySelector('span').textContent!==count)onlineBtn.querySelector('span').textContent=count;
+    onlineBtn.dataset.status=net.status;onlineBtn.title='Гравці спільного світу: '+count;
+    if(!sheet.classList.contains('on')||!sheet.querySelector('[data-online-list]')||(!force&&now-lastOnlineRender<750))return;
+    lastOnlineRender=now;const {rows,status,detail}=onlineInfo();
+    sheet.querySelector('h3').textContent='Гравці онлайн · '+count;
+    sheet.querySelector('[data-online-status]').textContent=status;
+    sheet.querySelector('[data-online-detail]').textContent=detail;
+    const list=sheet.querySelector('[data-online-list]');if(list.innerHTML!==rows)list.innerHTML=rows;
+  }
+  function playersSheet(){
+    const url=menuUrl(location.href);
+    sheetOpts({title:'Гравці онлайн · '+net.count(),html:'<p class="gm-note" data-online-status></p><div class="gm-pl" data-online-list></div><p class="gm-note" data-online-detail></p><p class="gm-note">Єдиний світ FANTES для всіх. Список оновлюється автоматично.</p><input class="gm-room-input" data-room-link readonly aria-label="Посилання на гру">',buttons:[{label:'Скопіювати посилання',primary:true,fn:async()=>{try{await navigator.clipboard.writeText(url);ui.toast('Посилання скопійовано');}catch{const e=sheet.querySelector('[data-room-link]');e.focus();e.select();}}},{label:'Написати всім',fn:()=>{hideSheet();openChat();}},{label:'Скопіювати діагностику',fn:async()=>{const report=JSON.stringify({version:'online13',...net.diagnostics(),browser:navigator.userAgent},null,2);try{await navigator.clipboard.writeText(report);ui.toast('Діагностику скопійовано');}catch{prompt('Скопіюйте діагностику',report);}}},{label:'Оновити список',fn:()=>refreshOnlineUI(true)},{label:'Закрити',fn:hideSheet}],after:el=>{el.querySelector('[data-room-link]').value=url;refreshOnlineUI(true);}});
   }
   cloudInit().then(newer => { if(!newer) return; const S2 = saveGet(); const fresh = S2.rpg; if(!fresh) return; Object.keys(P).forEach(k => delete P[k]); Object.assign(P, fresh); S2.rpg = P; combat.recalc(); combat.fullHeal(); spawnHero(); ui.buildActions && ui.buildActions(); ui.hud(); ui.toast('☁️ Завантажено ваше збереження з іншого пристрою'); });
   net.start().then(()=>{if(net.room){presenceOut(performance.now());logChat('','Мультиплеєр: пошук гравців у спільному світі. Запрошення — через кнопку онлайн.',true);}}).catch(e=>{net.status='error';console.warn('Multiplayer',e);});
@@ -973,8 +989,9 @@ export function open(ctx){
 
   function goTo(id){ const b = town.interactives.find(q => q.id === id); if(!b) return; walkTo(b.door.x, b.door.z, () => { agent.heading = Math.atan2(b.pos.x - agent.x, b.pos.z - agent.z); doInteract(); openBuilding(b); }); }
   state = { T3: THREE, life, nav: () => nav, goTo, pause(v){ if(paused===v)return; paused=v; if(v)cancelAnimationFrame(raf); else{clock.getDelta();frame();} }, step(n, d){ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); }, sim(n, d){ skipRender = true; try{ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); } finally { skipRender = false; } }, setTime(h){ sky.setTime(h, true); }, root, renderer, raf: () => raf, resize, scene, town, agent, npcs, cam, camera, heroObj, sky, setQuality, kd, ku, isReady: () => ready, combat: () => combat, ui, P, spawnHero: () => spawnHero(), teleport: (x, z) => { agent.x = x; agent.z = z; agent.path = []; camSmooth.set(0, 0, 0); }, enterFloor, toSurface, dun, dungeonSheet, under: () => under };
-  const networkTimer=setInterval(()=>presenceOut(performance.now()),1000);
-  state.persist=persist;state.net=net;state.remotePlayers=()=>[...remotes.values()].map(r=>({peer:r.peer,name:r.name,x:r.x,z:r.z,modelReady:!!r.inst,visible:r.obj.visible}));state.disconnect=()=>{clearInterval(networkTimer);net.close();};window.addEventListener('pagehide',state.disconnect);window.__gm = state;
+  const networkTimer=setInterval(()=>{presenceOut(performance.now());refreshOnlineUI(true);},1000);
+  const onPageShow=e=>{if(e.persisted)location.reload();};window.addEventListener('pageshow',onPageShow);
+  state.persist=persist;state.net=net;state.remotePlayers=()=>[...remotes.values()].map(r=>({peer:r.peer,name:r.name,x:r.x,z:r.z,modelReady:!!r.inst,visible:r.obj.visible}));state.disconnect=()=>{clearInterval(networkTimer);net.close();};state.pageShow=onPageShow;window.addEventListener('pagehide',state.disconnect);window.__gm = state;
 }
 
 function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; }; }
@@ -982,7 +999,7 @@ function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t =
 export function close(){
   if(!state) return;
   try{ state.persist?.(); RPG.saveNow(); }catch(e){}
-  window.removeEventListener('pagehide',state.persist);window.removeEventListener('pagehide',state.disconnect);state.disconnect?.();
+  window.removeEventListener('pagehide',state.persist);window.removeEventListener('pagehide',state.disconnect);window.removeEventListener('pageshow',state.pageShow);state.disconnect?.();
   cancelAnimationFrame(state.raf());
   window.removeEventListener('resize', state.resize);
   window.removeEventListener('keydown', state.kd); window.removeEventListener('keyup', state.ku);
