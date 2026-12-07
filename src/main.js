@@ -14,7 +14,7 @@ import { createSky } from './sky.js';
 import { groundMaterial, createTerrain, createField, rockSources, rockInstances, createTrees, createForest, wind, heightAt, fbm2, inWild } from './nature.js';
 import { initHeights, roadDist, waterLevel, deepWater, GATES, WALL_R, ZONES, zoneAt, CITY2 } from './world.js';
 import { createNet } from './net.js';
-import {roomFromUrl,menuUrl,roomName} from './rooms.mjs';
+import {menuUrl} from './rooms.mjs';
 import { ADV_DEFS, PARTIES, createAdventurers } from './adventurers.js';
 import { createNav, NAV_CSS } from './worldmap.js';
 import { sfx, ambience, soundOn, setSound } from './audio.js';
@@ -549,21 +549,21 @@ export function open(ctx){
       if(combat && combat.isHost() && Array.isArray(p.hits)) combat.absorbHits(o2.peer, p.hits);
     });
     remotes.forEach((r, peer) => { if(!seen.has(peer)){ life.gone(peer); scene.remove(r.obj); r.label.remove(); remotes.delete(peer); logChat('', '🚪 ' + (r.name || 'Гравець') + ' виходить', true); } });
-    const onlineBtn=root.querySelector('[data-gm=players]'),count=String(net.count());if(onlineBtn.querySelector('span').textContent!==count)onlineBtn.querySelector('span').textContent=count;onlineBtn.dataset.status=net.status;onlineBtn.title=net.status==='connected'?'Гравці у вашій кімнаті':net.status==='error'?'Не вдалося підключити мережу':'Пошук гравців у кімнаті';
+    const onlineBtn=root.querySelector('[data-gm=players]'),count=String(net.count());if(onlineBtn.querySelector('span').textContent!==count)onlineBtn.querySelector('span').textContent=count;onlineBtn.dataset.status=net.status;onlineBtn.title=net.status==='connected'?'Гравці спільного світу':net.status==='error'?'Не вдалося підключити мережу':'Пошук гравців у світі';
     // labels & bubbles over remote players
     const w2 = root.clientWidth, h2 = root.clientHeight;
     remotes.forEach(r => { if(!r.obj.visible){ r.label.style.opacity = 0; return; } v3.set(r.x, r.obj.position.y + 2.25, r.z); const dist = camera.position.distanceTo(v3); v3.project(camera); const vis = v3.z < 1 && dist < 45 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1; r.label.style.opacity = vis ? 1 : 0; if(vis) r.label.style.transform = 'translate(-50%,-100%) translate(' + ((v3.x*.5 + .5)*w2).toFixed(1) + 'px,' + ((-v3.y*.5 + .5)*h2).toFixed(1) + 'px)'; });
     for(let i = bubbles.length - 1; i >= 0; i--){ const b = bubbles[i]; b.t -= dt; if(b.t <= 0){ b.el.remove(); bubbles.splice(i, 1); continue; } const o3 = b.r.obj; v3.set(o3.position.x, o3.position.y + 2.6, o3.position.z); v3.project(camera); b.el.style.opacity = v3.z < 1 ? Math.min(1, b.t) : 0; b.el.style.transform = 'translate(-50%,-100%) translate(' + ((v3.x*.5 + .5)*w2).toFixed(1) + 'px,' + ((-v3.y*.5 + .5)*h2 - 6).toFixed(1) + 'px)'; }
   }
   function playersSheet(){
-    const room=roomFromUrl(location.href),url=menuUrl(location.href);
+    const url=menuUrl(location.href);
     const rows=['<div><span><b>'+esc(myName())+'</b> (ви)</span><span>'+P.lvl+' рів.</span></div>'];
     net.others().forEach(({presence:p})=>rows.push('<div><span>'+esc(cleanText(p.n||'Гравець'))+'</span><span>'+esc(RPG.CLASSES[p.c]?.n||'')+' · '+Math.max(1,Math.floor(Number(p.l)||1))+' рів.'+(p.d?' · 💀':'')+'</span></div>'));
-    const status=net.status==='connected'?'Підключено до друзів':net.status==='error'?'Не вдалося підключити мережу. Оновіть сторінку.':'Пошук інших гравців…';
-    sheetOpts({title:'Гравці онлайн · '+net.count(),html:'<p><b>Кімната: '+esc(room||'Загальний світ')+'</b></p><p class="gm-note">'+status+'</p><div class="gm-pl">'+rows.join('')+'</div><p class="gm-note">Надішліть посилання друзям. Вони увійдуть зі своїми персонажами. Лічильник показує гравців лише вашої кімнати.</p><input class="gm-room-input" data-room-link readonly aria-label="Посилання на кімнату"><p class="gm-note">Або введіть назву окремої кімнати:</p><input class="gm-room-input" data-room-name maxlength="32" placeholder="Наприклад: druzi" aria-label="Назва кімнати">',buttons:[{label:'Скопіювати запрошення',primary:true,fn:async()=>{try{await navigator.clipboard.writeText(url);ui.toast('Посилання скопійовано');}catch{const e=sheet.querySelector('[data-room-link]');e.focus();e.select();ui.toast('Скопіюйте виділене посилання');}}},{label:'Увійти в кімнату',fn:()=>{const v=roomName(sheet.querySelector('[data-room-name]').value);if(!v){ui.toast('Введіть назву кімнати');return;}saveCheckpoint();RPG.saveNow();net.close();location.href=menuUrl(location.href,v,true);}},{label:'Загальний світ',fn:()=>{saveCheckpoint();RPG.saveNow();net.close();location.href=menuUrl(location.href,'',true);}},{label:'Написати всім',fn:()=>{hideSheet();openChat();}},{label:'Оновити список',fn:playersSheet},{label:'Закрити',fn:hideSheet}],after:el=>{el.querySelector('[data-room-link]').value=url;el.querySelector('[data-room-name]').value=room;}});
+    const status=net.status==='connected'?'Підключено до інших гравців':net.status==='error'?'Помилка мережі. Оновіть сторінку.':'Пошук інших гравців…';
+    sheetOpts({title:'Гравці онлайн · '+net.count(),html:'<p class="gm-note">'+status+'</p><div class="gm-pl">'+rows.join('')+'</div><p class="gm-note">Єдиний світ FANTES для всіх. Друзі можуть зайти за звичайним посиланням гри та обрати власного персонажа.</p><input class="gm-room-input" data-room-link readonly aria-label="Посилання на гру">',buttons:[{label:'Скопіювати посилання',primary:true,fn:async()=>{try{await navigator.clipboard.writeText(url);ui.toast('Посилання скопійовано');}catch{const e=sheet.querySelector('[data-room-link]');e.focus();e.select();}}},{label:'Написати всім',fn:()=>{hideSheet();openChat();}},{label:'Оновити список',fn:playersSheet},{label:'Закрити',fn:hideSheet}],after:el=>{el.querySelector('[data-room-link]').value=url;}});
   }
   cloudInit().then(newer => { if(!newer) return; const S2 = saveGet(); const fresh = S2.rpg; if(!fresh) return; Object.keys(P).forEach(k => delete P[k]); Object.assign(P, fresh); S2.rpg = P; combat.recalc(); combat.fullHeal(); spawnHero(); ui.buildActions && ui.buildActions(); ui.hud(); ui.toast('☁️ Завантажено ваше збереження з іншого пристрою'); });
-  net.start().then(()=>{if(net.room)logChat('','Мультиплеєр: пошук гравців у кімнаті. Запрошення — через кнопку онлайн.',true);}).catch(e=>{net.status='error';console.warn('Multiplayer',e);});
+  net.start().then(()=>{if(net.room)logChat('','Мультиплеєр: пошук гравців у спільному світі. Запрошення — через кнопку онлайн.',true);}).catch(e=>{net.status='error';console.warn('Multiplayer',e);});
   if(!P.reg) setTimeout(() => ui.toast('Ви прокинулися в незнайомому місті. Зайдіть до Гільдії авантюристів, щоб отримати картку.', 'big'), 4500);
 
 
