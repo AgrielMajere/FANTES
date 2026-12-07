@@ -7,7 +7,7 @@ import { p2pRoom, worldIdFromUrl } from './p2p.js';
 //  every client simulates and renders itself, hits travel in presence.
 // =====================================================================================
 
-export function createNet(){
+export function createNet(connect=p2pRoom){
   const N = {
     room: null, mobs: null, me: null, online: false, status:'starting',
     peers: new Map(),          // peer -> { presence, updatedAt, guest }
@@ -18,15 +18,14 @@ export function createNet(){
     others(){ return [...this.peers.entries()].filter(([, v]) => v.presence && v.presence.g).map(([peer, v]) => ({ peer, ...v })); },
     count(){ return this.others().length + 1; }
   };
-  let lastSelf = 0, lastMobs = 0, pendingSelf = null, pendingMobs = null, mobsBusy = false, selfBusy = false;
+  let lastSelf=0,lastMobs=0,pendingSelf=null,pendingMobs=null,mobsBusy=false,selfBusy=false,latestSelf=null,heartbeat=null;
 
   N.start = async function(){
     if(!window.RITM_P2P){N.status='disabled';return N;}
-    const C = window.claude; let room = null;
-    if(C && C.use){ try{ room = await C.use('room'); }catch(e){ room = null; } }
-    else if(window.RITM_P2P){ try{ room = p2pRoom(worldIdFromUrl()); N.p2p = true; }catch(e){ console.warn('p2p failed', e); room = null; } }
+    let room=null;try{room=connect();N.p2p=true;}catch(e){N.error=String(e?.message||e);console.warn('p2p failed',e);}
     if(!room){N.status='error';return N;}
     N.room = room; N.status='searching';
+    heartbeat=setInterval(()=>{if(latestSelf&&N.room)N.self(latestSelf,performance.now());},2000);
     const take = change => {
       change.peers.forEach(p => { if(p.isMe && p.sameTab){ N.me = p.peer; return; } if(p.isMe) {} N.peers.set(p.peer, { presence: p.presence, updatedAt: p.updatedAt, guest: p.guest, by: p.by }); });
       change.left.forEach(p => N.peers.delete(p.peer));
@@ -52,9 +51,10 @@ export function createNet(){
     return ch;
   };
   // throttled presence writers (absolute state; latest wins)
-  N.self = function(obj, now){ pendingSelf = obj; if(!N.room || selfBusy || now - lastSelf < 100) return; lastSelf = now; selfBusy = true; const o = pendingSelf; pendingSelf = null; N.room.presence(o).catch(() => {}).finally(() => { selfBusy = false; }); };
+  N.self = function(obj, now){ latestSelf=obj;pendingSelf = obj; if(!N.room || selfBusy || now - lastSelf < 100) return; lastSelf = now; selfBusy = true; const o = pendingSelf; pendingSelf = null; N.room.presence(o).catch(() => {}).finally(() => { selfBusy = false; }); };
   N.mobsOut = function(obj, now){ pendingMobs = obj; if(!N.mobs || mobsBusy || now - lastMobs < 120) return; lastMobs = now; mobsBusy = true; const o = pendingMobs; pendingMobs = null; N.mobs.presence(o).catch(() => {}).finally(() => { mobsBusy = false; }); };
   N.clearMobs = function(){ if(N.mobs) N.mobs.presence({ m: null, T: null, e: null }).catch(() => {}); };
-  N.close=()=>{try{N.room?.leave();}catch{} N.room=null;N.mobs=null;N.online=false;N.status='closed';N.peers.clear();};
+  N.diagnostics=()=>({status:N.status,players:N.count(),...(N.room?.diagnostics?.()||{}),error:N.error||''});
+  N.close=()=>{clearInterval(heartbeat);heartbeat=null;try{N.room?.leave();}catch{} N.room=null;N.mobs=null;N.online=false;N.status='closed';N.peers.clear();};
   return N;
 }
