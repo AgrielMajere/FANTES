@@ -10,5 +10,5 @@ export function createTransport(namespace=roomId()){
  room.diagnostics=()=>{const sockets=Object.values(getRelaySockets());return {relays:sockets.length,openRelays:sockets.filter(s=>s.readyState===1).length,transportPeers:Object.keys(tr.getPeers()).length,joinErrors,lastError};};
  return room;
 }
-export function p2pRoom(){return createTransport(roomId());}
+export function p2pRoom(){return createTransport(typeof __FANTES_TEST_WORLD__==='string'?__FANTES_TEST_WORLD__:roomId());}
 export function worldIdFromUrl(){return roomId();}

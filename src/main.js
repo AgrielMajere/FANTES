@@ -563,7 +563,7 @@ export function open(ctx){
     sheetOpts({title:'Гравці онлайн · '+net.count(),html:'<p class="gm-note">'+esc(status)+'</p><div class="gm-pl">'+rows.join('')+'</div><p class="gm-note">Мережа: '+(diag.openRelays??0)+' / '+(diag.relays??0)+' ретрансляторів · '+(diag.transportPeers??0)+' WebRTC-з’єднань'+(diag.joinErrors?' · '+diag.joinErrors+' помилок':'')+'</p><p class="gm-note">Єдиний світ FANTES для всіх. Друзі можуть зайти за звичайним посиланням гри та обрати власного персонажа.</p><input class="gm-room-input" data-room-link readonly aria-label="Посилання на гру">',buttons:[{label:'Скопіювати посилання',primary:true,fn:async()=>{try{await navigator.clipboard.writeText(url);ui.toast('Посилання скопійовано');}catch{const e=sheet.querySelector('[data-room-link]');e.focus();e.select();}}},{label:'Написати всім',fn:()=>{hideSheet();openChat();}},{label:'Оновити список',fn:playersSheet},{label:'Закрити',fn:hideSheet}],after:el=>{el.querySelector('[data-room-link]').value=url;}});
   }
   cloudInit().then(newer => { if(!newer) return; const S2 = saveGet(); const fresh = S2.rpg; if(!fresh) return; Object.keys(P).forEach(k => delete P[k]); Object.assign(P, fresh); S2.rpg = P; combat.recalc(); combat.fullHeal(); spawnHero(); ui.buildActions && ui.buildActions(); ui.hud(); ui.toast('☁️ Завантажено ваше збереження з іншого пристрою'); });
-  net.start().then(()=>{if(net.room)logChat('','Мультиплеєр: пошук гравців у спільному світі. Запрошення — через кнопку онлайн.',true);}).catch(e=>{net.status='error';console.warn('Multiplayer',e);});
+  net.start().then(()=>{if(net.room){presenceOut(performance.now());logChat('','Мультиплеєр: пошук гравців у спільному світі. Запрошення — через кнопку онлайн.',true);}}).catch(e=>{net.status='error';console.warn('Multiplayer',e);});
   if(!P.reg) setTimeout(() => ui.toast('Ви прокинулися в незнайомому місті. Зайдіть до Гільдії авантюристів, щоб отримати картку.', 'big'), 4500);
 
 
@@ -973,7 +973,8 @@ export function open(ctx){
 
   function goTo(id){ const b = town.interactives.find(q => q.id === id); if(!b) return; walkTo(b.door.x, b.door.z, () => { agent.heading = Math.atan2(b.pos.x - agent.x, b.pos.z - agent.z); doInteract(); openBuilding(b); }); }
   state = { T3: THREE, life, nav: () => nav, goTo, pause(v){ if(paused===v)return; paused=v; if(v)cancelAnimationFrame(raf); else{clock.getDelta();frame();} }, step(n, d){ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); }, sim(n, d){ skipRender = true; try{ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); } finally { skipRender = false; } }, setTime(h){ sky.setTime(h, true); }, root, renderer, raf: () => raf, resize, scene, town, agent, npcs, cam, camera, heroObj, sky, setQuality, kd, ku, isReady: () => ready, combat: () => combat, ui, P, spawnHero: () => spawnHero(), teleport: (x, z) => { agent.x = x; agent.z = z; agent.path = []; camSmooth.set(0, 0, 0); }, enterFloor, toSurface, dun, dungeonSheet, under: () => under };
-  state.persist=persist;state.net=net;state.disconnect=()=>net.close();window.addEventListener('pagehide',state.disconnect);window.__gm = state;
+  const networkTimer=setInterval(()=>presenceOut(performance.now()),1000);
+  state.persist=persist;state.net=net;state.remotePlayers=()=>[...remotes.values()].map(r=>({peer:r.peer,name:r.name,x:r.x,z:r.z,modelReady:!!r.inst,visible:r.obj.visible}));state.disconnect=()=>{clearInterval(networkTimer);net.close();};window.addEventListener('pagehide',state.disconnect);window.__gm = state;
 }
 
 function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; }; }

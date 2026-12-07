@@ -7,7 +7,7 @@ execFileSync('git',['fetch','--depth=1','origin',menuRev],{stdio:'inherit'});
 const tar=execFileSync('git',['archive',menuRev,'public/fonts','public/favicon.svg'],{maxBuffer:20*1024*1024});
 execFileSync('tar',['-xf','-'],{input:tar});
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist',{recursive:true});
-const opts={bundle:true,format:'iife',loader:{'.jpg':'file','.png':'file'},assetNames:'assets/[name]-[hash]',publicPath:'./',target:'es2019',minify:true,external:['./fonts/*']};
+const opts={bundle:true,format:'iife',loader:{'.jpg':'file','.png':'file'},assetNames:'assets/[name]-[hash]',publicPath:'./',target:'es2019',minify:true,define:{__FANTES_TEST_WORLD__:JSON.stringify(process.env.FANTES_TEST_WORLD||'world')},external:['./fonts/*']};
 await build({...opts,entryPoints:['src/client/main.ts'],outfile:'dist/menu.js'});
 await build({...opts,entryPoints:['src/client/world-entry.ts'],outfile:'dist/world.js'});
 for(const n of ['models','tex','fonts'])cpSync('public/'+n,'dist/'+n,{recursive:true});

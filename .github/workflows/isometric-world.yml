@@ -57,3 +57,24 @@ jobs:
       - run: npm ci
       - run: npx playwright-core install --with-deps chromium
       - run: node scripts/test-online-browser.mjs
+
+  full-game-online:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        peer: [A, B]
+    env:
+      FANTES_TEST_WORLD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run assets
+      - run: npm run build
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-game-online.mjs ${{ matrix.peer }}
