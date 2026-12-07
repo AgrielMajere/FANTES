@@ -1,0 +1,33 @@
+import {chromium} from 'playwright-core';
+import {createServer} from 'node:http';
+import {createReadStream,statSync} from 'node:fs';
+import {resolve,extname,sep} from 'node:path';
+const label='combat-forest',root=resolve('dist'),types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.glb':'model/gltf-binary','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.svg':'image/svg+xml'};
+const server=createServer((req,res)=>{try{const url=new URL(req.url,'http://localhost'),p=resolve(root,'.'+(url.pathname==='/'?'/index.html':decodeURIComponent(url.pathname)));if(!p.startsWith(root+sep)||!statSync(p).isFile()){res.writeHead(404).end();return;}res.setHeader('Content-Type',types[extname(p)]||'application/octet-stream');createReadStream(p).pipe(res);}catch{res.writeHead(404).end();}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+const page=await browser.newPage({viewport:{width:1100,height:760}}),errors=[];
+page.on('pageerror',e=>{errors.push(e.message);console.error('GAME ERROR',e.message);});
+page.on('console',m=>{if(m.type()==='warning'&&m.text().includes('FANTES WebRTC'))console.log(m.text());});
+try{
+ await page.addInitScript(()=>localStorage.setItem('fantes-game-quality-v2','low'));
+ await page.goto('http://127.0.0.1:'+server.address().port+'/');
+ await page.locator('[data-action=play]').click({timeout:60000});
+ await page.locator('#hero-name').fill('Combat test');
+ await page.locator('#create-submit').click();
+ await page.waitForURL('**/world.html?hero=*',{timeout:60000});
+ await page.waitForFunction(()=>window.__gm?.isReady(),{},{timeout:240000});
+ await page.locator('.gm-load').waitFor({state:'detached',timeout:60000});
+ const stats=await page.evaluate(()=>{const g=window.__gm;g.setQuality('low');g.pause(true);g.step(2);const low=g.forestStats();g.setQuality('medium');g.step(2);const medium=g.forestStats();g.setQuality('low');g.pause(false);return {low,medium};});
+ for(const s of Object.values(stats)){if(!s||s.full>s.maxFull||s.triangles>s.maxTriangles||s.full+s.impostors===0)throw Error('Forest budget failed: '+JSON.stringify(stats));}
+ console.log('PASS real tree geometry and count budgets',stats);
+ const pair=await page.evaluate(()=>{const g=window.__gm,ms=g.combat().monsters.filter(m=>!m.dead&&!m.def.boss&&m.x<2500&&g.town.where(m.x,m.z)!=='town');for(const a of ms){const b=ms.find(b=>b!==a&&Math.hypot(a.x-b.x,a.z-b.z)<10&&Math.hypot(a.x-b.x,a.z-b.z)>2);if(b){g.teleport((a.x+b.x)/2,(a.z+b.z)/2+7);return [a.i,b.i];}}return null;});
+ if(!pair)throw Error('No combat test pair');
+ await page.waitForFunction(ids=>ids.every(i=>{const m=window.__gm.combat().monsters.find(m=>m.i===i);return m?.fig?.obj.visible&&!m.dead;}),pair,{timeout:120000});
+ const combat=await page.evaluate(()=>{const g=window.__gm,c=g.combat();g.pause(true);c.setTarget(null);c.cycleTarget();const first=c.H.target;if(!first)return {first:null};c.cycleTarget();const second=c.H.target;const r=g.renderer.domElement.getBoundingClientRect(),v=new g.T3.Vector3(second.x,second.fig.obj.position.y+second.fig.height*.5,second.z).project(g.camera);const picked=g.pickTarget(r.left+(v.x*.5+.5)*r.width,r.top+(.5-v.y*.5)*r.height);g.kd({code:'KeyW',preventDefault(){}});g.sim(1,1/60);g.ku({code:'KeyW'});const retained=c.H.target===second;const result={first:first.i,second:second.i,picked:picked?.i??null,retained};c.setTarget(null);g.pause(false);return result;});
+ if(combat.first==null||combat.second==null||combat.first===combat.second||!combat.retained)throw Error('Combat target cycle/lock failed: '+JSON.stringify(combat));
+ if(combat.picked==null)throw Error('Combat screen selection failed: '+JSON.stringify(combat));
+ console.log('PASS combat target switching, screen picking and movement retention',combat);
+ if(errors.length)throw Error('Game errors: '+errors.join('; '));
+}catch(e){console.error('FAIL',String(e));console.log('DIAGNOSTICS',await page.evaluate(()=>({ready:window.__gm?.isReady(),forest:window.__gm?.forestStats(),error:document.querySelector('#error')?.textContent})).catch(()=>null));throw e;}
+finally{await browser.close();server.close();}

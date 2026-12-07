@@ -872,7 +872,7 @@ export function open(ctx){
   function frame(fixedDt){
     if(!paused&&fixedDt==null) raf=requestAnimationFrame(()=>frame());
     const elapsed = fixedDt || clock.getDelta(); const dt=frameDelta(elapsed); T+=dt;
-    if(life.inInterior()){ syncRemotes(dt); presenceOut(performance.now()); life.interiorFrame(dt); return; }
+    if(life.inInterior()){ syncRemotes(dt); presenceOut(performance.now()); shadowT-=dt;if(shadowT<=0){shadowT=1/Q.shadowHz;renderer.shadowMap.needsUpdate=true;} life.interiorFrame(dt); return; }
     fpsAcc += elapsed; fpsN++; frameTimes.push(elapsed*1000);
     if(fpsAcc > 1){
       const fps = fpsFromWindow(fpsN,fpsAcc); fpsEl.textContent = Math.round(fps) + ' fps · ' + qName + ' · ' + renderer.info.render.calls + ' calls · ' + Math.round(renderer.info.render.triangles/1000) + 'k tris · p95 ' + Math.round(frameTimes.sort((a,b)=>a-b)[Math.min(frameTimes.length-1,Math.ceil(frameTimes.length*.95)-1)]) + 'ms'; fpsAcc=0;fpsN=0;frameTimes=[];
