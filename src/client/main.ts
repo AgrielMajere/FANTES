@@ -1,4 +1,5 @@
 import './styles.css';
+import {heroUrl,roomFromUrl} from '../rooms.mjs';
 import { mountViewer, MODELS, defaultModel, resolveModel } from './hero-viewer.js';
 import { profileProgress, importLegacy, profileKey } from '../profiles.mjs';
 import {HERO_CLASSES,isHeroClassId,type HeroClassId} from '../content/classes.ts';
@@ -40,7 +41,7 @@ function menu(){
     <div class="menu-atmosphere" aria-hidden="true"><div class="menu-sigil">◇</div></div>
     <div class="menu-shade"></div><div class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     ${toolButtons()}
-    <div class="menu-content"><div class="brand"><span class="brand-crown" aria-hidden="true">◇</span><h1>FANTES</h1>${ornament}<p>Чотири шляхи. Твоя історія.</p></div>
+    <div class="menu-content"><div class="brand"><span class="brand-crown" aria-hidden="true">◇</span><h1>FANTES</h1>${ornament}<p>${roomFromUrl(location.href)?'Кімната: '+esc(roomFromUrl(location.href)):'Чотири шляхи. Твоя історія.'}</p></div>
     <nav class="menu-nav" aria-label="Головне меню"><button class="menu-item primary-menu-item" data-action="play"><span class="menu-mark">◇</span>Грати</button><button class="menu-item" data-action="heroes">Персонажі</button><button class="menu-item" data-action="settings">Налаштування</button><button class="menu-item" data-action="diagnostics">Діагностика</button><button class="menu-item" data-action="about">Про гру</button></nav>
     ${hero?`<button class="continue-hero" data-action="heroes">${portrait(hero.classId)}<span><small>Обраний персонаж</small><strong>${esc(hero.name)}</strong><span>${className(hero.classId)} · Рівень ${hero.progression.level}</span></span>${icon('check')}</button>`:`<div class="first-step"><span></span><p>Твій шлях починається з вибору героя.</p></div>`}
     ${errorPanel()}</div>
@@ -125,7 +126,7 @@ async function action(button:HTMLElement){
   if(command==='preview'){previewId=button.dataset.id??null;render();}
   if(command==='select'&&flow&&button.dataset.id){
     busy=true;
-    try{const hero=await flow.chooseSavedHero(button.dataset.id);selectedId=hero.id;location.href='./world.html?hero='+encodeURIComponent(hero.id);}catch(e){notify(e instanceof Error?e.message:'Не вдалося обрати героя.');}
+    try{const hero=await flow.chooseSavedHero(button.dataset.id);selectedId=hero.id;location.href=heroUrl(location.href,hero.id);}catch(e){notify(e instanceof Error?e.message:'Не вдалося обрати героя.');}
     finally{busy=false;render();}
   }
   if(command==='settings')settingsDialog();
@@ -176,7 +177,7 @@ document.addEventListener('submit',event=>{
   void(async()=>{
     try{
       const hero=await flow!.createAndChooseHero({name:draftName,classId,model:modelId});
-      heroes=await repository!.list();selectedId=hero.id;previewId=hero.id;draftName='';busy=false;location.href='./world.html?hero='+encodeURIComponent(hero.id);
+      heroes=await repository!.list();selectedId=hero.id;previewId=hero.id;draftName='';busy=false;location.href=heroUrl(location.href,hero.id);
     }catch(error){busy=false;render();notify(error instanceof Error?error.message:'Не вдалося зберегти героя.');}
   })();
 });

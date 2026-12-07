@@ -9,7 +9,7 @@ import { p2pRoom, worldIdFromUrl } from './p2p.js';
 
 export function createNet(){
   const N = {
-    room: null, mobs: null, me: null, online: false,
+    room: null, mobs: null, me: null, online: false, status:'starting',
     peers: new Map(),          // peer -> { presence, updatedAt, guest }
     mobSnap: null, mobSnapFrom: null, mobSnapAt: 0,
     listeners: { peers: [], snap: [] },
@@ -21,19 +21,19 @@ export function createNet(){
   let lastSelf = 0, lastMobs = 0, pendingSelf = null, pendingMobs = null, mobsBusy = false, selfBusy = false;
 
   N.start = async function(){
-    if(!window.RITM_P2P)return N;
+    if(!window.RITM_P2P){N.status='disabled';return N;}
     const C = window.claude; let room = null;
     if(C && C.use){ try{ room = await C.use('room'); }catch(e){ room = null; } }
     else if(window.RITM_P2P){ try{ room = p2pRoom(worldIdFromUrl()); N.p2p = true; }catch(e){ console.warn('p2p failed', e); room = null; } }
-    if(!room) return N;
-    N.room = room;
+    if(!room){N.status='error';return N;}
+    N.room = room; N.status='searching';
     const take = change => {
       change.peers.forEach(p => { if(p.isMe && p.sameTab){ N.me = p.peer; return; } if(p.isMe) {} N.peers.set(p.peer, { presence: p.presence, updatedAt: p.updatedAt, guest: p.guest, by: p.by }); });
       change.left.forEach(p => N.peers.delete(p.peer));
       const live = new Set(change.peers.map(p => p.peer)); for(const k of [...N.peers.keys()]) if(!live.has(k)) N.peers.delete(k);
       N.listeners.peers.forEach(f => f(change));
     };
-    try{ room.onPeers(take, () => {}); room.onConnection(c => { N.online = c; }, () => {}); }catch(e){}
+    try{ room.onPeers(take, () => {}); room.onConnection(c => { N.online = c; N.status=c?'connected':'searching'; }, () => {}); }catch(e){}
     try{
       N.mobs = await room.join('mobs');
       N.mobs.onPeers(ch => {
@@ -55,5 +55,6 @@ export function createNet(){
   N.self = function(obj, now){ pendingSelf = obj; if(!N.room || selfBusy || now - lastSelf < 100) return; lastSelf = now; selfBusy = true; const o = pendingSelf; pendingSelf = null; N.room.presence(o).catch(() => {}).finally(() => { selfBusy = false; }); };
   N.mobsOut = function(obj, now){ pendingMobs = obj; if(!N.mobs || mobsBusy || now - lastMobs < 120) return; lastMobs = now; mobsBusy = true; const o = pendingMobs; pendingMobs = null; N.mobs.presence(o).catch(() => {}).finally(() => { mobsBusy = false; }); };
   N.clearMobs = function(){ if(N.mobs) N.mobs.presence({ m: null, T: null, e: null }).catch(() => {}); };
+  N.close=()=>{try{N.room?.leave();}catch{} N.room=null;N.mobs=null;N.online=false;N.status='closed';N.peers.clear();};
   return N;
 }

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { HUD_CSS } from './hud-layout.js';
+import { HUD_CSS, ONLINE_CSS } from './hud-layout.js';
 import { frameDelta, fpsFromWindow, nextQuality, pixelRatio } from './performance.mjs';
 import { advancePath, advanceDirection, smoothFactor } from './movement.mjs';
 import { AZIMUTH,ELEVATION,DEFAULT_DISTANCE,clampZoom,cameraOffset,cameraFov,screenMovement } from './arpg-camera.mjs';
@@ -14,6 +14,7 @@ import { createSky } from './sky.js';
 import { groundMaterial, createTerrain, createField, rockSources, rockInstances, createTrees, createForest, wind, heightAt, fbm2, inWild } from './nature.js';
 import { initHeights, roadDist, waterLevel, deepWater, GATES, WALL_R, ZONES, zoneAt, CITY2 } from './world.js';
 import { createNet } from './net.js';
+import {roomFromUrl,menuUrl,roomName} from './rooms.mjs';
 import { ADV_DEFS, PARTIES, createAdventurers } from './adventurers.js';
 import { createNav, NAV_CSS } from './worldmap.js';
 import { sfx, ambience, soundOn, setSound } from './audio.js';
@@ -108,13 +109,13 @@ export function open(ctx){
   if(state) close();
   ctx = ctx || {};
   if(ctx.hero?.id)configureHero(ctx.hero);
-  if(!document.getElementById('gm-css')){ const st = document.createElement('style'); st.id = 'gm-css'; st.textContent = CSS + RP_CSS + NAV_CSS + HUD_CSS + '\n.gm-root .gm-net,.gm-root .gm-chatlog,.gm-root .gm-chatin{display:none}.gm-root .gm-side{top:190px}.gm-root .gm-btn{border-radius:8px;border-color:#a28a5a80;background:#211d18e8}.gm-root .rp-mini{border-color:#b99a64}.gm-root canvas{cursor:crosshair}.gm-root .gm-label,.gm-root .gm-btn,.gm-root .gm-hero{backdrop-filter:none;-webkit-backdrop-filter:none}'; document.head.appendChild(st); }
+  if(!document.getElementById('gm-css')){ const st = document.createElement('style'); st.id = 'gm-css'; st.textContent = CSS + RP_CSS + NAV_CSS + HUD_CSS + ONLINE_CSS + '\n.gm-root .gm-side{top:190px}.gm-root .gm-btn{border-radius:8px;border-color:#a28a5a80;background:#211d18e8}.gm-root .rp-mini{border-color:#b99a64}.gm-root canvas{cursor:crosshair}.gm-root .gm-label,.gm-root .gm-btn,.gm-root .gm-hero{backdrop-filter:none;-webkit-backdrop-filter:none}'; document.head.appendChild(st); }
   const root = document.createElement('div'); root.className = 'gm-root';
   root.innerHTML = '<div class="gm-labels"></div><div class="gm-title">FANTES</div><div class="gm-res"></div>' +
     '<div class="gm-top"><button class="gm-btn" data-gm="back" title="Зберегти та вийти">← Меню</button><div class="gm-hero"><b></b><span></span></div></div>' +
-    '<div class="gm-net"><button class="gm-btn" data-gm="players">👥 <span>1</span></button><button class="gm-btn" data-gm="chat">💬</button></div>' +
+    '' +
     '<div class="gm-chatlog"></div><form class="gm-chatin" hidden><input id="gm-chat-input" maxlength="120" autocomplete="off" placeholder="Повідомлення для всіх поруч… (Enter)"></form>' +
-    '<div class="gm-weather" role="img" aria-label="Погода">☀️</div><div class="gm-side"><button class="gm-btn" data-gm="settings" title="Налаштування" aria-label="Налаштування">⚙️</button></div>' +
+    '<div class="gm-weather" role="img" aria-label="Погода">☀️</div><div class="gm-side"><button class="gm-btn gm-online" data-gm="players" title="Гравці онлайн" aria-label="Гравці онлайн">👥 <span>1</span><i></i></button><button class="gm-btn" data-gm="chat" title="Чат" aria-label="Чат">💬</button><button class="gm-btn" data-gm="settings" title="Налаштування" aria-label="Налаштування">⚙️</button></div>' +
     '<div class="gm-bottom"><div class="gm-hint">Торкніться землі — іти, монстра — атакувати · колесо — масштаб · WASD · R перекат · F блок · пробіл стрибок · Tab ціль · 1–3</div>' +
     '<div class="gm-bar"><button class="gm-btn" data-gm="hero" title="Персонаж — характеристики та навички" aria-label="Персонаж"><i>👤</i><span>Герой</span></button><button class="gm-btn" data-gm="bag" title="Рюкзак"><i>🎒</i><span>Рюкзак</span></button><button class="gm-btn" data-gm="quests"><i>📜</i><span>Квести</span></button><button class="gm-btn" data-gm="card"><i>📇</i><span>Картка</span></button></div></div>' +
     '<div class="gm-sheet"><div class="gm-soon">СКОРО</div><h3></h3><div class="gm-body"></div><div class="gm-btns"></div></div>' +
@@ -527,46 +528,42 @@ export function open(ctx){
         const el = document.createElement('div'); el.className = 'gm-label'; el.style.borderColor = 'rgba(122,216,255,.5)'; labelsEl.appendChild(el); r.label = el;
         remotes.set(o2.peer, r); if(p.n) logChat('', '👋 ' + cleanText(p.n) + ' приєднується до гри', true); }
       r.guest = o2.guest;
-      const tx = (+p.x || 0)/10, tz = (+p.z || 0)/10;
+      const tx = Math.max(-10000,Math.min(10000,(+p.x||0)/10)), tz=Math.max(-10000,Math.min(10000,(+p.z||0)/10));
       if(r.x == null || Math.hypot(tx - r.x, tz - r.z) > 12){ r.x = tx; r.z = tz; } else { const k = Math.min(1, dt*10); r.x += (tx - r.x)*k; r.z += (tz - r.z)*k; }
       r.hd = (+p.hd || 0)/100; r.mv = p.mv | 0; r.dead = !!p.d; r.name = cleanText(p.n || 'Авантюрист').slice(0, 24); r.lvl = +p.l || 1; r.cls = p.c; r.hp = +p.hp || 0; r.rank = +p.r || 0;
       life.remote(o2.peer, p, r);
       r.label.textContent = r.name + ' · ' + r.lvl + (p.c && RPG.CLASSES[p.c] ? ' ' + RPG.CLASSES[p.c].i : '');
-      if(lookOf(p) !== r.key) buildRemote(r, p);
+      if(Math.hypot(r.x-agent.x,r.z-agent.z)<85 && lookOf(p)!==r.key)buildRemote(r,p);
       r.obj.position.set(r.x, heightAt(r.x, r.z), r.z);
       const inst = r.inst;
+      r.obj.visible=!!inst&&Math.hypot(r.x-agent.x,r.z-agent.z)<85&&(r.x>2500)===under;
       if(inst){
         inst.obj.rotation.y = lerpAngle(inst.obj.rotation.y, r.hd, Math.min(1, dt*10));
         if(Array.isArray(p.a) && r.act !== p.a[0]){ if(r.act != null && typeof p.a[1] === 'string' && /^[A-Za-z0-9]{1,16}$/.test(p.a[1])) inst.oneShot(p.a[1], { speed: Math.max(.5, Math.min(2, +p.a[2] || 1)) }); r.act = p.a[0]; }
         if(r.dead){ if(!r.wasDead){ inst.oneShot('Death', { keep: true, fade: .1 }); r.wasDead = true; } }
         else { if(r.wasDead){ inst.play('Idle', { fade: .2, restart: true }); r.wasDead = false; } if(!inst.busy()) inst.play(r.mv === 2 ? 'Run' : r.mv === 1 ? 'Walk' : 'Idle'); }
-        const far = Math.hypot(r.x - agent.x, r.z - agent.z); r.obj.visible = far < 160 && (r.x > 2500) === under;
+        const far = Math.hypot(r.x - agent.x, r.z - agent.z); r.obj.visible = far < 85 && (r.x > 2500) === under;
         if(r.obj.visible && far < 80) inst.update(dt, r.mv > 0); inst.tick(dt);
       }
-      if(Array.isArray(p.say) && p.say[0] !== r.sayT && typeof p.say[1] === 'string'){ const t = cleanText(p.say[1]); if(r.sayT !== 0 && t) { logChat(r.name, t); bubbleFor(r, t); } r.sayT = p.say[0]; }
+      if(Array.isArray(p.say) && p.say[0] !== r.sayT && typeof p.say[1] === 'string'){ const t = cleanText(p.say[1]); if(t && (r.sayT !== 0 || Math.abs(Date.now()-Number(p.say[0]))<15000)) { logChat(r.name, t); bubbleFor(r, t); } r.sayT = p.say[0]; }
       if(combat && combat.isHost() && Array.isArray(p.hits)) combat.absorbHits(o2.peer, p.hits);
     });
     remotes.forEach((r, peer) => { if(!seen.has(peer)){ life.gone(peer); scene.remove(r.obj); r.label.remove(); remotes.delete(peer); logChat('', '🚪 ' + (r.name || 'Гравець') + ' виходить', true); } });
-    root.querySelector('[data-gm=players] span').textContent = String(remotes.size + 1);
+    const onlineBtn=root.querySelector('[data-gm=players]'),count=String(net.count());if(onlineBtn.querySelector('span').textContent!==count)onlineBtn.querySelector('span').textContent=count;onlineBtn.dataset.status=net.status;onlineBtn.title=net.status==='connected'?'Гравці у вашій кімнаті':net.status==='error'?'Не вдалося підключити мережу':'Пошук гравців у кімнаті';
     // labels & bubbles over remote players
     const w2 = root.clientWidth, h2 = root.clientHeight;
     remotes.forEach(r => { if(!r.obj.visible){ r.label.style.opacity = 0; return; } v3.set(r.x, r.obj.position.y + 2.25, r.z); const dist = camera.position.distanceTo(v3); v3.project(camera); const vis = v3.z < 1 && dist < 45 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1; r.label.style.opacity = vis ? 1 : 0; if(vis) r.label.style.transform = 'translate(-50%,-100%) translate(' + ((v3.x*.5 + .5)*w2).toFixed(1) + 'px,' + ((-v3.y*.5 + .5)*h2).toFixed(1) + 'px)'; });
     for(let i = bubbles.length - 1; i >= 0; i--){ const b = bubbles[i]; b.t -= dt; if(b.t <= 0){ b.el.remove(); bubbles.splice(i, 1); continue; } const o3 = b.r.obj; v3.set(o3.position.x, o3.position.y + 2.6, o3.position.z); v3.project(camera); b.el.style.opacity = v3.z < 1 ? Math.min(1, b.t) : 0; b.el.style.transform = 'translate(-50%,-100%) translate(' + ((v3.x*.5 + .5)*w2).toFixed(1) + 'px,' + ((-v3.y*.5 + .5)*h2 - 6).toFixed(1) + 'px)'; }
   }
   function playersSheet(){
-    const rows = ['<div><span><b>' + esc(myName()) + '</b> (ви)</span><span>' + (P.reg ? RPG.CLASSES[P.cls].i + ' ' + RPG.CLASSES[P.cls].n + ' · ' : '') + P.lvl + ' рів.</span></div>'];
-    remotes.forEach(r => rows.push('<div><span>' + esc(r.name) + (r.guest ? ' <small style="opacity:.6">гість</small>' : '') + '</span><span>' + (r.cls && RPG.CLASSES[r.cls] ? RPG.CLASSES[r.cls].i + ' ' + RPG.CLASSES[r.cls].n + ' · ' : '') + r.lvl + ' рів.' + (r.dead ? ' · 💀' : '') + '</span></div>'));
-    const worldUrl = (() => { try{ return location.href.split('#')[0]; }catch(e){ return ''; } })();
-    if(net.p2p){
-      const note2 = '<p class="gm-note">Надішліть друзям посилання на гру — усі, хто його відкриє, з\'являться в одному світі. Для окремого світу лише для вашої компанії додайте до адреси <b>?w=назва</b>, наприклад <b>?w=druzi</b>.</p><p style="word-break:break-all;font-size:12px;opacity:.85">' + esc(worldUrl) + '</p>';
-      sheetOpts({ title: 'Гравці онлайн · ' + (remotes.size + 1), html: '<div class="gm-pl">' + rows.join('') + '</div>' + note2, buttons: [{ label: '🔗 Скопіювати посилання', primary: true, fn: () => { const done = () => ui.toast('🔗 Посилання скопійовано'); try{ navigator.clipboard.writeText(worldUrl).then(done, () => ui.toast(worldUrl)); }catch(e){ ui.toast(worldUrl); } } }, { label: '💬 Написати всім', fn: () => { hideSheet(); openChat(); } }, { label: 'Закрити', ghost: true, fn: hideSheet }] });
-      return;
-    }
-    const note = net.room ? '<p class="gm-note">Друзі бачать вас, якщо ви запросили їх до цього артефакту через «Поділитися», і вони увійшли в акаунт Claude.</p>' : '<p class="gm-note">Зараз ви граєте самі: спільна гра працює для друзів, запрошених до артефакту за email.</p>';
-    sheetOpts({ title: 'Гравці онлайн · ' + (remotes.size + 1), html: '<div class="gm-pl">' + rows.join('') + '</div>' + note, buttons: [{ label: '💬 Написати всім', primary: true, fn: () => { hideSheet(); openChat(); } }, { label: 'Закрити', ghost: true, fn: hideSheet }] });
+    const room=roomFromUrl(location.href),url=menuUrl(location.href);
+    const rows=['<div><span><b>'+esc(myName())+'</b> (ви)</span><span>'+P.lvl+' рів.</span></div>'];
+    net.others().forEach(({presence:p})=>rows.push('<div><span>'+esc(cleanText(p.n||'Гравець'))+'</span><span>'+esc(RPG.CLASSES[p.c]?.n||'')+' · '+Math.max(1,Math.floor(Number(p.l)||1))+' рів.'+(p.d?' · 💀':'')+'</span></div>'));
+    const status=net.status==='connected'?'Підключено до друзів':net.status==='error'?'Не вдалося підключити мережу. Оновіть сторінку.':'Пошук інших гравців…';
+    sheetOpts({title:'Гравці онлайн · '+net.count(),html:'<p><b>Кімната: '+esc(room||'Загальний світ')+'</b></p><p class="gm-note">'+status+'</p><div class="gm-pl">'+rows.join('')+'</div><p class="gm-note">Надішліть посилання друзям. Вони увійдуть зі своїми персонажами. Лічильник показує гравців лише вашої кімнати.</p><input class="gm-room-input" data-room-link readonly aria-label="Посилання на кімнату"><p class="gm-note">Або введіть назву окремої кімнати:</p><input class="gm-room-input" data-room-name maxlength="32" placeholder="Наприклад: druzi" aria-label="Назва кімнати">',buttons:[{label:'Скопіювати запрошення',primary:true,fn:async()=>{try{await navigator.clipboard.writeText(url);ui.toast('Посилання скопійовано');}catch{const e=sheet.querySelector('[data-room-link]');e.focus();e.select();ui.toast('Скопіюйте виділене посилання');}}},{label:'Увійти в кімнату',fn:()=>{const v=roomName(sheet.querySelector('[data-room-name]').value);if(!v){ui.toast('Введіть назву кімнати');return;}saveCheckpoint();RPG.saveNow();net.close();location.href=menuUrl(location.href,v,true);}},{label:'Загальний світ',fn:()=>{saveCheckpoint();RPG.saveNow();net.close();location.href=menuUrl(location.href,'',true);}},{label:'Написати всім',fn:()=>{hideSheet();openChat();}},{label:'Оновити список',fn:playersSheet},{label:'Закрити',fn:hideSheet}],after:el=>{el.querySelector('[data-room-link]').value=url;el.querySelector('[data-room-name]').value=room;}});
   }
   cloudInit().then(newer => { if(!newer) return; const S2 = saveGet(); const fresh = S2.rpg; if(!fresh) return; Object.keys(P).forEach(k => delete P[k]); Object.assign(P, fresh); S2.rpg = P; combat.recalc(); combat.fullHeal(); spawnHero(); ui.buildActions && ui.buildActions(); ui.hud(); ui.toast('☁️ Завантажено ваше збереження з іншого пристрою'); });
-  net.start().then(() => { if(net.room) logChat('', net.p2p ? '🌐 Ви онлайн. Друзі, які відкриють це саме посилання, з\'являться тут.' : '🌐 Ви онлайн. Запрошені друзі з\'являться тут, щойно відкриють гру.', true); });
+  net.start().then(()=>{if(net.room)logChat('','Мультиплеєр: пошук гравців у кімнаті. Запрошення — через кнопку онлайн.',true);}).catch(e=>{net.status='error';console.warn('Multiplayer',e);});
   if(!P.reg) setTimeout(() => ui.toast('Ви прокинулися в незнайомому місті. Зайдіть до Гільдії авантюристів, щоб отримати картку.', 'big'), 4500);
 
 
@@ -792,7 +789,7 @@ export function open(ctx){
   root.addEventListener('click', e => {
     const a = e.target.closest('[data-gm]'); if(!a) return;
     const k = a.getAttribute('data-gm');
-    if(k === 'back'){sheetOpts({title:'Вийти до меню?',html:'<p>Прогрес персонажа буде збережено.</p>',buttons:[{label:'Зберегти й вийти',primary:true,fn:()=>{saveCheckpoint();if(saveCommit()){RPG.saveNow();if(ctx.onExit)ctx.onExit();else close();}else ui.toast('Не вдалося зберегти прогрес');}},{label:'Продовжити гру',fn:hideSheet}]});}
+    if(k === 'back'){sheetOpts({title:'Вийти до меню?',html:'<p>Прогрес персонажа буде збережено.</p>',buttons:[{label:'Зберегти й вийти',primary:true,fn:()=>{saveCheckpoint();if(saveCommit()){RPG.saveNow();net.close();if(ctx.onExit)ctx.onExit();else close();}else ui.toast('Не вдалося зберегти прогрес');}},{label:'Продовжити гру',fn:hideSheet}]});}
     else if(k === 'hero') P.reg ? ui.character() : ui.guild();
     else if(k === 'settings') life.settingsSheet();
     else if(k === 'bag') ui.inventory();
@@ -976,7 +973,7 @@ export function open(ctx){
 
   function goTo(id){ const b = town.interactives.find(q => q.id === id); if(!b) return; walkTo(b.door.x, b.door.z, () => { agent.heading = Math.atan2(b.pos.x - agent.x, b.pos.z - agent.z); doInteract(); openBuilding(b); }); }
   state = { T3: THREE, life, nav: () => nav, goTo, pause(v){ if(paused===v)return; paused=v; if(v)cancelAnimationFrame(raf); else{clock.getDelta();frame();} }, step(n, d){ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); }, sim(n, d){ skipRender = true; try{ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); } finally { skipRender = false; } }, setTime(h){ sky.setTime(h, true); }, root, renderer, raf: () => raf, resize, scene, town, agent, npcs, cam, camera, heroObj, sky, setQuality, kd, ku, isReady: () => ready, combat: () => combat, ui, P, spawnHero: () => spawnHero(), teleport: (x, z) => { agent.x = x; agent.z = z; agent.path = []; camSmooth.set(0, 0, 0); }, enterFloor, toSurface, dun, dungeonSheet, under: () => under };
-  state.persist=persist;window.__gm = state;
+  state.persist=persist;state.net=net;state.disconnect=()=>net.close();window.addEventListener('pagehide',state.disconnect);window.__gm = state;
 }
 
 function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; }; }
@@ -984,7 +981,7 @@ function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t =
 export function close(){
   if(!state) return;
   try{ state.persist?.(); RPG.saveNow(); }catch(e){}
-  window.removeEventListener('pagehide',state.persist);
+  window.removeEventListener('pagehide',state.persist);window.removeEventListener('pagehide',state.disconnect);state.disconnect?.();
   cancelAnimationFrame(state.raf());
   window.removeEventListener('resize', state.resize);
   window.removeEventListener('keydown', state.kd); window.removeEventListener('keyup', state.ku);
