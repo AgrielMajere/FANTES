@@ -21,6 +21,8 @@ jobs:
       - run: npm test
       - run: npm run assets
       - run: npm run build
+        env:
+          FANTES_RELAY_URL: ${{ vars.FANTES_RELAY_URL }}
       - uses: actions/upload-artifact@v4
         with:
           name: FANTES-isometric-world
@@ -78,3 +80,13 @@ jobs:
       - run: npm run build
       - run: npx playwright-core install --with-deps chromium
       - run: node scripts/test-game-online.mjs ${{ matrix.peer }}
+
+  server-relay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix server --no-audit --no-fund
+      - run: npm test --prefix server

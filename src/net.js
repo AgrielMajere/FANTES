@@ -1,4 +1,7 @@
-import { p2pRoom, worldIdFromUrl } from './p2p.js';
+import { p2pRoom } from './p2p.js';
+import {serverRoom} from './server-room.mjs';
+const configuredRelay=typeof __FANTES_RELAY_URL__==='string'?__FANTES_RELAY_URL__:'';
+const defaultConnect=()=>configuredRelay?serverRoom(configuredRelay):p2pRoom();
 // =====================================================================================
 //  Multiplayer over the artifact "room" capability.
 //  - Lobby presence: each player's own state (position, look, actions, hits, chat).
@@ -7,7 +10,7 @@ import { p2pRoom, worldIdFromUrl } from './p2p.js';
 //  every client simulates and renders itself, hits travel in presence.
 // =====================================================================================
 
-export function createNet(connect=p2pRoom){
+export function createNet(connect=defaultConnect){
   const N = {
     room: null, mobs: null, me: null, online: false, status:'starting',
     peers: new Map(),          // peer -> { presence, updatedAt, guest }
