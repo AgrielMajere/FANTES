@@ -805,6 +805,8 @@ export function createLife(A){
     if(fishing){ fishTap(); return true; }
     return false;
   }
+  // Pure hover query: never starts a conversation, gathering, or movement.
+  function cursorHit(cx,cy){if(fishing)return {interact:true};if(!interior)return undefined;const it=interior,rc=A.renderer.domElement.getBoundingClientRect(),nd=new THREE.Vector2(((cx-rc.left)/rc.width)*2-1,-((cy-rc.top)/rc.height)*2+1),ray=new THREE.Raycaster();ray.setFromCamera(nd,it.camera);const hits=ray.intersectObjects(it.pickables,false);if(!hits.length)return null;const u=hits[0].object.userData;return u.exit?{exit:true}:u.npc?{npc:u.npc}:{interact:true};}
   function noteTap(x, z){ lastTap = { x, z, t: performance.now() }; }
   // buildings / pickables routed here by main.openBuilding
   function building(b){
@@ -844,6 +846,6 @@ export function createLife(A){
     cat.inst.play(moving ? 'Walk' : 'Idle'); cat.inst.update(dt, moving); cat.inst.tick(dt);
   }
   drawTut(); dailyList();
-  return { update, post, key, tap, noteTap, presence, remote, gone, guard, mods, onKill, partyShare, preSpawns, postCombat, talk, shop, building, heroY, speedMul,
+  return { update, post, key, tap, cursorHit, nodeReady, noteTap, presence, remote, gone, guard, mods, onKill, partyShare, preSpawns, postCombat, talk, shop, building, heroY, speedMul,
     swimming: () => M.swim, force: o => Object.assign(FORCE, o), nearWater: () => nearWater(), state: () => ({ M, W: Object.assign({}, W), EV: { cur: EV.cur }, fishing: fishing && fishing.state, interior: interior && interior.music, horse: horse.on, L }), riding: () => horse.on, camSens: () => SET.cam, inInterior: () => !!interior, interiorFrame, blocking, partySheet, book, settingsSheet };
 }

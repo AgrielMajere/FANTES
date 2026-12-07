@@ -21,6 +21,14 @@ try{
  const hud=await page.evaluate(async()=>{const g=window.__gm,c=g.combat(),root=document.querySelector('.fantes-hud');if(!root)throw Error('New HUD missing');const assets=['hp-frame.png','hp-fill.webp','mp-frame.png','mp-fill.webp','xp-frame.png','xp-fill.webp','divider.png','hero.png','bag.png','quests.png','card.png'];await Promise.all(assets.map(async file=>{const img=new Image();img.src='./hud/'+file;await img.decode();if(!img.naturalWidth)throw Error('HUD asset empty '+file);}));const old=c.H.hp;c.H.hp=c.D.maxHp/2;g.ui.hud();const hp=root.querySelector('.fh-hp'),pct=hp.style.getPropertyValue('--fill'),label=hp.querySelector('.fh-value').textContent;c.H.hp=old;g.ui.hud();return {pct,label,buttons:[...root.querySelectorAll('button')].map(b=>b.dataset.gm),width:root.getBoundingClientRect().width,oldBar:!!document.querySelector('.gm-bottom .gm-bar')};});
  if(hud.pct!=='50%'||hud.buttons.join(',')!=='hero,bag,quests,card'||hud.oldBar||hud.width<=0)throw Error('HUD state/layout failed: '+JSON.stringify(hud));
  console.log('PASS new HUD original assets and live HP',hud);
+ const cursorAsset=await page.evaluate(async()=>{const img=new Image();img.src='./cursors/fantes-sprite.webp';await img.decode();return [img.naturalWidth,img.naturalHeight];});
+ if(cursorAsset.join('x')!=='288x96')throw Error('Invalid cursor sprite '+cursorAsset);
+ const canvas=page.locator('.gm-root > canvas').first(),bounds=await canvas.boundingBox();
+ await page.mouse.move(bounds.x+bounds.width*.48,bounds.y+bounds.height*.40);
+ await page.locator('.fantes-cursor.on').waitFor({state:'visible',timeout:15000});
+ await page.mouse.move(5,5);
+ console.log('PASS RPG cursor sprite and live overlay');
+
 
  const stats=await page.evaluate(()=>{const g=window.__gm;g.setQuality('low');g.pause(true);g.step(2);const low=g.forestStats();g.setQuality('medium');g.step(2);const medium=g.forestStats();g.setQuality('low');g.pause(false);return {low,medium};});
  for(const s of Object.values(stats)){if(!s||s.full>s.maxFull||s.triangles>s.maxTriangles||s.full+s.impostors===0)throw Error('Forest budget failed: '+JSON.stringify(stats));}

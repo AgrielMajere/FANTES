@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { HUD_CSS, ONLINE_CSS } from './hud-layout.js';
 import {FANTES_HUD_CSS} from './fantes-hud.js';
+import {createGameCursor,CURSOR_CSS} from './game-cursor.js';
+import {cursorKind} from './cursor-policy.mjs';
 import { frameDelta, fpsFromWindow, nextQuality, pixelRatio } from './performance.mjs';
 import { advancePath, advanceDirection, smoothFactor } from './movement.mjs';
 import { AZIMUTH,ELEVATION,DEFAULT_DISTANCE,clampZoom,cameraOffset,cameraFov,screenMovement } from './arpg-camera.mjs';
@@ -111,7 +113,7 @@ export function open(ctx){
   if(state) close();
   ctx = ctx || {};
   if(ctx.hero?.id)configureHero(ctx.hero);
-  if(!document.getElementById('gm-css')){ const st = document.createElement('style'); st.id = 'gm-css'; st.textContent = CSS + RP_CSS + NAV_CSS + HUD_CSS + ONLINE_CSS + FANTES_HUD_CSS + '\n.gm-root .gm-side{top:190px}.gm-root .gm-btn{border-radius:8px;border-color:#a28a5a80;background:#211d18e8}.gm-root .rp-mini{border-color:#b99a64}.gm-root canvas{cursor:crosshair}.gm-root .gm-label,.gm-root .gm-btn,.gm-root .gm-hero{backdrop-filter:none;-webkit-backdrop-filter:none}'; document.head.appendChild(st); }
+  if(!document.getElementById('gm-css')){ const st = document.createElement('style'); st.id = 'gm-css'; st.textContent = CSS + RP_CSS + NAV_CSS + HUD_CSS + ONLINE_CSS + FANTES_HUD_CSS + CURSOR_CSS + '\n.gm-root .gm-side{top:190px}.gm-root .gm-btn{border-radius:8px;border-color:#a28a5a80;background:#211d18e8}.gm-root .rp-mini{border-color:#b99a64}.gm-root canvas{cursor:auto}.gm-root .gm-label,.gm-root .gm-btn,.gm-root .gm-hero{backdrop-filter:none;-webkit-backdrop-filter:none}'; document.head.appendChild(st); }
   const root = document.createElement('div'); root.className = 'gm-root';
   root.innerHTML = '<div class="gm-labels"></div><div class="gm-title">FANTES</div><div class="gm-res"></div>' +
     '<div class="gm-top"><button class="gm-btn" data-gm="back" title="Зберегти та вийти">← Меню</button><div class="gm-hero"><b></b><span></span></div></div>' +
@@ -625,15 +627,17 @@ export function open(ctx){
 
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-  function pick(cx, cy){
+  function pick(cx, cy, hoverOnly=false){
     const rc = renderer.domElement.getBoundingClientRect();
     ndc.set(((cx - rc.left)/rc.width)*2 - 1, -((cy - rc.top)/rc.height)*2 + 1);
     ray.setFromCamera(ndc, camera);
-    const candidates=(combat ? combat.pickables().concat(town.pickables) : town.pickables).filter(o=>{const p=o.matrixWorld.elements;return Math.abs(p[12]-agent.x)<90&&Math.abs(p[14]-agent.z)<90;});
+    const candidates=(combat ? combat.pickables().concat(town.pickables) : town.pickables).filter(o=>{if(!o.visible)return false;const p=o.matrixWorld.elements;if(Math.abs(p[12]-agent.x)>=90||Math.abs(p[14]-agent.z)>=90)return false;for(let a=o.parent;a;a=a.parent)if(!a.visible)return false;return true;});
     const hits=ray.intersectObjects(candidates,false);
     if(hits.length){ const m = hits[0].object; if(m.userData.mon) return { mon: m.userData.mon }; if(m.userData.npc) return { npc: m.userData.npc }; if(m.userData.interact) return { building: m.userData.interact }; }
     // Forgiving screen-space hit area for small moving enemies; exact object hits still win.
     if(combat){const choices=[],v=new THREE.Vector3();for(const mon of combat.monsters){if(!validTarget(mon,agent,38))continue;const y=mon.fig.obj.position.y,h=mon.fig.height||1.8;const proj=(x,y,z)=>{v.set(x,y,z).project(camera);return [rc.left+(v.x*.5+.5)*rc.width,rc.top+(.5-v.y*.5)*rc.height,v.z];};const a=proj(mon.x,y+.12,mon.z),b=proj(mon.x,y+h,mon.z),edge=proj(mon.x+Math.max(.5,mon.rad||.5),y+h*.5,mon.z),mid=proj(mon.x,y+h*.5,mon.z);if(a[2]<-1||a[2]>1)continue;const radius=Math.max(12,Math.min(32,Math.hypot(edge[0]-mid[0],edge[1]-mid[1])+7));choices.push({target:mon,ax:a[0],ay:a[1],bx:b[0],by:b[1],radius});}const mon=assistedTarget(choices,cx,cy);if(mon)return {mon};}
+    if(combat){const v=new THREE.Vector3();let closest=null,bd=16;for(const bag of combat.lootBags()){const p=bag.g.position;if(Math.hypot(p.x-agent.x,p.z-agent.z)>38)continue;v.set(p.x,p.y+.3,p.z).project(camera);if(v.z < -1||v.z>1)continue;const dx=rc.left+(v.x*.5+.5)*rc.width-cx,dy=rc.top+(.5-v.y*.5)*rc.height-cy,dist=Math.hypot(dx,dy);if(dist<bd){bd=dist;closest=bag;}}if(closest)return {loot:closest};}
+    if(hoverOnly)return null;
     const wh = town.where(agent.x, agent.z);
     if(wh !== 'town' && wh !== 'dungeon'){ const gh = ray.intersectObjects(terrain.chunks.filter(c=>c.mesh&&c.mesh.visible&&Math.abs(c.x0+32-agent.x)<110&&Math.abs(c.z0+32-agent.z)<110).map(c=>c.mesh), false); if(gh.length) return { point: gh[0].point }; }
     const p = new THREE.Vector3();
@@ -668,6 +672,7 @@ export function open(ctx){
     if(combat && combat.H.dead) return;
     if(r.mon){ if(!P.reg){ ui.toast('Спершу зареєструйтеся в Гільдії'); return; } combat.setTarget(r.mon); return; }
     if(combat) combat.setTarget(null);
+    if(r.loot){const p=r.loot.g.position;marker.position.set(p.x,p.y+.06,p.z);markerT=1;walkTo(p.x,p.z);return;}
     if(r.point){
       marker.position.set(r.point.x, heightAt(r.point.x, r.point.z) + .06, r.point.z); markerT = 1; life.noteTap(r.point.x, r.point.z);
       walkTo(r.point.x, r.point.z);
@@ -796,6 +801,8 @@ export function open(ctx){
 
   // input
   const dom=renderer.domElement,ptrs=new Map();let moved=0,pinch=0,lastWalk=0,multi=false;
+  const cursorAt=(x,y)=>{const context={dead:!!combat?.H.dead,registered:!!P.reg,attack:RPG.CLASSES[P.cls]?.type};if(context.dead)return 'blocked';const inside=life.cursorHit(x,y);const hit=inside===undefined?pick(x,y,true):inside;if(hit?.building?.node)context.nodeReady=life.nodeReady(hit.building.node);return cursorKind(hit,context);};
+  const gameCursor=createGameCursor(root,dom,cursorAt);
   dom.addEventListener('contextmenu',e=>e.preventDefault());
   dom.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;dom.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===1){moved=0;multi=false;lastWalk=0;}if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);multi=true;}});
   dom.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;moved+=Math.abs(e.clientX-p.x)+Math.abs(e.clientY-p.y);p.x=e.clientX;p.y=e.clientY;if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(d>0&&pinch>0)cam.tDist=clampZoom(cam.tDist*pinch/d);pinch=d;return;}if(multi||moved<8||life.inInterior()||(combat&&combat.H.dead)||performance.now()-lastWalk<150)return;lastWalk=performance.now();const r=pick(p.x,p.y);if(r&&r.point){if(combat)combat.setTarget(null);walkTo(r.point.x,r.point.z);hint.style.opacity=0;}});
@@ -998,7 +1005,7 @@ export function open(ctx){
   state = { T3: THREE, life, nav: () => nav, goTo, pause(v){ if(paused===v)return; paused=v; if(v)cancelAnimationFrame(raf); else{clock.getDelta();frame();} }, step(n, d){ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); }, sim(n, d){ skipRender = true; try{ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); } finally { skipRender = false; } }, setTime(h){ sky.setTime(h, true); }, root, renderer, raf: () => raf, resize, scene, town, agent, npcs, cam, camera, heroObj, sky, setQuality, kd, ku, isReady: () => ready, combat: () => combat, ui, P, spawnHero: () => spawnHero(), teleport: (x, z) => { agent.x = x; agent.z = z; agent.path = []; camSmooth.set(0, 0, 0); }, enterFloor, toSurface, dun, dungeonSheet, under: () => under };
   const networkTimer=setInterval(()=>{presenceOut(performance.now());refreshOnlineUI(true);},1000);
   const onPageShow=e=>{if(e.persisted)location.reload();};window.addEventListener('pageshow',onPageShow);
-  state.persist=persist;state.forestStats=()=>forest?.stats();state.pickTarget=(x,y)=>pick(x,y)?.mon||null;state.net=net;state.remotePlayers=()=>[...remotes.values()].map(r=>({peer:r.peer,name:r.name,x:r.x,z:r.z,modelReady:!!r.inst,visible:r.obj.visible}));state.disconnect=()=>{clearInterval(networkTimer);net.close();};state.pageShow=onPageShow;window.addEventListener('pagehide',state.disconnect);window.__gm = state;
+  state.persist=persist;state.cursor=gameCursor;state.cursorAt=cursorAt;state.forestStats=()=>forest?.stats();state.pickTarget=(x,y)=>pick(x,y)?.mon||null;state.net=net;state.remotePlayers=()=>[...remotes.values()].map(r=>({peer:r.peer,name:r.name,x:r.x,z:r.z,modelReady:!!r.inst,visible:r.obj.visible}));state.disconnect=()=>{clearInterval(networkTimer);net.close();};state.pageShow=onPageShow;window.addEventListener('pagehide',state.disconnect);window.__gm = state;
 }
 
 function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; }; }
@@ -1007,6 +1014,7 @@ export function close(){
   if(!state) return;
   try{ state.persist?.(); RPG.saveNow(); }catch(e){}
   window.removeEventListener('pagehide',state.persist);window.removeEventListener('pagehide',state.disconnect);window.removeEventListener('pageshow',state.pageShow);state.disconnect?.();
+  state.cursor?.dispose();
   cancelAnimationFrame(state.raf());
   window.removeEventListener('resize', state.resize);
   window.removeEventListener('keydown', state.kd); window.removeEventListener('keyup', state.ku);
