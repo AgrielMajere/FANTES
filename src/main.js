@@ -14,6 +14,7 @@ import { createSky } from './sky.js';
 import { groundMaterial, createTerrain, createField, rockSources, rockInstances, createTrees, createForest, wind, heightAt, fbm2, inWild } from './nature.js';
 import { initHeights, roadDist, waterLevel, deepWater, GATES, WALL_R, ZONES, zoneAt, CITY2 } from './world.js';
 import { createNet } from './net.js';
+import {assistedTarget,validTarget} from './targeting.mjs';
 import {menuUrl} from './rooms.mjs';
 import { ADV_DEFS, PARTIES, createAdventurers } from './adventurers.js';
 import { createNav, NAV_CSS } from './worldmap.js';
@@ -87,9 +88,9 @@ const CSS = `
 `;
 
 const QUALITY = {
-  low: { pr: .85, ao: false, post: false, shadow: 512, grassK: 36, grassRC: 2, flowersK: 6, lights: 2, npcs: 99, treeR: 31, treeMax: 8, leaf: .8, shadowR: 30, drawR: 75, shadowHz: 12 },
-  medium: { pr: 1, ao: false, post: false, shadow: 768, grassK: 85, grassRC: 2, flowersK: 12, lights: 3, npcs: 99, treeR: 40, treeMax: 12, leaf: 1.05, shadowR: 35, drawR: 90, shadowHz: 20 },
-  high: { pr: 1.25, ao: 'half', post: true, shadow: 2048, grassK: 140, grassRC: 3, flowersK: 18, lights: 5, npcs: 99, treeR: 52, treeMax: 18, leaf: 1.4, shadowR: 40, drawR: 115, shadowHz: 30 }
+  low: { pr: .85, ao: false, post: false, shadow: 512, grassK: 36, grassRC: 2, flowersK: 6, lights: 2, npcs: 99, treeR: 19, treeMax: 5, treeTriangles: 45000, trunkShadow:false, leafShadow:false, leaf: .55, shadowR: 30, drawR: 75, shadowHz: 12 },
+  medium: { pr: 1, ao: false, post: false, shadow: 768, grassK: 85, grassRC: 2, flowersK: 12, lights: 3, npcs: 99, treeR: 26, treeMax: 9, treeTriangles: 90000, trunkShadow:true, leafShadow:false, leaf: .8, shadowR: 35, drawR: 90, shadowHz: 20 },
+  high: { pr: 1.25, ao: 'half', post: true, shadow: 2048, grassK: 140, grassRC: 3, flowersK: 18, lights: 5, npcs: 99, treeR: 36, treeMax: 16, treeTriangles: 190000, trunkShadow:true, leafShadow:true, leaf: 1.05, shadowR: 40, drawR: 115, shadowHz: 30 }
 };
 const OUTFITS = [
   { top: '#3c4a5c', bottom: '#2b2a2e', shoes: '#2a201a' }, { top: '#6a2e2a', bottom: '#2e2a26', shoes: '#3a2a1e' },
@@ -137,7 +138,7 @@ export function open(ctx){
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: false });
   renderer.setPixelRatio(pixelRatio(window.devicePixelRatio,root.clientWidth,root.clientHeight,Q.pr));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate=true; renderer.shadowMap.needsUpdate=true;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate=false; renderer.shadowMap.needsUpdate=true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .9;
   setAnisotropy(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
   root.insertBefore(renderer.domElement, root.firstChild);
@@ -319,7 +320,7 @@ export function open(ctx){
       const near = town.treeSpots.slice();
       town.wild.treeSpots.forEach(t => near.push(t)); town.wild.deadTrees.forEach(t => near.push(t));
       allTrees = near.filter(t => t.type !== 6 && t.type !== 7).map(t => { const H = ({ 0: 11, 1: 12, 2: 10, 3: 13, 4: 7, 5: 8, dead: 10 })[t.type] || 10; return { x: t.x, z: t.z, y: H*.62*t.s, r: H*.33*t.s }; });
-      forest = createForest(renderer, near, { variants: 1, nearR: Q.treeR, maxFull: Q.treeMax || 12, leaf: Q.leaf || 1.05, farR: Q.drawR });
+      forest = createForest(renderer, near, { variants: 1, nearR: Q.treeR, maxFull: Q.treeMax, maxTriangles: Q.treeTriangles, trunkShadow:Q.trunkShadow, leafShadow:Q.leafShadow, leaf: Q.leaf, farR: Q.drawR });
       scene.add(surf(forest.group)); forest.update(agent.x, agent.z, true);
       setProg(.55, 'Розкладаємо каміння…');
       await new Promise(r => setTimeout(r, 20));
@@ -607,7 +608,7 @@ export function open(ctx){
     sky.sun.shadow.mapSize.set(Q.shadow, Q.shadow); if(sky.sun.shadow.map){ sky.sun.shadow.map.dispose(); sky.sun.shadow.map = null; }
     if(grassField) grassField.setDensity(Q.grassK/140);
     if(flowerField) flowerField.setDensity(Q.flowersK/18);
-    if(forest) forest.setNear(Q.treeR, Q.treeMax,Q.drawR);
+    if(forest) forest.setNear(Q.treeR,Q.treeMax,Q.drawR,Q.treeTriangles,Q.trunkShadow,Q.leafShadow);
     renderer.shadowMap.needsUpdate=true;
     buildPool(Q.lights); poolT = 0;
     resize(); buildComposer();
@@ -630,6 +631,8 @@ export function open(ctx){
     const candidates=(combat ? combat.pickables().concat(town.pickables) : town.pickables).filter(o=>{const p=o.matrixWorld.elements;return Math.abs(p[12]-agent.x)<90&&Math.abs(p[14]-agent.z)<90;});
     const hits=ray.intersectObjects(candidates,false);
     if(hits.length){ const m = hits[0].object; if(m.userData.mon) return { mon: m.userData.mon }; if(m.userData.npc) return { npc: m.userData.npc }; if(m.userData.interact) return { building: m.userData.interact }; }
+    // Forgiving screen-space hit area for small moving enemies; exact object hits still win.
+    if(combat){const choices=[],v=new THREE.Vector3();for(const mon of combat.monsters){if(!validTarget(mon,agent,38))continue;const y=mon.fig.obj.position.y,h=mon.fig.height||1.8;const proj=(x,y,z)=>{v.set(x,y,z).project(camera);return [rc.left+(v.x*.5+.5)*rc.width,rc.top+(.5-v.y*.5)*rc.height,v.z];};const a=proj(mon.x,y+.12,mon.z),b=proj(mon.x,y+h,mon.z),edge=proj(mon.x+Math.max(.5,mon.rad||.5),y+h*.5,mon.z),mid=proj(mon.x,y+h*.5,mon.z);if(a[2]<-1||a[2]>1)continue;const radius=Math.max(12,Math.min(32,Math.hypot(edge[0]-mid[0],edge[1]-mid[1])+7));choices.push({target:mon,ax:a[0],ay:a[1],bx:b[0],by:b[1],radius});}const mon=assistedTarget(choices,cx,cy);if(mon)return {mon};}
     const wh = town.where(agent.x, agent.z);
     if(wh !== 'town' && wh !== 'dungeon'){ const gh = ray.intersectObjects(terrain.chunks.filter(c=>c.mesh&&c.mesh.visible&&Math.abs(c.x0+32-agent.x)<110&&Math.abs(c.z0+32-agent.z)<110).map(c=>c.mesh), false); if(gh.length) return { point: gh[0].point }; }
     const p = new THREE.Vector3();
@@ -661,8 +664,8 @@ export function open(ctx){
     if(life.tap(cx, cy)) return;
     const r = pick(cx, cy); if(!r) return;
     hideSheet();
-    if(r.mon){ if(!P.reg){ ui.toast('Спершу зареєструйтеся в Гільдії'); return; } combat.setTarget(r.mon); combat.H.queued = null; return; }
     if(combat && combat.H.dead) return;
+    if(r.mon){ if(!P.reg){ ui.toast('Спершу зареєструйтеся в Гільдії'); return; } combat.setTarget(r.mon); return; }
     if(combat) combat.setTarget(null);
     if(r.point){
       marker.position.set(r.point.x, heightAt(r.point.x, r.point.z) + .06, r.point.z); markerT = 1; life.noteTap(r.point.x, r.point.z);
@@ -799,7 +802,7 @@ export function open(ctx){
   dom.addEventListener('pointerup',up);dom.addEventListener('pointercancel',up);dom.addEventListener('lostpointercapture',up);
   dom.addEventListener('wheel',e=>{e.preventDefault();cam.tDist=clampZoom(cam.tDist*Math.exp(e.deltaY*.001));},{passive:false});
   const keys = kset;
-  const kd = e => { if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; if(e.code === 'Tab') e.preventDefault(); if(life.key(e)) return; if(e.code === 'Enter'){ e.preventDefault(); openChat(); return; } if(e.code === 'KeyM' && nav){ nav.isOpen() ? nav.closeMap() : nav.openMap(); return; } if(e.code === 'Escape' && nav && nav.isOpen()){ nav.closeMap(); return; } keys.add(e.code); if(combat && P.reg){ if(e.code === 'Tab'){ e.preventDefault(); const ev = combat.H.target; if(!ev || ev.dead){ const n = combat.nearestMonster(16); if(n) combat.setTarget(n); } } if(e.code === 'Digit1') combat.useSkill(0); if(e.code === 'Digit2') combat.useSkill(1); if(e.code === 'Digit3') combat.useSkill(2); if(e.code === 'KeyQ') combat.usePotion('hp'); if(e.code === 'KeyE') combat.usePotion('mp'); if(e.code === 'KeyI') ui.inventory(); } if(/Key[WASD]|Arrow/.test(e.code)){ agent.path = []; agent.onArrive = null; hint.style.opacity = 0; } };
+  const kd = e => { if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; if(e.code === 'Tab') e.preventDefault(); if(life.key(e)) return; if(e.code === 'Enter'){ e.preventDefault(); openChat(); return; } if(e.code === 'KeyM' && nav){ nav.isOpen() ? nav.closeMap() : nav.openMap(); return; } if(e.code === 'Escape' && nav && nav.isOpen()){ nav.closeMap(); return; } keys.add(e.code); if(combat && P.reg){ if(e.code === 'Tab'&&!e.repeat){ e.preventDefault(); combat.cycleTarget(); } if(e.code === 'Digit1') combat.useSkill(0); if(e.code === 'Digit2') combat.useSkill(1); if(e.code === 'Digit3') combat.useSkill(2); if(e.code === 'KeyQ') combat.usePotion('hp'); if(e.code === 'KeyE') combat.usePotion('mp'); if(e.code === 'KeyI') ui.inventory(); } if(/Key[WASD]|Arrow/.test(e.code)){ agent.path = []; agent.onArrive = null; hint.style.opacity = 0; } };
   const ku = e => { keys.delete(e.code); life.key(e, false); };
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
 
@@ -881,7 +884,8 @@ export function open(ctx){
     if(keys.has('KeyW') || keys.has('ArrowUp')) kz -= 1; if(keys.has('KeyS') || keys.has('ArrowDown')) kz += 1;
     if(keys.has('KeyA') || keys.has('ArrowLeft')) kx -= 1; if(keys.has('KeyD') || keys.has('ArrowRight')) kx += 1;
     if(combat && combat.H.dead){ kx = 0; kz = 0; agent.path = []; }
-    if(kx || kz){ if(combat) combat.setTarget(null);
+    agent.manualMove=!!(kx||kz);
+    if(kx || kz){ if(combat) combat.H.queued=null; agent.chasing=false;
       const run = !(keys.has('ShiftLeft') || keys.has('ShiftRight'));
       const sp = (run ? 4.4 : 1.6)*(combat ? combat.D.mods.spd : 1)*life.speedMul(), c = Math.cos(cam.yaw), s = Math.sin(cam.yaw);
       const [wx,wz] = screenMovement(kx,kz), l = Math.hypot(wx,wz);
@@ -984,6 +988,7 @@ export function open(ctx){
     if(ready&&hero.id){checkpointT+=dt;if(checkpointT>=8){checkpointT=0;persist();}}
     if(combat){ uiT+=dt; if(uiT>=1/30){ui.frame(uiT, agent, agent.heading, combat.monsters, npcs);uiT=0;} hudT -= dt; if(hudT <= 0){ hudT = .25; ui.hud(); } }
     if(skipRender) return;
+    shadowT-=dt;if(shadowT<=0){shadowT=1/Q.shadowHz;renderer.shadowMap.needsUpdate=true;}
     if(composer) composer.render(dt); else renderer.render(scene, camera);
   }
   frame();
@@ -992,7 +997,7 @@ export function open(ctx){
   state = { T3: THREE, life, nav: () => nav, goTo, pause(v){ if(paused===v)return; paused=v; if(v)cancelAnimationFrame(raf); else{clock.getDelta();frame();} }, step(n, d){ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); }, sim(n, d){ skipRender = true; try{ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); } finally { skipRender = false; } }, setTime(h){ sky.setTime(h, true); }, root, renderer, raf: () => raf, resize, scene, town, agent, npcs, cam, camera, heroObj, sky, setQuality, kd, ku, isReady: () => ready, combat: () => combat, ui, P, spawnHero: () => spawnHero(), teleport: (x, z) => { agent.x = x; agent.z = z; agent.path = []; camSmooth.set(0, 0, 0); }, enterFloor, toSurface, dun, dungeonSheet, under: () => under };
   const networkTimer=setInterval(()=>{presenceOut(performance.now());refreshOnlineUI(true);},1000);
   const onPageShow=e=>{if(e.persisted)location.reload();};window.addEventListener('pageshow',onPageShow);
-  state.persist=persist;state.net=net;state.remotePlayers=()=>[...remotes.values()].map(r=>({peer:r.peer,name:r.name,x:r.x,z:r.z,modelReady:!!r.inst,visible:r.obj.visible}));state.disconnect=()=>{clearInterval(networkTimer);net.close();};state.pageShow=onPageShow;window.addEventListener('pagehide',state.disconnect);window.__gm = state;
+  state.persist=persist;state.forestStats=()=>forest?.stats();state.pickTarget=(x,y)=>pick(x,y)?.mon||null;state.net=net;state.remotePlayers=()=>[...remotes.values()].map(r=>({peer:r.peer,name:r.name,x:r.x,z:r.z,modelReady:!!r.inst,visible:r.obj.visible}));state.disconnect=()=>{clearInterval(networkTimer);net.close();};state.pageShow=onPageShow;window.addEventListener('pagehide',state.disconnect);window.__gm = state;
 }
 
 function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; }; }

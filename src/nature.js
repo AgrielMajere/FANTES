@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {chooseFullTrees,spatialIndex} from './forest-budget.mjs';
 import { Tree } from '../node_modules/@dgreenheck/ez-tree/src/lib/index.js';
 import { loadModel, tex } from './assets.js';
 
@@ -380,12 +381,12 @@ export function createImpostorForest(renderer, variant, items){
 export { TREE_TYPES };
 
 // ---------- forest with distance LOD (full trees near the hero, impostors far away) ----------
-function makeImpostor(renderer, variant, capacity){
+function makeImpostor(renderer, variant, capacity, dead=false){
   const W = 256, H = 512;
-  const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 });
+  const rt = new THREE.WebGLRenderTarget(W, H, { samples: 0 });
   const sc = new THREE.Scene();
   sc.add(new THREE.AmbientLight('#ffffff', 1.2)); const dl = new THREE.DirectionalLight('#ffffff', 2.2); dl.position.set(.3, 1, .8); sc.add(dl);
-  const t = new THREE.Group(); t.add(new THREE.Mesh(variant.bg, variant.bark), new THREE.Mesh(variant.lg, variant.leaves)); sc.add(t);
+  const t = new THREE.Group(); t.add(new THREE.Mesh(variant.bg, variant.bark)); if(!dead)t.add(new THREE.Mesh(variant.lg, variant.leaves)); sc.add(t);
   const box = new THREE.Box3().setFromObject(t); const hh = (box.max.y - box.min.y)*1.02;
   const cam = new THREE.OrthographicCamera(-hh/4, hh/4, hh, 0, -100, 100); cam.position.set(0, 0, 10); cam.lookAt(0, 0, 0);
   const prevT = renderer.getRenderTarget(), prevC = renderer.getClearColor(new THREE.Color()), prevA = renderer.getClearAlpha(), prevTM = renderer.toneMapping;
@@ -404,50 +405,58 @@ function makeImpostor(renderer, variant, capacity){
         transformedNormal = normalize((viewMatrix*vec4(normalize(vec3(cameraPosition.x - instanceMatrix[3].x, 2.0, cameraPosition.z - instanceMatrix[3].z)), 0.0)).xyz);`);
   };
   mat.customProgramCacheKey = () => 'impostor';
-  const im = new THREE.InstancedMesh(geo, mat, Math.max(1, capacity)); im.count = 0; im.frustumCulled = false;
+  const im = new THREE.InstancedMesh(geo, mat, Math.max(1, capacity)); im.count = 0; im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   return im;
 }
 
-export function createForest(renderer, placements, opts){
-  opts = opts || {};
-  const group = new THREE.Group(); const d = new THREE.Object3D(); const M4 = new THREE.Matrix4();
+export function createForest(renderer, placements, opts={}){
+  const group = new THREE.Group(), d = new THREE.Object3D();
   const byType = {}; placements.forEach(p => { (byType[p.type] = byType[p.type] || []).push(p); });
-  const sets = []; const variants = {};
+  const sets = [], variants = {}, all=[];
+  const tri=g=>(g.index?g.index.count:g.attributes.position.count)/3;
   Object.keys(byType).forEach(ti => {
-    const dead = ti === 'dead';
-    const t = dead ? { preset: 'Oak Medium', h: 10 } : TREE_TYPES[ti];
-    const nv = Math.min(opts.variants || 2, byType[ti].length);
+    const dead = ti === 'dead', t = dead ? { preset: 'Oak Medium', h: 10 } : TREE_TYPES[ti];
+    const nv = Math.min(opts.variants || 1, byType[ti].length);
     for(let v = 0; v < nv; v++){
       const V = buildTreeVariant(t, 2000 + (dead ? 99 : +ti)*37 + v*101, opts.leaf);
       if(dead){ V.bark = V.bark.clone(); V.bark.color.set('#6a6258'); }
       variants[ti + ':' + v] = V;
-      const list = byType[ti].filter((_, i) => i % nv === v).map(p => { d.position.set(p.x, heightAt(p.x, p.z) - .1, p.z); d.rotation.set(0, p.r, 0); d.scale.setScalar(p.s); d.updateMatrix(); return { p, m: d.matrix.clone() }; });
-      const ib = new THREE.InstancedMesh(V.bg, V.bark, list.length); ib.castShadow = ib.receiveShadow = true; group.add(ib);
-      let il = null; if(!dead){ il = new THREE.InstancedMesh(V.lg, V.leaves, list.length); il.castShadow = il.receiveShadow = true; group.add(il); }
-      const isBush = /Bush/.test(t.preset);
-      const imp = (!dead && !isBush) ? makeImpostor(renderer, V, list.length) : null; if(imp) group.add(imp);
-      sets.push({ list, ib, il, imp, isBush, dead });
+      const list=byType[ti].filter((_,i)=>i%nv===v);
+      const ib=new THREE.InstancedMesh(V.bg,V.bark,list.length);ib.count=0;ib.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(ib);
+      const il=dead?null:new THREE.InstancedMesh(V.lg,V.leaves,list.length);
+      if(il){il.count=0;il.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(il);}
+      const imp=makeImpostor(renderer,V,list.length,dead);group.add(imp);
+      const S={ib,il,imp,isBush:/Bush/.test(t.preset),cost:tri(V.bg)+(il?tri(V.lg):0),n:0,f:0};
+      sets.push(S);
+      for(const p of list){
+        d.position.set(p.x,heightAt(p.x,p.z)-.1,p.z);d.rotation.set(0,p.r,0);d.scale.setScalar(p.s);d.updateMatrix();
+        all.push({p,m:d.matrix.clone(),S});
+      }
     }
   });
-  let lx = 1e9, lz = 1e9;
-  function update(x, z, force){
-    if(!force && Math.hypot(x - lx, z - lz) < 4) return; lx = x; lz = z;
-    const R = opts.nearR || 40,farR=opts.farR||90;
-    sets.forEach(S => {
-      let n = 0, f = 0; const near = [];
-      const cap = S.imp ? (opts.maxFull || 30) : 1e9;
-      for(const it of S.list){
-        const dd = Math.hypot(it.p.x - x, it.p.z - z);
-        if(dd>farR)continue;
-        if(dd<R||!S.imp){if(dd<(S.isBush?R*.8:S.imp?R:Math.min(farR,55))){it.dd=dd;near.push(it);}}
-        else S.imp.setMatrixAt(f++,it.m);
-      }
-      if(near.length > cap) near.sort((a, b) => a.dd - b.dd);
-      near.forEach((it, k) => { if(k < cap){ S.ib.setMatrixAt(n, it.m); if(S.il) S.il.setMatrixAt(n, it.m); n++; } else S.imp.setMatrixAt(f++, it.m); });
-      S.ib.count = n; S.ib.instanceMatrix.needsUpdate = true; if(S.il){ S.il.count = n; S.il.instanceMatrix.needsUpdate = true; }
-      if(S.imp){ S.imp.count = f; S.imp.instanceMatrix.needsUpdate = true; }
-      S.ib.computeBoundingSphere(); if(S.il) S.il.computeBoundingSphere(); if(S.imp)S.imp.computeBoundingSphere();
-    });
+  const index=spatialIndex(all);
+  let lx=NaN,lz=NaN,stats={full:0,impostors:0,triangles:0,maxFull:0,maxTriangles:0};
+  function shadows(){
+    for(const S of sets){S.ib.castShadow=!!opts.trunkShadow&&!S.isBush;S.ib.receiveShadow=!!opts.trunkShadow;if(S.il){S.il.castShadow=!!opts.leafShadow&&!S.isBush;S.il.receiveShadow=!!opts.leafShadow;}}
   }
-  return { group, update, variants, setNear(r,mx,farR){opts.nearR=r;if(mx)opts.maxFull=mx;if(farR)opts.farR=farR;update(lx,lz,true);} };
+  function upload(mesh,count){
+    if(!mesh)return;mesh.count=count;mesh.visible=count>0;if(!count)return;
+    const attr=mesh.instanceMatrix;attr.clearUpdateRanges();attr.addUpdateRange(0,count*16);attr.needsUpdate=true;
+    if(mesh.frustumCulled)mesh.computeBoundingSphere();
+  }
+  function update(x,z,force=false){
+    if(!Number.isFinite(x)||!Number.isFinite(z))return;
+    if(!force&&Math.hypot(x-lx,z-lz)<4)return;lx=x;lz=z;
+    const R=opts.nearR??24,farR=opts.farR??90,maxFull=opts.maxFull??8,maxTriangles=opts.maxTriangles??80000;
+    const local=index.near(x,z,farR);
+    const candidates=local.filter(c=>c.d2<(c.item.S.isBush?R*.65:R)**2).map(c=>({...c,cost:c.item.S.cost}));
+    const {selected,triangles}=chooseFullTrees(candidates,{maxFull,maxTriangles});
+    for(const S of sets){S.n=0;S.f=0;}
+    for(const {item} of local){const S=item.S;if(selected.has(item)){S.ib.setMatrixAt(S.n,item.m);if(S.il)S.il.setMatrixAt(S.n,item.m);S.n++;}else S.imp.setMatrixAt(S.f++,item.m);}
+    let full=0,impostors=0;
+    for(const S of sets){upload(S.ib,S.n);upload(S.il,S.n);upload(S.imp,S.f);full+=S.n;impostors+=S.f;}
+    stats={full,impostors,triangles,maxFull,maxTriangles};
+  }
+  shadows();
+  return {group,update,variants,stats:()=>({...stats}),setNear(r,mx,farR,budget,trunkShadow,leafShadow){Object.assign(opts,{nearR:r,maxFull:mx,farR,maxTriangles:budget,trunkShadow,leafShadow});shadows();update(lx,lz,true);}};
 }

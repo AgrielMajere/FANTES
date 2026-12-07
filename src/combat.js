@@ -1,4 +1,5 @@
 import {effectiveSkill} from './progression.mjs';
+import {validTarget,nearbyTargets,nextTarget,chasePoint} from './targeting.mjs';
 import * as THREE from 'three';
 import { sfx } from './audio.js';
 import * as F from './figures.js';
@@ -89,7 +90,7 @@ export function createCombat(o){
     const proxy = new THREE.Mesh(new THREE.CylinderGeometry(Math.max(.5, m.rad + .2), Math.max(.5, m.rad + .2), (f.height || 1.8) + .4, 8), new THREE.MeshBasicMaterial({ visible: false }));
     proxy.position.y = ((f.height || 1.8) + .4)/2; proxy.userData.mon = m; f.obj.add(proxy); m.proxy = proxy;
   }
-  function pickables(){ return monsters.filter(m => m.proxy && !m.dead).map(m => m.proxy); }
+  function pickables(){ return monsters.filter(m => m.proxy && validTarget(m,heroPos(),40)).map(m => {m.fig.obj.updateMatrixWorld(true);return m.proxy;}); }
 
   function heroPos(){ return hero.obj.position; }
   function inTownSafe(x, z){ return x < 2500 && Math.hypot(x, z) < WALL_R + 3; }
@@ -133,7 +134,7 @@ export function createCombat(o){
   // runs on every client when a monster dies; only those who fought it get rewards
   function onDeath(m){
     if(m.sp){ m.sp.dec && m.sp.dec.dispose(); m.sp = null; }
-    if(H.target === m){ H.target = null; ui.target(null); }
+    if(H.target === m)setTarget(null);
     if(m.fig){ m.fig.oneShot(Math.random() < .5 ? 'Death' : 'DeathB', { keep: true, fade: .1 }); }
     if(!m.hitByMe || performance.now() - m.hitByMe > 45000){
       const sh = o.partyShare && o.partyShare(m); // a party member's kill near me
@@ -200,8 +201,25 @@ export function createCombat(o){
   function heroAtk(){ return Math.round(D.atk*(1 + buffVal('atk'))); }
   function rollCrit(force){ const c = D.crit + buffVal('crit'); return force || Math.random()*100 < c; }
   function faceTo(x, z){ const p = heroPos(); hero.agent.heading = Math.atan2(x - p.x, z - p.z); }
-  function nearestMonster(maxD, from){ const p = from || heroPos(); let best = null, bd = maxD || 1e9; monsters.forEach(m => { if(m.dead || !m.fig) return; const d = Math.hypot(m.x - p.x, m.z - p.z); if(d < bd){ bd = d; best = m; } }); return best; }
-  function setTarget(m){ H.target = m; ui.target(m); }
+  function nearestMonster(maxD, from){ return nearbyTargets(monsters,from||heroPos(),maxD||40)[0]||null; }
+  const targetRing=new THREE.Mesh(new THREE.RingGeometry(.82,1,40),new THREE.MeshBasicMaterial({color:0xffad40,side:THREE.DoubleSide,transparent:true,opacity:.92,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+  targetRing.rotation.x=-Math.PI/2;targetRing.visible=false;scene.add(targetRing);
+  function setTarget(m){
+    m=validTarget(m,heroPos(),40)?m:null;
+    if(H.target===m)return;
+    H.target=m;H.queued=null;
+    if(m||hero.agent.chasing){hero.agent.path=[];hero.agent.onArrive=null;hero.agent.chasing=false;hero.agent._chaseT=0;}
+    ui.target(m);targetRing.visible=false;
+    if(m){faceTo(m.x,m.z);showTargetRing(m);}
+  }
+  function showTargetRing(m){if(!validTarget(m,heroPos(),40)){targetRing.visible=false;return;}targetRing.position.set(m.x,m.fig.obj.position.y+.075,m.z);targetRing.scale.setScalar(Math.max(.65,m.rad+.3));targetRing.visible=true;}
+  function cycleTarget(){setTarget(nextTarget(monsters,heroPos(),H.target,24));}
+  function chase(m,p,range,dt){
+    hero.agent._chaseT=(hero.agent._chaseT||0)-dt;
+    if(hero.agent._chaseT>0)return;
+    hero.agent._chaseT=.30;
+    const point=chasePoint(p,m,range);if(point)o.moveTo(point[0],point[1],true);
+  }
 
   let hitSeq = 0; const hitOut = [];
   function hitMonster(m, mult, opt){
@@ -293,12 +311,13 @@ export function createCombat(o){
     const c = C(); const sk = effectiveSkill(P,c.skills[idx]); if(!sk) return;
     if((H.cd[sk.id] || 0) > 0){ ui.toast('Ще перезаряджається'); return; }
     if(H.mp < sk.mp){ ui.toast('Не вистачає мани'); return; }
-    const inst = hero.inst(); if(inst && inst.busy()) { H.queued = idx; return; }
+    const inst = hero.inst(); if(!inst)return;
     const needT = ['melee', 'proj', 'dash', 'multi'].includes(sk.kind);
-    if(needT && (!H.target || H.target.dead)){ const n = nearestMonster(sk.kind === 'melee' ? 6 : 18); if(n) setTarget(n); else { ui.toast('Немає цілі поруч'); return; } }
+    if(needT && !validTarget(H.target,heroPos(),40)){ const n = nearestMonster(sk.kind === 'melee' ? 12 : 24); if(n) setTarget(n); else { ui.toast('Немає цілі поруч'); return; } }
     const m = H.target, p = heroPos();
-    if(sk.kind === 'melee'){ const d = Math.hypot(m.x - p.x, m.z - p.z); if(d > range() + m.rad + .4){ H.queued = idx; o.moveTo(m.x, m.z); return; } }
-    if(sk.kind === 'proj' || sk.kind === 'multi'){ const d = Math.hypot(m.x - p.x, m.z - p.z); if(d > (c.range || 14) + 2){ H.queued = idx; o.moveTo(m.x, m.z); return; } }
+    if(inst.busy()){H.queued=idx;return;}
+    if(sk.kind === 'melee'){ const d = Math.hypot(m.x - p.x, m.z - p.z); if(d > range() + m.rad + .4){ H.queued = idx; chase(m,p,range()+m.rad+.4,1); return; } }
+    if(sk.kind === 'proj' || sk.kind === 'multi'){ const d = Math.hypot(m.x - p.x, m.z - p.z); if(d > (c.range || 14) + 2){ H.queued = idx; chase(m,p,(c.range||14)+2,1); return; } }
     H.mp -= sk.mp; H.cd[sk.id] = sk.cd; sfx(sk.kind === 'melee' ? 'swing' : 'cast'); H.combatT = 6;
     if(m && needT) faceTo(m.x, m.z);
     hero.agent.path = [];
@@ -314,7 +333,7 @@ export function createCombat(o){
       case 'meteor': { const tx = m ? m.x : p.x + Math.sin(hero.agent.heading)*6, tz = m ? m.z : p.z + Math.cos(hero.agent.heading)*6;
         inst.oneShot(sk.anim, Object.assign(done, { hitAt: .6, onHit: () => { const from = new THREE.Vector3(tx + 6, heightAt(tx, tz) + 22, tz - 4); const fake = { x: tx, z: tz, dead: false, fig: null };
           spawnProj(from, fake, '#ff6a1a', 26, false, () => { const y = heightAt(tx, tz); flashSprite(tx, y + 1, tz, '#ffaa3a', 9, .6); ring(tx, y, tz, '#ff7a2a', sk.radius, .6); emit(tx, y + .5, tz, 90, '#ff8a3a', 8, .9, .25); shake = .5; monsters.forEach(mm => { if(!mm.dead && Math.hypot(mm.x - tx, mm.z - tz) < sk.radius + mm.rad) hitMonster(mm, sk.mult, { color: '#ff7a2a' }); }); }, true); } })); break; }
-      case 'dash': { const d = Math.hypot(m.x - p.x, m.z - p.z); const k = Math.max(0, (d - m.rad - .9)/d); const tx = p.x + (m.x - p.x)*k, tz = p.z + (m.z - p.z)*k;
+      case 'dash': { const d = Math.hypot(m.x - p.x, m.z - p.z); const k = d>0?Math.max(0, (d - m.rad - .9)/d):0; const tx = p.x + (m.x - p.x)*k, tz = p.z + (m.z - p.z)*k;
         emit(p.x, p.y + 1, p.z, 30, '#6a5aff', 2, .5, .2); hero.agent.x = tx; hero.agent.z = tz; hero.obj.position.set(tx, heightAt(tx, tz), tz);
         inst.oneShot(sk.anim, Object.assign(done, { hitAt: .3, onHit: () => { if(!m.dead){ slash(m.x, heightAt(m.x, m.z) + 1.1, m.z, hero.agent.heading, '#a08aff'); hitMonster(m, sk.mult, { crit: true }); } } })); break; }
       case 'summon': inst.oneShot(sk.anim, Object.assign(done, { hitAt: .6, onHit: () => summon(sk.dur) })); break;
@@ -353,7 +372,7 @@ export function createCombat(o){
     ui.hud();
   }
   function heroDie(src){
-    H.dead = true; H.target = null; ui.target(null); hero.agent.path = []; sfx('death');
+    H.dead = true; setTarget(null); hero.agent.path = []; sfx('death');
     const inst = hero.inst(); inst && inst.oneShot('Death', { keep: true, fade: .1 });
     P.deaths = (P.deaths || 0) + 1;
     const lost = Math.floor(P.gold*.1); P.gold -= lost;
@@ -380,13 +399,28 @@ export function createCombat(o){
     // lazy monster creation when the hero approaches
     lazyT -= dt; if(lazyT <= 0){ lazyT = .5; monsters.forEach(m => { if(!m.fig && !m.loading && Math.hypot(m.sx - p.x, m.sz - p.z) < (m.def.calamity ? 140 : 65)) ensureFig(m); }); }
 
-    // hero auto-attack
-    const tg = H.target;
-    if(tg && !tg.dead && !H.dead){
-      const d = Math.hypot(tg.x - p.x, tg.z - p.z), R = range() + tg.rad + (C().type === 'melee' ? .2 : 0);
-      if(H.queued != null){ const q = H.queued; const sk = C().skills[q]; const need = sk.kind === 'melee' ? R + .2 : (C().range || 14) + 2; if(d <= need || !['melee', 'proj', 'multi'].includes(sk.kind)){ H.queued = null; hero.agent.path = []; useSkill(q); } }
-      else if(d > R){ if(!hero.agent.path.length || (hero.agent._chaseT = (hero.agent._chaseT || 0) - dt) <= 0){ hero.agent._chaseT = .35; const k2 = Math.max(0, (d - R*.8)/d); o.moveTo(p.x + (tg.x - p.x)*k2, p.z + (tg.z - p.z)*k2, true); } }
-      else { if(hero.agent.path.length && hero.agent.chasing) hero.agent.path = []; const inst = hero.inst(); if(H.atkCd <= 0 && inst && !inst.busy()) { H.combatT = 6; basicAttack(); } else faceTo(tg.x, tg.z); }
+    // Keep lock while moving manually; do not fight the movement input.
+    if(H.target&&!validTarget(H.target,p,40))setTarget(null);
+    const tg=H.target;targetRing.visible=false;
+    if(tg)showTargetRing(tg);
+    if(!H.dead&&!hero.agent.manualMove){
+      if(H.queued!=null){
+        const q=H.queued,sk=C().skills[q],inst=hero.inst();
+        if(!sk)H.queued=null;
+        else if(inst&&!inst.busy()){
+          const needTarget=['melee','proj','multi','dash'].includes(sk.kind);
+          if(needTarget&&!tg){H.queued=null;useSkill(q);}
+          else if(tg&&['melee','proj','multi'].includes(sk.kind)){
+            const R=sk.kind==='melee'?range()+tg.rad+.4:(C().range||14)+2;
+            if(Math.hypot(tg.x-p.x,tg.z-p.z)>R)chase(tg,p,R,dt);
+            else{H.queued=null;hero.agent.path=[];useSkill(q);}
+          }else{H.queued=null;useSkill(q);}
+        }
+      }else if(tg){
+        const R=range()+tg.rad+(C().type==='melee'?.2:0),dist=Math.hypot(tg.x-p.x,tg.z-p.z);
+        if(dist>R)chase(tg,p,R,dt);
+        else{if(hero.agent.chasing)hero.agent.path=[];const inst=hero.inst();faceTo(tg.x,tg.z);if(H.atkCd<=0&&inst&&!inst.busy()){H.combatT=6;basicAttack();}}
+      }
     }
 
     // monsters: the host simulates, everyone else follows the host's snapshot
@@ -674,7 +708,7 @@ export function createCombat(o){
   if(net) net.listeners.snap.push(applySnap);
   return {
     update, monsters, pickables, setTarget, useSkill, usePotion, consume, H, get D(){ return D; }, recalc(){ D = RPG.derived(P, o.appStats); H.hp = Math.min(H.hp, D.maxHp); H.mp = Math.min(H.mp, D.maxMp); },
-    gainXp, damage: damageMonster, absorbHits, hitOut, isHost, shake: () => shake, fullHeal(){ H.hp = D.maxHp; H.mp = D.maxMp; ui.hud(); }, nearestMonster, emit, ring, pillar,
+    gainXp, damage: damageMonster, absorbHits, hitOut, isHost, cycleTarget, shake: () => shake, fullHeal(){ H.hp = D.maxHp; H.mp = D.maxMp; ui.hud(); }, nearestMonster, emit, ring, pillar,
     proj(from, m, color, arrow){ spawnProj(from, m, color, arrow ? 30 : 22, arrow, () => {}, false, false); }
   };
 }

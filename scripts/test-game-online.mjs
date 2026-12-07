@@ -24,6 +24,7 @@ try{
  await page.waitForFunction(()=>window.__gm.isReady(),{},{timeout:240000});
  await page.locator('.gm-load').waitFor({state:'detached',timeout:60000});
  console.log('WORLD READY');
+ const forest=await page.evaluate(()=>window.__gm.forestStats());if(!forest||forest.full>forest.maxFull||forest.triangles>forest.maxTriangles||forest.full+forest.impostors===0)throw Error('Forest budget failed: '+JSON.stringify(forest));console.log('PASS real forest geometry budget',forest);
  await page.waitForFunction(other=>window.__gm.net.others().some(r=>r.presence.n==='FANTES test '+other),other,{timeout:180000});
  await page.waitForFunction(()=>Number(document.querySelector('[data-gm=players] span')?.textContent)>=2,{},{timeout:30000});
  console.log('PASS automatic world membership and online count before opening any menu');
