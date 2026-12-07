@@ -18,6 +18,10 @@ try{
  await page.waitForURL('**/world.html?hero=*',{timeout:60000});
  await page.waitForFunction(()=>window.__gm?.isReady(),{},{timeout:240000});
  await page.locator('.gm-load').waitFor({state:'detached',timeout:60000});
+ const hud=await page.evaluate(async()=>{const g=window.__gm,c=g.combat(),root=document.querySelector('.fantes-hud');if(!root)throw Error('New HUD missing');const assets=['hp-frame.png','hp-fill.webp','mp-frame.png','mp-fill.webp','xp-frame.png','xp-fill.webp','divider.png','hero.png','bag.png','quests.png','card.png'];await Promise.all(assets.map(async file=>{const img=new Image();img.src='./hud/'+file;await img.decode();if(!img.naturalWidth)throw Error('HUD asset empty '+file);}));const old=c.H.hp;c.H.hp=c.D.maxHp/2;g.ui.hud();const hp=root.querySelector('.fh-hp'),pct=hp.style.getPropertyValue('--fill'),label=hp.querySelector('.fh-value').textContent;c.H.hp=old;g.ui.hud();return {pct,label,buttons:[...root.querySelectorAll('button')].map(b=>b.dataset.gm),width:root.getBoundingClientRect().width,oldBar:!!document.querySelector('.gm-bottom .gm-bar')};});
+ if(hud.pct!=='50%'||hud.buttons.join(',')!=='hero,bag,quests,card'||hud.oldBar||hud.width<=0)throw Error('HUD state/layout failed: '+JSON.stringify(hud));
+ console.log('PASS new HUD original assets and live HP',hud);
+
  const stats=await page.evaluate(()=>{const g=window.__gm;g.setQuality('low');g.pause(true);g.step(2);const low=g.forestStats();g.setQuality('medium');g.step(2);const medium=g.forestStats();g.setQuality('low');g.pause(false);return {low,medium};});
  for(const s of Object.values(stats)){if(!s||s.full>s.maxFull||s.triangles>s.maxTriangles||s.full+s.impostors===0)throw Error('Forest budget failed: '+JSON.stringify(stats));}
  console.log('PASS real tree geometry and count budgets',stats);
@@ -28,6 +32,7 @@ try{
  if(combat.first==null||combat.second==null||combat.first===combat.second||!combat.retained)throw Error('Combat target cycle/lock failed: '+JSON.stringify(combat));
  if(combat.picked==null)throw Error('Combat screen selection failed: '+JSON.stringify(combat));
  console.log('PASS combat target switching, screen picking and movement retention',combat);
+ await page.locator('.fantes-hud [data-gm=hero]').click({timeout:30000});await page.locator('.gm-sheet.on').waitFor({state:'visible',timeout:10000});console.log('PASS new HUD hero button opens existing menu');
  if(errors.length)throw Error('Game errors: '+errors.join('; '));
 }catch(e){console.error('FAIL',String(e));console.log('DIAGNOSTICS',await page.evaluate(()=>({ready:window.__gm?.isReady(),forest:window.__gm?.forestStats(),error:document.querySelector('#error')?.textContent})).catch(()=>null));throw e;}
 finally{await browser.close();server.close();}

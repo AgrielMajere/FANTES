@@ -88,11 +88,13 @@ export const RP_CSS = `
 .rp-shop div button:disabled{opacity:.35}
 `;
 
+import {mountFantesHUD} from './fantes-hud.js';
+
 export function createUI(o){
   const { root, camera, P } = o;
   const el = (cls, html, parent) => { const d = document.createElement('div'); d.className = cls; if(html != null) d.innerHTML = html; (parent || root).appendChild(d); return d; };
-  const hud = el('rp-hud', '<div class="rp-badge"></div><div class="rp-who"><b></b><small></small><div class="rp-bar hp"><i></i><span></span></div><div class="rp-bar mp"><i></i><span></span></div><div class="rp-bar xp"><i></i></div><div class="rp-coins"></div><div class="rp-buffs"></div></div>');
-  root.querySelector('.gm-bottom').prepend(hud);const coins=hud.querySelector('.rp-coins'),buffs=hud.querySelector('.rp-buffs');root.append(coins,buffs);
+  const hud=mountFantesHUD(root.querySelector('.gm-bottom'));
+  const coins=el('rp-coins'),buffs=el('rp-buffs');
   const tgt = el('rp-target', '<b></b><div class="rp-bar hp"><i></i><span></span></div>');
   const acts = el('rp-actions', '');
   const mini = document.createElement('canvas'); mini.className = 'rp-mini'; mini.width = mini.height = 236; root.appendChild(mini);
@@ -133,14 +135,9 @@ export function createUI(o){
   function zoneBanner(title, sub){ zoneEl.querySelector('h2').textContent = title; zoneEl.querySelector('p').textContent = sub; zoneEl.classList.add('on'); clearTimeout(zoneT); zoneT = setTimeout(() => zoneEl.classList.remove('on'), 2600); }
 
   function updHud(){
-    const cb = o.combat(); const R = RPG.rankOf(P.rank);
-    const badge = hud.querySelector('.rp-badge'); badge.textContent = P.reg ? R.r : '?'; badge.style.background = `linear-gradient(160deg,${R.c1},${R.c2})`;
-    hud.querySelector('b').textContent = o.heroName();
-    const C = RPG.CLASSES[P.cls];
-    hud.querySelector('small').textContent = P.reg ? (C.n + ' · рівень ' + P.lvl + ' · ранг ' + R.r) : 'Не зареєстрований · зайдіть до Гільдії';
-    if(cb){ const D = cb.D, H = cb.H;
-      const s = (q, a, b) => { const bar = hud.querySelector(q); bar.querySelector('i').style.width = (Math.max(0, a)/b*100).toFixed(1) + '%'; const sp = bar.querySelector('span'); if(sp) sp.textContent = Math.round(a) + ' / ' + b; };
-      s('.hp', H.hp, D.maxHp); s('.mp', H.mp, D.maxMp); s('.xp', P.xp, RPG.xpNeed(P.lvl));
+    const cb=o.combat();
+    if(cb){const D=cb.D,H=cb.H;
+      hud.set('hp',H.hp,D.maxHp);hud.set('mp',H.mp,D.maxMp);hud.set('xp',P.xp,RPG.xpNeed(P.lvl));
       const nextBuffs=H.buffs.map(b=>'<span title="'+esc(b.n)+'">'+b.i+(b.t>86400?'':' '+Math.ceil(b.t))+'</span>').join('');if(buffs.innerHTML!==nextBuffs)buffs.innerHTML=nextBuffs;
     }
     const S = saveGet();

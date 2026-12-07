@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { HUD_CSS, ONLINE_CSS } from './hud-layout.js';
+import {FANTES_HUD_CSS} from './fantes-hud.js';
 import { frameDelta, fpsFromWindow, nextQuality, pixelRatio } from './performance.mjs';
 import { advancePath, advanceDirection, smoothFactor } from './movement.mjs';
 import { AZIMUTH,ELEVATION,DEFAULT_DISTANCE,clampZoom,cameraOffset,cameraFov,screenMovement } from './arpg-camera.mjs';
@@ -110,7 +111,7 @@ export function open(ctx){
   if(state) close();
   ctx = ctx || {};
   if(ctx.hero?.id)configureHero(ctx.hero);
-  if(!document.getElementById('gm-css')){ const st = document.createElement('style'); st.id = 'gm-css'; st.textContent = CSS + RP_CSS + NAV_CSS + HUD_CSS + ONLINE_CSS + '\n.gm-root .gm-side{top:190px}.gm-root .gm-btn{border-radius:8px;border-color:#a28a5a80;background:#211d18e8}.gm-root .rp-mini{border-color:#b99a64}.gm-root canvas{cursor:crosshair}.gm-root .gm-label,.gm-root .gm-btn,.gm-root .gm-hero{backdrop-filter:none;-webkit-backdrop-filter:none}'; document.head.appendChild(st); }
+  if(!document.getElementById('gm-css')){ const st = document.createElement('style'); st.id = 'gm-css'; st.textContent = CSS + RP_CSS + NAV_CSS + HUD_CSS + ONLINE_CSS + FANTES_HUD_CSS + '\n.gm-root .gm-side{top:190px}.gm-root .gm-btn{border-radius:8px;border-color:#a28a5a80;background:#211d18e8}.gm-root .rp-mini{border-color:#b99a64}.gm-root canvas{cursor:crosshair}.gm-root .gm-label,.gm-root .gm-btn,.gm-root .gm-hero{backdrop-filter:none;-webkit-backdrop-filter:none}'; document.head.appendChild(st); }
   const root = document.createElement('div'); root.className = 'gm-root';
   root.innerHTML = '<div class="gm-labels"></div><div class="gm-title">FANTES</div><div class="gm-res"></div>' +
     '<div class="gm-top"><button class="gm-btn" data-gm="back" title="Зберегти та вийти">← Меню</button><div class="gm-hero"><b></b><span></span></div></div>' +
@@ -118,7 +119,7 @@ export function open(ctx){
     '<div class="gm-chatlog"></div><form class="gm-chatin" hidden><input id="gm-chat-input" maxlength="120" autocomplete="off" placeholder="Повідомлення для всіх поруч… (Enter)"></form>' +
     '<div class="gm-weather" role="img" aria-label="Погода">☀️</div><div class="gm-side"><button class="gm-btn gm-online" data-gm="players" title="Гравці онлайн" aria-label="Гравці онлайн">👥 <span>1</span><i></i></button><button class="gm-btn" data-gm="chat" title="Чат" aria-label="Чат">💬</button><button class="gm-btn" data-gm="settings" title="Налаштування" aria-label="Налаштування">⚙️</button></div>' +
     '<div class="gm-bottom"><div class="gm-hint">Торкніться землі — іти, монстра — атакувати · колесо — масштаб · WASD · R перекат · F блок · пробіл стрибок · Tab ціль · 1–3</div>' +
-    '<div class="gm-bar"><button class="gm-btn" data-gm="hero" title="Персонаж — характеристики та навички" aria-label="Персонаж"><i>👤</i><span>Герой</span></button><button class="gm-btn" data-gm="bag" title="Рюкзак"><i>🎒</i><span>Рюкзак</span></button><button class="gm-btn" data-gm="quests"><i>📜</i><span>Квести</span></button><button class="gm-btn" data-gm="card"><i>📇</i><span>Картка</span></button></div></div>' +
+    '</div>' +
     '<div class="gm-sheet"><div class="gm-soon">СКОРО</div><h3></h3><div class="gm-body"></div><div class="gm-btns"></div></div>' +
     '<div class="gm-fps"></div>' +
     '<div class="gm-load"><h2>FANTES</h2><div class="gm-prog"><i></i></div><p>Будуємо світ…</p></div>';
