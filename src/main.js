@@ -446,7 +446,8 @@ export function open(ctx){
     onSkill: i => combat && combat.useSkill(i), onPotion: k => combat && combat.usePotion(k),
     onGear: () => { combat && combat.recalc(); spawnHero(); ui.hud(); }, onClass: () => { combat && combat.recalc(); combat && combat.fullHeal(); spawnHero(); },
     goWild: () => walkTo(0, 80), goGuild: () => goTo('guild'), onRank: () => {}, onMap: () => { nav && nav.openMap(); }, miniOverlay: (mc, W, sc) => nav && nav.miniArrows(mc, W, sc) });
-  const net = createNet();
+  const net = ctx.net || createNet();
+  const networkReady = ctx.networkReady || net.start();
   const remotes = new Map();
   const remotePlayers = () => { const out = []; remotes.forEach((r, peer) => { if(r.x != null) out.push({ peer, x: r.x, z: r.z, dead: r.dead, name: r.name }); }); return out; };
   let advs = null, myFol = null;
@@ -515,7 +516,7 @@ export function open(ctx){
       if(!remotes.has(r.peer)){ return; }
       if(r.inst) r.obj.remove(r.inst.obj);
       r.inst = inst; r.obj.add(inst.obj);
-    }catch(e){ console.warn('remote figure', e); }
+    }catch(e){ console.warn('remote figure', e); r.key=null; r.retryAt=performance.now()+3000; }
     r.building = false;
   }
   function syncRemotes(dt, now){
@@ -533,10 +534,10 @@ export function open(ctx){
       r.hd = (+p.hd || 0)/100; r.mv = p.mv | 0; r.dead = !!p.d; r.name = cleanText(p.n || 'Авантюрист').slice(0, 24); r.lvl = +p.l || 1; r.cls = p.c; r.hp = +p.hp || 0; r.rank = +p.r || 0;
       life.remote(o2.peer, p, r);
       r.label.textContent = r.name + ' · ' + r.lvl + (p.c && RPG.CLASSES[p.c] ? ' ' + RPG.CLASSES[p.c].i : '');
-      if(Math.hypot(r.x-agent.x,r.z-agent.z)<85 && lookOf(p)!==r.key)buildRemote(r,p);
+      if(Math.hypot(r.x-agent.x,r.z-agent.z)<85 && lookOf(p)!==r.key && performance.now()>=(r.retryAt||0))buildRemote(r,p);
       r.obj.position.set(r.x, heightAt(r.x, r.z), r.z);
       const inst = r.inst;
-      r.obj.visible=!!inst&&Math.hypot(r.x-agent.x,r.z-agent.z)<85&&(r.x>2500)===under;
+      r.obj.visible=Math.hypot(r.x-agent.x,r.z-agent.z)<85&&(r.x>2500)===under;
       if(inst){
         inst.obj.rotation.y = lerpAngle(inst.obj.rotation.y, r.hd, Math.min(1, dt*10));
         if(Array.isArray(p.a) && r.act !== p.a[0]){ if(r.act != null && typeof p.a[1] === 'string' && /^[A-Za-z0-9]{1,16}$/.test(p.a[1])) inst.oneShot(p.a[1], { speed: Math.max(.5, Math.min(2, +p.a[2] || 1)) }); r.act = p.a[0]; }
@@ -558,8 +559,8 @@ export function open(ctx){
   function onlineInfo(){
     const rows=['<div><span><b>'+esc(myName())+'</b> (ви)</span><span>'+P.lvl+' рів.</span></div>'];
     net.others().forEach(({presence:p})=>rows.push('<div><span>'+esc(cleanText(p.n||'Гравець'))+'</span><span>'+esc(RPG.CLASSES[p.c]?.n||'')+' · '+Math.max(1,Math.floor(Number(p.l)||1))+' рів.'+(p.d?' · 💀':'')+'</span></div>'));
-    const diag=net.diagnostics(),status=net.count()>1?'Підключено до інших гравців':net.status==='error'?'Помилка мережі: '+(diag.error||'не вдалося запустити WebRTC'):diag.mode==='server'?(diag.connected?'Підключено до сервера. Інших гравців поки немає.':'Підключення до сервера FANTES…'):diag.transportPeers?'З’єднання встановлено, очікуємо дані гравців…':diag.joinErrors?'Помилка прямого з’єднання. '+(diag.lastError||''):diag.openRelays?'Пошук інших гравців…':'Підключення до ретрансляторів…';
-    const detail=(diag.mode==='server'?'WebSocket · '+(diag.transportPeers??0)+' інших гравців':(diag.openRelays??0)+' / '+(diag.relays??0)+' ретрансляторів · '+(diag.transportPeers??0)+' WebRTC-з’єднань')+(diag.joinErrors?' · '+diag.joinErrors+' помилок':'')+' · online14';
+    const diag=net.diagnostics(),status=net.status==='error'?'Помилка мережі: '+(diag.error||'не вдалося підключитися'):diag.joinErrors&&!diag.transportPeers?'Помилка з’єднання: '+(diag.lastError||'WebRTC'):'Гравців у світі: '+net.count();
+    const detail=(diag.mode==='server'?'WebSocket · '+(diag.transportPeers??0)+' інших гравців':(diag.openRelays??0)+' / '+(diag.relays??0)+' ретрансляторів · '+(diag.transportPeers??0)+' WebRTC-з’єднань')+(diag.joinErrors?' · '+diag.joinErrors+' помилок':'')+' · online15';
     return {rows:rows.join(''),status,detail};
   }
   let lastOnlineRender=0;
@@ -576,10 +577,10 @@ export function open(ctx){
   }
   function playersSheet(){
     const url=menuUrl(location.href);
-    sheetOpts({title:'Гравці онлайн · '+net.count(),html:'<p class="gm-note" data-online-status></p><div class="gm-pl" data-online-list></div><p class="gm-note" data-online-detail></p><p class="gm-note">Єдиний світ FANTES для всіх. Список оновлюється автоматично.</p><input class="gm-room-input" data-room-link readonly aria-label="Посилання на гру">',buttons:[{label:'Скопіювати посилання',primary:true,fn:async()=>{try{await navigator.clipboard.writeText(url);ui.toast('Посилання скопійовано');}catch{const e=sheet.querySelector('[data-room-link]');e.focus();e.select();}}},{label:'Написати всім',fn:()=>{hideSheet();openChat();}},{label:'Скопіювати діагностику',fn:async()=>{const report=JSON.stringify({version:'online14',...net.diagnostics(),browser:navigator.userAgent},null,2);try{await navigator.clipboard.writeText(report);ui.toast('Діагностику скопійовано');}catch{prompt('Скопіюйте діагностику',report);}}},{label:'Оновити список',fn:()=>refreshOnlineUI(true)},{label:'Закрити',fn:hideSheet}],after:el=>{el.querySelector('[data-room-link]').value=url;refreshOnlineUI(true);}});
+    sheetOpts({title:'Гравці онлайн · '+net.count(),html:'<p class="gm-note" data-online-status></p><div class="gm-pl" data-online-list></div><p class="gm-note" data-online-detail></p><p class="gm-note">Єдиний світ FANTES. Гравці з’являються автоматично.</p><input class="gm-room-input" data-room-link readonly aria-label="Посилання на гру">',buttons:[{label:'Скопіювати посилання',primary:true,fn:async()=>{try{await navigator.clipboard.writeText(url);ui.toast('Посилання скопійовано');}catch{const e=sheet.querySelector('[data-room-link]');e.focus();e.select();}}},{label:'Написати всім',fn:()=>{hideSheet();openChat();}},{label:'Скопіювати діагностику',fn:async()=>{const report=JSON.stringify({version:'online15',...net.diagnostics(),browser:navigator.userAgent},null,2);try{await navigator.clipboard.writeText(report);ui.toast('Діагностику скопійовано');}catch{prompt('Скопіюйте діагностику',report);}}},{label:'Закрити',fn:hideSheet}],after:el=>{el.querySelector('[data-room-link]').value=url;refreshOnlineUI(true);}});
   }
   cloudInit().then(newer => { if(!newer) return; const S2 = saveGet(); const fresh = S2.rpg; if(!fresh) return; Object.keys(P).forEach(k => delete P[k]); Object.assign(P, fresh); S2.rpg = P; combat.recalc(); combat.fullHeal(); spawnHero(); ui.buildActions && ui.buildActions(); ui.hud(); ui.toast('☁️ Завантажено ваше збереження з іншого пристрою'); });
-  net.start().then(()=>{if(net.room){presenceOut(performance.now());logChat('','Мультиплеєр: пошук гравців у спільному світі. Запрошення — через кнопку онлайн.',true);}}).catch(e=>{net.status='error';console.warn('Multiplayer',e);});
+  networkReady.then(()=>{if(net.room)presenceOut(performance.now());}).catch(e=>{net.status='error';console.warn('Multiplayer',e);});
   if(!P.reg) setTimeout(() => ui.toast('Ви прокинулися в незнайомому місті. Зайдіть до Гільдії авантюристів, щоб отримати картку.', 'big'), 4500);
 
 

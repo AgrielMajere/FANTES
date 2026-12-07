@@ -24,6 +24,7 @@ export function createNet(connect=defaultConnect){
   let lastSelf=0,lastMobs=0,pendingSelf=null,pendingMobs=null,mobsBusy=false,selfBusy=false,latestSelf=null,heartbeat=null;
 
   N.start = async function(){
+    if(N.room)return N;
     if(!window.RITM_P2P){N.status='disabled';return N;}
     let room=null;try{room=connect();N.p2p=true;}catch(e){N.error=String(e?.message||e);console.warn('p2p failed',e);}
     if(!room){N.status='error';return N;}
