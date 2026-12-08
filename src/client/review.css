@@ -7,3 +7,5 @@
 .note.local{border-color:#b6a36c;background:#29251b}.note.local small{color:#dbc68e}#review-auth{width:min(510px,calc(100vw - 28px));max-height:90vh;overflow:auto;background:#221d16;color:#e5d8bc;border:1px solid #a68b56;border-radius:12px;padding:24px;line-height:1.5}#review-auth::backdrop{background:#000a}#review-auth h2{margin:0 0 12px;font:24px Georgia,serif}#review-auth p{font-size:13px}#review-auth label{display:flex;flex-direction:column;gap:5px}#review-auth input{width:100%}.auth-buttons{display:flex;flex-wrap:wrap;gap:8px}#auth-error{color:#e9ad91}
 
 .show-excluded{display:flex;gap:6px;align-items:center;font-size:13px}.show-excluded input{accent-color:#c49b57}.model-card.excluded{border-color:#865b4c}.excluded-mark{display:block;color:#dba58d!important}.note.hold{border-color:#bd9561}.note.hold small{color:#d7b380}
+
+.note.backup{border-color:#b6a36c;background:#29251b}.note.backup small{color:#dbc68e}

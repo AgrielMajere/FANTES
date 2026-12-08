@@ -23,8 +23,12 @@ try{
  if(await page.locator('[data-model-id="game:nm_mx_maria_w"],[data-model-id="game:nm_mx_paladin_w"]').count())throw Error('Legacy weapons duplicated');
  if(await page.locator('[data-model-id="game:nm_mx_maria"] .weapon-toggle,[data-model-id="game:nm_mx_paladin"] .weapon-toggle').count()!==2)throw Error('Modular weapon settings missing');
  if(await page.locator('[data-model-id="grab3d-characters:test:original"]').count()||await page.locator('[data-model-id="grab3d-characters:test:rigged"]').count()!==1)throw Error('Rigged model selection failed');
- console.log('PASS two horizontal rows, canonical bodies and best archive variants',counts);
+ if(await page.locator('[data-model-id="game:gen_berserker"]').count())throw Error('Rejected model remains active');
+ await page.locator('#show-excluded').check();await page.locator('[data-model-id="game:gen_berserker"] .excluded-mark').waitFor({state:'attached'});
+ await page.locator('#show-excluded').uncheck();if(await page.locator('[data-model-id="game:gen_berserker"]').count())throw Error('Rejected filter failed');
+ console.log('PASS two horizontal rows, canonical bodies, rejected filter and best archive variants',counts);
  const first=page.locator('[data-model-id="game:man"]');
+ await first.locator('.note.backup').waitFor({state:'attached'});
  await first.locator('.open-preview').click();await page.waitForFunction(()=>document.querySelector('[data-model-id="game:man"] .clip option')!==null,{},{timeout:180000});
  await first.locator('.clip').selectOption('game:Walk');
  await page.waitForFunction(()=>document.querySelector('[data-model-id="game:man"] .clip-status')?.textContent.includes('Walk'));
