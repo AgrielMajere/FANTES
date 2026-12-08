@@ -17,8 +17,8 @@ export const REVIEW_DECISIONS={
   },
   "game:man": {
     "draftId": "bfcfed18-ea14-43c6-aeba-a302805538c3",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:monster:bandit": {
     "draftId": "20711416-76f1-4119-8723-5ffc593f5bf4",
@@ -267,13 +267,13 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_bishop": {
     "draftId": "0c20990e-b3a3-43f6-aa03-c73aa69fe88e",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_bunnygirl": {
     "draftId": "be8cfd16-cff8-4195-b025-b7865de02c68",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_cat": {
     "draftId": "7c608dc2-07e0-4780-b02a-f76a9bd6465c",
@@ -292,8 +292,8 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_chiya": {
     "draftId": "4702c21e-5f73-49f6-8f11-92162c39fe8b",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_crow": {
     "draftId": "183ec44f-ca30-4828-b2da-22349884563c",
@@ -337,8 +337,8 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_dwarf_adv": {
     "draftId": "63e945fd-cabf-4121-ae22-02602a2149b8",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_fox": {
     "draftId": "a9cf7f20-a5b5-4930-9a46-150532e88df2",
@@ -347,8 +347,8 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_foxgirl": {
     "draftId": "666a517c-e298-486e-9d2a-c5cd48f7ab57",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_golem": {
     "draftId": "3a271f08-a1ad-4f3d-adbd-1f01c7d9fff5",
@@ -382,8 +382,8 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_lich": {
     "draftId": "c1b9f4cf-0457-466c-bc0a-e224d5d90619",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_lich_king": {
     "draftId": "1754e79c-ccb8-498e-8aa9-ffa837da3465",
@@ -422,18 +422,18 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_mx_arissa": {
     "draftId": "18e47d8a-8cf1-4770-ab77-49416412fbd9",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_mx_brute": {
     "draftId": "921d4dc1-0568-4d5c-8dff-61645145e597",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_mx_ch05": {
     "draftId": "4c138a91-ed64-453b-8b30-5c2c0eb71e90",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_mx_ch09": {
     "draftId": "b659497b-e254-46c4-9ad3-166d23980cf3",
@@ -442,8 +442,8 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_mx_ch30": {
     "draftId": "80ed67d0-1f51-45a0-b431-99e9946f3333",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_mx_demon": {
     "draftId": "46b36493-75a6-4b3d-997b-7976267a48e3",
@@ -462,13 +462,13 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_mx_eve": {
     "draftId": "175a5a38-938b-4756-b293-f2196a42fe22",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_mx_ganfaul": {
     "draftId": "afb9afd4-0ab2-4445-9813-6cb838e1a01b",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_mx_goblin": {
     "draftId": "42299e90-832b-44d7-ab08-0638508766ed",
@@ -477,18 +477,18 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_mx_heraklios": {
     "draftId": "132020f6-4715-464e-a5f4-f193c41449bf",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_mx_kachujin": {
     "draftId": "fafa7b1a-555d-4958-a9bc-f54e5689bb37",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_mx_maria": {
     "draftId": "1e5cbf9e-9fff-4665-b2da-653ee57f45a8",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_mx_maw": {
     "draftId": "eac75fac-dd8f-4472-8a0d-c98cfbdef197",
@@ -497,8 +497,8 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_mx_medea": {
     "draftId": "015dac6c-2b03-4007-9192-09f238091854",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_mx_mutant": {
     "draftId": "1ef1daed-8179-45a8-991d-5496a3a5e32f",
@@ -507,18 +507,18 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_mx_nightshade": {
     "draftId": "3b1c20ba-4ed3-4ee5-a94b-cb7a176cced8",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_mx_paladin": {
     "draftId": "894e9970-ea48-43bd-8500-9868494f7d45",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_mx_parasite": {
     "draftId": "f7389860-258a-455a-81a8-4f212fc767cc",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_mx_peasant_f": {
     "draftId": "5c5f16e8-6552-4a27-9c1c-c61d4bf45c09",
@@ -532,28 +532,28 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_mx_pirate": {
     "draftId": "1d38438f-4382-4992-b0ef-d9f3d72c183e",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_mx_prisoner": {
     "draftId": "15cafc8b-37d9-4b47-94d6-7c0a3627dd1e",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_mx_skelzombie": {
     "draftId": "b609059b-3014-4840-856e-0b41456df2ca",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_mx_survivor": {
     "draftId": "b0aa9da1-8068-4e14-ab64-a644c8f2bc86",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_mx_uriel": {
     "draftId": "1297fde7-d966-4b2e-8a1b-943dfd02d2e4",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_mx_warzombie": {
     "draftId": "4d1748b5-f80f-4e13-8557-a7b7859c6d96",
@@ -567,8 +567,8 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_oldwizard": {
     "draftId": "ee3f676a-4255-4131-bac2-5c7ddebd8867",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_orc_shaman": {
     "draftId": "275fd95d-b2a5-4cf9-952f-166e71e15b35",
@@ -582,8 +582,8 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_priest": {
     "draftId": "ab59c08e-8008-4d61-b4c2-c8bd05820307",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_rabbit": {
     "draftId": "91e40ae1-d458-4eaa-908c-a2b265828e74",
@@ -592,8 +592,8 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_rabbitman": {
     "draftId": "52f83544-ce35-4689-8459-1b3cff5c0e97",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_stone_monster": {
     "draftId": "04ef8ac1-48e9-462d-b13f-23325c1de438",
@@ -617,8 +617,8 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_wolfgirl": {
     "draftId": "d98eb6b5-0eab-4dc9-a882-063e74b30131",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "game:nm_wraith": {
     "draftId": "8a8a60b8-0815-4da9-93ce-c0be1aec1a0e",
@@ -632,8 +632,8 @@ export const REVIEW_DECISIONS={
   },
   "game:woman": {
     "draftId": "907f0058-946e-4705-bfa0-10791da1d43c",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
   },
   "grab3d-animals-1:ant:original": {
     "draftId": "6fa46b75-106a-43d8-83f4-0055bdb0ab9e",

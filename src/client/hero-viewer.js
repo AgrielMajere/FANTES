@@ -3,8 +3,10 @@ import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {make,BODIES} from '../figures.js';
 import {NEW_MODELS} from '../newmodels.js';
 import {DEFAULT_MODELS} from '../profiles.mjs';
-export { MODELS } from '../model-catalog.mjs';
-export const defaultModel=id=>DEFAULT_MODELS[id]||'soldier';
+import {MODELS} from '../model-catalog.mjs';
+import {baseCatalog} from '../model-variants.mjs';
+export { MODELS };
+export const defaultModel=id=>{const list=baseCatalog(MODELS),preferred=DEFAULT_MODELS[id];return list.some(m=>m.id===preferred)?preferred:(id==='thinker'&&list.some(m=>m.id==='nm_kyra')?'nm_kyra':id==='ascetic'&&list.some(m=>m.id==='nm_mx_dreyar')?'nm_mx_dreyar':list[0]?.id||'soldier');};
 export const resolveModel=(id,cls)=>BODIES[id]?id:defaultModel(cls);
 export function mountViewer(host,id){
  let renderer;try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});}catch(e){host.parentElement?.classList.add('viewer-failed');host.textContent='3D недоступне в цьому браузері';return ()=>{};}
