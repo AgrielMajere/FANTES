@@ -9,3 +9,17 @@ test('select one exact Grab3D identity with working skin and animation metadata,
 
 import {collectReviewDrafts} from '../src/review-policy.mjs';
 test('export all non-empty local review drafts including hidden and legacy models without modifying storage',()=>{const pairs=[['unrelated','x'],['fantes.model-review.draft:game:man',JSON.stringify({id:'a',text:'  Поправити руку  ',animation:'Walk'})],['fantes.model-review.draft:empty',JSON.stringify({text:'   '})],['fantes.model-review.draft:old',JSON.stringify({text:'Змінити зброю'})],['fantes.model-review.draft:bad','invalid']];const storage={length:pairs.length,key:i=>pairs[i]?.[0],getItem:k=>pairs.find(p=>p[0]===k)?.[1]};const result=collectReviewDrafts(storage,[{id:'new',aliases:['old'],name:'Марія'},{id:'game:man',name:'Чоловік'}]);assert.equal(result.length,2);assert.equal(result[0].comment,'Поправити руку');assert.equal(result[0].animation,'Walk');assert.equal(result[1].canonicalId,'new');assert.equal(pairs.length,5);});
+
+import {persistReviewDraft,readReviewDraft,makeSyncPlan,issuePayload,reviewDraftsForModel} from '../src/review-sync.mjs';
+test('preserve original drafts, never remove empty text, reconcile existing issues and avoid duplicate posts',()=>{
+ const data=new Map(),storage={get length(){return data.size},key:i=>[...data.keys()][i],getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+ const model={id:'game:man',name:'Man',source:'FANTES',aliases:['game:legacy']};
+ persistReviewDraft(storage,model.id,{id:'one',text:'Original text'});persistReviewDraft(storage,'game:legacy',{id:'two',text:'Legacy note'});assert.equal(persistReviewDraft(storage,model.id,{text:' '}),false);
+ assert.equal(readReviewDraft(storage,model.id).text,'Original text');assert.equal(reviewDraftsForModel(storage,model).length,2);
+ let p=makeSyncPlan(storage,[model],[]);assert.equal(p.length,2);assert.ok(p.every(x=>x.type==='create'));
+ const main=p.find(x=>x.draft.draftId==='one'),issue={...issuePayload(main.draft),number:5,state:'open'};
+ assert.equal(makeSyncPlan(storage,[model],[issue]).find(x=>x.draft.draftId==='one').type,'unchanged');
+ persistReviewDraft(storage,model.id,{id:'one',text:'Edited'});assert.equal(makeSyncPlan(storage,[model],[issue]).find(x=>x.draft.draftId==='one').type,'update');
+ assert.equal(makeSyncPlan(storage,[model],[{...issue,state:'closed',state_reason:'completed'}]).find(x=>x.draft.draftId==='one').type,'closed');
+ assert.equal(data.size,2);
+});

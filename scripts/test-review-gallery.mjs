@@ -9,9 +9,11 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromiu
 const page=await browser.newPage({viewport:{width:1200,height:900}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
 const fake='models/0123456789abcdef0123.glb',glb=await readFile('dist/models/man.glb'),sample=REVIEW_GROUPS[0];
 const issueBody='FANTES-MODEL-ID: game:man\nFANTES-REVIEW-ID: test-review\n\nАнімація: Walk\n\n### Зауваження\nПоправити руку';
-await page.route('https://api.github.com/repos/AgrielMajere/FANTES/issues?**',r=>r.fulfill({json:[{number:111,title:'[FANTES-MODEL-REVIEW] Чоловік',body:issueBody,state:'closed',state_reason:'completed'}]}));
+const issueRows=[{number:111,title:'[FANTES-MODEL-REVIEW] Чоловік',body:issueBody,state:'closed',state_reason:'completed'}];let posts=0;
+await page.route('https://api.github.com/user',r=>r.fulfill({json:{login:'review-test'}}));
+await page.route('https://api.github.com/repos/AgrielMajere/FANTES/issues**',r=>{const req=r.request();if(req.method()==='POST'){posts++;const issue={...req.postDataJSON(),number:200+posts,state:'open'};issueRows.push(issue);return r.fulfill({json:issue});}if(req.method()==='PATCH'){const number=Number(req.url().split('/').pop());const issue=issueRows.find(x=>x.number===number);Object.assign(issue,req.postDataJSON());return r.fulfill({json:issue});}return r.fulfill({json:issueRows});});
 await page.route('https://raw.githubusercontent.com/AgrielMajere/FANTES/**',async r=>{const u=r.request().url();if(u.endsWith('/manifest.json')){const g=REVIEW_GROUPS.find(g=>u.includes('/'+g.branch+'/'));return r.fulfill({json:{version:1,group:g,models:[{id:g.id+':test:original',name:g.id+' test model',variant:'original',path:fake,animations:[],skins:0,license:'CC0-1.0'},...(g.id==='grab3d-characters'?[{id:g.id+':test:rigged',name:g.id+' test model',variant:'rigged',path:fake,animations:[{name:'walk'}],skins:1,license:'CC0-1.0'}]:[])],errors:[]}});}return r.fulfill({body:glb,contentType:'application/octet-stream'});});
-await page.addInitScript(()=>{window.__reviewOpened='';window.open=url=>{window.__reviewOpened=String(url);return null;};});
+await page.addInitScript(()=>{if(!localStorage.getItem('fantes.test.seeded')){localStorage.setItem('fantes.test.seeded','1');localStorage.setItem('fantes.model-review.draft:game:woman',JSON.stringify({id:'existing-draft',text:'Старе зауваження'}));}});
 try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/');
  await page.locator('[data-action=settings]').click();await page.locator('[data-action=model-review]').click();await page.waitForURL('**/review.html');
@@ -26,9 +28,18 @@ try{
  await first.locator('.open-preview').click();await page.waitForFunction(()=>document.querySelector('[data-model-id="game:man"] .clip option')!==null,{},{timeout:180000});
  await first.locator('.clip').selectOption('game:Walk');
  await page.waitForFunction(()=>document.querySelector('[data-model-id="game:man"] .clip-status')?.textContent.includes('Walk'));
- await first.locator('.notes summary').click();await first.locator('.note.done').waitFor({state:'visible'});if(!(await first.locator('.note.done').innerText()).includes('Поправити руку'))throw Error('Closed review not shown');
- await first.locator('textarea').fill('Виправити положення пальців');await first.locator('.submit-note').click();const url=await page.evaluate(()=>window.__reviewOpened);if(!decodeURIComponent(url).includes('FANTES-MODEL-ID: game:man')||!decodeURIComponent(url).includes('Виправити положення пальців'))throw Error('Review submit link incorrect');
- console.log('PASS real game model animation selection, completed comment and issue draft');
+ await first.locator('.note.done').waitFor({state:'visible'});if(!(await first.locator('.note.done').innerText()).includes('Поправити руку'))throw Error('Closed review not shown');
+ await first.locator('textarea').fill('Виправити положення пальців');
+ await first.locator('.note.local').waitFor({state:'visible'});await page.reload();
+ await page.waitForFunction(()=>document.querySelector('[data-model-id="game:man"] textarea')?.value==='Виправити положення пальців');
+ await page.locator('#connect-review').click();await page.locator('#review-token').fill('test-token-only');await page.locator('#auth-connect').click();
+ await page.waitForFunction(()=>document.querySelector('#review-sync')?.textContent.includes('Усі заповнені'),{},{timeout:60000});
+ if(posts!==2)throw Error('Expected two nonempty drafts, got '+posts);
+ if(!issueRows.some(x=>x.body.includes('Старе зауваження'))||!issueRows.some(x=>x.body.includes('Виправити положення пальців')))throw Error('Migration failed');
+ if(await first.locator('textarea').inputValue()!=='Виправити положення пальців')throw Error('Editor was cleared');
+ await page.reload();await page.waitForFunction(()=>document.querySelector('#review-sync')?.textContent.includes('Усі заповнені'),{},{timeout:60000});
+ if(posts!==2)throw Error('Duplicate issue after reload');
+ console.log('PASS existing drafts, automatic sync, preserved editor and no duplicate issues');
  await page.locator('[data-source="Mint"]').click();await page.waitForFunction(()=>document.querySelectorAll('#archive-row .model-card').length===2);
  await page.locator('#archive-row .open-preview').first().click();await page.waitForFunction(()=>document.querySelector('#archive-row .model-card.active .loading')?.hidden,{},{timeout:180000});
  if((await page.locator('#archive-row .model-card.active .clip-status').innerText()).includes('Помилка'))throw Error('Archive viewer failed');

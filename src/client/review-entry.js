@@ -6,6 +6,7 @@ import {MONSTERS} from '../rpg.js';
 import {REVIEW_GROUPS,REVIEW_SOURCES,ASSET_ROOT} from '../review-sources.mjs';
 import {reviewIssue,indexReviews,archiveModel,collectReviewDrafts} from '../review-policy.mjs';
 import {groupGameModels,groupArchiveModels,reviewsForModel} from '../model-variants.mjs';
+import {readReviewDraft,persistReviewDraft,reviewDraftsForModel,makeSyncPlan,issuePayload} from '../review-sync.mjs';
 import {createThumbnailService,mountReviewViewer} from './review-viewer.js';
 const REPO='AgrielMajere/FANTES',API='https://api.github.com/repos/'+REPO,GH='https://github.com/'+REPO;
 const app=document.getElementById('review-app');
@@ -17,29 +18,97 @@ current=groupGameModels(current);
 let imported=[],source='all',category='all',search='',reviews=new Map(),cards=new Map(),active=null,viewer=null,reviewBusy=false,lastRefresh=0,disposed=false;
 const thumbnails=createThumbnailService(),thumbCache=new Map();
 const observers=[];
-const draftKey=id=>'fantes.model-review.draft:'+id;
-function readDraft(id){try{return JSON.parse(localStorage.getItem(draftKey(id))||'null')||{};}catch{return {};}}
-function saveDraft(id,value){try{if(value.text.trim())localStorage.setItem(draftKey(id),JSON.stringify(value));else localStorage.removeItem(draftKey(id));}catch{}}
-app.innerHTML=`<main class="review"><header><a class="back" href="./">← Головне меню</a><div><span class="eyebrow">FANTES · Бібліотека моделей</span><h1>Перегляд персонажів</h1></div><div class="review-actions"><button id="refresh-reviews">Оновити зауваження</button><button id="export-review-drafts">Експортувати зауваження</button></div></header>
+const readDraft=id=>readReviewDraft(localStorage,id);
+const saveDraft=(id,value)=>persistReviewDraft(localStorage,id,value);
+const AUTH_KEY='fantes.review.github.session.v1';
+let authToken='',authName='',syncTimer=null,syncRunning=false,syncAgain=false,remoteIssues=[],remoteReady=false;
+try{authToken=sessionStorage.getItem(AUTH_KEY)||'';}catch{}
+app.innerHTML=`<main class="review"><header><a class="back" href="./">← Головне меню</a><div><span class="eyebrow">FANTES · Бібліотека моделей</span><h1>Перегляд персонажів</h1></div><div class="review-actions"><button id="refresh-reviews">Оновити зауваження</button><button id="connect-review">Підключити автозбереження</button><button id="export-review-drafts">Резервна копія</button></div></header>
 <section class="review-intro"><p>Оберіть будь-яку картку для 3D-перегляду та анімацій. Прокручуйте кожний ряд незалежно.</p><label class="search">Пошук <input id="review-search" placeholder="Назва персонажа або моделі" autocomplete="off"></label><p id="review-sync" class="muted" role="status">Завантаження зауважень GitHub…</p></section>
 <section class="shelf"><div class="shelf-head"><div><span class="eyebrow">01 · Ігрова бібліотека</span><h2>Наявні у FANTES <small id="current-count"></small></h2></div><div class="arrows"><button data-scroll="current" data-dir="-1" aria-label="Попередні персонажі">‹</button><button data-scroll="current" data-dir="1" aria-label="Наступні персонажі">›</button></div></div><div class="review-row" id="current-row" tabindex="0" aria-label="Наявні персонажі"></div></section>
 <section class="shelf"><div class="shelf-head"><div><span class="eyebrow">02 · Архівна бібліотека</span><h2>Нові моделі <small id="archive-count"></small></h2></div><div class="arrows"><button data-scroll="archive" data-dir="-1" aria-label="Попередні моделі">‹</button><button data-scroll="archive" data-dir="1" aria-label="Наступні моделі">›</button></div></div><div class="filters" id="source-filters"></div><label class="category-label">Категорія <select id="archive-category"><option value="all">Усі персонажі та істоти</option><option value="Персонажі">Персонажі</option><option value="Персонажі та істоти">Персонажі та істоти</option><option value="Істоти">Істоти</option><option value="Тварини">Тварини</option><option value="Оточення">Оточення (Poly Haven)</option><option value="everything">Усі імпортовані моделі</option></select></label><p id="archive-status" class="muted" role="status">Перевіряємо архіви…</p><div class="review-row" id="archive-row" tabindex="0" aria-label="Імпортовані моделі"></div></section>
-<footer>Зауваження зберігаються у відкритому репозиторії FANTES через GitHub Issues. Натисніть «Створити зауваження» та підтвердьте публікацію у GitHub. Не вводьте приватні дані. Закриті виконані задачі автоматично відображаються як виконані.</footer></main>`;
+<footer>Текст зберігається під моделлю одразу, навіть без мережі. Після підключення GitHub він автоматично синхронізується з відкритими Issues FANTES. Не вводьте приватні дані. Виконані зауваження залишаються в історії.</footer></main><dialog id="review-auth"><h2>Автозбереження зауважень</h2><p>GitHub потребує дозволу на запис. Створіть персональний токен лише для репозиторію <b>FANTES</b> з дозволом <b>Issues: Read and write</b>. Не надавайте доступ до коду або інших репозиторіїв.</p><p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Створити обмежений токен GitHub</a></p><label>Токен<input id="review-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label><p class="muted">Токен зберігається лише в сесії браузера та передається тільки GitHub API. Усі непорожні зауваження з цього браузера будуть опубліковані у відкритому FANTES. Порожні поля не надсилаються.</p><p id="auth-error" role="status"></p><div class="auth-buttons"><button id="auth-cancel">Скасувати</button><button id="auth-connect">Підключити й синхронізувати</button><button id="auth-disconnect" hidden>Відключити</button></div></dialog>`;
 const $=s=>app.querySelector(s);
 function showNotes(card,model){
- const list=reviewsForModel(reviews,model),box=card.querySelector('.notes-list'),count=card.querySelector('.notes-count');
- count.textContent=list.length+' · '+list.filter(n=>n.status==='open').length+' відкритих';
+ const list=reviewsForModel(reviews,model),box=card.querySelector('.notes-list'),count=card.querySelector('.notes-count'),status=card.querySelector('.draft-status');
+ const local=reviewDraftsForModel(localStorage,model);
+ const pending=local.filter(d=>!list.some(n=>n.draftId===d.id&&n.comment.trim()===d.text.trim()));
+ count.textContent=(list.length+pending.length)+' · '+(list.filter(n=>n.status==='open').length+pending.length)+' відкритих';
  box.replaceChildren();
- if(!list.length){const p=document.createElement('p');p.className='muted';p.textContent='Зауважень ще немає';box.append(p);}
- for(const n of list){const el=document.createElement('article');el.className='note '+n.status;const a=document.createElement('a');a.href=GH+'/issues/'+Number(n.number);a.target='_blank';a.rel='noopener';a.textContent=(n.status==='done'?'✓ Виконано':n.status==='rejected'?'Закрито без виконання':'Відкрито')+' · #'+n.number;const p=document.createElement('p');p.textContent=n.comment;const small=document.createElement('small');small.textContent=[n.animation,n.variant].filter(Boolean).join(' · ');el.append(a,small,p);box.append(el);}
- for(const id of [model.id,...(model.aliases||[])]){const draft=readDraft(id);if(draft.id&&list.some(n=>n.draftId===draft.id)){saveDraft(id,{text:''});const field=card.querySelector('textarea');if(field.value===draft.text)field.value='';}}
+ for(const n of list){const el=document.createElement('article');el.className='note '+n.status;const a=document.createElement('a');a.href=GH+'/issues/'+Number(n.number);a.target='_blank';a.rel='noopener';a.textContent=(n.status==='done'?'✓ Виконано':n.status==='rejected'?'Закрито без виконання':'Збережено · відкрито')+' · #'+n.number;const p=document.createElement('p');p.textContent=n.comment;const small=document.createElement('small');small.textContent=[n.animation,n.variant].filter(Boolean).join(' · ');el.append(a,small,p);box.append(el);}
+ for(const n of pending){const el=document.createElement('article');el.className='note local';const tag=document.createElement('small');tag.textContent='Збережено на цьому пристрої · '+(authToken?'очікує синхронізації':'потрібно підключити GitHub');const p=document.createElement('p');p.textContent=n.text;el.append(tag,p);box.append(el);}
+ if(!list.length&&!pending.length){const p=document.createElement('p');p.className='muted';p.textContent='Зауважень ще немає';box.append(p);}
+ if(local.length){card.querySelector('.notes').open=true;status.textContent=pending.length?(authToken?'Збережено локально · синхронізація':'Збережено локально · підключіть GitHub'):'Збережено в GitHub';}
+ // Never clear or replace an existing editor value when a remote response arrives.
 }
+function renderReviewNotes(){reviews=indexReviews(remoteIssues);for(const {el,model} of cards.values())showNotes(el,model);}
+function authLabel(){const el=$('#connect-review');el.textContent=authToken?'GitHub: '+(authName||'підключено'):'Підключити автозбереження';$('#auth-disconnect').hidden=!authToken;}
+async function github(path,method='GET',data,token=authToken){
+ const headers={Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+ if(token)headers.Authorization='Bearer '+token;if(data)headers['Content-Type']='application/json';
+ const r=await fetch('https://api.github.com'+path,{method,headers,...(data?{body:JSON.stringify(data)}:{}),cache:'no-store'});
+ if(!r.ok){const err=new Error('GitHub '+r.status);err.status=r.status;throw err;}
+ return r.json();
+}
+async function readRemote(){
+ const all=[];for(let page=1;page<=20;page++){const a=await github('/repos/'+REPO+'/issues?state=all&per_page=100&page='+page);if(!Array.isArray(a))throw Error('Некоректна відповідь GitHub');all.push(...a);if(a.length<100)return all;}
+ throw Error('Забагато записів для безпечної синхронізації');
+}
+function syncMessage(s){$('#review-sync').textContent=s;}
 async function refreshReviews(force=false){
- if(reviewBusy||(!force&&Date.now()-lastRefresh<20000))return;reviewBusy=true;lastRefresh=Date.now();$('#review-sync').textContent='Оновлення зауважень…';
- try{const all=[];for(let page=1;page<=20;page++){const r=await fetch(API+'/issues?state=all&per_page=100&page='+page,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});if(!r.ok)throw Error('GitHub '+r.status);const a=await r.json();if(!Array.isArray(a))throw Error('Невірна відповідь GitHub');all.push(...a);if(a.length<100)break;}
-  if(disposed)return;reviews=indexReviews(all);for(const [id,{el,model}] of cards)showNotes(el,model);$('#review-sync').textContent='Зауваження синхронізовано · '+[...reviews.values()].flat().length+' записів';
- }catch(e){$('#review-sync').textContent='Не вдалося оновити GitHub Issues. Чернетки збережені у браузері. '+String(e.message||e);}finally{reviewBusy=false;}
+ if(reviewBusy||syncRunning||(!force&&Date.now()-lastRefresh<20000))return;
+ reviewBusy=true;lastRefresh=Date.now();
+ try{const all=await readRemote();if(disposed)return;remoteIssues=all;remoteReady=true;renderReviewNotes();syncMessage('Зауваження GitHub · '+[...reviews.values()].flat().length+' записів');}
+ catch(e){remoteReady=false;syncMessage('GitHub недоступний. Текст збережено локально. '+e.message);}
+ finally{reviewBusy=false;if(authToken)scheduleSync();}
 }
+function scheduleSync(delay=1200){if(!authToken||disposed)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>void flushReviews(),delay);}
+async function flushReviews(){
+ if(!authToken||disposed)return;if(syncRunning||reviewBusy){syncAgain=true;scheduleSync(1800);return;}
+ syncRunning=true;syncAgain=false;let failed=false;
+ try{
+  // Re-read before writing so a retry after network loss cannot create duplicate Issues.
+  remoteIssues=await readRemote();remoteReady=true;
+  const models=[...current,...imported];
+  let plan=makeSyncPlan(localStorage,models,remoteIssues);
+  for(const job of plan){
+   if(disposed||!authToken)break;
+   const draft=job.draft;
+   // Existing IDs remain stable, including historical duplicate model IDs.
+   let local=readDraft(draft.modelId);
+   if(!local.id){local={...local,id:crypto.randomUUID()};saveDraft(draft.modelId,local);draft.draftId=local.id;}
+   if(job.type==='unchanged'||job.type==='closed')continue;
+   // Do not publish stale snapshots after the user has continued typing.
+   if(local.text.trim()!==draft.comment){syncAgain=true;continue;}
+   const payload=issuePayload(draft),path='/repos/'+REPO+'/issues'+(job.type==='update'?'/'+job.remote.number:'');
+   const saved=await github(path,job.type==='update'?'PATCH':'POST',payload);
+   if(!Number.isInteger(saved.number))throw Error('GitHub не підтвердив збереження');
+   remoteIssues=remoteIssues.filter(x=>x.number!==saved.number).concat(saved);
+   renderReviewNotes();
+  }
+  renderReviewNotes();
+  const pending=makeSyncPlan(localStorage,models,remoteIssues).filter(j=>j.type==='create'||j.type==='update');
+  const conflicts=makeSyncPlan(localStorage,models,remoteIssues).filter(j=>j.type==='closed');
+  syncMessage(pending.length?'Збережено локально · ще '+pending.length+' на синхронізацію':conflicts.length?'Синхронізовано · '+conflicts.length+' змінених виконаних зауважень залишено локально':'Усі заповнені зауваження збережено в GitHub');
+  if(pending.length)syncAgain=true;
+ }catch(e){failed=true;syncMessage('Текст збережено локально. Синхронізація не завершена: '+e.message+(e.status===401||e.status===403?' · перевірте дозвіл Issues: Read and write':''));}
+ finally{syncRunning=false;if(syncAgain&&!failed)scheduleSync(1800);}
+}
+const auth=$('#review-auth');
+$('#connect-review').onclick=()=>{$('#review-token').value='';$('#auth-error').textContent='';authLabel();auth.showModal();};
+$('#auth-cancel').onclick=()=>{auth.close();$('#review-token').value='';};
+$('#auth-disconnect').onclick=()=>{authToken='';authName='';clearTimeout(syncTimer);try{sessionStorage.removeItem(AUTH_KEY);}catch{}authLabel();auth.close();renderReviewNotes();syncMessage('GitHub відключено. Усі локальні тексти збережено.');};
+$('#auth-connect').onclick=async()=>{
+ const input=$('#review-token'),token=input.value.trim(),button=$('#auth-connect'),err=$('#auth-error');
+ if(!token){err.textContent='Введіть токен GitHub.';return;}
+ button.disabled=true;
+ try{const me=await github('/user','GET',undefined,token);if(!me.login)throw Error('Невірний токен');
+  authToken=token;authName=me.login;try{sessionStorage.setItem(AUTH_KEY,token);}catch{}
+  input.value='';authLabel();auth.close();renderReviewNotes();scheduleSync(0);
+ }catch(e){err.textContent='Не вдалося підключити: '+e.message;}finally{button.disabled=false;}
+};
+auth.addEventListener('close',()=>{$('#review-token').value='';});
+authLabel();
 function closeViewer(){if(!active)return;viewer?.dispose();viewer=null;const {el}=active;el.classList.remove('active');el.querySelector('.preview-host').hidden=true;el.querySelector('.thumb').hidden=false;el.querySelector('.animation-controls').hidden=true;el.querySelector('.open-preview').textContent='3D · анімації';active=null;}
 function selectCard(el,model,force=false){
  if(active?.model.id===model.id&&!force){closeViewer();return;}closeViewer();active={el,model};el.classList.add('active');
@@ -62,13 +131,20 @@ function createCard(model,row){
  <div class="model-stage"><button class="thumb" aria-label="Переглянути ${esc(model.name)}"><span class="thumb-placeholder">◇<small>3D-модель</small></span><img alt="" hidden></button><div class="preview-host" hidden></div><div class="loading" hidden>Завантаження…</div></div>
  <button class="open-preview">3D · анімації</button>${model.weaponGear?'<label class="weapon-setting"><input class="weapon-toggle" type="checkbox">Показати зі зброєю</label>':''}<div class="animation-controls" hidden><label>Анімація<select class="clip" disabled></select></label><div class="play-controls"><button class="pause-preview">Пауза</button><button class="restart-preview">Повторити</button><button class="spin-preview" aria-pressed="false">360°</button><button class="reset-preview">Камера</button></div><label>Швидкість<select class="speed-preview"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><p class="clip-status muted"></p></div>
  <div class="model-meta">${model.kind==='archive'?esc((model.animations?.length??0)+' анімацій · '+(model.skins?'зі скелетом':'без скелета')+(model.license?' · '+model.license:'')):'Ігрова модель'}${model.author?' · '+esc(model.author):''}</div>
- <details class="notes"><summary>Зауваження <span class="notes-count"></span></summary><div class="notes-list"></div></details><textarea maxlength="1500" rows="2" placeholder="Зауваження до цієї моделі…" aria-label="Зауваження до ${esc(model.name)}"></textarea><button class="submit-note">Створити зауваження</button><p class="draft-status muted"></p>`;
+ <details class="notes" open><summary>Зауваження <span class="notes-count"></span></summary><div class="notes-list"></div></details><textarea maxlength="1500" rows="2" placeholder="Зауваження до цієї моделі…" aria-label="Зауваження до ${esc(model.name)}"></textarea><p class="draft-status muted"></p>`;
  if(model.kind==='archive'&&/^https:\/\//.test(model.origin||'')){const a=document.createElement('a');a.href=model.origin;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Джерело моделі';a.className='model-source-link';el.querySelector('.model-meta').append(document.createElement('br'),a);}
  const field=el.querySelector('textarea');const draft=readDraft(model.id);field.value=draft.text||'';
  if(!field.value){for(const alias of model.aliases||[]){const old=readDraft(alias);if(old.text){field.value=old.text;el.querySelector('.draft-status').textContent='Відновлено чернетку попереднього варіанта';break;}}}
  const toggle=el.querySelector('.weapon-toggle');if(toggle)toggle.onchange=()=>selectCard(el,model,true);
  if(model.selectionReason)el.querySelector('.model-meta').append(document.createElement('br'),document.createTextNode(model.selectionReason));
- field.addEventListener('input',()=>{const old=readDraft(model.id);const clip=el.querySelector('.clip');saveDraft(model.id,{id:old.id||crypto.randomUUID(),text:field.value,animation:active?.model.id===model.id?clip.selectedOptions[0]?.textContent||'':old.animation||'',variant:model.weaponGear?(el.querySelector('.weapon-toggle').checked?'Зі зброєю':'Без зброї'):''});});
+ field.addEventListener('input',()=>{
+  const text=field.value,old=readDraft(model.id),clip=el.querySelector('.clip'),status=el.querySelector('.draft-status');
+  if(!text.trim()){status.textContent='Попереднє зауваження збережено. Порожнє поле не публікується.';return;}
+  const closed=reviewsForModel(reviews,model).some(n=>n.draftId===old.id&&n.status!=='open');
+  try{saveDraft(model.id,{...old,id:closed?crypto.randomUUID():old.id||crypto.randomUUID(),text,animation:active?.model.id===model.id?clip.selectedOptions[0]?.textContent||'':old.animation||'',variant:model.weaponGear?(el.querySelector('.weapon-toggle').checked?'Зі зброєю':'Без зброї'):old.variant||''});showNotes(el,model);scheduleSync();}
+  catch(e){status.textContent='Не вдалося зберегти локально. Не закривайте сторінку.';}
+ });
+ field.addEventListener('blur',()=>{if(authToken)scheduleSync(100);});
  el.querySelector('.thumb').onclick=el.querySelector('.open-preview').onclick=()=>selectCard(el,model);
  el.querySelector('.clip').onchange=e=>{if(active?.model.id===model.id){if(!viewer.select(e.target.value))el.querySelector('.clip-status').textContent='Анімація недоступна';else el.querySelector('.clip-status').textContent=e.target.selectedOptions[0].textContent;}};
  el.querySelector('.pause-preview').onclick=e=>{if(active?.model.id!==model.id)return;const paused=e.target.textContent==='Пауза';viewer.pause(paused);e.target.textContent=paused?'Продовжити':'Пауза';};
@@ -76,7 +152,6 @@ function createCard(model,row){
  el.querySelector('.spin-preview').onclick=e=>{if(active?.model.id!==model.id)return;const on=e.target.getAttribute('aria-pressed')!=='true';viewer.spin(on);e.target.setAttribute('aria-pressed',String(on));};
  el.querySelector('.reset-preview').onclick=()=>{if(active?.model.id===model.id)viewer.reset();};
  el.querySelector('.speed-preview').onchange=e=>{if(active?.model.id===model.id)viewer.speed(e.target.value);};
- el.querySelector('.submit-note').onclick=()=>{const text=field.value.trim(),status=el.querySelector('.draft-status');if(!text){status.textContent='Спершу напишіть зауваження';field.focus();return;}const previous=readDraft(model.id),draft={id:previous.id||crypto.randomUUID(),text:field.value};saveDraft(model.id,draft);const sel=el.querySelector('.clip'),animation=active?.model.id===model.id?sel.selectedOptions[0]?.textContent:'';const issue=reviewIssue(model,text,animation,draft.id,model.weaponGear?(el.querySelector('.weapon-toggle').checked?'Зі зброєю':'Без зброї'):''),url=GH+'/issues/new?title='+encodeURIComponent(issue.title)+'&body='+encodeURIComponent(issue.body);window.open(url,'_blank','noopener');status.textContent='Підтвердьте створення Issue у GitHub. Чернетку збережено.';};
  cards.set(model.id,{el,model,row});showNotes(el,model);return el;
 }
 function observe(row){
@@ -104,8 +179,9 @@ $('#export-review-drafts').onclick=()=>{
 };
 async function loadArchives(){
  const results=await Promise.all(REVIEW_GROUPS.map(async g=>{try{const r=await fetch(ASSET_ROOT+g.branch+'/manifest.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(j.version!==1||j.group?.id!==g.id||!Array.isArray(j.models))throw Error('Некоректний каталог');return {group:g,models:j.models.map(m=>archiveModel(g,m,ASSET_ROOT)).filter(Boolean),errors:j.errors?.length||0};}catch(e){return {group:g,models:[],unavailable:true,error:String(e.message||e)};}}));
- if(disposed)return;const allModels=results.flatMap(r=>r.models);imported=groupArchiveModels(allModels);const ok=results.filter(r=>!r.unavailable).length,errors=results.reduce((n,r)=>n+(r.errors||0),0);$('#archive-status').textContent='Доступно '+ok+' з '+REVIEW_GROUPS.length+' архівних груп · '+imported.length+' унікальних моделей · '+(allModels.length-imported.length)+' дублів об’єднано'+(errors?' · '+errors+' не вдалося імпортувати':'')+(ok<REVIEW_GROUPS.length?' · Решта ще імпортується або недоступна.':'');renderArchive();
+ if(disposed)return;const allModels=results.flatMap(r=>r.models);imported=groupArchiveModels(allModels);const ok=results.filter(r=>!r.unavailable).length,errors=results.reduce((n,r)=>n+(r.errors||0),0);$('#archive-status').textContent='Доступно '+ok+' з '+REVIEW_GROUPS.length+' архівних груп · '+imported.length+' унікальних моделей · '+(allModels.length-imported.length)+' дублів об’єднано'+(errors?' · '+errors+' не вдалося імпортувати':'')+(ok<REVIEW_GROUPS.length?' · Решта ще імпортується або недоступна.':'');renderArchive();if(authToken)scheduleSync();
 }
-renderCurrent();renderArchive();void refreshReviews();void loadArchives();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){void refreshReviews();void loadArchives();}});
+renderCurrent();renderArchive();void refreshReviews();void loadArchives();if(authToken)scheduleSync();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){void refreshReviews();void loadArchives();scheduleSync();}});
+window.addEventListener('online',()=>scheduleSync(0));
 window.addEventListener('pagehide',()=>{disposed=true;closeViewer();for(const o of observers)o.disconnect();thumbnails.dispose();},{once:true});

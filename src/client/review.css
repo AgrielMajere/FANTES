@@ -3,3 +3,5 @@
 .weapon-setting{display:flex;align-items:center;gap:7px;padding:6px 0;font-size:12px;color:#e6c994;cursor:pointer}.weapon-setting input{accent-color:#c49b57;width:16px;height:16px;flex:none}
 
 .review-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end;justify-self:end}.review-actions button{font-size:12px}@media(max-width:650px){.review-actions{align-items:stretch}}
+
+.note.local{border-color:#b6a36c;background:#29251b}.note.local small{color:#dbc68e}#review-auth{width:min(510px,calc(100vw - 28px));max-height:90vh;overflow:auto;background:#221d16;color:#e5d8bc;border:1px solid #a68b56;border-radius:12px;padding:24px;line-height:1.5}#review-auth::backdrop{background:#000a}#review-auth h2{margin:0 0 12px;font:24px Georgia,serif}#review-auth p{font-size:13px}#review-auth label{display:flex;flex-direction:column;gap:5px}#review-auth input{width:100%}.auth-buttons{display:flex;flex-wrap:wrap;gap:8px}#auth-error{color:#e9ad91}
