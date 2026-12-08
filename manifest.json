@@ -1,0 +1,2698 @@
+{
+  "version": 1,
+  "group": {
+    "id": "grab3d-characters",
+    "source": "Grab3D",
+    "category": "Персонажі",
+    "run": 48087522246,
+    "artifact": "FANTES-Grab3D-characters",
+    "branch": "gallery-assets-grab3d-characters"
+  },
+  "models": [
+    {
+      "id": "grab3d-characters:armored-knight:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/ed9a536d1b0a9aa0c745.glb",
+      "bytes": 24120704,
+      "originalBytes": 30736852,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/armored-knight/",
+      "sha256": "ed9a536d1b0a9aa0c745e601014185b031146cfbf681662232ad70076c752b8f"
+    },
+    {
+      "id": "grab3d-characters:armored-knight:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/5a6073df01941b2e5a98.glb",
+      "bytes": 13392260,
+      "originalBytes": 14617576,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/armored-knight/",
+      "sha256": "5a6073df01941b2e5a98d98b34e2924e5dae75c352eeb45d3fc148692a169b4c"
+    },
+    {
+      "id": "grab3d-characters:astronaut-in-spacesuit:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/2e3dce2983e606ded470.glb",
+      "bytes": 23690280,
+      "originalBytes": 28341576,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/astronaut-in-spacesuit/",
+      "sha256": "2e3dce2983e606ded470407412a9bbee1ef0537ec1cb361bbaef244277c26101"
+    },
+    {
+      "id": "grab3d-characters:astronaut-in-spacesuit:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/9a6eade71e81c8f6b742.glb",
+      "bytes": 13188920,
+      "originalBytes": 13986112,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/astronaut-in-spacesuit/",
+      "sha256": "9a6eade71e81c8f6b742a37e847f031d72e55ccc56bf7ed3269ad161f311326b"
+    },
+    {
+      "id": "grab3d-characters:baby-character:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/8ded5c1a5c47d0325605.glb",
+      "bytes": 24461416,
+      "originalBytes": 30836376,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/baby-character/",
+      "sha256": "8ded5c1a5c47d0325605884c8fb765f752acd820391fa1847bd17057ce316ede"
+    },
+    {
+      "id": "grab3d-characters:baby-character:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/703bb66449915125869e.glb",
+      "bytes": 13592264,
+      "originalBytes": 14711332,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/baby-character/",
+      "sha256": "703bb66449915125869eddb2b76e3ae57514af6ef28a155803bb74e4d80668e0"
+    },
+    {
+      "id": "grab3d-characters:barbarian:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/34bdbfb8fbaa2d34a3c0.glb",
+      "bytes": 25201252,
+      "originalBytes": 32185508,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/barbarian/",
+      "sha256": "34bdbfb8fbaa2d34a3c07d5958f704c9a1f24619ccee69bffb7e28f164ff4048"
+    },
+    {
+      "id": "grab3d-characters:barbarian:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/ffd23ef2912ffab6a24e.glb",
+      "bytes": 14438852,
+      "originalBytes": 15383092,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/barbarian/",
+      "sha256": "ffd23ef2912ffab6a24e8430a84d4dd4ff8ed0102c676d6fa18bcf57ecc00c20"
+    },
+    {
+      "id": "grab3d-characters:beekeeper:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/b67fc0d47dda82066d8d.glb",
+      "bytes": 23122532,
+      "originalBytes": 28418780,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/beekeeper/",
+      "sha256": "b67fc0d47dda82066d8d7007e91a774ed2719679ebcfc75fbd207c0759dbbaa8"
+    },
+    {
+      "id": "grab3d-characters:beekeeper:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/5283747d88f54e9bb941.glb",
+      "bytes": 13698640,
+      "originalBytes": 14437696,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/beekeeper/",
+      "sha256": "5283747d88f54e9bb941bec20c9f1b09c2b50736315048abc7c97f978b53c08c"
+    },
+    {
+      "id": "grab3d-characters:boxer:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/ab8402f34a1997dcb289.glb",
+      "bytes": 12689664,
+      "originalBytes": 16210712,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/boxer/",
+      "sha256": "ab8402f34a1997dcb28910f9fa2ef5e75ac7c38b2b91aa970dffee02a936e62b"
+    },
+    {
+      "id": "grab3d-characters:boxer:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/e47874914751aa063705.glb",
+      "bytes": 12791136,
+      "originalBytes": 13324904,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/boxer/",
+      "sha256": "e47874914751aa063705a7c8666b38ff6b403eb6636a77cba6c199132301555b"
+    },
+    {
+      "id": "grab3d-characters:business-woman:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/624d96d4f1e9561dadaa.glb",
+      "bytes": 11329236,
+      "originalBytes": 17535348,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/business-woman/",
+      "sha256": "624d96d4f1e9561dadaa912fc0ae2ebacbd0d7f822c12e1257f295220e3842c9"
+    },
+    {
+      "id": "grab3d-characters:business-woman:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/56b7f7e3917760cb7b86.glb",
+      "bytes": 13198416,
+      "originalBytes": 13989296,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/business-woman/",
+      "sha256": "56b7f7e3917760cb7b86aa8ef4011940431fd8d379264472955f47b45d2cff0a"
+    },
+    {
+      "id": "grab3d-characters:chef-woman:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/aa8c9a28774cb052380f.glb",
+      "bytes": 9096940,
+      "originalBytes": 12606216,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/chef-woman/",
+      "sha256": "aa8c9a28774cb052380f597ed07e8d6ec1bc24ab041a613814cb9ff36e3e83a6"
+    },
+    {
+      "id": "grab3d-characters:chef-woman:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/e3ddd591521f15f6f3ab.glb",
+      "bytes": 12734960,
+      "originalBytes": 13350344,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/chef-woman/",
+      "sha256": "e3ddd591521f15f6f3ab4c131176ba1a956e6f13a6914b6a85f9bc44a98a1b08"
+    },
+    {
+      "id": "grab3d-characters:christmas-elf-girl:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/d1436f75f38f5cccc7fd.glb",
+      "bytes": 23643476,
+      "originalBytes": 29376004,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/christmas-elf-girl/",
+      "sha256": "d1436f75f38f5cccc7fdfdafd65f0e1d7cba3fefe72b1ad2ec52da9513e2253a"
+    },
+    {
+      "id": "grab3d-characters:christmas-elf-girl:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/2e8c3b8490f3b670d2cf.glb",
+      "bytes": 13558996,
+      "originalBytes": 14385948,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/christmas-elf-girl/",
+      "sha256": "2e8c3b8490f3b670d2cfa7f62fa10f62908eed660f617def5e14599d3b2f8202"
+    },
+    {
+      "id": "grab3d-characters:christmas-elf:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/720df9c7f286c92d8f29.glb",
+      "bytes": 15209820,
+      "originalBytes": 22582196,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/christmas-elf/",
+      "sha256": "720df9c7f286c92d8f29f7760eb57eeee708c1105e7123174d4da044c8d32510"
+    },
+    {
+      "id": "grab3d-characters:christmas-elf:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/b409c6393aa8dec64dae.glb",
+      "bytes": 13771296,
+      "originalBytes": 14815128,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/christmas-elf/",
+      "sha256": "b409c6393aa8dec64dae8f5c727db0353d585c7abaadcd7a1144f36b42bac5ae"
+    },
+    {
+      "id": "grab3d-characters:cyberpunk-character:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/8d67943d4e91ded1ee1d.glb",
+      "bytes": 18423016,
+      "originalBytes": 23376048,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/cyberpunk-character/",
+      "sha256": "8d67943d4e91ded1ee1df39f8902fd9811e44e005e22af110c969d9c118ba0d8"
+    },
+    {
+      "id": "grab3d-characters:cyberpunk-character:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/7e576aa204dcf841bd7c.glb",
+      "bytes": 13527724,
+      "originalBytes": 14197348,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/cyberpunk-character/",
+      "sha256": "7e576aa204dcf841bd7c02c68c0d12505e540769d5ce638e173b472453d287f5"
+    },
+    {
+      "id": "grab3d-characters:cyborg:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/4cc3d4cff7eb59374c2f.glb",
+      "bytes": 24043436,
+      "originalBytes": 29090528,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/cyborg/",
+      "sha256": "4cc3d4cff7eb59374c2f924cd6712a394f0f7c3a4f16420b8e53f82ad2a9ea09"
+    },
+    {
+      "id": "grab3d-characters:cyborg:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/bb57437835d9f0937783.glb",
+      "bytes": 13549688,
+      "originalBytes": 14361172,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/cyborg/",
+      "sha256": "bb57437835d9f0937783367630ee19804b8a8a4cf107d85aa5926c9c5e5aa5bf"
+    },
+    {
+      "id": "grab3d-characters:dragonkin:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/bfa601790f2311413318.glb",
+      "bytes": 25147272,
+      "originalBytes": 32868288,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/dragonkin/",
+      "sha256": "bfa601790f231141331895d0fdbe902154c444ebe2229400cd43613b00f4bea6"
+    },
+    {
+      "id": "grab3d-characters:dragonkin:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/ec53a4b4c884bfdabe92.glb",
+      "bytes": 14417856,
+      "originalBytes": 15455400,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/dragonkin/",
+      "sha256": "ec53a4b4c884bfdabe92696d76f3a2f096c96e82d6a076d98a2a32b24833503a"
+    },
+    {
+      "id": "grab3d-characters:dwarf:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/dfb110bb4fd3d92f94ce.glb",
+      "bytes": 23968188,
+      "originalBytes": 28933676,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/dwarf/",
+      "sha256": "dfb110bb4fd3d92f94ceeca6bac22b6eba409d1817e67460c6263ffffdb3ae98"
+    },
+    {
+      "id": "grab3d-characters:dwarf:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/42c1a86aff9a3e56d8c0.glb",
+      "bytes": 13487452,
+      "originalBytes": 14249348,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/dwarf/",
+      "sha256": "42c1a86aff9a3e56d8c06f8e5aa3928fbb2bfb69594f27741df6a1bcdacac332"
+    },
+    {
+      "id": "grab3d-characters:elderly-man:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/dc5428652e76238a4ec2.glb",
+      "bytes": 23807596,
+      "originalBytes": 31807104,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/elderly-man/",
+      "sha256": "dc5428652e76238a4ec2a79ec7ceb20c61fbecbc995c6b27d97df58f1e8f9c54"
+    },
+    {
+      "id": "grab3d-characters:elderly-man:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/b81dc0c7ca87e38fafdf.glb",
+      "bytes": 12852688,
+      "originalBytes": 14047168,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/elderly-man/",
+      "sha256": "b81dc0c7ca87e38fafdfaa1a0493b3ab0aa644f330652560bee59127e2bb9842"
+    },
+    {
+      "id": "grab3d-characters:elf-toymaker:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/5308a9b72cb95f0c8219.glb",
+      "bytes": 22102080,
+      "originalBytes": 28695208,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/elf-toymaker/",
+      "sha256": "5308a9b72cb95f0c8219a65088c2c42f9fb11b8e94c1f2c2d196d5f1885af6d1"
+    },
+    {
+      "id": "grab3d-characters:elf-toymaker:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/688728d61e9a63577b80.glb",
+      "bytes": 13665212,
+      "originalBytes": 14567936,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/elf-toymaker/",
+      "sha256": "688728d61e9a63577b802d6723cb6c3dc6ed754bc5a6fa21a3a50b9620e20f32"
+    },
+    {
+      "id": "grab3d-characters:elf:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/dfd58254f9e5c88c63ad.glb",
+      "bytes": 23814212,
+      "originalBytes": 28673716,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/elf/",
+      "sha256": "dfd58254f9e5c88c63ad32a96c6932d9720af0560e3dff6e0e77a5f755aa55d0"
+    },
+    {
+      "id": "grab3d-characters:elf:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/4e4a39579a2d7d799fd4.glb",
+      "bytes": 13372868,
+      "originalBytes": 14133448,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/elf/",
+      "sha256": "4e4a39579a2d7d799fd428d16afea5d1018d9f35d65f7d8da264cf2d9414f327"
+    },
+    {
+      "id": "grab3d-characters:farmer-woman:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/56d746a5dd796ed6631f.glb",
+      "bytes": 19302840,
+      "originalBytes": 23926064,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/farmer-woman/",
+      "sha256": "56d746a5dd796ed6631f9d6cab27d83970689df084e300408cb5edd8a1b7899e"
+    },
+    {
+      "id": "grab3d-characters:farmer-woman:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/df055742bed19ab308a2.glb",
+      "bytes": 14030268,
+      "originalBytes": 14768784,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/farmer-woman/",
+      "sha256": "df055742bed19ab308a2a1492de3001ec6dd6cf01b6422858a2b47ac7ea3ebce"
+    },
+    {
+      "id": "grab3d-characters:farmer:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/bbd250d566131a3329a2.glb",
+      "bytes": 17526336,
+      "originalBytes": 23174544,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/farmer/",
+      "sha256": "bbd250d566131a3329a2bdb594ff72b4d80f757114ab8e647715c56e9251e1e0"
+    },
+    {
+      "id": "grab3d-characters:farmer:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/a60c5563acfa385500ac.glb",
+      "bytes": 12355404,
+      "originalBytes": 13219688,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/farmer/",
+      "sha256": "a60c5563acfa385500ac59b4f696414c1ee0c29a13372e7c2b796abbfdcd711b"
+    },
+    {
+      "id": "grab3d-characters:female-knight:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/0f51d6030c98f4eba0c5.glb",
+      "bytes": 27259132,
+      "originalBytes": 34682116,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/female-knight/",
+      "sha256": "0f51d6030c98f4eba0c524bac69b11c70f577b4e9a3bb2a69bd9eae7fb75aba6"
+    },
+    {
+      "id": "grab3d-characters:female-knight:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/7f2d2eb73459e06925ad.glb",
+      "bytes": 16612676,
+      "originalBytes": 17701480,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/female-knight/",
+      "sha256": "7f2d2eb73459e06925ada798b3e0ff779ba93255552d2177c4c5a0fbdd83eb4d"
+    },
+    {
+      "id": "grab3d-characters:female-mechanic:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/14c9f75a88c250da4aa7.glb",
+      "bytes": 18364828,
+      "originalBytes": 24809772,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/female-mechanic/",
+      "sha256": "14c9f75a88c250da4aa764b91d730d53023e49242ad7663b4c040b4a6e98cea9"
+    },
+    {
+      "id": "grab3d-characters:female-mechanic:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/253671b5eee8ea4b0b55.glb",
+      "bytes": 13752292,
+      "originalBytes": 14612292,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/female-mechanic/",
+      "sha256": "253671b5eee8ea4b0b55f689d829f028996a99597c3a7cee5bf286f695300e71"
+    },
+    {
+      "id": "grab3d-characters:female-pilot:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/899bd3f548c5244baa01.glb",
+      "bytes": 22010096,
+      "originalBytes": 27973008,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/female-pilot/",
+      "sha256": "899bd3f548c5244baa0199971a45e204f31999713d8d4858af8c4255be12de58"
+    },
+    {
+      "id": "grab3d-characters:female-pilot:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/43ae16b900c09edb0c64.glb",
+      "bytes": 13732852,
+      "originalBytes": 14547796,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/female-pilot/",
+      "sha256": "43ae16b900c09edb0c6464f1157a5b9d4c6c3709c0e6634c18d4a1f0c4dc1c09"
+    },
+    {
+      "id": "grab3d-characters:female-soldier:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/59dd23a8b5c706a99788.glb",
+      "bytes": 25025904,
+      "originalBytes": 31018096,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/female-soldier/",
+      "sha256": "59dd23a8b5c706a99788fd88562ec96c7f3b3b9bf0b37c26a89a69fe01aa0112"
+    },
+    {
+      "id": "grab3d-characters:female-soldier:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/8cda1f60e5aa056cd2fc.glb",
+      "bytes": 14275300,
+      "originalBytes": 15095236,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/female-soldier/",
+      "sha256": "8cda1f60e5aa056cd2fc35ba38c0707f1fed8b2982349d7c2c951c2e0d8e325f"
+    },
+    {
+      "id": "grab3d-characters:firefighter:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/7e8eb377bc1190ab0939.glb",
+      "bytes": 22507984,
+      "originalBytes": 25581696,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/firefighter/",
+      "sha256": "7e8eb377bc1190ab0939e0809ceafbc2f9fa8a718290470701d76208d00c3b06"
+    },
+    {
+      "id": "grab3d-characters:firefighter:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/ecf3080c8cb37b702011.glb",
+      "bytes": 12593688,
+      "originalBytes": 13300564,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/firefighter/",
+      "sha256": "ecf3080c8cb37b7020111bd848e1bf6dca95254b785d11dde28de069bc8dfd1f"
+    },
+    {
+      "id": "grab3d-characters:fisherman:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/01c193c4302c979fce8d.glb",
+      "bytes": 22828268,
+      "originalBytes": 27879364,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/fisherman/",
+      "sha256": "01c193c4302c979fce8d5d21e4742d0262cc928c8a716face251eb010ac5d1c4"
+    },
+    {
+      "id": "grab3d-characters:fisherman:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/3986f102ad6828cd1b54.glb",
+      "bytes": 13779332,
+      "originalBytes": 14512292,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/fisherman/",
+      "sha256": "3986f102ad6828cd1b54c24cfda640dbab4b55d577f2c13eb4967bf8830b387a"
+    },
+    {
+      "id": "grab3d-characters:goblin:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/57fd453964442841f50a.glb",
+      "bytes": 23925448,
+      "originalBytes": 29280760,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/goblin/",
+      "sha256": "57fd453964442841f50ac81ffd445bd06138bea63d4f67b8ce6311a531dcdfe9"
+    },
+    {
+      "id": "grab3d-characters:goblin:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/2e508da03db8a0dbf1a2.glb",
+      "bytes": 13523720,
+      "originalBytes": 14333184,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/goblin/",
+      "sha256": "2e508da03db8a0dbf1a2c1744f7e7bd047776dae2185c030c5953326cde75963"
+    },
+    {
+      "id": "grab3d-characters:guitarist:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/a50119b839064d4699b9.glb",
+      "bytes": 18060312,
+      "originalBytes": 24190736,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/guitarist/",
+      "sha256": "a50119b839064d4699b972750701e77faa355a12fa03989592dad4886f389169"
+    },
+    {
+      "id": "grab3d-characters:guitarist:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/da08615c9870bcf786c9.glb",
+      "bytes": 13621768,
+      "originalBytes": 14457808,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/guitarist/",
+      "sha256": "da08615c9870bcf786c9d1db357faa2c646e0f3a469a01a01830cefd3a15778f"
+    },
+    {
+      "id": "grab3d-characters:hiker:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/55e69118bbed382061b5.glb",
+      "bytes": 24311772,
+      "originalBytes": 29012956,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/hiker/",
+      "sha256": "55e69118bbed382061b5af435ec063ae87286928664e2db3e3e06837b6b1ea15"
+    },
+    {
+      "id": "grab3d-characters:hiker:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/1235034c1d7224aeba9a.glb",
+      "bytes": 13831576,
+      "originalBytes": 14515332,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/hiker/",
+      "sha256": "1235034c1d7224aeba9a51fe528bf80a19cd37ba67a8897a4a07d8781b96fbb1"
+    },
+    {
+      "id": "grab3d-characters:hooded-rogue:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/3545e8c5e1fa78b2d041.glb",
+      "bytes": 18337896,
+      "originalBytes": 21171008,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/hooded-rogue/",
+      "sha256": "3545e8c5e1fa78b2d0413f46dc8576caf1233752f1994c2737ca0ad81da3435e"
+    },
+    {
+      "id": "grab3d-characters:hooded-rogue:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/52d1ca7aa97339873727.glb",
+      "bytes": 12993296,
+      "originalBytes": 13534504,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/hooded-rogue/",
+      "sha256": "52d1ca7aa97339873727696818d0aa257027f747a024d4c208feef5c68c8bdb7"
+    },
+    {
+      "id": "grab3d-characters:ice-skater:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/6affd7e2003b770c31a1.glb",
+      "bytes": 14675372,
+      "originalBytes": 19404892,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/ice-skater/",
+      "sha256": "6affd7e2003b770c31a1bd90823305c53799de7de5b489deabaa6b631ed5e314"
+    },
+    {
+      "id": "grab3d-characters:judge:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/1b7c60e9dea5a1d8def8.glb",
+      "bytes": 12753352,
+      "originalBytes": 18104736,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/judge/",
+      "sha256": "1b7c60e9dea5a1d8def85e0eff4ef4fbf2457177a80ef5421b6d10b1d80781a4"
+    },
+    {
+      "id": "grab3d-characters:judge:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/3353d4b183da553d36b6.glb",
+      "bytes": 12979788,
+      "originalBytes": 13676128,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/judge/",
+      "sha256": "3353d4b183da553d36b6a09c5b349aaf0ac1703ddd664211e7cd7f5d0210d01a"
+    },
+    {
+      "id": "grab3d-characters:jungle-explorer:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/d6d6731131709b8b5684.glb",
+      "bytes": 18142076,
+      "originalBytes": 23722220,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/jungle-explorer/",
+      "sha256": "d6d6731131709b8b5684c8a644c77ebea69a506240b085c6554881da1f9d64f9"
+    },
+    {
+      "id": "grab3d-characters:jungle-explorer:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/b3c869c2f9c1f7c9b043.glb",
+      "bytes": 13536088,
+      "originalBytes": 14314540,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/jungle-explorer/",
+      "sha256": "b3c869c2f9c1f7c9b043e015455262b6dffa834ffbc29ed30e44ffe7bc0fa332"
+    },
+    {
+      "id": "grab3d-characters:kid-in-snowsuit:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/932c7b35f15f71c5835a.glb",
+      "bytes": 25140308,
+      "originalBytes": 28967572,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/kid-in-snowsuit/",
+      "sha256": "932c7b35f15f71c5835a6c5128f6a59da037c555a4fe0923b87548beb0f6c024"
+    },
+    {
+      "id": "grab3d-characters:kid-in-snowsuit:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/b1da4b376aaa8d5476c7.glb",
+      "bytes": 14439240,
+      "originalBytes": 15104680,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/kid-in-snowsuit/",
+      "sha256": "b1da4b376aaa8d5476c7a982a0cf48fc489843925ef0cc16ab9845a5236f4586"
+    },
+    {
+      "id": "grab3d-characters:king:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/fc937294188ac3312c1f.glb",
+      "bytes": 23818016,
+      "originalBytes": 28753464,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/king/",
+      "sha256": "fc937294188ac3312c1fea45aca3a9e5d601426df11d6bc81b88f38de777b2b7"
+    },
+    {
+      "id": "grab3d-characters:king:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/d727d646a6f1304bc3d1.glb",
+      "bytes": 13174772,
+      "originalBytes": 14000544,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/king/",
+      "sha256": "d727d646a6f1304bc3d1b73633b950947db6452c9d370161f100fc362aac3490"
+    },
+    {
+      "id": "grab3d-characters:kunoichi:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/f2aeb412a8907c2ead0f.glb",
+      "bytes": 24624280,
+      "originalBytes": 31554608,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/kunoichi/",
+      "sha256": "f2aeb412a8907c2ead0f829dad52c5cf7c14e2a61d0982e6f4f802471319ff9a"
+    },
+    {
+      "id": "grab3d-characters:kunoichi:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/34665a2dbfec597fc0af.glb",
+      "bytes": 13873444,
+      "originalBytes": 14839424,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/kunoichi/",
+      "sha256": "34665a2dbfec597fc0afdc9b24cf8152d28fdc828e77cec4378ff84042e0f089"
+    },
+    {
+      "id": "grab3d-characters:leather-armor-warrior:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/3928819b93eb508c34ad.glb",
+      "bytes": 21114388,
+      "originalBytes": 25712980,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/leather-armor-warrior/",
+      "sha256": "3928819b93eb508c34ad4dd2fa994a1e15f2fb403f562fef54e152fdb51bfbdb"
+    },
+    {
+      "id": "grab3d-characters:leather-armor-warrior:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/f35915e9252a21f8d910.glb",
+      "bytes": 12823536,
+      "originalBytes": 13496528,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/leather-armor-warrior/",
+      "sha256": "f35915e9252a21f8d9109afd778d4cbdb7bed2ad8424a426d36cef7832afe79a"
+    },
+    {
+      "id": "grab3d-characters:man-base-character:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/bf10cbcb4967e6eaf429.glb",
+      "bytes": 7885196,
+      "originalBytes": 12351912,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/man-base-character/",
+      "sha256": "bf10cbcb4967e6eaf42927b30cbc05fe04861af36897d20a211355525ef775e5"
+    },
+    {
+      "id": "grab3d-characters:man-base-character:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/3038f56e1225d0ef9692.glb",
+      "bytes": 10886580,
+      "originalBytes": 11354468,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/man-base-character/",
+      "sha256": "3038f56e1225d0ef9692189ed19ff688f1424e669281148a4cc6995fed568496"
+    },
+    {
+      "id": "grab3d-characters:man-in-t-shirt:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/32cab2f58c91be24c973.glb",
+      "bytes": 11217544,
+      "originalBytes": 16745328,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/man-in-t-shirt/",
+      "sha256": "32cab2f58c91be24c973537fa69f7a9f42c156e9981a9c403bc0dce821475e73"
+    },
+    {
+      "id": "grab3d-characters:man-in-t-shirt:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/fd28741177f5dda9942a.glb",
+      "bytes": 12607016,
+      "originalBytes": 13316320,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/man-in-t-shirt/",
+      "sha256": "fd28741177f5dda9942aa444b3035d11d07d80f7b70044445ececb1586d98d5f"
+    },
+    {
+      "id": "grab3d-characters:mechanic:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/03fc2daffa760a69860f.glb",
+      "bytes": 18596188,
+      "originalBytes": 24094684,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/mechanic/",
+      "sha256": "03fc2daffa760a69860f4571d124d79212192d5eaebed49d8fc63c784d6ef965"
+    },
+    {
+      "id": "grab3d-characters:mechanic:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/05142fc3469def0cf51d.glb",
+      "bytes": 13608496,
+      "originalBytes": 14341128,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/mechanic/",
+      "sha256": "05142fc3469def0cf51d719b6f66b144e3737aa939f22f4f84f9a1a2f4992978"
+    },
+    {
+      "id": "grab3d-characters:medieval-villager:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/2cafd210d6941d62cd7e.glb",
+      "bytes": 19113200,
+      "originalBytes": 23908392,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/medieval-villager/",
+      "sha256": "2cafd210d6941d62cd7ee7d8cae033db2646524a66882b9ca2849f10aab72c81"
+    },
+    {
+      "id": "grab3d-characters:medieval-villager:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/c7e547bdf9da3e770f8b.glb",
+      "bytes": 12879648,
+      "originalBytes": 13602968,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/medieval-villager/",
+      "sha256": "c7e547bdf9da3e770f8b89b25ef78ff241601678f08ba487ce374f02aac57c2d"
+    },
+    {
+      "id": "grab3d-characters:mrs-claus:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/6594098599f42330bea3.glb",
+      "bytes": 16956912,
+      "originalBytes": 21616464,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/mrs-claus/",
+      "sha256": "6594098599f42330bea3aaee72841684d5a0c924a30d7f8e80e15c0dbef26755"
+    },
+    {
+      "id": "grab3d-characters:mrs-claus:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/033de586c4e7042c2e36.glb",
+      "bytes": 14456440,
+      "originalBytes": 15174504,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/mrs-claus/",
+      "sha256": "033de586c4e7042c2e368843a698487aeecd6e1c0d612fd252a78f3cb41a2be5"
+    },
+    {
+      "id": "grab3d-characters:ninja:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/df0c4f823695f6a7717c.glb",
+      "bytes": 23710888,
+      "originalBytes": 27975696,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/ninja/",
+      "sha256": "df0c4f823695f6a7717c715ec1e034e34ffaaa59b37c7f22654eb9d7c78c8c49"
+    },
+    {
+      "id": "grab3d-characters:ninja:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/dcaedffe5f363db7a07b.glb",
+      "bytes": 13355760,
+      "originalBytes": 14039864,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/ninja/",
+      "sha256": "dcaedffe5f363db7a07bdca70edb72d364288f8dff6d4b5539560c5ce1bb9bfb"
+    },
+    {
+      "id": "grab3d-characters:nurse:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/0451453f084b07662caa.glb",
+      "bytes": 16167196,
+      "originalBytes": 19313644,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/nurse/",
+      "sha256": "0451453f084b07662caa6bd7d6ab109b1662c5bf146531be82d75340252109d4"
+    },
+    {
+      "id": "grab3d-characters:nurse:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/5d4125b7e3e8e95a6965.glb",
+      "bytes": 11689172,
+      "originalBytes": 12376456,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/nurse/",
+      "sha256": "5d4125b7e3e8e95a69658c5de980fb2dd525d30e2654d42f94ee7e157d993bf6"
+    },
+    {
+      "id": "grab3d-characters:orc:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/41d3d8c5e687affcabe7.glb",
+      "bytes": 23029652,
+      "originalBytes": 28544140,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/orc/",
+      "sha256": "41d3d8c5e687affcabe7d661005d3b30272008ac94ff5c3f398b919c49a07fba"
+    },
+    {
+      "id": "grab3d-characters:orc:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/bf66f42186eee8259dad.glb",
+      "bytes": 13046332,
+      "originalBytes": 13851268,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/orc/",
+      "sha256": "bf66f42186eee8259daddfad2326ed617190bd9631b5282206c87a6b45ba9d9b"
+    },
+    {
+      "id": "grab3d-characters:pirate:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/76877960e2d53315a727.glb",
+      "bytes": 23665312,
+      "originalBytes": 28087104,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/pirate/",
+      "sha256": "76877960e2d53315a7273ed8f974adb16b1a4a2fa8ab9a07aac9bf461d2115f5"
+    },
+    {
+      "id": "grab3d-characters:pirate:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/1646442b39cb3168c140.glb",
+      "bytes": 13209840,
+      "originalBytes": 13918136,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/pirate/",
+      "sha256": "1646442b39cb3168c14001a47f7ea20b32543538adb770b692582148fe308927"
+    },
+    {
+      "id": "grab3d-characters:plague-doctor:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/7ad6e38b59992ef5056b.glb",
+      "bytes": 17027660,
+      "originalBytes": 19038124,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/plague-doctor/",
+      "sha256": "7ad6e38b59992ef5056bd55d278b3e1cbe55a5b3270b6148ad30ec7763797008"
+    },
+    {
+      "id": "grab3d-characters:plague-doctor:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/78a3de6da97a77754251.glb",
+      "bytes": 12936072,
+      "originalBytes": 13367856,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/plague-doctor/",
+      "sha256": "78a3de6da97a77754251181f22f65aacfb0130281b7874deede5867b31461d0d"
+    },
+    {
+      "id": "grab3d-characters:queen:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/d3babea8446cb159e80f.glb",
+      "bytes": 15984916,
+      "originalBytes": 20209028,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/queen/",
+      "sha256": "d3babea8446cb159e80fdc072e32ea0cebe6c7cabc72834ef2418a49a26eaac7"
+    },
+    {
+      "id": "grab3d-characters:queen:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/1e7e11b1bddc817fcbe4.glb",
+      "bytes": 12875628,
+      "originalBytes": 13557928,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/queen/",
+      "sha256": "1e7e11b1bddc817fcbe4453a6dcb73fff1c73be017c7883a5172a525682d209a"
+    },
+    {
+      "id": "grab3d-characters:samurai:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/9fbf036e96c069bf796b.glb",
+      "bytes": 24160476,
+      "originalBytes": 30848716,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/samurai/",
+      "sha256": "9fbf036e96c069bf796b09813a2ee6e0a7b9ae9431d1a618a08c7f75ff77474c"
+    },
+    {
+      "id": "grab3d-characters:samurai:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/9d7873cbde9425cb9ad6.glb",
+      "bytes": 13475860,
+      "originalBytes": 14701088,
+      "preview": true,
+      "animations": [
+        {
+          "name": "walk",
+          "index": 0
+        },
+        {
+          "name": "run",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/samurai/",
+      "sha256": "9d7873cbde9425cb9ad664fb479eab679692fa6baca11bce3d686a40d722becf"
+    },
+    {
+      "id": "grab3d-characters:santa-claus-workshop:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/0ad4dbf42858c9281926.glb",
+      "bytes": 21513480,
+      "originalBytes": 27321920,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/santa-claus-workshop/",
+      "sha256": "0ad4dbf42858c9281926525354453bdec3e4002bbbf83fc4365ec5683f8a5eef"
+    },
+    {
+      "id": "grab3d-characters:santa-claus-workshop:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/7d38203ec09f55922844.glb",
+      "bytes": 13737384,
+      "originalBytes": 14530104,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/santa-claus-workshop/",
+      "sha256": "7d38203ec09f559228440aa194433af244d184616495ffd3f96dc37cef1170f9"
+    },
+    {
+      "id": "grab3d-characters:santa-claus:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/4f75473ce009f3210357.glb",
+      "bytes": 23246220,
+      "originalBytes": 26689012,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/santa-claus/",
+      "sha256": "4f75473ce009f32103575bc08e84e1d1918417beecc3b1e8b9973b3fadf28660"
+    },
+    {
+      "id": "grab3d-characters:santa-claus:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/129242332631d5df91e0.glb",
+      "bytes": 12847664,
+      "originalBytes": 13527540,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/santa-claus/",
+      "sha256": "129242332631d5df91e088ab387584ef03451e1582e184bf2160524f354dfebe"
+    },
+    {
+      "id": "grab3d-characters:skeleton-warrior:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/2764361eb05bfd08a492.glb",
+      "bytes": 24155560,
+      "originalBytes": 28565888,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/skeleton-warrior/",
+      "sha256": "2764361eb05bfd08a49212c5f0637b0cfb26b98f7768513700f1a29037fd7a54"
+    },
+    {
+      "id": "grab3d-characters:skeleton-warrior:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/51be383a6aa2495982f0.glb",
+      "bytes": 14050020,
+      "originalBytes": 14814816,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/skeleton-warrior/",
+      "sha256": "51be383a6aa2495982f056cca7919f0565f3d7fa0304ae04cf6c4d341c08ca95"
+    },
+    {
+      "id": "grab3d-characters:soldier:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/527b0911a7bcb0314440.glb",
+      "bytes": 23602132,
+      "originalBytes": 28928300,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/soldier/",
+      "sha256": "527b0911a7bcb0314440b95378f06e094fa6db6dab0b05b62a48573d4c0b34b4"
+    },
+    {
+      "id": "grab3d-characters:soldier:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/b1f32017868a6f951c21.glb",
+      "bytes": 12741616,
+      "originalBytes": 13566236,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/soldier/",
+      "sha256": "b1f32017868a6f951c21c45b84646696431e6b4c813d563af37944123f673a59"
+    },
+    {
+      "id": "grab3d-characters:space-marine:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/d5ecdf98e6eb0082e16c.glb",
+      "bytes": 21467416,
+      "originalBytes": 27255496,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/space-marine/",
+      "sha256": "d5ecdf98e6eb0082e16c997329f3f6fb72fd2ddf1f22a9086c712c424c0d9a76"
+    },
+    {
+      "id": "grab3d-characters:space-marine:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/1759fb552665110961d1.glb",
+      "bytes": 14109720,
+      "originalBytes": 14965772,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/space-marine/",
+      "sha256": "1759fb552665110961d1e960dd4b24819962c47a7c0e4a733372d80f3561e023"
+    },
+    {
+      "id": "grab3d-characters:steampunk-inventor:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/02cb807697ac1122898d.glb",
+      "bytes": 18925284,
+      "originalBytes": 22752020,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/steampunk-inventor/",
+      "sha256": "02cb807697ac1122898d63868e658b59137496ebf9bfbd0c010c9b29e79875ae"
+    },
+    {
+      "id": "grab3d-characters:steampunk-inventor:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/3ac065ed705b418131a6.glb",
+      "bytes": 13530688,
+      "originalBytes": 14174060,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/steampunk-inventor/",
+      "sha256": "3ac065ed705b418131a6ea485f9e8dab279ba33a1be8cc10e61bf7fc88098a93"
+    },
+    {
+      "id": "grab3d-characters:stylized-mannequin:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/2a8fcea6a279d4c2c877.glb",
+      "bytes": 8040588,
+      "originalBytes": 11438344,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/stylized-mannequin/",
+      "sha256": "2a8fcea6a279d4c2c877e24baaa1ce2f1db6f86035e482da540a2a7127fff1a2"
+    },
+    {
+      "id": "grab3d-characters:stylized-mannequin:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/c8fb7e86a77e7622fef4.glb",
+      "bytes": 11116976,
+      "originalBytes": 11639968,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/stylized-mannequin/",
+      "sha256": "c8fb7e86a77e7622fef4091c6c8532cce90245883b8a887ef22b9133558dc4fe"
+    },
+    {
+      "id": "grab3d-characters:teacher:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/c259fd53d1b589ca35a6.glb",
+      "bytes": 13579044,
+      "originalBytes": 20856684,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/teacher/",
+      "sha256": "c259fd53d1b589ca35a65346b3ed94fb4c34c18a9159eec0a3c407d35301023f"
+    },
+    {
+      "id": "grab3d-characters:teacher:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/c4af74d248629be783bd.glb",
+      "bytes": 13324368,
+      "originalBytes": 14287408,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/teacher/",
+      "sha256": "c4af74d248629be783bd3a28500f4ac693cbfbe1e71934dbbb6805d564bf772a"
+    },
+    {
+      "id": "grab3d-characters:teen-character:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/eb1adda2bb9b056ccd30.glb",
+      "bytes": 22368364,
+      "originalBytes": 26604620,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/teen-character/",
+      "sha256": "eb1adda2bb9b056ccd30d12007aea6e37b2e11c7bb385913a79de62f88be8b32"
+    },
+    {
+      "id": "grab3d-characters:teen-character:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/8609b3751ba6a9fb222a.glb",
+      "bytes": 13295572,
+      "originalBytes": 14054756,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/teen-character/",
+      "sha256": "8609b3751ba6a9fb222a9832c1b94a0810eb20fbfaa26345e65faaeb3cb2032e"
+    },
+    {
+      "id": "grab3d-characters:teen-girl:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/cab1ba8ee775e0046d4a.glb",
+      "bytes": 18631008,
+      "originalBytes": 24698808,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/teen-girl/",
+      "sha256": "cab1ba8ee775e0046d4a31464a8085eee8c8827ad38185d1bb1e2479f4373870"
+    },
+    {
+      "id": "grab3d-characters:teen-girl:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/c449ec257223834990d0.glb",
+      "bytes": 13650576,
+      "originalBytes": 14470360,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/teen-girl/",
+      "sha256": "c449ec257223834990d05b68ee30b79850d76b1552aff449cfa5970e2d4998bb"
+    },
+    {
+      "id": "grab3d-characters:troll:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/455e70b72962857a4ecd.glb",
+      "bytes": 28151648,
+      "originalBytes": 33824704,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/troll/",
+      "sha256": "455e70b72962857a4ecdc4b496a46f8985d2c4ec65989f3390aa42da18983c62"
+    },
+    {
+      "id": "grab3d-characters:troll:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/b72cc314bc165bce7424.glb",
+      "bytes": 13199080,
+      "originalBytes": 14051964,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/troll/",
+      "sha256": "b72cc314bc165bce7424a0d923723edc1a8deb76c7592b632153b75b9a4ae0b2"
+    },
+    {
+      "id": "grab3d-characters:viking:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/8ebb808349d0917c1592.glb",
+      "bytes": 23804496,
+      "originalBytes": 29869176,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/viking/",
+      "sha256": "8ebb808349d0917c15924ff6d7e60582c111ee113eb766707c22a88fc9d07520"
+    },
+    {
+      "id": "grab3d-characters:viking:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/a5e92d6b7e2529e77ee4.glb",
+      "bytes": 13077700,
+      "originalBytes": 14068192,
+      "preview": true,
+      "animations": [
+        {
+          "name": "walk",
+          "index": 0
+        },
+        {
+          "name": "run",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/viking/",
+      "sha256": "a5e92d6b7e2529e77ee4350e0f03116f21efc4aaee04f7b3077b705f1eb0eca1"
+    },
+    {
+      "id": "grab3d-characters:witch:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/d1f90a67ed19d88dfdd8.glb",
+      "bytes": 25111428,
+      "originalBytes": 29256964,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/witch/",
+      "sha256": "d1f90a67ed19d88dfdd87cc144f861b6ee053a5fea8a5572c6195bfd738e82aa"
+    },
+    {
+      "id": "grab3d-characters:witch:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/8e3bfc4c5969ef4b2c88.glb",
+      "bytes": 14774388,
+      "originalBytes": 15563920,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/witch/",
+      "sha256": "8e3bfc4c5969ef4b2c88f25a1122709ad3cd728c87b744af60519560d634c63d"
+    },
+    {
+      "id": "grab3d-characters:wizard:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/9595f463511d3ba16e95.glb",
+      "bytes": 23734336,
+      "originalBytes": 28327080,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/wizard/",
+      "sha256": "9595f463511d3ba16e95d1198d040352157a4b3bcf0814172ba445943a2274cb"
+    },
+    {
+      "id": "grab3d-characters:wizard:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/dd89494059dfc45f2e39.glb",
+      "bytes": 13017984,
+      "originalBytes": 13947284,
+      "preview": true,
+      "animations": [
+        {
+          "name": "walk",
+          "index": 0
+        },
+        {
+          "name": "run",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/wizard/",
+      "sha256": "dd89494059dfc45f2e39bc02a06316314bc6d81433f3645d60830857b46ae848"
+    },
+    {
+      "id": "grab3d-characters:woman-base-character:original",
+      "name": "[object Object]",
+      "variant": "original",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/64879d3619c4058aa997.glb",
+      "bytes": 9154132,
+      "originalBytes": 13261824,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/woman-base-character/",
+      "sha256": "64879d3619c4058aa9979c9769853aa88ded878023b0af1ecabc4bf586b2e0af"
+    },
+    {
+      "id": "grab3d-characters:woman-base-character:rigged",
+      "name": "[object Object]",
+      "variant": "rigged",
+      "source": "Grab3D",
+      "category": "Персонажі",
+      "path": "models/ea49ef6644dfcaa503b2.glb",
+      "bytes": 12415768,
+      "originalBytes": 12902608,
+      "preview": true,
+      "animations": [
+        {
+          "name": "run",
+          "index": 0
+        },
+        {
+          "name": "walk",
+          "index": 1
+        }
+      ],
+      "skins": 1,
+      "license": "CC0-1.0",
+      "author": "",
+      "origin": "https://grab3d.com/models/characters/woman-base-character/",
+      "sha256": "ea49ef6644dfcaa503b2e009f37b43cf6b2069501201552dc10a5b5ab1fc8bfa"
+    }
+  ],
+  "errors": [],
+  "files": 125
+}
