@@ -61,23 +61,6 @@
       "sha256": "c17b6cc129179ea5a66ee0eaec51a959dcf8159e735a63b7c6609ac0dbc366b4"
     },
     {
-      "id": "sketchfab-curated:20a50af723314c1dac04aad8c929aa1e:model",
-      "name": "LOTR Cave Troll   (for animating/rigging)",
-      "variant": "model",
-      "source": "Sketchfab + Poly Haven",
-      "category": "Персонажі та істоти",
-      "path": "models/effc3eec0a4927f85b23.glb",
-      "bytes": 1730976,
-      "originalBytes": 6921548,
-      "preview": true,
-      "animations": [],
-      "skins": 0,
-      "license": "http://creativecommons.org/licenses/by/4.0/",
-      "author": "FrenchBaguette",
-      "origin": "https://sketchfab.com/3d-models/lotr-cave-troll-for-animatingrigging-20a50af723314c1dac04aad8c929aa1e",
-      "sha256": "effc3eec0a4927f85b239001e548939c8ac0e6832668b91b7d5d5844abfcdbba"
-    },
-    {
       "id": "sketchfab-curated:2b753abc899648a5a16357be8a8db647:model",
       "name": "Goblin",
       "variant": "model",
@@ -328,23 +311,6 @@
       "author": "thesidekick",
       "origin": "https://sketchfab.com/3d-models/orchid-flower-75d19624c0d04b65975e011a04ae77a0",
       "sha256": "c91f33e70c5b41d67df2e0f39ac4f8f1c0cfd8e9bc5da2a7fdc3fba2958725c7"
-    },
-    {
-      "id": "sketchfab-curated:7b6000538d9843a69d9b98fb32e4d62b:model",
-      "name": "Mordor Troll   \"Olog Hai\"   Lord of the Rings",
-      "variant": "model",
-      "source": "Sketchfab + Poly Haven",
-      "category": "Персонажі та істоти",
-      "path": "models/31ae1601703deec35237.glb",
-      "bytes": 2253356,
-      "originalBytes": 8800624,
-      "preview": true,
-      "animations": [],
-      "skins": 0,
-      "license": "http://creativecommons.org/licenses/by/4.0/",
-      "author": "FrenchBaguette",
-      "origin": "https://sketchfab.com/3d-models/mordor-troll-olog-hai-lord-of-the-rings-7b6000538d9843a69d9b98fb32e4d62b",
-      "sha256": "31ae1601703deec3523785faa5a6bbf97c5c021f68d77a288e1c54d7ab283191"
     },
     {
       "id": "sketchfab-curated:7ee71aaf323d426bbbdf28d73d55bbd9:model",
@@ -836,23 +802,6 @@
       "sha256": "6e3ee745336b84d5768c56bfcbe4b0032b617e29472664649ce8e3b8dc85c547"
     },
     {
-      "id": "sketchfab-curated:f4d777fd41d045fb8692f19f07b998fe:model",
-      "name": "LOTR Troll   (for animating/rigging)",
-      "variant": "model",
-      "source": "Sketchfab + Poly Haven",
-      "category": "Персонажі та істоти",
-      "path": "models/cefdde65dcd7f11be599.glb",
-      "bytes": 2166564,
-      "originalBytes": 8713588,
-      "preview": true,
-      "animations": [],
-      "skins": 0,
-      "license": "http://creativecommons.org/licenses/by/4.0/",
-      "author": "FrenchBaguette",
-      "origin": "https://sketchfab.com/3d-models/lotr-troll-for-animatingrigging-f4d777fd41d045fb8692f19f07b998fe",
-      "sha256": "cefdde65dcd7f11be5996d4e0443d65756c5ccf90b301216d0a3d4507c0f7208"
-    },
-    {
       "id": "sketchfab-curated:fcedc57affa34dba9870cefd9668e8fe:model",
       "name": "Platform Trolley",
       "variant": "model",
@@ -910,5 +859,5 @@
     }
   ],
   "errors": [],
-  "files": 48
+  "files": 45
 }
