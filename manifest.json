@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "group": {
+    "id": "sketchfab-selected",
+    "source": "Sketchfab",
+    "category": "Персонажі та істоти",
+    "run": 48088416071,
+    "artifact": "FANTES-Sketchfab-selected",
+    "branch": "gallery-assets-sketchfab-selected"
+  },
+  "models": [
+    {
+      "id": "sketchfab-selected:animated-goblin:model",
+      "name": "Goblin",
+      "variant": "model",
+      "source": "Sketchfab",
+      "category": "Персонажі та істоти",
+      "path": "models/69074228e33e10592821.glb",
+      "bytes": 2326224,
+      "originalBytes": 6767724,
+      "preview": true,
+      "animations": [
+        {
+          "name": "Anim Full|Idle",
+          "index": 0
+        },
+        {
+          "name": "Anim Full|Walk",
+          "index": 1
+        },
+        {
+          "name": "Anim Full|Crouch",
+          "index": 2
+        },
+        {
+          "name": "Anim Full|Crouch Idle",
+          "index": 3
+        },
+        {
+          "name": "Anim Full|Jump",
+          "index": 4
+        },
+        {
+          "name": "Anim Full|Attack Dual Handed Weapon",
+          "index": 5
+        },
+        {
+          "name": "Anim Full|Attack One Handed",
+          "index": 6
+        },
+        {
+          "name": "Anim Full|Attack two Handed",
+          "index": 7
+        },
+        {
+          "name": "Anim Full|Death",
+          "index": 8
+        },
+        {
+          "name": "Anim Full|Run",
+          "index": 9
+        }
+      ],
+      "skins": 1,
+      "license": "by",
+      "author": "bagatir",
+      "origin": "https://sketchfab.com/3d-models/be36443ae66e487aaca4f84c014bff5a",
+      "sha256": "69074228e33e1059282183d696d7338293a3effe1a0e1f817a32f4613f3666fa"
+    },
+    {
+      "id": "sketchfab-selected:orc-warrior:model",
+      "name": "Orc Warrior",
+      "variant": "model",
+      "source": "Sketchfab",
+      "category": "Персонажі та істоти",
+      "path": "models/b8ee8d95695aa74dc868.glb",
+      "bytes": 3264736,
+      "originalBytes": 3264736,
+      "preview": false,
+      "animations": [
+        {
+          "name": "Take 001",
+          "index": 0
+        }
+      ],
+      "skins": 2,
+      "license": "by",
+      "author": "cmcentee72",
+      "origin": "https://sketchfab.com/3d-models/21eaa407bf164cdea21135a1d1b2b8f3",
+      "sha256": "b8ee8d95695aa74dc868cf7ab41fc487aa82590b65ea238c0da41bb906627b2b"
+    },
+    {
+      "id": "sketchfab-selected:strong-orc:model",
+      "name": "Strong Orc   Free downloadable",
+      "variant": "model",
+      "source": "Sketchfab",
+      "category": "Персонажі та істоти",
+      "path": "models/56863a7b10c68ed73e78.glb",
+      "bytes": 33230912,
+      "originalBytes": 33231776,
+      "preview": true,
+      "animations": [],
+      "skins": 0,
+      "license": "by",
+      "author": "orthovasky",
+      "origin": "https://sketchfab.com/3d-models/164f19c24a624129a2aef5f030fbca0a",
+      "sha256": "56863a7b10c68ed73e786be891d9a99ad8f0e1e5ec0da62ced9a3f23f6aa68a2"
+    }
+  ],
+  "errors": [],
+  "files": 3
+}
