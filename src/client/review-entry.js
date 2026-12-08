@@ -4,7 +4,7 @@ import {NEW_MODELS,GROUPS} from '../newmodels.js';
 import {MODELS} from '../model-catalog.mjs';
 import {MONSTERS} from '../rpg.js';
 import {REVIEW_GROUPS,REVIEW_SOURCES,ASSET_ROOT} from '../review-sources.mjs';
-import {reviewIssue,indexReviews,archiveModel} from '../review-policy.mjs';
+import {reviewIssue,indexReviews,archiveModel,collectReviewDrafts} from '../review-policy.mjs';
 import {groupGameModels,groupArchiveModels,reviewsForModel} from '../model-variants.mjs';
 import {createThumbnailService,mountReviewViewer} from './review-viewer.js';
 const REPO='AgrielMajere/FANTES',API='https://api.github.com/repos/'+REPO,GH='https://github.com/'+REPO;
@@ -20,7 +20,7 @@ const observers=[];
 const draftKey=id=>'fantes.model-review.draft:'+id;
 function readDraft(id){try{return JSON.parse(localStorage.getItem(draftKey(id))||'null')||{};}catch{return {};}}
 function saveDraft(id,value){try{if(value.text.trim())localStorage.setItem(draftKey(id),JSON.stringify(value));else localStorage.removeItem(draftKey(id));}catch{}}
-app.innerHTML=`<main class="review"><header><a class="back" href="./">← Головне меню</a><div><span class="eyebrow">FANTES · Бібліотека моделей</span><h1>Перегляд персонажів</h1></div><button id="refresh-reviews">Оновити зауваження</button></header>
+app.innerHTML=`<main class="review"><header><a class="back" href="./">← Головне меню</a><div><span class="eyebrow">FANTES · Бібліотека моделей</span><h1>Перегляд персонажів</h1></div><div class="review-actions"><button id="refresh-reviews">Оновити зауваження</button><button id="export-review-drafts">Експортувати зауваження</button></div></header>
 <section class="review-intro"><p>Оберіть будь-яку картку для 3D-перегляду та анімацій. Прокручуйте кожний ряд незалежно.</p><label class="search">Пошук <input id="review-search" placeholder="Назва персонажа або моделі" autocomplete="off"></label><p id="review-sync" class="muted" role="status">Завантаження зауважень GitHub…</p></section>
 <section class="shelf"><div class="shelf-head"><div><span class="eyebrow">01 · Ігрова бібліотека</span><h2>Наявні у FANTES <small id="current-count"></small></h2></div><div class="arrows"><button data-scroll="current" data-dir="-1" aria-label="Попередні персонажі">‹</button><button data-scroll="current" data-dir="1" aria-label="Наступні персонажі">›</button></div></div><div class="review-row" id="current-row" tabindex="0" aria-label="Наявні персонажі"></div></section>
 <section class="shelf"><div class="shelf-head"><div><span class="eyebrow">02 · Архівна бібліотека</span><h2>Нові моделі <small id="archive-count"></small></h2></div><div class="arrows"><button data-scroll="archive" data-dir="-1" aria-label="Попередні моделі">‹</button><button data-scroll="archive" data-dir="1" aria-label="Наступні моделі">›</button></div></div><div class="filters" id="source-filters"></div><label class="category-label">Категорія <select id="archive-category"><option value="all">Усі персонажі та істоти</option><option value="Персонажі">Персонажі</option><option value="Персонажі та істоти">Персонажі та істоти</option><option value="Істоти">Істоти</option><option value="Тварини">Тварини</option><option value="Оточення">Оточення (Poly Haven)</option><option value="everything">Усі імпортовані моделі</option></select></label><p id="archive-status" class="muted" role="status">Перевіряємо архіви…</p><div class="review-row" id="archive-row" tabindex="0" aria-label="Імпортовані моделі"></div></section>
@@ -68,7 +68,7 @@ function createCard(model,row){
  if(!field.value){for(const alias of model.aliases||[]){const old=readDraft(alias);if(old.text){field.value=old.text;el.querySelector('.draft-status').textContent='Відновлено чернетку попереднього варіанта';break;}}}
  const toggle=el.querySelector('.weapon-toggle');if(toggle)toggle.onchange=()=>selectCard(el,model,true);
  if(model.selectionReason)el.querySelector('.model-meta').append(document.createElement('br'),document.createTextNode(model.selectionReason));
- field.addEventListener('input',()=>{const old=readDraft(model.id);saveDraft(model.id,{id:old.id||crypto.randomUUID(),text:field.value});});
+ field.addEventListener('input',()=>{const old=readDraft(model.id);const clip=el.querySelector('.clip');saveDraft(model.id,{id:old.id||crypto.randomUUID(),text:field.value,animation:active?.model.id===model.id?clip.selectedOptions[0]?.textContent||'':old.animation||'',variant:model.weaponGear?(el.querySelector('.weapon-toggle').checked?'Зі зброєю':'Без зброї'):''});});
  el.querySelector('.thumb').onclick=el.querySelector('.open-preview').onclick=()=>selectCard(el,model);
  el.querySelector('.clip').onchange=e=>{if(active?.model.id===model.id){if(!viewer.select(e.target.value))el.querySelector('.clip-status').textContent='Анімація недоступна';else el.querySelector('.clip-status').textContent=e.target.selectedOptions[0].textContent;}};
  el.querySelector('.pause-preview').onclick=e=>{if(active?.model.id!==model.id)return;const paused=e.target.textContent==='Пауза';viewer.pause(paused);e.target.textContent=paused?'Продовжити':'Пауза';};
@@ -93,6 +93,15 @@ $('#archive-category').onchange=e=>{category=e.target.value;renderArchive();};
 $('#review-search').oninput=e=>{search=e.target.value.trim().toLocaleLowerCase('uk');renderCurrent();renderArchive();};
 for(const b of app.querySelectorAll('[data-scroll]'))b.onclick=()=>{const row=$('#'+b.dataset.scroll+'-row');row.scrollBy({left:+b.dataset.dir*Math.max(250,row.clientWidth*.78),behavior:'smooth'});};
 $('#refresh-reviews').onclick=()=>refreshReviews(true);
+$('#export-review-drafts').onclick=()=>{
+ try{
+  const drafts=collectReviewDrafts(localStorage,[...current,...imported]);
+  if(!drafts.length){$('#review-sync').textContent='Немає заповнених локальних чернеток.';return;}
+  const blob=new Blob([JSON.stringify({format:'fantes-model-review-drafts',version:1,exportedAt:new Date().toISOString(),drafts},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='FANTES-зауваження.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $('#review-sync').textContent='Експортовано '+drafts.length+' заповнених зауважень. Чернетки залишилися у браузері.';
+ }catch(e){$('#review-sync').textContent='Не вдалося експортувати: '+String(e.message||e);}
+};
 async function loadArchives(){
  const results=await Promise.all(REVIEW_GROUPS.map(async g=>{try{const r=await fetch(ASSET_ROOT+g.branch+'/manifest.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(j.version!==1||j.group?.id!==g.id||!Array.isArray(j.models))throw Error('Некоректний каталог');return {group:g,models:j.models.map(m=>archiveModel(g,m,ASSET_ROOT)).filter(Boolean),errors:j.errors?.length||0};}catch(e){return {group:g,models:[],unavailable:true,error:String(e.message||e)};}}));
  if(disposed)return;const allModels=results.flatMap(r=>r.models);imported=groupArchiveModels(allModels);const ok=results.filter(r=>!r.unavailable).length,errors=results.reduce((n,r)=>n+(r.errors||0),0);$('#archive-status').textContent='Доступно '+ok+' з '+REVIEW_GROUPS.length+' архівних груп · '+imported.length+' унікальних моделей · '+(allModels.length-imported.length)+' дублів об’єднано'+(errors?' · '+errors+' не вдалося імпортувати':'')+(ok<REVIEW_GROUPS.length?' · Решта ще імпортується або недоступна.':'');renderArchive();
