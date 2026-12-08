@@ -1,0 +1,29 @@
+name: Grab3D actual GLB download
+on:
+  push:
+    branches: [asset-library/grab3d-import]
+    paths: ['.github/workflows/grab3d-download-test.yml']
+permissions:
+  contents: read
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download and validate original GLB
+        run: |
+          mkdir -p grab3d/goblin
+          curl --fail --location --retry 2 --max-time 120 https://grab3d.com/dl/goblin/goblin.glb -o grab3d/goblin/goblin.glb
+          python - <<'PY'
+          import struct,pathlib
+          p=pathlib.Path('grab3d/goblin/goblin.glb')
+          with p.open('rb') as f: magic,version,length=struct.unpack('<4sII',f.read(12))
+          assert magic==b'glTF' and version==2 and length==p.stat().st_size
+          print(p, length, 'bytes, valid GLB header')
+          PY
+          curl --fail --location --max-time 30 https://grab3d.com/dl/goblin/LICENSE.txt -o grab3d/goblin/LICENSE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Grab3D-goblin-original
+          path: grab3d/
+          retention-days: 3
