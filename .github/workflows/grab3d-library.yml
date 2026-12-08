@@ -1,0 +1,115 @@
+name: Grab3D FANTES asset library
+on:
+  push:
+    branches: [asset-library/grab3d-import]
+    paths: ['.github/workflows/grab3d-library.yml']
+permissions:
+  contents: read
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        group: [creatures, animals-1, animals-2, animals-3, characters, nature, architecture, equipment, decorations]
+    steps:
+      - name: Fetch catalog and download real GLBs
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          python - <<'PY'
+          import os, json, re, struct, subprocess, pathlib, hashlib
+          from urllib.parse import urlparse
+          group=os.environ['GROUP']
+          root=pathlib.Path('library')/group
+          root.mkdir(parents=True,exist_ok=True)
+          def fetch(url,dest):
+              u=urlparse(url)
+              if u.scheme!='https' or u.hostname!='grab3d.com': raise ValueError('Unexpected URL: '+url)
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              tmp=dest.with_name(dest.name+'.part')
+              try:
+                  subprocess.run(['curl','--fail','--silent','--show-error','--location','--retry','2','--connect-timeout','15','--max-time','180',url,'-o',str(tmp)],check=True)
+                  tmp.replace(dest)
+              finally:
+                  tmp.unlink(missing_ok=True)
+          catalog=pathlib.Path('catalog.json')
+          fetch('https://grab3d.com/api/v1/models.json',catalog)
+          models=json.loads(catalog.read_text())['models']
+          def words(m):
+              return ' '.join([str(m.get('slug','')),str(m.get('name','')),str(m.get('tags','')),str(m.get('kit','')),str(m.get('summary',''))]).lower()
+          fantasy=re.compile(r'fantasy|medieval|ancient|dungeon|castle|ruin|village|tavern|blacksmith|magic|magical|enchanted|wizard|alchem|goblin|orc|troll|elf|dwarf|knight|warrior|barbarian|mage|shaman|pirate|viking|skeleton|monk|peasant|merchant|temple|shrine|altar|stone|wooden|torch|treasure|chest|potion|barrel|crate|candle|lantern|book|scroll|cauldron|herb|mushroom|well|fountain|bridge|tent|campfire|fence|farm|hay|sack|basket|rope|anvil|forge|shield|sword|axe|bow|staff|spear|dagger|armor|helmet|armour|leather|crossbow|throne')
+          modern=re.compile(r'cyberpunk|sci.fi|futuristic|modern|electronic|plastic|firearm|assault rifle|pistol|machine gun|spacecraft|robot|neon|contemporary')
+          def suitable(m):
+              t=words(m)
+              return bool(fantasy.search(t)) and not modern.search(t)
+          if group.startswith('animals-'):
+              all_animals=sorted([m for m in models if m.get('category')=='animals'],key=lambda m:m['slug'])
+              i=int(group[-1])-1
+              selected=all_animals[i::3]
+          elif group=='creatures':
+              selected=[m for m in models if m.get('category')=='creatures']
+          elif group=='characters':
+              selected=[m for m in models if m.get('category')=='characters' and (m.get('style')=='realistic' or suitable(m))]
+          elif group=='nature':
+              selected=[m for m in models if m.get('category')=='nature' and (m.get('style')=='realistic' or suitable(m))]
+          elif group=='architecture':
+              selected=[m for m in models if m.get('category')=='buildings' and suitable(m)]
+          elif group=='equipment':
+              selected=[m for m in models if m.get('category')=='weapons' and suitable(m)]
+          else:
+              selected=[m for m in models if m.get('category') in ('props','furniture','food') and suitable(m)]
+          print('Selected',group,len(selected),flush=True)
+          records=[]
+          def get_glb(f,d):
+              fetch(f['url'],d)
+              with d.open('rb') as h: magic,version,length=struct.unpack('<4sII',h.read(12))
+              if magic!=b'glTF' or version!=2 or length!=d.stat().st_size:
+                  d.unlink(missing_ok=True)
+                  raise ValueError('Invalid GLB')
+              if f.get('bytes') and int(f['bytes'])!=length:
+                  d.unlink(missing_ok=True)
+                  raise ValueError('File size differs from catalog')
+              return {'file':d.name,'bytes':length,'sha256':hashlib.file_digest(d.open('rb'),'sha256').hexdigest(),'source':f['url']}
+          for m in selected:
+              slug=m['slug']
+              if not re.fullmatch(r'[a-zA-Z0-9_-]+',slug): continue
+              d=root/slug
+              rec={'slug':slug,'page':m.get('page'),'license':m.get('license'),'files':[],'errors':[]}
+              try:
+                  if m.get('license')!='CC0-1.0': raise ValueError('License not CC0-1.0')
+                  fs=[f for f in m.get('files',[]) if f.get('format')=='glb']
+                  f=next((f for f in fs if f.get('variant')=='full'),None) or next(iter(fs),None)
+                  if not f: raise ValueError('No GLB')
+                  rec['files'].append(get_glb(f,d/'original.glb'))
+                  rig=m.get('rigged') or {}
+                  if group in ('creatures','characters') or group.startswith('animals-'):
+                      rfs=rig.get('files') or []
+                      if isinstance(rfs,list):
+                          r=next((f for f in rfs if f.get('format')=='glb' and f.get('variant')=='full'),None) or next((f for f in rfs if f.get('format')=='glb'),None)
+                          if r and r.get('url')!=f.get('url'):
+                              try: rec['files'].append(get_glb(r,d/'rigged.glb'))
+                              except Exception as e: rec['errors'].append('Rigged: '+str(e))
+                  (d/'metadata.json').write_text(json.dumps(m,ensure_ascii=False,indent=2))
+                  try: fetch('https://grab3d.com/dl/'+slug+'/LICENSE.txt',d/'LICENSE.txt')
+                  except Exception as e: rec['errors'].append('License file: '+str(e))
+                  print('OK',slug,sum(f['bytes'] for f in rec['files']),flush=True)
+              except Exception as e:
+                  rec['errors'].append(str(e))
+                  print('FAIL',slug,str(e),flush=True)
+              records.append(rec)
+          report={'group':group,'selected':len(selected),'downloaded':sum(bool(r['files']) for r in records),'records':records}
+          (root/'REPORT.json').write_text(json.dumps(report,indent=2,ensure_ascii=False))
+          print('RESULT',group,report['downloaded'],'/',report['selected'],flush=True)
+          if not report['downloaded']: raise RuntimeError('No successful downloads')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: FANTES-Grab3D-${{ matrix.group }}
+          path: library/
+          retention-days: 3
+          compression-level: 1
+          if-no-files-found: error
