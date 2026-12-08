@@ -1,0 +1,81 @@
+name: FANTES Sketchfab selected assets
+on:
+  push:
+    branches: [asset-library/grab3d-import]
+    paths: ['.github/workflows/sketchfab-library.yml']
+permissions:
+  contents: read
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install public Objaverse client
+        run: python -m pip install objaverse==0.1.7
+      - name: Download selected licensed models from public archive
+        run: |
+          python - <<'PY'
+          import objaverse, pathlib, json, struct, shutil, hashlib
+          selected={
+            'a4f7392d59c14d27a8836888eae4769b':'goblin-fighter',
+            'dc643e6067794cc988d94a72181bd48c':'armored-goblin',
+            '7de07dc1463647f3b06833fe9170d64a':'goblin-shaman',
+            'be36443ae66e487aaca4f84c014bff5a':'animated-goblin',
+            '164f19c24a624129a2aef5f030fbca0a':'strong-orc',
+            '21eaa407bf164cdea21135a1d1b2b8f3':'orc-warrior',
+            '1999715b479f410eb3454248a56e9357':'werewolf',
+            '5426a228e76c45c59dc87244a2089b55':'beast-warrior',
+            'd14eb14d83bd4e7ba7cbe443d76a10fd':'forgotten-knight'
+          }
+          root=pathlib.Path('sketchfab-library')
+          root.mkdir()
+          report=[]
+          credits=['# Asset credits','Source: Objaverse 1.0, Allen Institute for AI, ODC-By 1.0.','https://huggingface.co/datasets/allenai/objaverse','']
+          available=set(objaverse.load_uids())
+          found=[u for u in selected if u in available]
+          annotations=objaverse.load_annotations(found) if found else {}
+          for uid,slug in selected.items():
+              r={'uid':uid,'slug':slug,'status':'skipped'}
+              try:
+                  a=annotations.get(uid)
+                  if not a: raise ValueError('Not present in Objaverse 1.0')
+                  license=a.get('license')
+                  author=(a.get('user') or {}).get('username')
+                  if license not in ('by','cc0','zero'): raise ValueError('Not CC BY or CC0: '+str(license))
+                  if not author: raise ValueError('Missing attribution')
+                  paths=objaverse.load_objects([uid],download_processes=1)
+                  p=pathlib.Path(paths[uid])
+                  with p.open('rb') as f:
+                      magic,version,length=struct.unpack('<4sII',f.read(12))
+                      assert magic==b'glTF' and version==2 and length==p.stat().st_size
+                      chunk_size,chunk_type=struct.unpack('<I4s',f.read(8))
+                      assert chunk_type==b'JSON' and chunk_size<=length-20
+                      gltf=json.loads(f.read(chunk_size))
+                      assert gltf.get('meshes')
+                  d=root/slug
+                  d.mkdir()
+                  shutil.copy2(p,d/'model.glb')
+                  (d/'source-metadata.json').write_text(json.dumps(a,ensure_ascii=False,indent=2))
+                  url=a.get('viewerUrl') or 'https://sketchfab.com/3d-models/'+uid
+                  license_url='https://creativecommons.org/licenses/by/4.0/' if license=='by' else 'https://creativecommons.org/publicdomain/zero/1.0/'
+                  credits.append(f"- {a.get('name')} — {author}; {url}; {license_url}. Archived GLB via Objaverse; original archive retained. Review for third-party rights before game release.")
+                  r.update(status='downloaded',bytes=length,sha256=hashlib.file_digest(p.open('rb'),'sha256').hexdigest(),animations=len(gltf.get('animations',[])),skins=len(gltf.get('skins',[])),license=license,author=author)
+              except Exception as e:
+                  r['error']=str(e)
+              report.append(r)
+              print(json.dumps(r),flush=True)
+          (root/'REPORT.json').write_text(json.dumps(report,indent=2))
+          (root/'ASSET_CREDITS.md').write_text('\n'.join(credits))
+          print('DOWNLOADED',sum(r['status']=='downloaded' for r in report),'/',len(selected),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: FANTES-Sketchfab-selected
+          path: sketchfab-library/
+          retention-days: 3
+          compression-level: 1
+          if-no-files-found: error
