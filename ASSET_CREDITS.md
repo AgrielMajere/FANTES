@@ -1,0 +1,52 @@
+# Sketchfab assets
+Retrieved from Objaverse 1.0 (ODC-By 1.0); https://objaverse.allenai.org/
+Individual asset licences below; review original rights and visual quality before release.
+
+- Train Track - Modular Pack — DigitalGoblin; https://sketchfab.com/3d-models/train-track-modular-pack-e662a834e5fb4b65ad4f8194f8af515b; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- DreadRoamer — toomanydemons; https://sketchfab.com/3d-models/dreadroamer-b5de35069fd94e6eaf2309a38e6c6a8e; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- LOTR Cave Troll - (for animating/rigging) — FrenchBaguette; https://sketchfab.com/3d-models/lotr-cave-troll-for-animatingrigging-20a50af723314c1dac04aad8c929aa1e; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Werewolf - Tilt Brush — 3Donimus; https://sketchfab.com/3d-models/werewolf-tilt-brush-ad1288ecf1e54e86a39f487eed4b38f7; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Minotaur Statue — plasmaernst; https://sketchfab.com/3d-models/minotaur-statue-d3f9aaecb7e94b12bc28256c85a40ce0; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- One angery dragon boi — ricocilliers; https://sketchfab.com/3d-models/one-angery-dragon-boi-e590e148d35e4e589c6aca7d5e87ab9e; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Gryphon Skeleton — thatonenovafan; https://sketchfab.com/3d-models/gryphon-skeleton-03a1e9900d6749429be0ccc1a6239541; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Fire and Ice Elemental — MatthiasDegroote; https://sketchfab.com/3d-models/fire-and-ice-elemental-63bb209abd70430dad8c2bab5caee9a3; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Realistic From CC — losbionicos; https://sketchfab.com/3d-models/realistic-elf-warrior-from-cc-61318162f2ee422eae7a3689595754da; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Iron sword — Seregajohn; https://sketchfab.com/3d-models/iron-sword-4c8be666fe584087bfd51b8c63b9487c; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Fictional supercar - V12 Goblin — ollitei; https://sketchfab.com/3d-models/fictional-supercar-v12-goblin-0a20e49ad5774d778567cb5c3f345786; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Orchid flower — thesidekick; https://sketchfab.com/3d-models/orchid-flower-75d19624c0d04b65975e011a04ae77a0; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- "The Drunk Troll" Tavern — mrrobot; https://sketchfab.com/3d-models/the-drunk-troll-tavern-6cdc0bdee2df457ebf9ac06a3a9910b8; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Hannya Mask — Bulat.Shakirov; https://sketchfab.com/3d-models/hannya-mask-96340255c7e94659bb97e8736f5907e2; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Cry Wolf Game Character — SkinRender; https://sketchfab.com/3d-models/cry-wolf-game-character-c8ae11fe9aa44455ae1bc93f7744b3df; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Werewolf — Mulberry_Bill; https://sketchfab.com/3d-models/werewolf-e9eac2b701e646c5a549d72acc399962; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Sleeping Ariadne / Arianna dormiente — davide100; https://sketchfab.com/3d-models/sleeping-ariadne-arianna-dormiente-4fec8a5871284a21a44c202ac97a433b; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Stone Griffin, Downing College, Cambridge — nebulousflynn; https://sketchfab.com/3d-models/stone-griffin-downing-college-cambridge-d94638d6c6ad4119b868567cf8e9fe2b; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- uh a bunch of rocks in the shape of a human — crunky; https://sketchfab.com/3d-models/uh-a-bunch-of-rocks-in-the-shape-of-a-human-c1c0acf2f8d94d08a73228bb8be7fe13; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Warrior RPG LowPoly — ctool; https://sketchfab.com/3d-models/warrior-rpg-lowpoly-d9666d3f7005478d8fcbb65285ab0191; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Minas Tirith For Epic Siege — Mitro123; https://sketchfab.com/3d-models/minas-tirith-for-epic-siege-9be852ac3f15407f87b11d60cbcedc8e; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Platform Trolley — louir-muir; https://sketchfab.com/3d-models/platform-trolley-fcedc57affa34dba9870cefd9668e8fe; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- LOTR Troll - (for animating/rigging) — FrenchBaguette; https://sketchfab.com/3d-models/lotr-troll-for-animatingrigging-f4d777fd41d045fb8692f19f07b998fe; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Demon from Hell — danielcr677; https://sketchfab.com/3d-models/demon-from-hell-5ef4210b29434347b9d7e776eb36ff37; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- AWIL Werewolf — Spinnee; https://sketchfab.com/3d-models/awil-werewolf-9cdcdaa801a94acdb09ddcebb8bd3719; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Minotaur — Mulberry_Bill; https://sketchfab.com/3d-models/minotaur-1048d2d25f8e4dd2a0a6e04aa4eab618; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Red Dragon bust — kln; https://sketchfab.com/3d-models/red-dragon-bust-92fefac5f4114b9580fce671db6c7080; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Swamp Thing — andriano82; https://sketchfab.com/3d-models/swamp-thing-a8956b4006d54b9998a81aa4c9b1eb23; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Spartan Helmet — pjmartinez712; https://sketchfab.com/3d-models/spartan-helmet-f3ec64abe2684145a328dbb13bf15434; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Thorgûn, King of the Jungle — Luccio; https://sketchfab.com/3d-models/thorgun-king-of-the-jungle-8b1cedc7cb114d3d8b995121cdf89d34; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Goblin — keianhzo; https://sketchfab.com/3d-models/goblin-2b753abc899648a5a16357be8a8db647; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Orchid — rigsters; https://sketchfab.com/3d-models/orchid-ed453cd6b12f4dfa8d4f3dcf68c97cf1; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Mordor Troll - "Olog Hai" - Lord of the Rings — FrenchBaguette; https://sketchfab.com/3d-models/mordor-troll-olog-hai-lord-of-the-rings-7b6000538d9843a69d9b98fb32e4d62b; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Hell Monster — abimaelgonzalez; https://sketchfab.com/3d-models/hell-monster-b3cbec1332294a5f8d90754f8b8f18df; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Typhaeus typhoeus — disc3d; https://sketchfab.com/3d-models/typhaeus-typhoeus-942948687b7b45a2a55b6591fa6270d0; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Prowler Dragon Variant Rig — SuperKapoo913; https://sketchfab.com/3d-models/prowler-dragon-variant-rig-7ee71aaf323d426bbbdf28d73d55bbd9; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Cragle — chambersu1996; https://sketchfab.com/3d-models/cragle-595defc6c81e40ddbca435b78e0ae9f7; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Flural Dragon Egg — Shoshkaboom; https://sketchfab.com/3d-models/flural-dragon-egg-2caf82bd829f483a8bab5bb8913fd285; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Elf Night Blade — Andrewlxlxl99; https://sketchfab.com/3d-models/elf-night-blade-bf58703917b24a20bc091e6c1c14565c; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Full Moria (Khazad dum) game location FREE — Mitro123; https://sketchfab.com/3d-models/full-moria-khazad-dum-game-location-free-372d0f9c4da34675b54956d22e1da903; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Galby [VRC model Free] — Shortestskirts; https://sketchfab.com/3d-models/galby-vrc-model-free-bd15340d839542169b8f4e33045e7d5f; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Simple Platform Trolley — temp0.crazy; https://sketchfab.com/3d-models/simple-platform-trolley-6f1e3be806074833a31cf34aa18b4d73; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Fire-Branded Ogre — ribtibs; https://sketchfab.com/3d-models/fire-branded-ogre-39cbab6fbaf14ccc87444e06695a1a35; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Book of Vile Darkness — DannyAg; https://sketchfab.com/3d-models/book-of-vile-darkness-481ca7b5403745708373aa497aa06473; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Aphmau wolf ears and tail — Final_Diamond; https://sketchfab.com/3d-models/aphmau-wolf-ears-and-tail-a2c034455cde48e685aed60d4abaa8ec; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Minotaur Walking Animation — Mads.Stenberg; https://sketchfab.com/3d-models/minotaur-walking-animation-fdb47e3496ef4cf5901313ea76ca23dd; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Griffin Animated — VitSh; https://sketchfab.com/3d-models/griffin-animated-a8852f113416426bb06e6bba49a525a9; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
+- Desert Rock Elemental — Tramicful; https://sketchfab.com/3d-models/desert-rock-elemental-ffcfbc6d0a3c479a97b928c47f4b861a; http://creativecommons.org/licenses/by/4.0/; archived GLB, unchanged here.
