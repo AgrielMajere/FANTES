@@ -1,0 +1,34 @@
+import {chromium} from 'playwright-core';
+import {createServer} from 'node:http';
+import {readFile,stat} from 'node:fs/promises';
+import {resolve,extname,sep} from 'node:path';
+import {REVIEW_GROUPS} from '../src/review-sources.mjs';
+const root=resolve('dist'),types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.glb':'application/octet-stream','.wasm':'application/wasm','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.json':'application/json'};
+const server=createServer(async(req,res)=>{try{let path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(path!==root&&!path.startsWith(root+sep))throw Error('unsafe');if((await stat(path)).isDirectory())path=resolve(path,'index.html');res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream'});res.end(await readFile(path));}catch{res.writeHead(404);res.end('not found');}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const page=await browser.newPage({viewport:{width:1200,height:900}}),errors=[];page.on('pageerror',e=>errors.push(String(e)));
+const fake='models/0123456789abcdef0123.glb',glb=await readFile('dist/models/man.glb'),sample=REVIEW_GROUPS[0];
+const issueBody='FANTES-MODEL-ID: game:man\nFANTES-REVIEW-ID: test-review\n\nАнімація: Walk\n\n### Зауваження\nПоправити руку';
+await page.route('https://api.github.com/repos/AgrielMajere/FANTES/issues?**',r=>r.fulfill({json:[{number:111,title:'[FANTES-MODEL-REVIEW] Чоловік',body:issueBody,state:'closed',state_reason:'completed'}]}));
+await page.route('https://raw.githubusercontent.com/AgrielMajere/FANTES/**',async r=>{const u=r.request().url();if(u.endsWith('/manifest.json')){const g=REVIEW_GROUPS.find(g=>u.includes('/'+g.branch+'/'));return r.fulfill({json:{version:1,group:g,models:[{id:g.id+':test:original',name:g.id+' test model',path:fake,animations:[],skins:1,license:'CC0-1.0'}],errors:[]}});}return r.fulfill({body:glb,contentType:'application/octet-stream'});});
+await page.addInitScript(()=>{window.__reviewOpened='';window.open=url=>{window.__reviewOpened=String(url);return null;};});
+try{
+ await page.goto('http://127.0.0.1:'+server.address().port+'/');
+ await page.locator('[data-action=settings]').click();await page.locator('[data-action=model-review]').click();await page.waitForURL('**/review.html');
+ await page.waitForSelector('#current-row .model-card');await page.waitForSelector('#archive-row .model-card');
+ const counts=await page.evaluate(()=>({rows:document.querySelectorAll('.review-row').length,existing:document.querySelectorAll('#current-row .model-card').length,sources:[...document.querySelectorAll('[data-source]')].map(e=>e.textContent)}));
+ if(counts.rows!==2||counts.existing<70||counts.sources.length!==5)throw Error('Gallery structure '+JSON.stringify(counts));
+ console.log('PASS two horizontal rows, game characters and four archive sources',counts);
+ const first=page.locator('[data-model-id="game:man"]');
+ await first.locator('.open-preview').click();await page.waitForFunction(()=>document.querySelector('[data-model-id="game:man"] .clip option')!==null,{},{timeout:180000});
+ await first.locator('.clip').selectOption('game:Walk');
+ await page.waitForFunction(()=>document.querySelector('[data-model-id="game:man"] .clip-status')?.textContent.includes('Walk'));
+ await first.locator('.notes summary').click();await first.locator('.note.done').waitFor({state:'visible'});if(!(await first.locator('.note.done').innerText()).includes('Поправити руку'))throw Error('Closed review not shown');
+ await first.locator('textarea').fill('Виправити положення пальців');await first.locator('.submit-note').click();const url=await page.evaluate(()=>window.__reviewOpened);if(!decodeURIComponent(url).includes('FANTES-MODEL-ID: game:man')||!decodeURIComponent(url).includes('Виправити положення пальців'))throw Error('Review submit link incorrect');
+ console.log('PASS real game model animation selection, completed comment and issue draft');
+ await page.locator('[data-source="Mint"]').click();await page.waitForFunction(()=>document.querySelectorAll('#archive-row .model-card').length===2);
+ await page.locator('#archive-row .open-preview').first().click();await page.waitForFunction(()=>document.querySelector('#archive-row .model-card.active .loading')?.hidden,{},{timeout:180000});
+ if((await page.locator('#archive-row .model-card.active .clip-status').innerText()).includes('Помилка'))throw Error('Archive viewer failed');
+ console.log('PASS archive filter and actual GLB rendering');
+ if(errors.length)throw Error('Page errors '+errors.join('; '));
+}finally{await browser.close();server.close();}

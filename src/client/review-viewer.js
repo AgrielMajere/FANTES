@@ -51,7 +51,7 @@ async function load(model,ctx,thumb=false){
 export function createThumbnailService(){
  let renderer,ctx,disposed=false,working=Promise.resolve();
  function ensure(){if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true,powerPreference:'low-power'});renderer.setSize(220,248,false);ctx=setup(renderer);ctx.camera.aspect=220/248;ctx.camera.updateProjectionMatrix();}}
- return {render(model){const task=working.then(async()=>{if(disposed)return null;ensure();const m=await load(model,ctx,true);let wrap;try{if(disposed)return null;wrap=ctx.frame(m.obj);renderer.render(ctx.scene,ctx.camera);return renderer.domElement.toDataURL('image/webp',.86);}finally{if(wrap)ctx.scene.remove(wrap);m.dispose();}});working=task.catch(()=>{});return task;},dispose(){disposed=true;working.finally(()=>{ctx?.dispose();renderer?.dispose();renderer?.forceContextLoss();});}};
+ return {render(model,needed=()=>true){const task=working.then(async()=>{if(disposed||!needed())return null;ensure();const m=await load(model,ctx,true);let wrap;try{if(disposed)return null;wrap=ctx.frame(m.obj);renderer.render(ctx.scene,ctx.camera);return renderer.domElement.toDataURL('image/webp',.86);}finally{if(wrap)ctx.scene.remove(wrap);m.dispose();}});working=task.catch(()=>{});return task;},dispose(){disposed=true;working.finally(()=>{ctx?.dispose();renderer?.dispose();renderer?.forceContextLoss();});}};
 }
 export function mountReviewViewer(host,model,onClips,onError){
  let renderer;
