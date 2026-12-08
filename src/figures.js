@@ -343,6 +343,17 @@ export async function make(spec){
   let talkT = 0, smile = 0, capeT = Math.random()*10;
   const inst = {
     obj: wrap, inner, body, mixer, play, oneShot, attached, height: H,
+    reviewAnimations(){
+      const list=[];
+      if(!def.static&&!def.own){const names=['Idle','Walk','Run','Nod','Shake','Sad','Sneak',...Object.keys(K)];for(const name of names)list.push({id:'game:'+name,name,source:'Ігрова'});}
+      for(const [i,c] of (R.g.animations||[]).entries())list.push({id:'raw:'+i,name:c.name||'Animation '+(i+1),source:'Оригінальна'});
+      return list;
+    },
+    reviewPlay(id){
+      const clip=id.startsWith('raw:')?(R.g.animations||[])[Number(id.slice(4))]:id.startsWith('game:')?clipFrom(R,id.slice(5)):null;
+      if(!clip)return null;mixer.stopAllAction();onceCb=null;locked=0;cur=null;curName=id;
+      const action=mixer.clipAction(clip);action.reset();action.enabled=true;action.setEffectiveWeight(1);action.setEffectiveTimeScale(1);action.setLoop(THREE.LoopRepeat,Infinity);action.play();cur=action;mixer.update(0);return action;
+    },
     current: () => curName,
     busy: () => locked > 0,
     talk(sec){ talkT = sec; }, smile(v){ smile = v; },

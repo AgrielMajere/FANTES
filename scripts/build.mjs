@@ -12,10 +12,14 @@ rmSync('dist',{recursive:true,force:true});mkdirSync('dist',{recursive:true});
 const opts={bundle:true,format:'iife',loader:{'.jpg':'file','.png':'file'},assetNames:'assets/[name]-[hash]',publicPath:'./',target:'es2019',minify:true,define:{__FANTES_TEST_WORLD__:JSON.stringify(process.env.FANTES_TEST_WORLD||''),__FANTES_RELAY_URL__:JSON.stringify(process.env.FANTES_RELAY_URL||'')},external:['./fonts/*']};
 await build({...opts,entryPoints:['src/client/main.ts'],outfile:'dist/menu.js'});
 await build({...opts,entryPoints:['src/client/world-entry.ts'],outfile:'dist/world.js'});
+await build({...opts,entryPoints:['src/client/review-entry.js'],outfile:'dist/review.js'});
+mkdirSync('dist/decoders',{recursive:true});
+cpSync('node_modules/three/examples/jsm/libs/draco/gltf','dist/decoders/draco',{recursive:true});
+cpSync('node_modules/three/examples/jsm/libs/basis','dist/decoders/basis',{recursive:true});
 for(const n of ['models','tex','fonts','hud','cursors'])cpSync('public/'+n,'dist/'+n,{recursive:true});
-for(const n of ['index.html','world.html','favicon.svg'])cpSync('public/'+n,'dist/'+n);
+for(const n of ['index.html','world.html','review.html','favicon.svg'])cpSync('public/'+n,'dist/'+n);
 // Content-specific script URLs prevent old game code from joining the old namespace.
-for(const [html,js] of [['index.html','menu.js'],['world.html','world.js']]){
+for(const [html,js] of [['index.html','menu.js'],['world.html','world.js'],['review.html','review.js']]){
  const hash=createHash('sha256').update(readFileSync('dist/'+js)).digest('hex').slice(0,16);
  const page=readFileSync('dist/'+html,'utf8').replace(new RegExp(js.replace('.','\\.')+'(?:\\?v=[^" ]*)?','g'),js+'?v='+hash);
  writeFileSync('dist/'+html,page);

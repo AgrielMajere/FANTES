@@ -105,7 +105,7 @@ function settingsDialog(){
     <label class="setting-row"><span>Звуки інтерфейсу <output id="volume-value">${s.volume}%</output></span><input type="range" min="0" max="100" value="${s.volume}" data-setting="volume" aria-label="Гучність звуків інтерфейсу"></label>
     <label class="toggle-row"><span>Увімкнути звук</span><input type="checkbox" data-setting="muted" ${s.muted?'':'checked'}></label>
     <label class="toggle-row"><span>Анімації інтерфейсу</span><input type="checkbox" data-setting="motion" ${s.motion?'checked':''}></label>
-    <button class="gold-button" data-action="close">Готово</button>`);
+    <button class="gold-button" data-action="model-review" style="margin-bottom:12px">Перегляд персонажів</button><button class="gold-button" data-action="close">Готово</button>`);
 }
 async function diagnosticsDialog(){
   openModal(`<p class="eyebrow">Стан гри</p><h2 id="modal-title">Діагностика</h2>${ornament}<dl class="diagnostics"><div><dt>Збережені герої</dt><dd>${heroes.length}</dd></div><div><dt>Локальні збереження</dt><dd>${storageError?'Помилка':'Працюють'}</dd></div><div><dt>Розмір вікна</dt><dd>${innerWidth} × ${innerHeight}</dd></div><div><dt>Дані цього сайту</dt><dd id="storage-size">Перевіряємо…</dd></div></dl><p class="modal-copy">Герої зберігаються у цьому браузері. Можна завантажити резервну копію своїх збережень.</p><button class="gold-button" data-action="export" ${heroes.length?'':'disabled'}>Експортувати героїв</button>`);
@@ -130,6 +130,7 @@ async function action(button:HTMLElement){
     finally{busy=false;render();}
   }
   if(command==='settings')settingsDialog();
+  if(command==='model-review')location.href=new URL('./review.html',location.href).href;
   if(command==='diagnostics')await diagnosticsDialog();
   if(command==='about')openModal(`<p class="eyebrow">Чотири шляхи. Твоя історія.</p><h2 id="modal-title">FANTES</h2>${ornament}<p class="modal-copy">Фентезійна Action RPG про силу, знання, життєстійкість і дух.</p><p class="modal-copy">Обери Силача, Мислителя, Довгожителя або Аскета. Кожен персонаж має власне ім’я та незалежний прогрес.</p><div class="about-classes">${HERO_CLASSES.map(c=>`<span>${classIcon(c.id)}${c.name}</span>`).join('')}</div>`);
   if(command==='close')modal.close();
