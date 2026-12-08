@@ -1,0 +1,183 @@
+name: FANTES curated supplemental library
+on:
+  push:
+    branches: [asset-library/grab3d-import]
+    paths: ['.github/workflows/curated-supplement.yml']
+permissions:
+  contents: read
+jobs:
+  sketchfab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install objaverse==0.1.7 requests
+      - name: Search public Sketchfab metadata and retrieve licensed archived GLBs
+        run: |
+          python - <<'PY'
+          import objaverse, requests, re, json, pathlib, struct, shutil, hashlib, time
+          root=pathlib.Path('supplement');root.mkdir()
+          s=requests.Session();s.headers['User-Agent']='FANTES-Asset-Library/1.0'
+          queries=['goblin','orc','troll','ogre','demon creature','undead skeleton warrior','werewolf','minotaur','dragon creature','griffin','elemental creature','elf warrior','dwarf warrior']
+          available=set(objaverse.load_uids())
+          excluded={'be36443ae66e487aaca4f84c014bff5a','164f19c24a624129a2aef5f030fbca0a','21eaa407bf164cdea21135a1d1b2b8f3'}
+          bad=re.compile(r'cartoon|chibi|minecraft|roblox|fortnite|warcraft|world of warcraft|skyrim|diablo|pokemon|dota|league of legends|warhammer|game rip|fan art|fanart|nintendo|figurine|miniature|3d print|voxel|pixel|anime|disney|funko|stylized',re.I)
+          queues={};errors=[]
+          for q in queries:
+              try:
+                  r=s.get('https://api.sketchfab.com/v3/search',params={'type':'models','q':q,'downloadable':'true','sort_by':'-likeCount','count':24},timeout=30)
+                  r.raise_for_status()
+                  queue=[]
+                  for m in r.json().get('results',[]):
+                      uid=m.get('uid')
+                      if uid not in available or uid in excluded:continue
+                      text=' '.join(str(m.get(k,'')) for k in ('name','description','tags'))
+                      if bad.search(text):continue
+                      if int(m.get('faceCount') or 0)>500000:continue
+                      queue.append(m)
+                  queues[q]=queue
+                  print('CANDIDATES',q,len(queue),flush=True)
+              except Exception as e:errors.append({'query':q,'error':str(e)})
+              time.sleep(1)
+          records=[];seen=set(excluded);hashes=set();credits=['# Sketchfab assets','Retrieved from Objaverse 1.0 (ODC-By 1.0); https://objaverse.allenai.org/','Individual asset licences below; review original rights and visual quality before release.','']
+          candidates=[m['uid'] for queue in queues.values() for m in queue]
+          annotations=objaverse.load_annotations(list(set(candidates))) if candidates else {}
+          while queues and len(records)<48:
+              for q,queue in list(queues.items()):
+                  if not queue:del queues[q];continue
+                  if len(records)>=48:break
+                  m=queue.pop(0);uid=m['uid']
+                  if uid in seen:continue
+                  seen.add(uid)
+                  try:
+                      a=annotations.get(uid,{})
+                      license=a.get('license')
+                      if license not in ('by','cc0','zero'):raise ValueError('Archive licence not accepted')
+                      response=s.get('https://api.sketchfab.com/v3/models/'+uid,timeout=30)
+                      response.raise_for_status();live=response.json()
+                      lic=live.get('license') or {}
+                      lurl=lic.get('url','') if isinstance(lic,dict) else str(lic)
+                      kind='by' if '/licenses/by/' in lurl else 'cc0' if '/publicdomain/zero/' in lurl else ''
+                      if not kind or (license=='by')!=(kind=='by'):raise ValueError('Current licence not verified or differs')
+                      author=(a.get('user') or {}).get('username')
+                      if not author:raise ValueError('No author')
+                      p=pathlib.Path(objaverse.load_objects([uid],download_processes=1)[uid])
+                      if p.stat().st_size>80*1024*1024:raise ValueError('File too large')
+                      with p.open('rb') as f:
+                          magic,ver,length=struct.unpack('<4sII',f.read(12))
+                          assert magic==b'glTF' and ver==2 and length==p.stat().st_size
+                          size,chunk=struct.unpack('<I4s',f.read(8))
+                          assert chunk==b'JSON' and size<=length-20
+                          g=json.loads(f.read(size))
+                          assert g.get('meshes')
+                      if not g.get('materials'):raise ValueError('No materials')
+                      digest=hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
+                      if digest in hashes:continue
+                      hashes.add(digest)
+                      d=root/uid;d.mkdir();shutil.copy2(p,d/'model.glb')
+                      source=live.get('viewerUrl') or 'https://sketchfab.com/3d-models/'+uid
+                      rec={'uid':uid,'name':a.get('name'),'query':q,'author':author,'license':lurl,'source':source,'bytes':length,'sha256':digest,'skins':len(g.get('skins',[])),'animations':len(g.get('animations',[]))}
+                      records.append(rec)
+                      (d/'metadata.json').write_text(json.dumps({'record':rec,'archive':a,'live':live},ensure_ascii=False,indent=2))
+                      credits.append(f"- {rec['name']} — {author}; {source}; {lurl}; archived GLB, unchanged here.")
+                      print('OK',rec,flush=True)
+                  except Exception as e:errors.append({'uid':uid,'error':str(e)})
+                  time.sleep(.5)
+          (root/'REPORT.json').write_text(json.dumps({'downloaded':len(records),'models':records,'errors':errors},indent=2))
+          (root/'ASSET_CREDITS.md').write_text('\n'.join(credits))
+          print('RESULT',len(records),flush=True)
+          if not records:raise RuntimeError('No validated models')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: FANTES-Sketchfab-curated
+          path: supplement/
+          retention-days: 3
+          compression-level: 1
+  polyhaven:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - run: python -m pip install requests
+      - name: Import realistic environment models with dependencies
+        run: |
+          python - <<'PY'
+          import requests,re,json,pathlib,time,hashlib,urllib.parse
+          root=pathlib.Path('polyhaven');root.mkdir()
+          s=requests.Session();s.headers['User-Agent']='FANTES-Asset-Library/1.0'
+          def api(path,params=None):
+              r=s.get('https://api.polyhaven.com/'+path,params=params,timeout=30);r.raise_for_status();return r.json()
+          catalog=api('assets',{'type':'models'})
+          good=re.compile(r'\b(rock|boulder|stone|cliff|log|stump|tree|branch|wooden|barrel|crate|basket|pottery|clay|vase|rope|lantern|candle|brick|ruin|medieval|ancient|moss|fern|mushroom|shovel|bench|fence|plank|bark|grass|plant)\b',re.I)
+          bad=re.compile(r'\b(modern|plastic|electric|electronic|car|vehicle|phone|computer|industrial|office|traffic|concrete|sport|toy|military|gun)\b',re.I)
+          choices=[]
+          for slug,m in catalog.items():
+              if not re.fullmatch(r'[a-z0-9_-]+',slug):continue
+              t=' '.join([slug.replace('_',' '),str(m.get('name','')),str(m.get('tags','')),str(m.get('category',''))])
+              if good.search(t) and not bad.search(t):choices.append((slug,m))
+          choices.sort(key=lambda x:x[1].get('download_count',0),reverse=True)
+          def files(x):
+              if isinstance(x,dict):
+                  if isinstance(x.get('url'),str):yield x
+                  else:
+                      for v in x.values():yield from files(v)
+          def save(url,d,meta=None):
+              u=urllib.parse.urlparse(url)
+              if u.scheme!='https' or not (u.hostname or '').endswith(('.polyhaven.org','.polyhaven.com')):raise ValueError('Unexpected file host')
+              d.parent.mkdir(parents=True,exist_ok=True)
+              with s.get(url,stream=True,timeout=90) as r:
+                  r.raise_for_status()
+                  with d.open('wb') as f:
+                      for c in r.iter_content(262144):
+                          f.write(c)
+                          if f.tell()>80*1024*1024:raise ValueError('File exceeds budget')
+              if meta:
+                  if meta.get('size') and d.stat().st_size!=meta['size']:raise ValueError('Size mismatch')
+                  if meta.get('md5') and hashlib.file_digest(d.open('rb'),'md5').hexdigest()!=meta['md5']:raise ValueError('Checksum mismatch')
+          records=[];errors=[]
+          for slug,m in choices:
+              if len(records)>=30:break
+              d=root/slug
+              try:
+                  info=api('files/'+slug)
+                  options=list(files(info.get('gltf',{}).get('1k',{})))
+                  main=next((x for x in options if urllib.parse.urlparse(x['url']).path.endswith('.gltf')),None)
+                  if not main:raise ValueError('No 1k glTF')
+                  name=pathlib.PurePosixPath(urllib.parse.urlparse(main['url']).path).name
+                  p=d/name
+                  save(main['url'],p,main)
+                  g=json.loads(p.read_text());assert g.get('meshes')
+                  deps=main.get('include',{})
+                  for dep in g.get('buffers',[])+g.get('images',[]):
+                      uri=dep.get('uri','')
+                      if not uri or uri.startswith('data:'):continue
+                      safe=pathlib.PurePosixPath(urllib.parse.unquote(uri))
+                      if safe.is_absolute() or '..' in safe.parts or ':' in uri:raise ValueError('Unsafe dependency path')
+                      spec=deps.get(uri,{}) if isinstance(deps,dict) else {}
+                      url=spec.get('url') if isinstance(spec,dict) else None
+                      if not url:raise ValueError('Missing listed dependency: '+uri)
+                      save(url,d/safe,spec)
+                  rec={'id':slug,'source':'https://polyhaven.com/a/'+slug,'license':'CC0-1.0','resolution':'1k','bytes':sum(p.stat().st_size for p in d.rglob('*') if p.is_file())}
+                  (d/'metadata.json').write_text(json.dumps({'record':rec,'catalog':m,'files':main},indent=2))
+                  records.append(rec)
+                  print('OK',slug,rec['bytes'],flush=True)
+              except Exception as e:
+                  import shutil
+                  shutil.rmtree(d,ignore_errors=True)
+                  errors.append({'id':slug,'error':str(e)})
+              time.sleep(.75)
+          (root/'REPORT.json').write_text(json.dumps({'downloaded':len(records),'models':records,'errors':errors},indent=2))
+          (root/'LICENSE.txt').write_text('Assets from Poly Haven — CC0 1.0. https://polyhaven.com/license\nAPI: https://polyhaven.com/our-api')
+          print('RESULT',len(records),flush=True)
+          if not records:raise RuntimeError('No complete models')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: FANTES-PolyHaven-environment
+          path: polyhaven/
+          retention-days: 3
+          compression-level: 1
