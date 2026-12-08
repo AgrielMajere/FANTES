@@ -126,9 +126,9 @@ export function buildInterior(id, opts){
     // throne of the Thane
     box(3, .4, 2, mat('#6a6058'), 0, .2, -D/2 + 1.6); box(1.4, 2.6, .3, mat('#c8a050', { metalness: .85, roughness: .3 }), 0, 1.7, -D/2 + .9); solid(0, -D/2 + 1.6, 3, 2);
     const dw = (top, hair, beard) => ({ top, bottom: '#3a2a1e', hat: false, beard: beard !== false, hair, shoes: '#1a1410' });
-    npc({ body: 'man', height: 1.42, width: 1.45, look: dw('#5a3a1a', '#d8d0c0'), gear: { right: { type: 'axe' }, crown: '#e2b552', cape: '#6a1a1a' } }, 0, -D/2 + 2.6, 0, { id: 'dwarfking', name: 'Тан Бруні Залізнобородий', line: 'Ха! Ласкаво просимо до Зали Предків!' });
-    npc({ body: 'man', height: 1.34, width: 1.45, look: dw('#2a2a2a', '#3a2a1a'), gear: { right: { type: 'mace' } } }, W/2 - 4.5, -D/2 + 5.2, -.6, { id: 'dwarfsmith', name: 'Коваль Двалін', line: 'Гномська заточка — найкраща у світі.', service: 'forge' });
-    npc({ body: 'man', height: 1.3, width: 1.38, look: dw('#3a3a5a', '#8a8a90') }, 1, 5.2, Math.PI, { id: 'brewer', name: 'Пивовар Борін', line: 'Гномське пиво валить з ніг навіть орків!' });
+    npc({ body: 'nm_dwarf', height: 1.42, look: dw('#5a3a1a', '#d8d0c0'), gear: { right: { type: 'axe' }, crown: '#e2b552', cape: '#6a1a1a' } }, 0, -D/2 + 2.6, 0, { id: 'dwarfking', name: 'Тан Бруні Залізнобородий', line: 'Ха! Ласкаво просимо до Зали Предків!' });
+    npc({ body: 'nm_dwarf', height: 1.34, look: dw('#2a2a2a', '#3a2a1a'), gear: { right: { type: 'mace' } } }, W/2 - 4.5, -D/2 + 5.2, -.6, { id: 'dwarfsmith', name: 'Коваль Двалін', line: 'Гномська заточка — найкраща у світі.', service: 'forge' });
+    npc({ body: 'nm_dwarf', height: 1.3, look: dw('#3a3a5a', '#8a8a90') }, 1, 5.2, Math.PI, { id: 'brewer', name: 'Пивовар Борін', line: 'Гномське пиво валить з ніг навіть орків!' });
     door(0, D/2 - .1, Math.PI); camDist = 10; scene.background = new THREE.Color('#060504');
   }
   const heroHolder = new THREE.Group(); scene.add(heroHolder);

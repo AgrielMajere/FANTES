@@ -331,7 +331,7 @@ export const REVIEW_ROSTER={
     "draftId": "dd792211-fe72-4716-a7e8-e6ae0ee9ef70"
   },
   "game:nm_dwarf": {
-    "role": "review",
+    "role": "npc",
     "label": "Гном",
     "draftId": "513747ac-d79a-426d-9ee7-bab608d34b32"
   },
@@ -2695,7 +2695,7 @@ export const REVIEW_ROSTER={
     "conditional": true
   }
 };
-export const NON_PLAYER_BODIES=new Set(["man","nm_bishop","nm_bunnygirl","nm_chiya","nm_dwarf_adv","nm_foxgirl","nm_kobold","nm_kobold2","nm_lich","nm_mx_arissa","nm_mx_brute","nm_mx_ch05","nm_mx_ch30","nm_mx_eve","nm_mx_ganfaul","nm_mx_goblin","nm_mx_heraklios","nm_mx_kachujin","nm_mx_maria","nm_mx_medea","nm_mx_nightshade","nm_mx_paladin","nm_mx_parasite","nm_mx_pirate","nm_mx_prisoner","nm_mx_skelzombie","nm_mx_survivor","nm_mx_uriel","nm_oldwizard","nm_priest","nm_rabbitman","nm_wolfgirl","woman"]);
+export const NON_PLAYER_BODIES=new Set(["man","nm_bishop","nm_bunnygirl","nm_chiya","nm_dwarf_adv","nm_foxgirl","nm_kobold","nm_kobold2","nm_lich","nm_mx_arissa","nm_mx_brute","nm_mx_ch05","nm_mx_ch30","nm_mx_eve","nm_mx_ganfaul","nm_mx_goblin","nm_mx_heraklios","nm_mx_kachujin","nm_mx_maria","nm_mx_medea","nm_mx_nightshade","nm_mx_paladin","nm_mx_parasite","nm_mx_pirate","nm_mx_prisoner","nm_mx_skelzombie","nm_mx_survivor","nm_mx_uriel","nm_oldwizard","nm_priest","nm_rabbitman","nm_wolfgirl","woman","nm_dwarf"]);
 export const ROLE_LABELS={hero:'Герої',npc:'NPC',monster:'Монстри',boss:'Боси',animal:'Тварини',creature:'Істоти',item:'Предмети',statue:'Статуї',replacement:'Потрібна заміна',rights:'Перевірка прав',excluded:'Відхилено',candidate:'Кандидати',keep:'Залишаємо',review:'Потребує уточнення'};
 export function reviewRole(model){return [model.id,...(model.aliases||[])].map(id=>REVIEW_ROSTER[id]).find(Boolean);}
 export function reviewedName(model){const r=reviewRole(model);return model.name==='[object Object]'?(r?.label||model.id.split(':')[1]?.replace(/-/g,' ')||model.id):model.name;}

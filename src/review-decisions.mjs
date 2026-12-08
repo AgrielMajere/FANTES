@@ -42,8 +42,8 @@ export const REVIEW_DECISIONS={
   },
   "game:monster:colossus": {
     "draftId": "b4e45c94-ddb8-4041-97b3-3bfab878df66",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Нове тіло nm_stone_monster призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
   },
   "game:monster:cultist": {
     "draftId": "24c3288a-7ee4-40a9-ba16-6128ab70e6a5",
@@ -57,8 +57,8 @@ export const REVIEW_DECISIONS={
   },
   "game:monster:drowner": {
     "draftId": "8a035a35-b7ff-49df-8a9a-ac2de64987b0",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Нове тіло nm_mx_zombiegirl призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
   },
   "game:monster:fenrir": {
     "draftId": "e46ae055-5669-4f94-a102-914cd4189e70",
@@ -67,8 +67,8 @@ export const REVIEW_DECISIONS={
   },
   "game:monster:ghoul": {
     "draftId": "b5c67e80-3123-407f-bcf4-1b49a4c3b476",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Нове тіло nm_mx_ch30 призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
   },
   "game:monster:goblin": {
     "draftId": "3a063bfe-b05c-497a-93ef-0dcf86bd8039",
@@ -87,8 +87,8 @@ export const REVIEW_DECISIONS={
   },
   "game:monster:golem": {
     "draftId": "4e38577b-8176-4884-8005-7199edce2051",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Нове тіло nm_golem призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
   },
   "game:monster:king_slime": {
     "draftId": "3e3afb2c-9e72-4e64-9177-b9a4047ee9b0",
@@ -127,8 +127,8 @@ export const REVIEW_DECISIONS={
   },
   "game:monster:minotaur": {
     "draftId": "76dab352-d436-4ba5-ad12-802ca3fc2ed9",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Нове тіло nm_minotaur_boss призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
   },
   "game:monster:minotaur_w": {
     "draftId": "30247315-d21e-49e0-8c39-02f39297fff4",
@@ -137,28 +137,28 @@ export const REVIEW_DECISIONS={
   },
   "game:monster:moon_alpha": {
     "draftId": "69495463-f9b0-4cc9-8878-29a6b8cc6a9e",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Нове тіло nm_werewolf призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
   },
   "game:monster:moonwolf": {
     "draftId": "afb26cb8-9053-4e0a-9039-3ec6f7e9c0c8",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Нове тіло nm_werewolf призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
   },
   "game:monster:orc": {
     "draftId": "2d36401f-3aca-49fc-bb4a-f7d77a51f925",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Нове тіло nm_orc_warrior призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
   },
   "game:monster:orc_brute": {
     "draftId": "b9ed5810-65f8-43f4-adb3-3776a025bc11",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Нове тіло nm_dark_orc призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
   },
   "game:monster:orc_chief": {
     "draftId": "441202e0-f49a-48dd-9aa2-e09ae9b26704",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Нове тіло nm_orc_warrior призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
   },
   "game:monster:raven": {
     "draftId": "8f29900f-d9db-43d1-8d09-ee6f77687ab0",
@@ -212,18 +212,18 @@ export const REVIEW_DECISIONS={
   },
   "game:monster:stone_giant": {
     "draftId": "1bcedde9-2810-4e6b-a2a4-f7f8ad7ee169",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Нове тіло nm_stone_monster призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
   },
   "game:monster:titan": {
     "draftId": "60a87bb5-775f-4c2b-9542-7b03a12d9863",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Нове тіло nm_stone_monster призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
   },
   "game:monster:titan_guard": {
     "draftId": "0eb422f9-120d-43b4-b371-d2bc23e68760",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Нове тіло nm_golem призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
   },
   "game:monster:vodyanyk": {
     "draftId": "bd62cc97-ba3a-4444-8565-328c94f56c48",
@@ -237,13 +237,13 @@ export const REVIEW_DECISIONS={
   },
   "game:monster:wolf_alpha": {
     "draftId": "c951532c-5a89-418c-841c-95c910354960",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Нове тіло nm_werewolf призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
   },
   "game:monster:wolfling": {
     "draftId": "bff3f7bf-9f62-43ac-9e53-5ad1b23c444e",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Нове тіло nm_werewolf призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
   },
   "game:monster:wraith": {
     "draftId": "2c91d2a0-4859-4ad1-a66a-be1e53569f14",
@@ -268,12 +268,12 @@ export const REVIEW_DECISIONS={
   "game:nm_bishop": {
     "draftId": "0c20990e-b3a3-43f6-aa03-c73aa69fe88e",
     "state": "partial",
-    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
+    "result": "Роль прив’язано до наявних поселень або храмів; потрібна перевірка відображення у світі."
   },
   "game:nm_bunnygirl": {
     "draftId": "be8cfd16-cff8-4195-b025-b7865de02c68",
     "state": "partial",
-    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
+    "result": "Роль прив’язано до наявних поселень або храмів; потрібна перевірка відображення у світі."
   },
   "game:nm_cat": {
     "draftId": "7c608dc2-07e0-4780-b02a-f76a9bd6465c",
@@ -332,8 +332,8 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_dwarf": {
     "draftId": "513747ac-d79a-426d-9ee7-bab608d34b32",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Роль прив’язано до наявних поселень або храмів; потрібна перевірка відображення у світі."
   },
   "game:nm_dwarf_adv": {
     "draftId": "63e945fd-cabf-4121-ae22-02602a2149b8",
@@ -348,7 +348,7 @@ export const REVIEW_DECISIONS={
   "game:nm_foxgirl": {
     "draftId": "666a517c-e298-486e-9d2a-c5cd48f7ab57",
     "state": "partial",
-    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
+    "result": "Роль прив’язано до наявних поселень або храмів; потрібна перевірка відображення у світі."
   },
   "game:nm_golem": {
     "draftId": "3a271f08-a1ad-4f3d-adbd-1f01c7d9fff5",
@@ -443,7 +443,7 @@ export const REVIEW_DECISIONS={
   "game:nm_mx_ch30": {
     "draftId": "80ed67d0-1f51-45a0-b431-99e9946f3333",
     "state": "partial",
-    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
+    "result": "Модель зареєстрована у бойовому ростері як монстр або бос; перевірка поведінки й анімацій потрібна."
   },
   "game:nm_mx_demon": {
     "draftId": "46b36493-75a6-4b3d-997b-7976267a48e3",
@@ -468,7 +468,7 @@ export const REVIEW_DECISIONS={
   "game:nm_mx_ganfaul": {
     "draftId": "afb9afd4-0ab2-4445-9813-6cb838e1a01b",
     "state": "partial",
-    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
+    "result": "Створено окремого боса Темного культу в Руїнах мертвих. Баланс і анімації потребують тестування."
   },
   "game:nm_mx_goblin": {
     "draftId": "42299e90-832b-44d7-ab08-0638508766ed",
@@ -508,7 +508,7 @@ export const REVIEW_DECISIONS={
   "game:nm_mx_nightshade": {
     "draftId": "3b1c20ba-4ed3-4ee5-a94b-cb7a176cced8",
     "state": "partial",
-    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
+    "result": "Модель зареєстрована у бойовому ростері як монстр або бос; перевірка поведінки й анімацій потрібна."
   },
   "game:nm_mx_paladin": {
     "draftId": "894e9970-ea48-43bd-8500-9868494f7d45",
@@ -518,7 +518,7 @@ export const REVIEW_DECISIONS={
   "game:nm_mx_parasite": {
     "draftId": "f7389860-258a-455a-81a8-4f212fc767cc",
     "state": "partial",
-    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
+    "result": "Модель зареєстрована у бойовому ростері як монстр або бос; перевірка поведінки й анімацій потрібна."
   },
   "game:nm_mx_peasant_f": {
     "draftId": "5c5f16e8-6552-4a27-9c1c-c61d4bf45c09",
@@ -538,22 +538,22 @@ export const REVIEW_DECISIONS={
   "game:nm_mx_prisoner": {
     "draftId": "15cafc8b-37d9-4b47-94d6-7c0a3627dd1e",
     "state": "partial",
-    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
+    "result": "Модель зареєстрована у бойовому ростері як монстр або бос; перевірка поведінки й анімацій потрібна."
   },
   "game:nm_mx_skelzombie": {
     "draftId": "b609059b-3014-4840-856e-0b41456df2ca",
     "state": "partial",
-    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
+    "result": "Модель зареєстрована у бойовому ростері як монстр або бос; перевірка поведінки й анімацій потрібна."
   },
   "game:nm_mx_survivor": {
     "draftId": "b0aa9da1-8068-4e14-ab64-a644c8f2bc86",
     "state": "partial",
-    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
+    "result": "Модель зареєстрована у бойовому ростері як монстр або бос; перевірка поведінки й анімацій потрібна."
   },
   "game:nm_mx_uriel": {
     "draftId": "1297fde7-d966-4b2e-8a1b-943dfd02d2e4",
     "state": "partial",
-    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
+    "result": "Виключено з вибору нових героїв; роль боса зарезервовано, окрему зустріч ще потрібно реалізувати."
   },
   "game:nm_mx_warzombie": {
     "draftId": "4d1748b5-f80f-4e13-8557-a7b7859c6d96",
@@ -583,7 +583,7 @@ export const REVIEW_DECISIONS={
   "game:nm_priest": {
     "draftId": "ab59c08e-8008-4d61-b4c2-c8bd05820307",
     "state": "partial",
-    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
+    "result": "Виключено з вибору нових героїв; роль боса зарезервовано, окрему зустріч ще потрібно реалізувати."
   },
   "game:nm_rabbit": {
     "draftId": "91e40ae1-d458-4eaa-908c-a2b265828e74",
@@ -593,7 +593,7 @@ export const REVIEW_DECISIONS={
   "game:nm_rabbitman": {
     "draftId": "52f83544-ce35-4689-8459-1b3cff5c0e97",
     "state": "partial",
-    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
+    "result": "Роль прив’язано до наявних поселень або храмів; потрібна перевірка відображення у світі."
   },
   "game:nm_stone_monster": {
     "draftId": "04ef8ac1-48e9-462d-b13f-23325c1de438",
@@ -618,7 +618,7 @@ export const REVIEW_DECISIONS={
   "game:nm_wolfgirl": {
     "draftId": "d98eb6b5-0eab-4dc9-a882-063e74b30131",
     "state": "partial",
-    "result": "Роль зафіксовано; модель вилучено з вибору нових героїв. Реалізацію у світі ще треба підтвердити."
+    "result": "Роль прив’язано до наявних поселень або храмів; потрібна перевірка відображення у світі."
   },
   "game:nm_wraith": {
     "draftId": "8a8a60b8-0815-4da9-93ce-c0be1aec1a0e",

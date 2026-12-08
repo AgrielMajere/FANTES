@@ -1,19 +1,19 @@
 {
   "total": 534,
   "counts": {
-    "partial": 47,
+    "partial": 63,
     "applied": 98,
-    "pending": 383,
+    "pending": 367,
     "hold": 6
   },
   "roleCounts": {
     "excluded": 52,
-    "npc": 52,
+    "npc": 53,
     "monster": 31,
     "replacement": 30,
     "keep": 37,
     "statue": 6,
-    "review": 25,
+    "review": 24,
     "boss": 10,
     "rights": 6,
     "animal": 133,
@@ -57,5 +57,24 @@
     "nm_wolfgirl",
     "woman"
   ],
-  "limitations": "Roles are classification only; actual gameplay work remains."
+  "limitations": "Native animation and visual checks outstanding. No raw archive models spawned automatically.",
+  "replacements": {
+    "orc": "nm_orc_warrior",
+    "orc_brute": "nm_dark_orc",
+    "orc_chief": "nm_orc_warrior",
+    "golem": "nm_golem",
+    "colossus": "nm_stone_monster",
+    "stone_giant": "nm_stone_monster",
+    "titan": "nm_stone_monster",
+    "titan_guard": "nm_golem",
+    "minotaur": "nm_minotaur_boss",
+    "wolfling": "nm_werewolf",
+    "wolf_alpha": "nm_werewolf",
+    "moonwolf": "nm_werewolf",
+    "moon_alpha": "nm_werewolf",
+    "ghoul": "nm_mx_ch30",
+    "drowner": "nm_mx_zombiegirl"
+  },
+  "newBoss": "cult_ganfaul",
+  "npcLocations": "dwarves, beasts, temple, temple2"
 }
