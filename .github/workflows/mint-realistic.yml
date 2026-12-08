@@ -1,0 +1,157 @@
+name: FANTES Mint realistic library
+on:
+  push:
+    branches: [asset-library/grab3d-import]
+    paths: ['.github/workflows/mint-realistic.yml']
+permissions:
+  contents: read
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: [creatures, animals, architecture, nature, props]
+    steps:
+      - name: Install HTML parser
+        run: python -m pip install beautifulsoup4 requests
+      - name: Select realistic CC0 assets and validate downloads
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          python - <<'PY'
+          import os,re,json,struct,pathlib,hashlib,time
+          from urllib.parse import urljoin,urlparse
+          import requests
+          from bs4 import BeautifulSoup
+          base='https://mint.gg'
+          prefix='/free-3d-models/'
+          group=os.environ['GROUP']
+          root=pathlib.Path('mint-library')/group
+          root.mkdir(parents=True,exist_ok=True)
+          labels={
+            'creatures':['Fantasy creatures','Goblins, orcs and trolls','Dragons','Mythical creatures and cryptids','Elves and fairies','Medieval and historical characters','Wizards and witches'],
+            'animals':['Wolves and foxes','Deer, elk and moose','Horses','Bears and pandas','Lions, tigers and big cats','Reptiles and amphibians','Eagles, owls and birds of prey','Sheep and goats','Cows and cattle','Pigs','Chickens and poultry'],
+            'architecture':['Castles','Medieval buildings','Forts and monumental gates','Abandoned and ruined buildings','Huts and shacks','Bridges','Farm buildings','Towers and lighthouses'],
+            'nature':['Pine and conifer trees','Oak, maple and birch trees','Fruit trees','Dead trees, stumps and logs','Rocks and boulders','Mushrooms','Ferns','Grasses, reeds and bamboo','Bushes and shrubs','Herb plants'],
+            'props':['Medieval weapons','Armor, helmets and shields','Magic items and potions','Crates and barrels','Treasure chests and gold','Lanterns','Tents','Fences and gates','Swords','Archery equipment']
+          }[group]
+          caps={'creatures':55,'animals':60,'architecture':45,'nature':45,'props':45}
+          cap=caps[group]
+          session=requests.Session()
+          session.headers['User-Agent']='FANTES asset library (CC0 game assets; moderate download rate)'
+          def page(url):
+              r=session.get(url,timeout=40)
+              r.raise_for_status()
+              return BeautifulSoup(r.content,'html.parser')
+          index=page(base+'/free-3d-models')
+          sources={}
+          for label in labels:
+              for a in index.select('a[href]'):
+                  text=' '.join(a.stripped_strings)
+                  href=urljoin(base,a['href'])
+                  p=urlparse(href)
+                  if p.hostname=='mint.gg' and p.path.startswith(prefix+'collection/') and re.match(re.escape(label)+r'(?:\s+\d+\s+models?)?$',text,re.I):
+                      sources[label]=href.rstrip('/')+'/realistic'
+                      break
+          if group=='creatures':
+              sources.setdefault('Fantasy creatures',base+prefix+'collection/fantasy-creatures/realistic')
+          if group=='animals':
+              for l,s in [('Wolves and foxes','wolves-and-foxes'),('Deer, elk and moose','deer'),('Horses','horses')]:
+                  sources.setdefault(l,base+prefix+'collection/'+s+'/realistic')
+          if group=='architecture':
+              sources.setdefault('Castles',base+prefix+'collection/castles/realistic')
+          rows=[]; seen=set(); hashes=set(); queues=[]; errors=[]
+          for label,url in sources.items():
+              try:
+                  soup=page(url)
+                  h=soup.find('h1')
+                  if not h or 'realistic' not in h.get_text(' ',strip=True).lower(): raise ValueError('Not a realistic collection')
+                  candidates=[]
+                  for a in soup.select('a[href]'):
+                      p=urlparse(urljoin(base,a['href']))
+                      if p.hostname!='mint.gg' or not re.fullmatch(r'/free-3d-models/[a-z0-9-]+',p.path): continue
+                      if not re.search(r'\btriangles\b',a.get_text(' ',strip=True),re.I): continue
+                      slug=p.path.rsplit('/',1)[-1]
+                      if slug not in candidates: candidates.append(slug)
+                  queues.append((label,candidates))
+                  print('COLLECTION',label,len(candidates),flush=True)
+              except Exception as e:
+                  errors.append({'collection':label,'error':str(e)})
+          banned=re.compile(r'cartoon|chibi|anime|low-poly|robot|cyberpunk|office|modern|toy|figurine|miniature|sci-fi|traffic|police|christmas|halloween|zombie-office',re.I)
+          def download(slug,label):
+              u=base+prefix+slug
+              soup=page(u)
+              facts={}
+              for tr in soup.select('tr'):
+                  cells=tr.find_all(['th','td'])
+                  if len(cells)>=2: facts[cells[0].get_text(' ',strip=True).lower()]=cells[1].get_text(' ',strip=True)
+              if facts.get('style','').lower()!='realistic': raise ValueError('Style not verified: '+str(facts.get('style')))
+              if 'cc0' not in facts.get('license','').lower(): raise ValueError('CC0 not verified')
+              link=next((a for a in soup.select('a[href]') if a.get_text(' ',strip=True).lower().startswith('download glb')),None)
+              if link is None: raise ValueError('No public GLB link')
+              dl=urljoin(u,link['href'])
+              if urlparse(dl).scheme!='https': raise ValueError('Invalid download URL')
+              r=session.get(dl,timeout=120,stream=True)
+              r.raise_for_status()
+              d=root/slug
+              d.mkdir(exist_ok=True)
+              tmp=d/'model.part'
+              try:
+                  with tmp.open('wb') as f:
+                      for chunk in r.iter_content(1024*256):
+                          f.write(chunk)
+                          if f.tell()>64*1024*1024: raise ValueError('Over 64 MiB cap')
+                  with tmp.open('rb') as f:
+                      magic,version,length=struct.unpack('<4sII',f.read(12))
+                      assert magic==b'glTF' and version==2 and length==tmp.stat().st_size, 'Not a valid GLB'
+                      size,kind=struct.unpack('<I4s',f.read(8))
+                      assert kind==b'JSON' and size<=length-20
+                      gltf=json.loads(f.read(size))
+                      assert gltf.get('meshes'), 'No mesh'
+                  digest=hashlib.file_digest(tmp.open('rb'),'sha256').hexdigest()
+                  if digest in hashes: raise ValueError('Duplicate GLB')
+                  hashes.add(digest)
+                  tmp.replace(d/'model.glb')
+                  meta={'slug':slug,'source':u,'download':dl,'collection':label,'license':'CC0-1.0','bytes':length,'sha256':digest,'facts':facts,'animations':len(gltf.get('animations',[])),'skins':len(gltf.get('skins',[]))}
+                  (d/'metadata.json').write_text(json.dumps(meta,indent=2))
+                  (d/'LICENSE.txt').write_text('Mint free model library: CC0 1.0 Universal. https://creativecommons.org/publicdomain/zero/1.0/\nSource: '+u)
+                  return meta
+              finally:
+                  tmp.unlink(missing_ok=True)
+                  if d.exists() and not any(d.iterdir()): d.rmdir()
+          # Round-robin across collections for variety.
+          while queues and len(rows)<cap:
+              nextq=[]
+              for label,candidates in queues:
+                  if len(rows)>=cap: break
+                  while candidates:
+                      slug=candidates.pop(0)
+                      if slug in seen or banned.search(slug): continue
+                      seen.add(slug)
+                      try:
+                          rec=download(slug,label)
+                          rows.append(rec)
+                          print('OK',slug,rec['bytes'],flush=True)
+                      except Exception as e:
+                          errors.append({'slug':slug,'error':str(e)})
+                          print('SKIP',slug,str(e),flush=True)
+                      time.sleep(.5)
+                      break
+                  if candidates: nextq.append((label,candidates))
+              queues=nextq
+          report={'group':group,'cap':cap,'sources':sources,'downloaded':len(rows),'bytes':sum(r['bytes'] for r in rows),'models':rows,'errors':errors}
+          (root/'REPORT.json').write_text(json.dumps(report,indent=2))
+          print('RESULT',group,len(rows),report['bytes'],flush=True)
+          if not rows: raise RuntimeError('No verified GLB downloads')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: FANTES-Mint-${{ matrix.group }}
+          path: mint-library/
+          retention-days: 3
+          compression-level: 1
+          if-no-files-found: error
