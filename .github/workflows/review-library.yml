@@ -1,0 +1,90 @@
+name: FANTES character archive gallery
+on:
+  push:
+    branches: [development/isometric-world]
+    paths: ['.github/workflows/review-library.yml', 'scripts/import-review-assets.mjs', 'src/review-sources.mjs']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: fantes-review-archive
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - group: grab3d-characters
+            run: 48087522246
+            artifact: FANTES-Grab3D-characters
+          - group: grab3d-creatures
+            run: 48087522246
+            artifact: FANTES-Grab3D-creatures
+          - group: grab3d-animals-1
+            run: 48087522246
+            artifact: FANTES-Grab3D-animals-1
+          - group: grab3d-animals-2
+            run: 48087522246
+            artifact: FANTES-Grab3D-animals-2
+          - group: grab3d-animals-3
+            run: 48087522246
+            artifact: FANTES-Grab3D-animals-3
+          - group: mint-creatures
+            run: 48090259506
+            artifact: FANTES-Mint-creatures
+          - group: mint-animals
+            run: 48090259506
+            artifact: FANTES-Mint-animals
+          - group: sketchfab-selected
+            run: 48088416071
+            artifact: FANTES-Sketchfab-selected
+          - group: sketchfab-curated
+            run: 48091224708
+            artifact: FANTES-Sketchfab-curated
+          - group: polyhaven
+            run: 48091224708
+            artifact: FANTES-PolyHaven-environment
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          run-id: ${{ matrix.run }}
+          github-token: ${{ github.token }}
+          path: archive-in
+      - name: Unpack and prepare GLB previews
+        env:
+          GROUP: ${{ matrix.group }}
+        run: node scripts/import-review-assets.mjs "$GROUP" archive-in "$RUNNER_TEMP/gallery-out"
+      - name: Publish permanent review assets to separate Git branch
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          branch="gallery-assets-$GROUP"
+          dest="$RUNNER_TEMP/gallery-publish"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            git fetch origin "refs/heads/$branch:refs/remotes/origin/$branch"
+            git worktree add -b "$branch" "$dest" "refs/remotes/origin/$branch"
+          else
+            git worktree add --detach "$dest" HEAD
+            git -C "$dest" switch --orphan "$branch"
+          fi
+          rsync -a --delete --exclude=.git "$RUNNER_TEMP/gallery-out/" "$dest/"
+          git -C "$dest" config user.name "github-actions[bot]"
+          git -C "$dest" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$dest" add -A
+          if ! git -C "$dest" diff --cached --quiet; then
+            git -C "$dest" commit -m "Import $GROUP review models"
+            git -C "$dest" push origin "HEAD:refs/heads/$branch"
+          fi
