@@ -10,7 +10,7 @@ const page=await browser.newPage({viewport:{width:1200,height:900}}),errors=[];p
 const fake='models/0123456789abcdef0123.glb',glb=await readFile('dist/models/man.glb'),sample=REVIEW_GROUPS[0];
 const issueBody='FANTES-MODEL-ID: game:man\nFANTES-REVIEW-ID: test-review\n\nАнімація: Walk\n\n### Зауваження\nПоправити руку';
 await page.route('https://api.github.com/repos/AgrielMajere/FANTES/issues?**',r=>r.fulfill({json:[{number:111,title:'[FANTES-MODEL-REVIEW] Чоловік',body:issueBody,state:'closed',state_reason:'completed'}]}));
-await page.route('https://raw.githubusercontent.com/AgrielMajere/FANTES/**',async r=>{const u=r.request().url();if(u.endsWith('/manifest.json')){const g=REVIEW_GROUPS.find(g=>u.includes('/'+g.branch+'/'));return r.fulfill({json:{version:1,group:g,models:[{id:g.id+':test:original',name:g.id+' test model',path:fake,animations:[],skins:1,license:'CC0-1.0'}],errors:[]}});}return r.fulfill({body:glb,contentType:'application/octet-stream'});});
+await page.route('https://raw.githubusercontent.com/AgrielMajere/FANTES/**',async r=>{const u=r.request().url();if(u.endsWith('/manifest.json')){const g=REVIEW_GROUPS.find(g=>u.includes('/'+g.branch+'/'));return r.fulfill({json:{version:1,group:g,models:[{id:g.id+':test:original',name:g.id+' test model',variant:'original',path:fake,animations:[],skins:0,license:'CC0-1.0'},...(g.id==='grab3d-characters'?[{id:g.id+':test:rigged',name:g.id+' test model',variant:'rigged',path:fake,animations:[{name:'walk'}],skins:1,license:'CC0-1.0'}]:[])],errors:[]}});}return r.fulfill({body:glb,contentType:'application/octet-stream'});});
 await page.addInitScript(()=>{window.__reviewOpened='';window.open=url=>{window.__reviewOpened=String(url);return null;};});
 try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/');
@@ -18,7 +18,10 @@ try{
  await page.waitForSelector('#current-row .model-card');await page.waitForSelector('#archive-row .model-card');
  const counts=await page.evaluate(()=>({rows:document.querySelectorAll('.review-row').length,existing:document.querySelectorAll('#current-row .model-card').length,sources:[...document.querySelectorAll('[data-source]')].map(e=>e.textContent)}));
  if(counts.rows!==2||counts.existing<70||counts.sources.length!==5)throw Error('Gallery structure '+JSON.stringify(counts));
- console.log('PASS two horizontal rows, game characters and four archive sources',counts);
+ if(await page.locator('[data-model-id="game:nm_mx_maria_w"],[data-model-id="game:nm_mx_paladin_w"]').count())throw Error('Legacy weapons duplicated');
+ if(await page.locator('[data-model-id="game:nm_mx_maria"] .weapon-toggle,[data-model-id="game:nm_mx_paladin"] .weapon-toggle').count()!==2)throw Error('Modular weapon settings missing');
+ if(await page.locator('[data-model-id="grab3d-characters:test:original"]').count()||await page.locator('[data-model-id="grab3d-characters:test:rigged"]').count()!==1)throw Error('Rigged model selection failed');
+ console.log('PASS two horizontal rows, canonical bodies and best archive variants',counts);
  const first=page.locator('[data-model-id="game:man"]');
  await first.locator('.open-preview').click();await page.waitForFunction(()=>document.querySelector('[data-model-id="game:man"] .clip option')!==null,{},{timeout:180000});
  await first.locator('.clip').selectOption('game:Walk');

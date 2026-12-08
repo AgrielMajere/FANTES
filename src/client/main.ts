@@ -1,5 +1,6 @@
 import './styles.css';
 import {heroUrl} from '../rooms.mjs';
+import {baseCatalog} from '../model-variants.mjs';
 import { mountViewer, MODELS, defaultModel, resolveModel } from './hero-viewer.js';
 import { profileProgress, importLegacy, profileKey } from '../profiles.mjs';
 import {HERO_CLASSES,isHeroClassId,type HeroClassId} from '../content/classes.ts';
@@ -50,12 +51,13 @@ function menu(){
 }
 function header(title:string,eyebrow:string){return `<header class="screen-header"><button class="back-button" data-action="menu">Головне меню</button><div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1></div>${toolButtons()}</header>`;}
 function classPicker(){return `<nav class="class-picker" aria-label="Клас персонажа">${HERO_CLASSES.map(c=>`<button data-action="class" data-class="${c.id}" class="class-option ${classId===c.id?'active':''}" aria-pressed="${classId===c.id}"><span class="class-thumb">${portrait(c.id)}</span><span><strong>${c.name}</strong><small>${visuals[c.id].attribute}</small></span><span class="class-symbol">${classIcon(c.id)}</span></button>`).join('')}</nav>`;}
-function modelPicker(){return `<nav class="model-catalog" aria-label="3D-персонажі">${[...new Set(MODELS.map(m=>m.group))].map(group=>`<div class="model-group">${esc(group)}</div>${MODELS.filter(m=>m.group===group).map(m=>`<button class="model-option ${modelId===m.id?'active':''}" data-action="model" data-model="${esc(m.id)}" aria-pressed="${modelId===m.id}">${esc(m.name)}</button>`).join('')}`).join('')}</nav>`;}
+const PICKABLE_MODELS=baseCatalog(MODELS);
+function modelPicker(){return `<nav class="model-catalog" aria-label="3D-персонажі">${[...new Set(PICKABLE_MODELS.map(m=>m.group))].map(group=>`<div class="model-group">${esc(group)}</div>${PICKABLE_MODELS.filter(m=>m.group===group).map(m=>`<button class="model-option ${modelId===m.id?'active':''}" data-action="model" data-model="${esc(m.id)}" aria-pressed="${modelId===m.id}">${esc(m.name)}</button>`).join('')}`).join('')}</nav>`;}
 function showcase(id:HeroClassId,detail=''){return `<div class="portrait-stage" style="--class-color:${visuals[id].color}"><div class="portrait-light"></div><div class="portrait-border"></div><div class="hero-viewer" aria-label="Інтерактивний 3D-перегляд"></div><span class="stage-sigil" aria-hidden="true">${classIcon(id)}</span>${detail}</div>`;}
 function createScreen(){
   const v=visuals[classId];
   return `<main class="character-screen screen" style="--class-color:${v.color}">${header('Створення персонажа','Оберіть свій шлях')}
-    <div class="character-grid"><aside class="class-sidebar"><p class="side-label">3D-персонажі · ${MODELS.length}</p>${modelPicker()}<button class="text-button saved-link" data-action="heroes">Мої персонажі${heroes.length?` <span>${heroes.length}</span>`:''}</button></aside>
+    <div class="character-grid"><aside class="class-sidebar"><p class="side-label">3D-персонажі · ${PICKABLE_MODELS.length}</p>${modelPicker()}<button class="text-button saved-link" data-action="heroes">Мої персонажі${heroes.length?` <span>${heroes.length}</span>`:''}</button></aside>
     ${showcase(classId)}
     <section class="character-info" aria-label="Опис класу"><div class="class-heading"><span class="class-emblem">${classIcon(classId)}</span><span class="eyebrow">${v.attribute}</span></div><h2 class="model-title">${esc(MODELS.find(m=>m.id===modelId)?.name||'Герой')}</h2><p class="class-motto">${v.title}</p>${ornament}<p class="class-description">${v.description}</p><div class="class-tags">${v.tags.map(t=>`<span>${t}</span>`).join('')}</div>
     <label class="model-field">Бойовий клас<select id="combat-class">${HERO_CLASSES.map(c=>`<option value="${esc(c.id)}" ${classId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label><form id="create-form" class="create-form"><label for="hero-name">Ім’я персонажа</label><div class="name-field"><input id="hero-name" name="heroName" autocomplete="off" spellcheck="false" maxlength="48" placeholder="Введи ім’я героя" value="${esc(draftName)}" aria-describedby="name-hint" ${busy?'disabled':''}><span id="name-count">${Array.from(draftName).length}/24</span></div><p id="name-hint" class="field-hint">Від 1 до 24 символів</p><button type="submit" class="gold-button" id="create-submit" ${busy||!validName(draftName)||storageError?'disabled':''}>${busy?'Зберігаємо…':'Створити й грати'}</button></form>${errorPanel()}
@@ -122,7 +124,7 @@ async function action(button:HTMLElement){
   if(command==='new-class'||command==='class'){
     if(isHeroClassId(button.dataset.class)){classId=button.dataset.class;modelId=defaultModel(classId);route(`create/${classId}`);}
   }
-  if(command==='model'&&MODELS.some(m=>m.id===button.dataset.model)){modelId=button.dataset.model!;const y=app.querySelector('.model-catalog')?.scrollTop||0;render();const nav=app.querySelector('.model-catalog');if(nav)nav.scrollTop=y;}
+  if(command==='model'&&PICKABLE_MODELS.some(m=>m.id===button.dataset.model)){modelId=button.dataset.model!;const y=app.querySelector('.model-catalog')?.scrollTop||0;render();const nav=app.querySelector('.model-catalog');if(nav)nav.scrollTop=y;}
   if(command==='preview'){previewId=button.dataset.id??null;render();}
   if(command==='select'&&flow&&button.dataset.id){
     busy=true;

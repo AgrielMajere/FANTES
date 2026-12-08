@@ -5,13 +5,15 @@ import {MODELS} from '../model-catalog.mjs';
 import {MONSTERS} from '../rpg.js';
 import {REVIEW_GROUPS,REVIEW_SOURCES,ASSET_ROOT} from '../review-sources.mjs';
 import {reviewIssue,indexReviews,archiveModel} from '../review-policy.mjs';
+import {groupGameModels,groupArchiveModels,reviewsForModel} from '../model-variants.mjs';
 import {createThumbnailService,mountReviewViewer} from './review-viewer.js';
 const REPO='AgrielMajere/FANTES',API='https://api.github.com/repos/'+REPO,GH='https://github.com/'+REPO;
 const app=document.getElementById('review-app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const groups=new Map(GROUPS),names=new Map(MODELS.map(m=>[m.id,m])),newNames=new Map(NEW_MODELS.map(m=>[m.id,m]));
-const current=Object.entries(BODIES).map(([id,b])=>({id:'game:'+id,body:id,file:b.file,height:b.height,kind:'game',source:'FANTES',name:names.get(id)?.name||newNames.get(id)?.n||(id==='bones'?'Скелет':id),category:names.get(id)?.group||groups.get(newNames.get(id)?.g)||'Основні',static:!!b.static}));
+let current=Object.entries(BODIES).map(([id,b])=>({id:'game:'+id,body:id,file:b.file,height:b.height,kind:'game',source:'FANTES',name:names.get(id)?.name||newNames.get(id)?.n||(id==='bones'?'Скелет':id),category:names.get(id)?.group||groups.get(newNames.get(id)?.g)||'Основні',static:!!b.static}));
 for(const [id,m] of Object.entries(MONSTERS)){if(m.slime)current.push({id:'game:monster:'+id,name:m.n,kind:'game',source:'FANTES',category:m.boss?'Боси':'Монстри',slime:m.slime});else if(m.fig?.body&&BODIES[m.fig.body])current.push({id:'game:monster:'+id,name:m.n,kind:'game',source:'FANTES',category:m.boss?'Боси':'Монстри',spec:m.fig});}
+current=groupGameModels(current);
 let imported=[],source='all',category='all',search='',reviews=new Map(),cards=new Map(),active=null,viewer=null,reviewBusy=false,lastRefresh=0,disposed=false;
 const thumbnails=createThumbnailService(),thumbCache=new Map();
 const observers=[];
@@ -25,12 +27,12 @@ app.innerHTML=`<main class="review"><header><a class="back" href="./">← Гол
 <footer>Зауваження зберігаються у відкритому репозиторії FANTES через GitHub Issues. Натисніть «Створити зауваження» та підтвердьте публікацію у GitHub. Не вводьте приватні дані. Закриті виконані задачі автоматично відображаються як виконані.</footer></main>`;
 const $=s=>app.querySelector(s);
 function showNotes(card,model){
- const list=reviews.get(model.id)||[],box=card.querySelector('.notes-list'),count=card.querySelector('.notes-count');
+ const list=reviewsForModel(reviews,model),box=card.querySelector('.notes-list'),count=card.querySelector('.notes-count');
  count.textContent=list.length+' · '+list.filter(n=>n.status==='open').length+' відкритих';
  box.replaceChildren();
  if(!list.length){const p=document.createElement('p');p.className='muted';p.textContent='Зауважень ще немає';box.append(p);}
- for(const n of list){const el=document.createElement('article');el.className='note '+n.status;const a=document.createElement('a');a.href=GH+'/issues/'+Number(n.number);a.target='_blank';a.rel='noopener';a.textContent=(n.status==='done'?'✓ Виконано':n.status==='rejected'?'Закрито без виконання':'Відкрито')+' · #'+n.number;const p=document.createElement('p');p.textContent=n.comment;const small=document.createElement('small');small.textContent=n.animation;el.append(a,small,p);box.append(el);}
- const draft=readDraft(model.id);if(draft.id&&list.some(n=>n.draftId===draft.id)){saveDraft(model.id,{text:''});const field=card.querySelector('textarea');if(field.value===draft.text)field.value='';}
+ for(const n of list){const el=document.createElement('article');el.className='note '+n.status;const a=document.createElement('a');a.href=GH+'/issues/'+Number(n.number);a.target='_blank';a.rel='noopener';a.textContent=(n.status==='done'?'✓ Виконано':n.status==='rejected'?'Закрито без виконання':'Відкрито')+' · #'+n.number;const p=document.createElement('p');p.textContent=n.comment;const small=document.createElement('small');small.textContent=[n.animation,n.variant].filter(Boolean).join(' · ');el.append(a,small,p);box.append(el);}
+ for(const id of [model.id,...(model.aliases||[])]){const draft=readDraft(id);if(draft.id&&list.some(n=>n.draftId===draft.id)){saveDraft(id,{text:''});const field=card.querySelector('textarea');if(field.value===draft.text)field.value='';}}
 }
 async function refreshReviews(force=false){
  if(reviewBusy||(!force&&Date.now()-lastRefresh<20000))return;reviewBusy=true;lastRefresh=Date.now();$('#review-sync').textContent='Оновлення зауважень…';
@@ -39,12 +41,14 @@ async function refreshReviews(force=false){
  }catch(e){$('#review-sync').textContent='Не вдалося оновити GitHub Issues. Чернетки збережені у браузері. '+String(e.message||e);}finally{reviewBusy=false;}
 }
 function closeViewer(){if(!active)return;viewer?.dispose();viewer=null;const {el}=active;el.classList.remove('active');el.querySelector('.preview-host').hidden=true;el.querySelector('.thumb').hidden=false;el.querySelector('.animation-controls').hidden=true;el.querySelector('.open-preview').textContent='3D · анімації';active=null;}
-function selectCard(el,model){
- if(active?.model.id===model.id){closeViewer();return;}closeViewer();active={el,model};el.classList.add('active');
+function selectCard(el,model,force=false){
+ if(active?.model.id===model.id&&!force){closeViewer();return;}closeViewer();active={el,model};el.classList.add('active');
  const host=el.querySelector('.preview-host'),thumb=el.querySelector('.thumb'),controls=el.querySelector('.animation-controls'),select=el.querySelector('.clip'),status=el.querySelector('.clip-status');
  host.hidden=false;thumb.hidden=true;controls.hidden=false;select.replaceChildren();select.disabled=true;status.textContent='Завантаження 3D…';el.querySelector('.open-preview').textContent='Закрити 3D';
  const loading=el.querySelector('.loading');loading.hidden=false;
- viewer=mountReviewViewer(host,model,(clips,api)=>{
+ const armed=!!el.querySelector('.weapon-toggle')?.checked;
+ const previewModel=armed&&model.weaponGear?{...model,spec:{body:model.body,height:model.height,look:{hat:false},gear:model.weaponGear}}:model;
+ viewer=mountReviewViewer(host,previewModel,(clips,api)=>{
   if(active?.model.id!==model.id)return;loading.hidden=true;
   select.replaceChildren();for(const c of clips){const opt=document.createElement('option');opt.value=c.id;opt.textContent=c.name+' · '+c.source;select.append(opt);}
   select.disabled=!clips.length;status.textContent=clips.length?clips.length+' анімацій':model.static?'Статична ігрова модель':'Немає вбудованих анімацій';
@@ -54,13 +58,16 @@ function selectCard(el,model){
 }
 function createCard(model,row){
  const el=document.createElement('article');el.className='model-card';el.dataset.modelId=model.id;
- el.innerHTML=`<div class="card-title"><span class="category">${esc(model.category)}</span><h3 title="${esc(model.name)}">${esc(model.name)}</h3><small>${esc(model.source)}${model.variant?' · '+esc(model.variant):''}${model.preview?' · preview':''}</small></div>
+ el.innerHTML=`<div class="card-title"><span class="category">${esc(model.category)}</span><h3 title="${esc(model.name)}">${esc(model.name)}</h3><small>${esc(model.source)}${model.mergedVariants?' · обрано найкращий варіант':model.variant?' · '+esc(model.variant):''}${model.preview?' · preview':''}</small></div>
  <div class="model-stage"><button class="thumb" aria-label="Переглянути ${esc(model.name)}"><span class="thumb-placeholder">◇<small>3D-модель</small></span><img alt="" hidden></button><div class="preview-host" hidden></div><div class="loading" hidden>Завантаження…</div></div>
- <button class="open-preview">3D · анімації</button><div class="animation-controls" hidden><label>Анімація<select class="clip" disabled></select></label><div class="play-controls"><button class="pause-preview">Пауза</button><button class="restart-preview">Повторити</button><button class="spin-preview" aria-pressed="false">360°</button><button class="reset-preview">Камера</button></div><label>Швидкість<select class="speed-preview"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><p class="clip-status muted"></p></div>
+ <button class="open-preview">3D · анімації</button>${model.weaponGear?'<label class="weapon-setting"><input class="weapon-toggle" type="checkbox">Показати зі зброєю</label>':''}<div class="animation-controls" hidden><label>Анімація<select class="clip" disabled></select></label><div class="play-controls"><button class="pause-preview">Пауза</button><button class="restart-preview">Повторити</button><button class="spin-preview" aria-pressed="false">360°</button><button class="reset-preview">Камера</button></div><label>Швидкість<select class="speed-preview"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><p class="clip-status muted"></p></div>
  <div class="model-meta">${model.kind==='archive'?esc((model.animations?.length??0)+' анімацій · '+(model.skins?'зі скелетом':'без скелета')+(model.license?' · '+model.license:'')):'Ігрова модель'}${model.author?' · '+esc(model.author):''}</div>
  <details class="notes"><summary>Зауваження <span class="notes-count"></span></summary><div class="notes-list"></div></details><textarea maxlength="1500" rows="2" placeholder="Зауваження до цієї моделі…" aria-label="Зауваження до ${esc(model.name)}"></textarea><button class="submit-note">Створити зауваження</button><p class="draft-status muted"></p>`;
  if(model.kind==='archive'&&/^https:\/\//.test(model.origin||'')){const a=document.createElement('a');a.href=model.origin;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Джерело моделі';a.className='model-source-link';el.querySelector('.model-meta').append(document.createElement('br'),a);}
  const field=el.querySelector('textarea');const draft=readDraft(model.id);field.value=draft.text||'';
+ if(!field.value){for(const alias of model.aliases||[]){const old=readDraft(alias);if(old.text){field.value=old.text;el.querySelector('.draft-status').textContent='Відновлено чернетку попереднього варіанта';break;}}}
+ const toggle=el.querySelector('.weapon-toggle');if(toggle)toggle.onchange=()=>selectCard(el,model,true);
+ if(model.selectionReason)el.querySelector('.model-meta').append(document.createElement('br'),document.createTextNode(model.selectionReason));
  field.addEventListener('input',()=>{const old=readDraft(model.id);saveDraft(model.id,{id:old.id||crypto.randomUUID(),text:field.value});});
  el.querySelector('.thumb').onclick=el.querySelector('.open-preview').onclick=()=>selectCard(el,model);
  el.querySelector('.clip').onchange=e=>{if(active?.model.id===model.id){if(!viewer.select(e.target.value))el.querySelector('.clip-status').textContent='Анімація недоступна';else el.querySelector('.clip-status').textContent=e.target.selectedOptions[0].textContent;}};
@@ -69,7 +76,7 @@ function createCard(model,row){
  el.querySelector('.spin-preview').onclick=e=>{if(active?.model.id!==model.id)return;const on=e.target.getAttribute('aria-pressed')!=='true';viewer.spin(on);e.target.setAttribute('aria-pressed',String(on));};
  el.querySelector('.reset-preview').onclick=()=>{if(active?.model.id===model.id)viewer.reset();};
  el.querySelector('.speed-preview').onchange=e=>{if(active?.model.id===model.id)viewer.speed(e.target.value);};
- el.querySelector('.submit-note').onclick=()=>{const text=field.value.trim(),status=el.querySelector('.draft-status');if(!text){status.textContent='Спершу напишіть зауваження';field.focus();return;}const previous=readDraft(model.id),draft={id:previous.id||crypto.randomUUID(),text:field.value};saveDraft(model.id,draft);const sel=el.querySelector('.clip'),animation=active?.model.id===model.id?sel.selectedOptions[0]?.textContent:'';const issue=reviewIssue(model,text,animation,draft.id),url=GH+'/issues/new?title='+encodeURIComponent(issue.title)+'&body='+encodeURIComponent(issue.body);window.open(url,'_blank','noopener');status.textContent='Підтвердьте створення Issue у GitHub. Чернетку збережено.';};
+ el.querySelector('.submit-note').onclick=()=>{const text=field.value.trim(),status=el.querySelector('.draft-status');if(!text){status.textContent='Спершу напишіть зауваження';field.focus();return;}const previous=readDraft(model.id),draft={id:previous.id||crypto.randomUUID(),text:field.value};saveDraft(model.id,draft);const sel=el.querySelector('.clip'),animation=active?.model.id===model.id?sel.selectedOptions[0]?.textContent:'';const issue=reviewIssue(model,text,animation,draft.id,model.weaponGear?(el.querySelector('.weapon-toggle').checked?'Зі зброєю':'Без зброї'):''),url=GH+'/issues/new?title='+encodeURIComponent(issue.title)+'&body='+encodeURIComponent(issue.body);window.open(url,'_blank','noopener');status.textContent='Підтвердьте створення Issue у GitHub. Чернетку збережено.';};
  cards.set(model.id,{el,model,row});showNotes(el,model);return el;
 }
 function observe(row){
@@ -78,7 +85,7 @@ function observe(row){
 }
 let rowObservers={};
 function renderRow(which,list){const row=$('#'+which+'-row');if(active?.el.parentElement===row)closeViewer();rowObservers[which]?.disconnect();for(const [id,c] of cards)if(c.row===which)cards.delete(id);row.replaceChildren();for(const m of list)row.append(createCard(m,which));if(!list.length){const p=document.createElement('p');p.className='empty';p.textContent=which==='archive'?'У цій категорії поки немає доступних моделей.':'Немає збігів.';row.append(p);}rowObservers[which]=observe(row);$('#'+which+'-count').textContent='· '+list.length;}
-const matches=m=>!search||[m.name,m.id,m.category,m.source].some(v=>String(v||'').toLocaleLowerCase('uk').includes(search));
+const matches=m=>!search||[m.name,m.id,m.category,m.source,...(m.aliases||[])].some(v=>String(v||'').toLocaleLowerCase('uk').includes(search));
 function renderArchive(){renderRow('archive',imported.filter(m=>(source==='all'||m.source===source)&&(category==='everything'||category==='all'&&m.category!=='Оточення'||m.category===category)&&matches(m)));}
 function renderCurrent(){renderRow('current',current.filter(matches));}
 const filters=$('#source-filters');for(const s of ['all',...REVIEW_SOURCES]){const b=document.createElement('button');b.textContent=s==='all'?'Усі джерела':s;b.dataset.source=s;b.setAttribute('aria-pressed',String(s===source));b.onclick=()=>{source=s;for(const b of filters.children)b.setAttribute('aria-pressed',String(b.dataset.source===source));renderArchive();};filters.append(b);}
@@ -88,7 +95,7 @@ for(const b of app.querySelectorAll('[data-scroll]'))b.onclick=()=>{const row=$(
 $('#refresh-reviews').onclick=()=>refreshReviews(true);
 async function loadArchives(){
  const results=await Promise.all(REVIEW_GROUPS.map(async g=>{try{const r=await fetch(ASSET_ROOT+g.branch+'/manifest.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(j.version!==1||j.group?.id!==g.id||!Array.isArray(j.models))throw Error('Некоректний каталог');return {group:g,models:j.models.map(m=>archiveModel(g,m,ASSET_ROOT)).filter(Boolean),errors:j.errors?.length||0};}catch(e){return {group:g,models:[],unavailable:true,error:String(e.message||e)};}}));
- if(disposed)return;imported=results.flatMap(r=>r.models);const ok=results.filter(r=>!r.unavailable).length,errors=results.reduce((n,r)=>n+(r.errors||0),0);$('#archive-status').textContent='Доступно '+ok+' з '+REVIEW_GROUPS.length+' архівних груп · '+imported.length+' моделей'+(errors?' · '+errors+' не вдалося імпортувати':'')+(ok<REVIEW_GROUPS.length?' · Решта ще імпортується або недоступна.':'');renderArchive();
+ if(disposed)return;const allModels=results.flatMap(r=>r.models);imported=groupArchiveModels(allModels);const ok=results.filter(r=>!r.unavailable).length,errors=results.reduce((n,r)=>n+(r.errors||0),0);$('#archive-status').textContent='Доступно '+ok+' з '+REVIEW_GROUPS.length+' архівних груп · '+imported.length+' унікальних моделей · '+(allModels.length-imported.length)+' дублів об’єднано'+(errors?' · '+errors+' не вдалося імпортувати':'')+(ok<REVIEW_GROUPS.length?' · Решта ще імпортується або недоступна.':'');renderArchive();
 }
 renderCurrent();renderArchive();void refreshReviews();void loadArchives();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){void refreshReviews();void loadArchives();}});
