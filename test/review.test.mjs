@@ -23,3 +23,6 @@ test('preserve original drafts, never remove empty text, reconcile existing issu
  assert.equal(makeSyncPlan(storage,[model],[{...issue,state:'closed',state_reason:'completed'}]).find(x=>x.draft.draftId==='one').type,'closed');
  assert.equal(data.size,2);
 });
+
+import {REVIEW_DECISIONS,EXCLUDED_MODELS,excludedReviewModel,decisionFor,EXCLUDED_NEW_HERO_BODIES} from '../src/review-decisions.mjs';
+test('first review pass preserves all 534 review IDs, filters explicit rejections only and keeps unreviewed models',()=>{assert.equal(Object.keys(REVIEW_DECISIONS).length,534);assert.equal(EXCLUDED_MODELS.size,52);assert.equal(excludedReviewModel({id:'grab3d-animals-1:low-poly-bear:original'}),true);assert.equal(excludedReviewModel({id:'grab3d-animals-1:bear:original'}),false);assert.equal(excludedReviewModel({id:'unreviewed'}),false);assert.ok(EXCLUDED_NEW_HERO_BODIES.has('nm_catfig'));assert.equal(decisionFor('game:bones','wrong-id'),null);assert.equal(REVIEW_DECISIONS['game:monster:goblin'].state,'partial');});

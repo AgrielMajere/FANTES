@@ -1,0 +1,24 @@
+{
+  "exportedAt": "2026-12-08T21:04:37.566Z",
+  "reviewCount": 534,
+  "counts": {
+    "partial": 17,
+    "pending": 413,
+    "applied": 98,
+    "hold": 6
+  },
+  "excluded": {
+    "game": 7,
+    "archive": 45
+  },
+  "replacements": {
+    "goblin": "nm_mx_goblin",
+    "goblin_sh": "nm_mx_goblin",
+    "goblin_chief": "nm_mx_goblin",
+    "kobold": "nm_kobold",
+    "kobold_sl": "nm_kobold2",
+    "kobold_chief": "nm_kobold",
+    "lizard": "nm_lizardman"
+  },
+  "notes": "Applied means a selection/retention decision applied in code, not all requested game features finished. Partial means further in-game or visual verification remains. Originals and legacy saves retained."
+}

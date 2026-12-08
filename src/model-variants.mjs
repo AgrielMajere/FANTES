@@ -5,7 +5,8 @@ export const WEAPON_VARIANTS=Object.freeze({
 });
 const legacyToBase=Object.fromEntries(Object.entries(WEAPON_VARIANTS).map(([base,v])=>[v.legacy,base]));
 export const baseBody=id=>legacyToBase[id]||id;
-export const baseCatalog=models=>models.filter(m=>baseBody(m.id)===m.id);
+import {EXCLUDED_NEW_HERO_BODIES} from './review-decisions.mjs';
+export const baseCatalog=models=>models.filter(m=>baseBody(m.id)===m.id&&!EXCLUDED_NEW_HERO_BODIES.has(m.id));
 export function groupGameModels(models){
  const bodies=new Set(models.filter(m=>m.body).map(m=>m.body));
  return models.filter(m=>!(m.body&&legacyToBase[m.body]&&bodies.has(baseBody(m.body)))).map(m=>{
