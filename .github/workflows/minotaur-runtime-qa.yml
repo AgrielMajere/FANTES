@@ -1,0 +1,64 @@
+name: Minotaur runtime QA
+on:
+  push:
+    branches: [review/minotaur-warrior-qa-20261209]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa-assets/
+            /world.js
+            /models/nm_minotaur_warrior_test.glb
+            /models/anims_x.glb
+            /models/anims_s.glb
+            /models/anims_k.glb
+            /tex/wood_c.jpg
+            /tex/wood_n.jpg
+            /tex/wood_r.jpg
+            /decoders/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Native static QA
+        run: node qa-assets/minotaur-rig.test.mjs
+      - name: Install browser tooling
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Execute browser QA
+        run: |
+          mkdir -p qa-results
+          python3 -m http.server 8765 --bind 127.0.0.1 >qa-results/server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import {writeFile} from 'node:fs/promises';
+          const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
+          const page=await browser.newPage({viewport:{width:1200,height:800}});
+          const errors=[];
+          page.on('pageerror',e=>errors.push(String(e)));
+          page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+          try{
+            await page.goto('http://127.0.0.1:8765/qa-assets/minotaur-runtime.html?autorun');
+            await page.waitForFunction(()=>['pass','fail'].includes(window.__qaResult?.status),{},{timeout:180000});
+            const result=await page.evaluate(()=>window.__qaResult);
+            await writeFile('qa-results/result.json',JSON.stringify({result,errors},null,2));
+            await page.screenshot({path:'qa-results/scene.png',fullPage:true});
+            if(result.status!=='pass'||errors.length)throw Error(JSON.stringify({result,errors}));
+          }finally{
+            await writeFile('qa-results/browser-errors.json',JSON.stringify(errors,null,2));
+            await browser.close();
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: minotaur-qa
+          path: qa-results/
