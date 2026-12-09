@@ -11,7 +11,8 @@ const tar=execFileSync('git',['archive',menuRev,'public/fonts','public/favicon.s
 execFileSync('tar',['-xf','-'],{input:tar});
 await syncReviewToys();
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist',{recursive:true});
-const opts={bundle:true,format:'iife',loader:{'.jpg':'file','.png':'file'},assetNames:'assets/[name]-[hash]',publicPath:'./',target:'es2019',minify:true,define:{__FANTES_TEST_WORLD__:JSON.stringify(process.env.FANTES_TEST_WORLD||''),__FANTES_RELAY_URL__:JSON.stringify(process.env.FANTES_RELAY_URL||'')},external:['./fonts/*']};
+const sourceCommit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+const opts={bundle:true,format:'iife',loader:{'.jpg':'file','.png':'file'},assetNames:'assets/[name]-[hash]',publicPath:'./',target:'es2019',minify:true,define:{__FANTES_BUILD_COMMIT__:JSON.stringify(sourceCommit),__FANTES_TEST_WORLD__:JSON.stringify(process.env.FANTES_TEST_WORLD||''),__FANTES_RELAY_URL__:JSON.stringify(process.env.FANTES_RELAY_URL||'')},external:['./fonts/*']};
 await build({...opts,entryPoints:['src/client/main.ts'],outfile:'dist/menu.js'});
 await build({...opts,entryPoints:['src/client/world-entry.ts'],outfile:'dist/world.js'});
 await build({...opts,entryPoints:['src/client/review-entry.js'],outfile:'dist/review.js'});

@@ -25,6 +25,11 @@ try{
  await page.waitForFunction(()=>window.__gm?.isReady(),{},{timeout:240000});
  await page.locator('.gm-load').waitFor({state:'detached',timeout:60000});
 
+ await page.keyboard.press('m');
+ await page.locator('.nv-map.on').waitFor({state:'visible'});
+ for(const id of ['r_boxer','r_cyborg_pyke','r_cyborg_beni','r_dragonkin','r_chimney_sweep','r_envoy','r_nurse','r_dwarf_worker']){await page.locator('[data-n=npc]').selectOption(id);const name=await page.evaluate(id=>window.__gm.npcs.find(n=>n.def.id===id).def.name,id);if(!(await page.locator('.nv-pop.on').innerText()).includes(name))throw Error('NPC map search '+id);}
+ await page.locator('[data-n=npc]').selectOption('');await page.locator('[data-n=close]').click();
+ console.log('PASS eight reviewed NPCs discoverable on world map');
  for(const st of REVIEW_STATUES){
   await page.waitForFunction(id=>window.__gm.life.statueStatus().some(s=>s.body===id&&s.status!=='loading'),st.id,{timeout:180000});
   const result=await page.evaluate(id=>{const g=window.__gm,s=g.life.statueStatus().find(s=>s.body===id);if(s.status!=='ready')return s;const o=g.scene.getObjectByName(s.objectName);if(!o)return {...s,status:'not-in-scene'};const box=new g.T3.Box3().setFromObject(o,true),size=box.getSize(new g.T3.Vector3()),center=box.getCenter(new g.T3.Vector3());return {...s,size:[size.x,size.y,size.z],center:[center.x,center.z],blocked:g.town.blocked(s.x,s.z,.3),visible:o.visible};},st.id);

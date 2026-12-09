@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import * as RPG from './rpg.js';
 import { ZONES, LANDS, PASSES, ROADS, LAKE, SWAMP, CITY2, TOWN_R, WALL_R, heightAt, landDist, zoneAt } from './world.js';
 import { ENTRY, isDun } from './dungeon.js';
+import { REVIEW_NPC_BY_ID } from './review-npcs.mjs';
 
 export const NAV_CSS = `
 .nv-track{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 214px);z-index:3;display:flex;flex-direction:column;gap:5px;max-width:min(240px,46vw);pointer-events:auto}
@@ -19,7 +20,7 @@ export const NAV_CSS = `
 .nv-map.on{display:block}
 .nv-map canvas{position:absolute;inset:0;width:100%;height:100%}
 .nv-mtop{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,rgba(0,0,0,.75),transparent);pointer-events:none}
-.nv-mtop h3{margin:0;flex:1;font:400 19px Georgia,serif;letter-spacing:.08em;color:#f1e3c8}
+.nv-mtop select{pointer-events:auto;min-width:0;max-width:min(48vw,320px);background:#262119;color:#f1e3c8;border:1px solid #887044;border-radius:8px;padding:7px;font-size:12px}.nv-mtop h3{margin:0;flex:1;font:400 19px Georgia,serif;letter-spacing:.08em;color:#f1e3c8}
 .nv-mtop button,.nv-mbot button{pointer-events:auto;background:rgba(30,26,22,.9);color:#f1e3c8;border:1px solid rgba(255,230,180,.3);border-radius:10px;padding:7px 11px;font-size:13px;cursor:pointer}
 .nv-mbot{position:absolute;left:0;right:0;bottom:0;padding:8px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(12px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;color:#d8ccb4;background:linear-gradient(0deg,rgba(0,0,0,.8),transparent);pointer-events:none}
 .nv-mbot span{white-space:nowrap}
@@ -45,10 +46,13 @@ export function createNav(o){
   // ---------- DOM ----------
   const track = document.createElement('div'); track.className = 'nv-track'; root.appendChild(track);
   const map = document.createElement('div'); map.className = 'nv-map';
-  map.innerHTML = '<canvas></canvas><div class="nv-mtop"><h3>Карта світу</h3><button data-n="me">◎ Я</button><button data-n="close">✕</button></div><div class="nv-mbot"></div><div class="nv-pop"></div>';
+  map.innerHTML = '<canvas></canvas><div class="nv-mtop"><h3>Карта світу</h3><select data-n="npc" aria-label="Знайти NPC"><option value="">Знайти NPC</option></select><button data-n="me">◎ Я</button><button data-n="close">✕</button></div><div class="nv-mbot"></div><div class="nv-pop"></div>';
   root.appendChild(map);
   const fade = document.createElement('div'); fade.className = 'nv-fade'; root.appendChild(fade);
   const cv = map.querySelector('canvas'), cx = cv.getContext('2d'), pop = map.querySelector('.nv-pop');
+  const npcSelect=map.querySelector('[data-n=npc]');
+  for(const n of o.npcs.filter(n=>REVIEW_NPC_BY_ID[n.def.id]).sort((a,b)=>a.def.name.localeCompare(b.def.name,'uk'))){const option=document.createElement('option');option.value=n.def.id;option.textContent=n.def.name+' · '+REVIEW_NPC_BY_ID[n.def.id].place;npcSelect.append(option);}
+  const selectedNPC=()=>o.npcs.find(n=>n.def.id===npcSelect.value&&REVIEW_NPC_BY_ID[n.def.id]);
   map.querySelector('.nv-mbot').innerHTML = ['🏰 місто', '🏘 поселення', '💠 камінь шляху', '🕳 підземелля', '☠ Катастрофа', '❗ мета квесту', '🔵 друзі', '💛 загони авантюристів'].map(t => '<span>' + t + '</span>').join('');
 
   // ---------- terrain picture for the map (built once, lazily) ----------
@@ -167,6 +171,8 @@ export function createNav(o){
       cx.globalAlpha = 1;
       if(!isWay && (view.s > .55 || p.ic === '🏰' || (p.zone && p.zone.calamity))){ cx.font = '600 ' + fs + 'px Georgia,serif'; const t = kn ? p.n : '???'; cx.lineWidth = 3*dpr; cx.strokeStyle = 'rgba(0,0,0,.75)'; const ly = p.id === 'dun' ? sy - 14*dpr : sy + 16*dpr; cx.strokeText(t, sx, ly); cx.fillStyle = p.zone && p.zone.calamity ? '#ff8a7a' : '#f4e6c8'; cx.fillText(t, sx, ly);
         if(kn && p.rank && view.s > .9){ cx.font = Math.round(10*dpr) + 'px system-ui,sans-serif'; cx.fillStyle = 'rgba(240,225,200,.75)'; cx.strokeText(p.rank, sx, sy + 29*dpr); cx.fillText(p.rank, sx, sy + 29*dpr); } } });
+    // Selected reviewed NPC, drawn over fog so its actual current position is easy to find.
+    const targetNpc=selectedNPC();if(targetNpc){const [sx,sy]=w2s(targetNpc.a.x,targetNpc.a.z);cx.beginPath();cx.arc(sx,sy,8*dpr,0,Math.PI*2);cx.fillStyle='#66ddc8';cx.fill();cx.strokeStyle='#102d28';cx.lineWidth=2*dpr;cx.stroke();cx.font='600 '+fs+'px system-ui';cx.textAlign='center';cx.lineWidth=3*dpr;cx.strokeStyle='#111';cx.strokeText(targetNpc.def.name,sx,sy-15*dpr);cx.fillStyle='#c6fff5';cx.fillText(targetNpc.def.name,sx,sy-15*dpr);}
     // quests
     quests().forEach(x => { if(!x.t) return; const [sx, sy] = w2s(x.t.x, x.t.z); cx.font = Math.round((x.a.id === tracked ? 20 : 15)*dpr) + 'px system-ui,sans-serif'; cx.textAlign = 'center'; cx.fillText(x.prog >= x.Q.need ? '❓' : '❗', sx, sy - 10*dpr); });
     // adventurer parties & friends
@@ -215,10 +221,12 @@ export function createNav(o){
   function tap(sx, sy){
     const dpr = cv.dpr || 1; let best = null, bd = 26*dpr;
     pois().forEach(p => { if(p.way && !P.ways[p.way.id] && view.s < 1.1) return; const [px, py] = w2s(p.x, p.z); const d = Math.hypot(px - sx, py - sy); if(d < bd){ bd = d; best = { ...p, known: p.always || p.way || p.id === 'dun' ? true : known(p.id) }; } });
+    const npc=selectedNPC();if(npc){const [nx,nz]=w2s(npc.a.x,npc.a.z);if(Math.hypot(nx-sx,nz-sy)<26*dpr)return showPop({n:npc.def.name,x:npc.a.x,z:npc.a.z,rank:REVIEW_NPC_BY_ID[npc.def.id].place},nx,nz);}
     if(best) return showPop(best, sx, sy);
     const [wx, wz] = s2w(sx, sy); if(landDist(wx, wz) < 1 && Math.hypot(wx - CITY2.x, wz - CITY2.z) > CITY2.R + 2 && Math.hypot(wx, wz) > WALL_R + 2) { hidePop(); return; }
     showPop({ n: 'Ця точка', x: wx, z: wz }, sx, sy);
   }
+  npcSelect.onchange=()=>{hidePop();const n=selectedNPC();if(!n){drawMap();return;}view.x=n.a.x;view.z=n.a.z;view.s=Math.min(6,Math.max(2.5,view.s));drawMap();const [sx,sy]=w2s(n.a.x,n.a.z);showPop({n:n.def.name,x:n.a.x,z:n.a.z,rank:REVIEW_NPC_BY_ID[n.def.id].place},sx,sy);};
   map.querySelector('[data-n=close]').onclick = e => { e.stopPropagation(); closeMap(); };
   map.querySelector('[data-n=me]').onclick = e => { e.stopPropagation(); view.x = agent.x; view.z = agent.z; drawMap(); };
   window.addEventListener('resize', () => { if(map.classList.contains('on')){ sizeCanvas(); drawMap(); } });
@@ -230,6 +238,7 @@ export function createNav(o){
     list.push({ x: 0, z: 0, ic: '🏰', c: '#f1e3c8' });
     if(P.disc.sun || Math.hypot(agent.x - CITY2.x, agent.z - CITY2.z) < 400) list.push({ x: CITY2.x, z: CITY2.z, ic: '🏰', c: '#ffd27a' });
     list.push({ x: ENTRY.x, z: ENTRY.z, ic: '🕳', c: '#c8b0ff' });
+    const npc=selectedNPC();if(npc)list.push({x:npc.a.x,z:npc.a.z,ic:'●',c:'#66ddc8',q:true});
     const t = trackedTarget(); if(t) list.push({ x: t.x, z: t.z, ic: '❗', c: '#ffcf5a', q: true });
     list.forEach(p => { const dx = (p.x - agent.x)*sc, dz = (p.z - agent.z)*sc, d = Math.hypot(dx, dz);
       mc.save(); mc.translate(W/2, W/2);

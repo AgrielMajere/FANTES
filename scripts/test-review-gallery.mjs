@@ -27,6 +27,9 @@ try{
  await page.locator('#show-excluded').check();await page.locator('[data-model-id="game:gen_berserker"] .excluded-mark').waitFor({state:'attached'});
  await page.locator('#show-excluded').uncheck();if(await page.locator('[data-model-id="game:gen_berserker"]').count())throw Error('Rejected filter failed');
  console.log('PASS two horizontal rows, canonical bodies, rejected filter and best archive variants',counts);
+ for(const [id,name,place] of [['nm_review_boxer','Боєць Остап','Арена'],['nm_review_cyberpunk_character','Кіборг Пайк','Місто Шляху'],['nm_review_cyborg','Кіборг Бені','Залізний Кряж'],['nm_review_dragonkin','Ящеролюд Сарек','Пухнасті Пагорби']]){await page.locator('#review-search').fill(name);const card=page.locator('#current-row [data-model-id="game:'+id+'"]');if(await card.count()!==1||!(await card.locator('.card-title').innerText()).includes(name)||!(await card.locator('.model-meta').innerText()).includes(place)||await card.getAttribute('data-review-state')!=='applied')throw Error('Integrated NPC search/status '+id);}
+ await page.locator('#review-search').fill('');
+ console.log('PASS integrated NPC gallery names, world locations and review states');
  const first=page.locator('[data-model-id="game:man"]');
  await first.locator('.note.backup').waitFor({state:'attached'});
  await first.locator('.open-preview').click();await page.waitForFunction(()=>document.querySelector('[data-model-id="game:man"] .clip option')!==null,{},{timeout:180000});
