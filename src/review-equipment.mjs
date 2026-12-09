@@ -39,7 +39,29 @@ export const REVIEW_EQUIPMENT = [
     "author": "Seregajohn",
     "origin": "https://sketchfab.com/3d-models/iron-sword-4c8be666fe584087bfd51b8c63b9487c",
     "draftId": "4cbf97ac-f4ea-4af0-ae21-52c2acc5bcc0"
+  },
+  {
+    "id": "review_spartan_helmet",
+    "n": "Спартанський шолом",
+    "kind": "helm",
+    "i": "⛑️",
+    "tier": 2,
+    "rar": 2,
+    "price": 330,
+    "place": "Місто Шляху · Кузня Назара",
+    "modelId": "sketchfab-curated:f3ec64abe2684145a328dbb13bf15434:model",
+    "asset": "review_6e3ee745336b84d5768c.glb",
+    "sourcePath": "models/6e3ee745336b84d5768c.glb",
+    "bytes": 10544860,
+    "sha256": "6e3ee745336b84d5768c56bfcbe4b0032b617e29472664649ce8e3b8dc85c547",
+    "gitBlobSha": "a033fcdb5537bd796d6821680dd8e8fc6daedae8",
+    "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "author": "pjmartinez712",
+    "origin": "https://sketchfab.com/3d-models/spartan-helmet-f3ec64abe2684145a328dbb13bf15434",
+    "draftId": "9c166563-17ca-4c28-8c08-1d39b30a6e2c",
+    "title": "Spartan Helmet"
   }
 ];
 export const REVIEW_EQUIPMENT_BY_ID=Object.fromEntries(REVIEW_EQUIPMENT.map(x=>[x.id,x]));
-export const REVIEW_EQUIPMENT_GOODS=REVIEW_EQUIPMENT.map(x=>({kind:x.kind,n:x.n,i:x.i,tier:x.tier,rar:x.rar,price:x.price,reviewAsset:x.id,bonus:x.kind==='helm'?{agi:2,mp:15}:{}}));
+export const REVIEW_EQUIPMENT_GOODS=REVIEW_EQUIPMENT.map(x=>({kind:x.kind,n:x.n,i:x.i,tier:x.tier,rar:x.rar,price:x.price,reviewAsset:x.id,bonus:x.id==='review_spartan_helmet'?{vit:3,str:2}:x.kind==='helm'?{agi:2,mp:15}:{}}));

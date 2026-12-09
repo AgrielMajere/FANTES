@@ -1,4 +1,5 @@
 import { TOY_MATERIALS } from './review-toys.mjs';
+import { RELIC_MATERIALS } from './review-relics.mjs';
 import { get as saveGet, commit as saveCommit } from './save.js';
 import { allocations } from './progression.mjs';
 import { PATRONS, RUNES } from './features.js';
@@ -94,6 +95,7 @@ export const ARMORS = {
 export const SLOTS = [['weapon', 'Зброя'], ['shield', 'Щит'], ['helm', 'Шолом'], ['armor', 'Броня'], ['amulet', 'Амулет'], ['ring', 'Кільце']];
 export const MATERIALS = {
   ...TOY_MATERIALS,
+  ...RELIC_MATERIALS,
   jelly: { n: 'Желе слизу', i: '💚', price: 3 }, core: { n: 'Ядро слизу', i: '🔵', price: 12 }, ear: { n: 'Вухо гобліна', i: '👂', price: 6 }, totem: { n: 'Тотем шамана', i: '🎎', price: 15 },
   tusk: { n: 'Ікло орка', i: '🦷', price: 12 }, hide: { n: 'Шкура варга', i: '🐾', price: 9 }, bone: { n: 'Стара кістка', i: '🦴', price: 10 }, soul: { n: 'Уламок душі', i: '💠', price: 40 },
   crown: { n: 'Корона слизів', i: '👑', price: 120 }, banner: { n: 'Прапор вождя', i: '🚩', price: 220 }, phylactery: { n: 'Філактерій', i: '⚱️', price: 400 }, gchief: { n: 'Ніж ватажка', i: '🗡️', price: 90 },
@@ -222,7 +224,7 @@ export const QUEST_POOL = [
   { id: 'q_orc', rank: 3, n: 'Орча загроза', d: 'Орки з табору нападають на патрулі.', type: 'kill', target: ['orc', 'orc_brute'], need: 8, gold: 160, xp: 300, gp: 24 },
   { id: 'q_tusk', rank: 3, n: 'Ікла для коваля', d: 'Коваль Назар робить з орочих іклів руків\'я.', type: 'collect', item: 'tusk', need: 5, gold: 150, xp: 260, gp: 22 },
   { id: 'q_ochief', rank: 4, n: 'Вождь орків', d: 'Повалити вождя — і табір розбіжиться.', type: 'kill', target: ['orc_chief'], need: 1, gold: 420, xp: 900, gp: 60 },
-  { id: 'q_skel', rank: 4, n: 'Неспокійні мертві', d: 'У руїнах піднялися скелети. Поверніть їх у землю.', type: 'kill', target: ['skeleton', 'skeleton_ar'], need: 10, gold: 300, xp: 700, gp: 45 },
+  { id: 'q_skel', rank: 4, n: 'Неспокійні мертві', d: 'У руїнах піднялися скелети. Поверніть їх у землю.', type: 'kill', target: ['skeleton', 'skeleton_ar','review_skeleton_warrior'], need: 10, gold: 300, xp: 700, gp: 45 },
   { id: 'q_soul', rank: 5, n: 'Уламки душ', d: 'Гільдмайстер хоче вивчити уламки душ.', type: 'collect', item: 'soul', need: 4, gold: 380, xp: 800, gp: 55 },
   { id: 'q_dkob', rank: 2, n: 'Нора кобольдів', d: 'На I ярусі Підземелля кобольди розплодилися. Проріджіть їх.', type: 'kill', target: ['kobold', 'kobold_sl'], need: 8, gold: 150, xp: 280, gp: 20 },
   { id: 'q_dscale', rank: 2, n: 'Луска для броньовика', d: 'Броньовик Гільдії шиє обладунки з луски кобольдів.', type: 'collect', item: 'kscale', need: 5, gold: 140, xp: 240, gp: 18 },

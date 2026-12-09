@@ -1,4 +1,5 @@
 import { TOY_GOODS } from './review-toys.mjs';
+import { RELIC_GOODS } from './review-relics.mjs';
 import { REVIEW_EQUIPMENT_GOODS } from './review-equipment.mjs';
 // =====================================================================================
 //  Data for the living-world systems (life.js): materials, fish, gathering nodes,
@@ -79,7 +80,7 @@ export const SHOPS = {
     { n: 'Кігті вовкулака', i: '🐾', kind: 'dagger', tier: 2, rar: 2, bonus: { agi: 8, crit: 5 }, price: 520, rep: 1 },
     { n: 'Амулет Зграї', i: '🐺', kind: 'amulet', tier: 3, rar: 3, bonus: { str: 6, agi: 6, vit: 6 }, price: 1500, rep: 3 },
     { n: 'Хутряний каптур', i: '🦊', kind: 'helm', tier: 2, rar: 2, bonus: { vit: 5, agi: 3 }, price: 380, rep: 2 },
-    { mat: 'mushroom', q: 5, price: 40 }, { mat: 'hide', q: 2, price: 30 }, ...TOY_GOODS ] },
+    { mat: 'mushroom', q: 5, price: 40 }, { mat: 'hide', q: 2, price: 30 }, ...RELIC_GOODS, ...TOY_GOODS ] },
   fishing: { n: 'Рибачка Ганна · Поріччя', goods: [
     { use: 'hp1', price: 14 }, { mat: 'roach', q: 3, price: 18 }, { mat: 'mushroom', q: 2, price: 16 },
     { n: 'Вудка з ліщини', i: '🎣', kind: 'rod', rod: 1, price: 120 }, { n: 'Вудка майстра', i: '🎣', kind: 'rod', rod: 2, price: 650 } ] }

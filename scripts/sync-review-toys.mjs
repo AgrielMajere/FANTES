@@ -4,12 +4,13 @@ import {REVIEW_STATUES} from '../src/review-statues.mjs';
 import {REVIEW_NPCS} from '../src/review-npcs.mjs';
 import {REVIEW_CREATURES} from '../src/review-creatures.mjs';
 import {REVIEW_EQUIPMENT} from '../src/review-equipment.mjs';
+import {REVIEW_RELICS} from '../src/review-relics.mjs';
 import {verifyReviewAsset} from './verify-review-asset.mjs';
 // Archive manifest sha256 describes the original before texture optimization.
 // gitBlobSha pins the actual optimized bytes from the immutable archive tree.
 export async function syncReviewToys(){
  await mkdir('public/models',{recursive:true});
- for(const t of [...TOYS,...REVIEW_STATUES,...REVIEW_NPCS,...REVIEW_CREATURES,...REVIEW_EQUIPMENT]){
+ for(const t of [...TOYS,...REVIEW_STATUES,...REVIEW_NPCS,...REVIEW_CREATURES,...REVIEW_EQUIPMENT,...REVIEW_RELICS]){
   const dest='public/models/'+t.asset;
   const existing=await readFile(dest).catch(()=>null); if(existing&&verifyReviewAsset(existing,t))continue;
   let error; for(let attempt=0;attempt<3;attempt++)try{

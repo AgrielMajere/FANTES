@@ -231,7 +231,7 @@ export function createUI(o){
   // ---------------- sheets ----------------
   const sheet = o.sheet, hide = o.hide;
   const itemStats = it => {
-    if(it.k === 'mat'){ const mat=RPG.MATERIALS[it.id]; return '<p>'+(mat.collectible?'Колекційна іграшка.':'Матеріал.')+' Ціна продажу: '+RPG.itemValue(it)+' 💰</p>'+(mat.collectible?'<button class="gm-btn" data-toy-preview>Переглянути 3D</button><div data-toy-host></div>':''); }
+    if(it.k === 'mat'){ const mat=RPG.MATERIALS[it.id]; return '<p>'+(mat.description|| (mat.collectible?'Колекційна іграшка.':'Матеріал.'))+' Ціна продажу: '+RPG.itemValue(it)+' 💰</p>'+(mat.collectible?'<button class="gm-btn" data-toy-preview>Переглянути 3D</button><div data-toy-host></div>':''); }
     if(it.k === 'use'){ const c = RPG.CONSUMABLES[it.id]; return '<p>' + (c.heal ? 'Відновлює ' + (c.heal > 5000 ? 'усе' : c.heal) + ' здоров\'я. ' : '') + (c.mana ? 'Відновлює ' + (c.mana > 5000 ? 'всю' : c.mana) + ' мани.' : '') + '</p>'; }
     const pm = 1 + (it.plus || 0)*.1;
     let h = '<div style="color:' + RPG.itemColor(it) + ';font-size:11.5px">' + RPG.RARITY[it.rar].n + ' · рівень предмета ' + (it.tier + 1) + '</div>';

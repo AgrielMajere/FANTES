@@ -2451,8 +2451,8 @@ export const REVIEW_ROSTER={
     "draftId": "8f8ad1c3-b46d-440f-b098-e551f7dea11d"
   },
   "sketchfab-curated:2caf82bd829f483a8bab5bb8913fd285:model": {
-    "role": "candidate",
-    "label": "Flural Dragon Egg",
+    "role": "item",
+    "label": "Яйце квіткового дракона",
     "draftId": "33b38da8-6c16-4f86-8c72-b0d15e23db77"
   },
   "sketchfab-curated:372d0f9c4da34675b54956d22e1da903:model": {
@@ -2652,8 +2652,8 @@ export const REVIEW_ROSTER={
     "draftId": "013255cb-7c57-4a4d-9f99-a2cc059bc3b4"
   },
   "sketchfab-curated:f3ec64abe2684145a328dbb13bf15434:model": {
-    "role": "candidate",
-    "label": "Spartan Helmet",
+    "role": "item",
+    "label": "Спартанський шолом",
     "draftId": "9c166563-17ca-4c28-8c08-1d39b30a6e2c"
   },
   "sketchfab-curated:f4d777fd41d045fb8692f19f07b998fe:model": {
