@@ -43,6 +43,20 @@ try{
   await page.getByRole('button',{name:'Бувай.',exact:true}).click();
   console.log('PASS reviewed NPC dialogue',id);
  }
+ for(const id of ["r_townsman","r_citizen","r_youth","r_young_girl","r_jason_huyang"]){
+  const opened=await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);if(!n)throw Error('NPC missing '+id);g.teleport(n.a.x+2,n.a.z+2);return g.life.talk(n);},id);
+  if(!opened)throw Error('Dialogue unavailable '+id);
+  await page.getByRole('button',{name:'Бувай.',exact:true}).click();
+  console.log('PASS reviewed NPC dialogue',id);
+ }
+ await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='r_jason_huyang');g.P.gold=10000;g.life.talk(n);});
+ await page.getByRole('button',{name:'Покажи товари NFoodia.',exact:true}).click();
+ const beforeN=await page.evaluate(()=>window.__gm.P.inv.filter(i=>i.id==='roach').reduce((s,i)=>s+(i.q||1),0));
+ await page.locator('.gm-sheet.on button[data-item-id="roach"]').click();
+ const afterN=await page.evaluate(()=>window.__gm.P.inv.filter(i=>i.id==='roach').reduce((s,i)=>s+(i.q||1),0));
+ if(afterN!==beforeN+3)throw Error('NFoodia sale failed');
+ await page.getByRole('button',{name:'Закрити',exact:true}).click();
+ console.log('PASS NFoodia purchase');
  const potionMerchant=await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='r_potion_merchant');if(!n)throw Error('Potion merchant absent');g.teleport(n.a.x+2,n.a.z+2);g.P.gold=10000;return g.life.talk(n);});
  if(!potionMerchant)throw Error('Potion merchant dialogue unavailable');
  await page.getByRole('button',{name:'Покажи зілля.',exact:true}).click();

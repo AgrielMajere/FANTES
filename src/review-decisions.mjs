@@ -1402,8 +1402,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:elf-toymaker:rigged": {
     "draftId": "a85f0da4-4f5a-4173-98a7-c9c7e85f8e4c",
-    "state": "partial",
-    "result": "Інтегровано Зілляр Теодор (r_potion_merchant), Сонцеград. Робоча лавка зілля. Перевірка у грі очікується."
+    "state": "applied",
+    "result": "Перевірено в ігровому середовищі: Зілляр Теодор, точна модель та кліпи руху. Купівлю зілля підтверджено. CI 48313649185."
   },
   "grab3d-characters:elf:rigged": {
     "draftId": "45756e6b-b28c-4c03-9286-56033f92b46d",
@@ -1427,13 +1427,13 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:female-mechanic:rigged": {
     "draftId": "af0e1850-8f8b-480b-a50d-c2cbdbcfcaa4",
-    "state": "partial",
-    "result": "Інтегровано NPC Механік Зоряна (r_mechanic), Сонцеград. Унікальні діалоги, точна модель і відкладене завантаження. Доступ до наявної кузні. Очікується перевірка в грі."
+    "state": "applied",
+    "result": "Перевірено в ігровому середовищі: Механік Зоряна, точна модель та кліпи руху. Діалог підтверджено. CI 48313649185."
   },
   "grab3d-characters:female-pilot:rigged": {
     "draftId": "503d04c5-dfce-457d-b932-a5219a011cd3",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано NPC Джейсон Хуянг (r_jason_huyang), Сонцеград. Діалоги, точна модель, відкладене завантаження. Збережено легенду про бога Фалоса, власника NFoodia; відкрито торгову лавку. Повноцінна торговельна гільдія та числові характеристики харизми/удачі ще не реалізовані. Очікується перевірка в грі."
   },
   "grab3d-characters:female-soldier:rigged": {
     "draftId": "3891c29d-f62b-4a14-9136-e000948d7129",
@@ -1442,8 +1442,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:firefighter:rigged": {
     "draftId": "c2295c63-cd34-4a9e-8c87-c498a58d2ce7",
-    "state": "partial",
-    "result": "Інтегровано NPC Рятувальник Богдан (r_rescuer), Хутір Вербівка. Унікальні діалоги, точна модель і відкладене завантаження. Очікується перевірка в грі."
+    "state": "applied",
+    "result": "Перевірено в ігровому середовищі: Рятувальник Богдан, точна модель та кліпи руху. Діалог підтверджено. CI 48313649185."
   },
   "grab3d-characters:fisherman:rigged": {
     "draftId": "68d821d5-6672-4d90-9f81-ab1afeea939a",
@@ -1462,13 +1462,13 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:hiker:rigged": {
     "draftId": "6d0dd4c9-5156-4181-8b1e-4f73495811f3",
-    "state": "partial",
-    "result": "Інтегровано Мандрівник Марко (r_hiker), Рибальське Поріччя. Діалоги NPC. Перевірка у грі очікується."
+    "state": "applied",
+    "result": "Перевірено в ігровому середовищі: Мандрівник Марко, точна модель та кліпи руху. CI 48313649185."
   },
   "grab3d-characters:hooded-rogue:rigged": {
     "draftId": "1465dfb3-60bd-484f-9a34-3ef48f9f0514",
-    "state": "partial",
-    "result": "Інтегровано Каптурник (r_hooded_rogue), Місто Шляху. Діалоги NPC. Перевірка у грі очікується."
+    "state": "applied",
+    "result": "Перевірено в ігровому середовищі: Каптурник, точна модель та кліпи руху. CI 48313649185."
   },
   "grab3d-characters:ice-skater:original": {
     "draftId": "383b7d7c-56aa-4bf4-9b9c-5d54e6e7114e",
@@ -1477,13 +1477,13 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:judge:rigged": {
     "draftId": "eb050dfd-904f-4c90-befb-8bb6e6a7e3cc",
-    "state": "partial",
-    "result": "Інтегровано Магістрат (r_magistrate), Сонцеград. Діалоги NPC. Перевірка у грі очікується."
+    "state": "applied",
+    "result": "Перевірено в ігровому середовищі: Магістрат, точна модель та кліпи руху. CI 48313649185."
   },
   "grab3d-characters:jungle-explorer:rigged": {
     "draftId": "7649dd0c-56a0-42f0-9a5e-d1ce120bdb71",
-    "state": "partial",
-    "result": "Інтегровано NPC Дослідниця Лада (r_explorer), Лісова Гавань ельфів. Унікальні діалоги, точна модель і відкладене завантаження. Очікується перевірка в грі."
+    "state": "applied",
+    "result": "Перевірено в ігровому середовищі: Дослідниця Лада, точна модель та кліпи руху. Діалог підтверджено. CI 48313649185."
   },
   "grab3d-characters:kid-in-snowsuit:rigged": {
     "draftId": "244f43b8-cefd-4a73-be51-a2e215f0b810",
@@ -1507,23 +1507,23 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:man-base-character:rigged": {
     "draftId": "c0b1731c-6f23-48da-8c58-1cb3eb44fcec",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано NPC Містянин Роман (r_townsman), Місто Шляху. Діалоги, точна модель, відкладене завантаження. Очікується перевірка в грі."
   },
   "grab3d-characters:man-in-t-shirt:rigged": {
     "draftId": "30443820-67e0-414b-baed-7461b65da079",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано NPC Містянин Максим (r_citizen), Сонцеград. Діалоги, точна модель, відкладене завантаження. Очікується перевірка в грі."
   },
   "grab3d-characters:mechanic:rigged": {
     "draftId": "ee28a28b-513c-47af-ad91-68c38c19d3d9",
-    "state": "partial",
-    "result": "Інтегровано Коваль Назар (smith), Місто Шляху. Збережено кузню. Перевірка у грі очікується."
+    "state": "applied",
+    "result": "Перевірено в ігровому середовищі: Коваль Назар, точна модель та кліпи руху. CI 48313649185."
   },
   "grab3d-characters:medieval-villager:rigged": {
     "draftId": "8fdfe100-2e8b-404a-b0ab-0b40162ef076",
-    "state": "partial",
-    "result": "Інтегровано NPC Мандрівник Данило (r_medieval_traveler), Хутір Вербівка. Унікальні діалоги, точна модель і відкладене завантаження. Очікується перевірка в грі."
+    "state": "applied",
+    "result": "Перевірено в ігровому середовищі: Мандрівник Данило, точна модель та кліпи руху. Діалог підтверджено. CI 48313649185."
   },
   "grab3d-characters:mrs-claus:rigged": {
     "draftId": "0ddbbe2d-ccce-43c0-b429-7c8c5329e32a",
@@ -1592,8 +1592,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:steampunk-inventor:rigged": {
     "draftId": "1cb206c9-e6cd-438a-bd64-df985f2b20ac",
-    "state": "partial",
-    "result": "Інтегровано NPC Винахідник Северин (r_inventor), Залізний Кряж гномів. Унікальні діалоги, точна модель і відкладене завантаження. Очікується перевірка в грі."
+    "state": "applied",
+    "result": "Перевірено в ігровому середовищі: Винахідник Северин, точна модель та кліпи руху. Діалог підтверджено. CI 48313649185."
   },
   "grab3d-characters:stylized-mannequin:rigged": {
     "draftId": "3a6e4b24-091e-4119-bd63-cbb3bc75318f",
@@ -1602,18 +1602,18 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:teacher:rigged": {
     "draftId": "a5faf95a-15b9-4b93-a3ce-7d3a70d35bf3",
-    "state": "partial",
-    "result": "Інтегровано NPC Професор Остап (r_professor), Сонцеград. Унікальні діалоги, точна модель і відкладене завантаження. Очікується перевірка в грі."
+    "state": "applied",
+    "result": "Перевірено в ігровому середовищі: Професор Остап, точна модель та кліпи руху. Діалог підтверджено. CI 48313649185."
   },
   "grab3d-characters:teen-character:rigged": {
     "draftId": "136904f6-ea84-4edb-be3d-e30e14b35774",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано NPC Юнак Левко (r_youth), Хутір Вербівка. Діалоги, точна модель, відкладене завантаження. Очікується перевірка в грі."
   },
   "grab3d-characters:teen-girl:rigged": {
     "draftId": "31e8b11e-daad-49f7-99fc-c31739c3c150",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано NPC Юна Дарина (r_young_girl), Сонцеград. Діалоги, точна модель, відкладене завантаження. Очікується перевірка в грі."
   },
   "grab3d-characters:troll:rigged": {
     "draftId": "e07e7834-535f-4365-b846-b19b3513b1db",
@@ -1627,8 +1627,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:witch:rigged": {
     "draftId": "2c429d56-b6c2-4b0d-b4ba-18ba57ba96aa",
-    "state": "partial",
-    "result": "Інтегровано Травниця Мирослава (r_herbalist), Хутір Вербівка. Діалоги NPC. Перевірка у грі очікується."
+    "state": "applied",
+    "result": "Перевірено в ігровому середовищі: Травниця Мирослава, точна модель та кліпи руху. CI 48313649185."
   },
   "grab3d-characters:wizard:rigged": {
     "draftId": "4e7d030d-4e41-4d9f-a661-e6986303f0a0",
