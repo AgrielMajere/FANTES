@@ -2467,8 +2467,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:4fec8a5871284a21a44c202ac97a433b:model": {
     "draftId": "9f93d8f7-9de1-459f-800c-a1b47dc786d5",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано статую Спляча Аріадна біля собору Сонцеграда (temple2), нерухома модель зі збереженим авторством. Потрібна візуальна перевірка."
   },
   "sketchfab-curated:595defc6c81e40ddbca435b78e0ae9f7:model": {
     "draftId": "73debd05-09a1-414d-a3e5-7ec57f760f31",
@@ -2552,8 +2552,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:a8852f113416426bb06e6bba49a525a9:model": {
     "draftId": "0b421390-0ae4-4b79-aba9-90b39ac9194f",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Грифончик з оригінальною анімацією в 3D-перегляді, інвентарем і продажем. Авторство додано. Потрібна ігрова перевірка."
   },
   "sketchfab-curated:a8956b4006d54b9998a81aa4c9b1eb23:model": {
     "draftId": "e59670d3-7ab7-4ad7-944a-624738cbffa8",
@@ -2602,8 +2602,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:d94638d6c6ad4119b868567cf8e9fe2b:model": {
     "draftId": "55b42d7f-a94b-4aa0-80ce-0f9d01412030",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано статую Кам'яний грифон біля гільдії Сонцеграда (guild2), нерухома модель зі збереженим авторством. Потрібна візуальна перевірка."
   },
   "sketchfab-curated:d9666d3f7005478d8fcbb65285ab0191:model": {
     "draftId": "f919f099-1278-460f-ad62-57796b7aca77",

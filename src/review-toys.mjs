@@ -510,6 +510,23 @@ export const TOYS = [
     "origin": "https://grab3d.com/models/animals/cute-snail/",
     "draftId": "50576a87-fe04-4021-a9b3-b02c9733f7c1",
     "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+  },
+  {
+    "id": "toy_griffin",
+    "modelId": "sketchfab-curated:a8852f113416426bb06e6bba49a525a9:model",
+    "n": "Грифончик",
+    "asset": "review_c944040a50251ae73bdb.glb",
+    "sourcePath": "models/c944040a50251ae73bdb.glb",
+    "bytes": 382020,
+    "sha256": "c944040a50251ae73bdbce6194d4dfe4a402a84c3d22f4f5a06009afacb7c72d",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "origin": "https://sketchfab.com/3d-models/griffin-animated-a8852f113416426bb06e6bba49a525a9",
+    "author": "VitSh",
+    "title": "Griffin Animated",
+    "draftId": "0b421390-0ae4-4b79-aba9-90b39ac9194f",
+    "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525",
+    "i": "🦅",
+    "price": 20
   }
 ];
 export const TOY_MATERIALS = Object.fromEntries(TOYS.map(t=>[t.id,{n:t.n,i:t.i,price:t.price,collectible:true,model:t.asset}]));
