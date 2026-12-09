@@ -46,13 +46,13 @@ export const REVIEW_ROSTER={
     "draftId": "b4e45c94-ddb8-4041-97b3-3bfab878df66"
   },
   "game:monster:cultist": {
-    "role": "replacement",
-    "label": "Культист Безодні",
+    "role": "monster",
+    "label": "Шаман Культу Безодні",
     "draftId": "24c3288a-7ee4-40a9-ba16-6128ab70e6a5"
   },
   "game:monster:dark_knight": {
-    "role": "replacement",
-    "label": "Темний лицар",
+    "role": "monster",
+    "label": "Темний орк-воїн",
     "draftId": "448f82c0-3949-4325-9348-56d7e350e194"
   },
   "game:monster:drowner": {
@@ -226,8 +226,8 @@ export const REVIEW_ROSTER={
     "draftId": "0eb422f9-120d-43b4-b371-d2bc23e68760"
   },
   "game:monster:vodyanyk": {
-    "role": "replacement",
-    "label": "Водяник",
+    "role": "boss",
+    "label": "Водяник — володар ящеролюдів",
     "draftId": "bd62cc97-ba3a-4444-8565-328c94f56c48"
   },
   "game:monster:witch": {

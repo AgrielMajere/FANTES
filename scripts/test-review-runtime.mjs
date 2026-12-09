@@ -104,6 +104,14 @@ try{
   if(actual.body!==x.id||!actual.meshes||!actual.walk||!actual.run||!actual.attack)throw Error('Creature runtime '+x.type+': '+JSON.stringify(actual));
   console.log('PASS reviewed creature actual rig and combat clip',x.type,JSON.stringify(actual));
  }
+ const replaced=[{"type":"vodyanyk","body":"nm_lizardman"},{"type":"dark_knight","body":"nm_dark_orc"},{"type":"cultist","body":"nm_orc_shaman"}];
+ for(const x of replaced){
+   const idx=await page.evaluate(x=>{const g=window.__gm,ms=g.combat().monsters.filter(m=>m.type===x.type&&!m.dead);if(!ms.length||ms.some(m=>m.def.fig.body!==x.body))throw Error('Replacement missing '+x.type);const m=ms[0];g.teleport(m.sx+3,m.sz+3);return m.i;},x);
+   await page.waitForFunction(i=>!!window.__gm.combat().monsters.find(m=>m.i===i)?.fig,idx,{timeout:150000});
+   const result=await page.evaluate(i=>{const m=window.__gm.combat().monsters.find(m=>m.i===i),f=m.fig;let meshes=0;f.obj.traverse(o=>{if(o.isMesh)meshes++;});const names=f.reviewAnimations().map(c=>c.name);return {body:f.body,meshes,attack:!!f.reviewPlay('game:'+m.def.atk_anim[0]),names};},idx);
+   if(result.body!==x.body||!result.meshes||!result.attack)throw Error('Replacement failed '+x.type+' '+JSON.stringify(result));
+   console.log('PASS replacement monster actual model',x.type,JSON.stringify(result));
+ }
  const mermaids=await page.evaluate(()=>{const g=window.__gm;return g.combat().monsters.filter(m=>m.type==='rusalka').map(m=>({i:m.i,x:m.sx,z:m.sz,body:m.def.fig.body,aquatic:m.def.aquatic}));});
  if(mermaids.length!==6||mermaids.some(m=>!m.aquatic||m.body!=='nm_mermaid'))throw Error('Mermaid roster '+JSON.stringify(mermaids));
  await page.evaluate(m=>window.__gm.teleport(m.x,m.z),mermaids[0]);
