@@ -1,5 +1,5 @@
-// User-reviewed collectible toys. Exact source files pinned to archive commit.
-export const TOY_SOURCE = "https://raw.githubusercontent.com/AgrielMajere/FANTES/7b4cc704ad57f708694daa6afe815c437b641655/";
+// User-reviewed collectible toys. Exact source files pinned to archive commits.
+export const TOY_SOURCE = "https://raw.githubusercontent.com/AgrielMajere/FANTES/";
 export const TOYS = [
   {
     "id": "toy_cartoon_bat",
@@ -13,7 +13,8 @@ export const TOYS = [
     "sha256": "6d2be659f5871a182a0fe15300645779f212da6f5fc65873b89eeebb3c692a0f",
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cartoon-bat/",
-    "draftId": "996cfa92-2903-410c-89d2-c0764aeead4b"
+    "draftId": "996cfa92-2903-410c-89d2-c0764aeead4b",
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
   },
   {
     "id": "toy_cartoon_spider",
@@ -27,7 +28,8 @@ export const TOYS = [
     "sha256": "d9f30835a1c17f7cfa29589656e11ed5bf89ba860ea732c53cb8839c14aead2c",
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cartoon-spider/",
-    "draftId": "6cf9409c-d856-41fb-85d2-1e2e2b77aced"
+    "draftId": "6cf9409c-d856-41fb-85d2-1e2e2b77aced",
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
   },
   {
     "id": "toy_cute_bee",
@@ -41,7 +43,8 @@ export const TOYS = [
     "sha256": "f2d95de48f270ecc867ff4f06aa5622c4f2ed4e05baf9c8d316b60efd775422a",
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-bee/",
-    "draftId": "09ae9e57-95f9-468f-a447-9149721c8083"
+    "draftId": "09ae9e57-95f9-468f-a447-9149721c8083",
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
   },
   {
     "id": "toy_cute_chicken",
@@ -55,7 +58,8 @@ export const TOYS = [
     "sha256": "4bd3ab86dd86b0c9f249003d7a9c9130459f00dcf51dd96938cc3fd23f2204cf",
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-chicken/",
-    "draftId": "fb5955e2-c225-4766-91fb-17cbe0969bad"
+    "draftId": "fb5955e2-c225-4766-91fb-17cbe0969bad",
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
   },
   {
     "id": "toy_cute_dog",
@@ -69,7 +73,8 @@ export const TOYS = [
     "sha256": "6fd91cfe024db41041c9804483c5cb86af8333030441bd8e8e7649f6b29da22d",
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-dog/",
-    "draftId": "685f1d24-cc62-4c6f-aad8-cb1e74e58b27"
+    "draftId": "685f1d24-cc62-4c6f-aad8-cb1e74e58b27",
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
   },
   {
     "id": "toy_cute_frog",
@@ -83,7 +88,8 @@ export const TOYS = [
     "sha256": "0f6cbd8e1b392711410994c21eb5f3643792302cf7af78aa35fb33df450bfa19",
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-frog/",
-    "draftId": "f75ed12d-339d-4d19-ad16-a50b4d594789"
+    "draftId": "f75ed12d-339d-4d19-ad16-a50b4d594789",
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
   },
   {
     "id": "toy_cute_hamster",
@@ -97,7 +103,8 @@ export const TOYS = [
     "sha256": "a246d3e8b2aeceb02f54c54f6087bf91b6013010b67ad7bcd483396c0dad89c3",
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-hamster/",
-    "draftId": "7798e67e-cc54-42cd-af54-10faa1b40bd5"
+    "draftId": "7798e67e-cc54-42cd-af54-10faa1b40bd5",
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
   },
   {
     "id": "toy_cute_kitten",
@@ -111,7 +118,8 @@ export const TOYS = [
     "sha256": "e4de1d40ac5e57594475da4b8ef2a044a60d955159efe16fe396252c79e9a6cd",
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-kitten/",
-    "draftId": "16d90bb3-a7f7-4ff2-8c2e-610aab37bc04"
+    "draftId": "16d90bb3-a7f7-4ff2-8c2e-610aab37bc04",
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
   },
   {
     "id": "toy_cute_parrot",
@@ -125,7 +133,8 @@ export const TOYS = [
     "sha256": "b09c4bdab63257442d1856702692dce8e9bea1ab55a7d950fd3005ebe42f88f3",
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-parrot/",
-    "draftId": "b87d308c-85c6-42c8-b77f-3ed66cf2e5f5"
+    "draftId": "b87d308c-85c6-42c8-b77f-3ed66cf2e5f5",
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
   },
   {
     "id": "toy_cute_puppy",
@@ -139,7 +148,8 @@ export const TOYS = [
     "sha256": "c6a7fd60eed22c23928c63c0a83819d21ee57c09c8cd9eb920681d450b45c58c",
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-puppy/",
-    "draftId": "df8cded4-3f76-49bc-94d6-c1c79671bf75"
+    "draftId": "df8cded4-3f76-49bc-94d6-c1c79671bf75",
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
   },
   {
     "id": "toy_cute_rooster",
@@ -153,7 +163,8 @@ export const TOYS = [
     "sha256": "a3ddf0c21425f2f936159ec39bd4fa9b552d6aa8febf776d6d0998c8c1f33325",
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-rooster/",
-    "draftId": "e748ae12-c14b-4926-ab16-bfce2a459182"
+    "draftId": "e748ae12-c14b-4926-ab16-bfce2a459182",
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
   },
   {
     "id": "toy_cute_squirrel",
@@ -167,7 +178,338 @@ export const TOYS = [
     "sha256": "35b325ba83b095770fd0e6765faf5b422c7928f04dbcd5e3eff914b17a73f704",
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-squirrel/",
-    "draftId": "a3a20ef6-95e4-4b80-935f-cba44cdcb729"
+    "draftId": "a3a20ef6-95e4-4b80-935f-cba44cdcb729",
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
+  },
+  {
+    "id": "toy_black_cat",
+    "modelId": "grab3d-animals-2:black-cat:original",
+    "n": "Чорний котик",
+    "i": "🐈‍⬛",
+    "price": 20,
+    "asset": "review_f7d949c61547947963cc.glb",
+    "sourcePath": "models/f7d949c61547947963cc.glb",
+    "bytes": 1061868,
+    "sha256": "f7d949c61547947963cc3f8cc8286615642d1ff8245fb8cd030e150aa5e65307",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/black-cat/",
+    "draftId": "29f0d2b0-1d66-4542-b11f-9c2649ddbf86",
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+  },
+  {
+    "id": "toy_crow_on_perch",
+    "modelId": "grab3d-animals-2:crow-on-perch:original",
+    "n": "Ворона",
+    "i": "🐦‍⬛",
+    "price": 20,
+    "asset": "review_f03b727e486e2d6df6ad.glb",
+    "sourcePath": "models/f03b727e486e2d6df6ad.glb",
+    "bytes": 884676,
+    "sha256": "f03b727e486e2d6df6ad7223b4e902294471d5eabca9bbd87937bb2246804ebd",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/crow-on-perch/",
+    "draftId": "5a7e9dae-60bf-49a6-8d64-d7ecedc3416d",
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+  },
+  {
+    "id": "toy_cute_butterfly",
+    "modelId": "grab3d-animals-2:cute-butterfly:original",
+    "n": "Метелик",
+    "i": "🦋",
+    "price": 20,
+    "asset": "review_e3cba71fb5c2e4e5acc4.glb",
+    "sourcePath": "models/e3cba71fb5c2e4e5acc4.glb",
+    "bytes": 1019564,
+    "sha256": "e3cba71fb5c2e4e5acc4e2b023f61ad663343f4d06c2706baca18b69060d3a46",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-butterfly/",
+    "draftId": "99d7fa48-a2e6-46ee-b4f7-1a941f0d069a",
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+  },
+  {
+    "id": "toy_cute_cow",
+    "modelId": "grab3d-animals-2:cute-cow:original",
+    "n": "Бичечок",
+    "i": "🐮",
+    "price": 20,
+    "asset": "review_f373cc66e528c6661955.glb",
+    "sourcePath": "models/f373cc66e528c6661955.glb",
+    "bytes": 876068,
+    "sha256": "f373cc66e528c6661955e53bc80f98fbb19a839266412c4ffb764059aa038a70",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-cow/",
+    "draftId": "754af45f-8b7b-4f75-831d-9bd552949603",
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+  },
+  {
+    "id": "toy_cute_duck",
+    "modelId": "grab3d-animals-2:cute-duck:original",
+    "n": "Голубок",
+    "i": "🐦",
+    "price": 20,
+    "asset": "review_73424fa9854d742a9b0c.glb",
+    "sourcePath": "models/73424fa9854d742a9b0c.glb",
+    "bytes": 839100,
+    "sha256": "73424fa9854d742a9b0cece59858a32239d23bc91198c09ac40edac8529e5c6a",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-duck/",
+    "draftId": "a7f03506-8598-4269-afa6-461b632a0ba8",
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+  },
+  {
+    "id": "toy_cute_goat",
+    "modelId": "grab3d-animals-2:cute-goat:original",
+    "n": "Козлик",
+    "i": "🐐",
+    "price": 20,
+    "asset": "review_a9d8d55554e7df5e1c0f.glb",
+    "sourcePath": "models/a9d8d55554e7df5e1c0f.glb",
+    "bytes": 866728,
+    "sha256": "a9d8d55554e7df5e1c0f2f6036f2161bb604ead0a3f18c5355f6df9ffbe30bd9",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-goat/",
+    "draftId": "5356823e-2945-4b40-b951-de522ce47832",
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+  },
+  {
+    "id": "toy_cute_hedgehog",
+    "modelId": "grab3d-animals-2:cute-hedgehog:original",
+    "n": "Їжачок",
+    "i": "🦔",
+    "price": 20,
+    "asset": "review_c0f1a4c498dd47f029c6.glb",
+    "sourcePath": "models/c0f1a4c498dd47f029c6.glb",
+    "bytes": 1161876,
+    "sha256": "c0f1a4c498dd47f029c648a5a26b89ad67678017a4252a45be4d25c058d30ed5",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-hedgehog/",
+    "draftId": "d6e620e0-f41f-4820-a8f1-b348b9f2b2fc",
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+  },
+  {
+    "id": "toy_cute_mouse",
+    "modelId": "grab3d-animals-2:cute-mouse:original",
+    "n": "Мишка",
+    "i": "🐭",
+    "price": 20,
+    "asset": "review_b786185972a7b2dcc101.glb",
+    "sourcePath": "models/b786185972a7b2dcc101.glb",
+    "bytes": 750572,
+    "sha256": "b786185972a7b2dcc1013d7c04ed2861cd1e6956f1b5cd63502fa99b40d4dbc3",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-mouse/",
+    "draftId": "c393ac5a-e424-4e51-ba30-0569ea58cd73",
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+  },
+  {
+    "id": "toy_cute_penguin",
+    "modelId": "grab3d-animals-2:cute-penguin:original",
+    "n": "Пінгвінчик",
+    "i": "🐧",
+    "price": 20,
+    "asset": "review_3a5ef4058e4418b35252.glb",
+    "sourcePath": "models/3a5ef4058e4418b35252.glb",
+    "bytes": 756280,
+    "sha256": "3a5ef4058e4418b3525266e52af57c59a21b158f861e43390c2ac03352a7ed32",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-penguin/",
+    "draftId": "e31c3f17-60dd-45d2-9489-9f9afcba6dd6",
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+  },
+  {
+    "id": "toy_cute_rabbit",
+    "modelId": "grab3d-animals-2:cute-rabbit:original",
+    "n": "Зайчик",
+    "i": "🐰",
+    "price": 20,
+    "asset": "review_89f9f9ac2844b1e3e473.glb",
+    "sourcePath": "models/89f9f9ac2844b1e3e473.glb",
+    "bytes": 646052,
+    "sha256": "89f9f9ac2844b1e3e473327a92350e65079e6b4d361ba35b1d0d8f98b5bb2617",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-rabbit/",
+    "draftId": "ea2eaba7-5460-47ec-ba23-5bf8d92cf193",
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+  },
+  {
+    "id": "toy_cute_sheep",
+    "modelId": "grab3d-animals-2:cute-sheep:original",
+    "n": "Вівця",
+    "i": "🐑",
+    "price": 20,
+    "asset": "review_2aea57c5d5d016b75343.glb",
+    "sourcePath": "models/2aea57c5d5d016b75343.glb",
+    "bytes": 756404,
+    "sha256": "2aea57c5d5d016b753438b6e2204dcd852a59f51f4150f39142b355ade7b4bce",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-sheep/",
+    "draftId": "4763e789-bc3a-467d-b53e-e8d031bd7fea",
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+  },
+  {
+    "id": "toy_cute_turtle",
+    "modelId": "grab3d-animals-2:cute-turtle:original",
+    "n": "Черепашка",
+    "i": "🐢",
+    "price": 20,
+    "asset": "review_856ebc36006e20871f4f.glb",
+    "sourcePath": "models/856ebc36006e20871f4f.glb",
+    "bytes": 826392,
+    "sha256": "856ebc36006e20871f4f1f68fba6ff22cf93bad339b80b909f6c8731714922cd",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-turtle/",
+    "draftId": "f6ea46bd-c91c-46be-aa14-b9363793435a",
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+  },
+  {
+    "id": "toy_cute_bear",
+    "modelId": "grab3d-animals-3:cute-bear:original",
+    "n": "Ведмедик",
+    "i": "🧸",
+    "price": 20,
+    "asset": "review_e57fef2ff09f3d6d86e1.glb",
+    "sourcePath": "models/e57fef2ff09f3d6d86e1.glb",
+    "bytes": 597048,
+    "sha256": "e57fef2ff09f3d6d86e12c51f521290ef900abe8980671ec76b0a15bc35e79b4",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-bear/",
+    "draftId": "c30b6f94-a85a-4788-bb9d-d21cf1aeb415",
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+  },
+  {
+    "id": "toy_cute_cat",
+    "modelId": "grab3d-animals-3:cute-cat:original",
+    "n": "Котик",
+    "i": "🐈",
+    "price": 20,
+    "asset": "review_71c056ba0670d9f1b0d0.glb",
+    "sourcePath": "models/71c056ba0670d9f1b0d0.glb",
+    "bytes": 822568,
+    "sha256": "71c056ba0670d9f1b0d009344f2101127570eba071f00df61e24680acb6c4f58",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-cat/",
+    "draftId": "002a9f8b-bec0-4d2b-81ce-a06d5d92a56a",
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+  },
+  {
+    "id": "toy_cute_deer",
+    "modelId": "grab3d-animals-3:cute-deer:original",
+    "n": "Оленьчик",
+    "i": "🦌",
+    "price": 20,
+    "asset": "review_d3fd2d9242e1cd0adb2a.glb",
+    "sourcePath": "models/d3fd2d9242e1cd0adb2a.glb",
+    "bytes": 734392,
+    "sha256": "d3fd2d9242e1cd0adb2ac0b050d9b79bc1482cccd81a12c95d70a4307cedbf85",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-deer/",
+    "draftId": "e8df0548-a4ad-4849-a61f-4b962bb8b66d",
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+  },
+  {
+    "id": "toy_cute_fox",
+    "modelId": "grab3d-animals-3:cute-fox:original",
+    "n": "Лисичка",
+    "i": "🦊",
+    "price": 20,
+    "asset": "review_5ccf4138c33225fa55d6.glb",
+    "sourcePath": "models/5ccf4138c33225fa55d6.glb",
+    "bytes": 751368,
+    "sha256": "5ccf4138c33225fa55d6c59efc4dc4e62199709c31c233abdd0ed1c7c84c1c42",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-fox/",
+    "draftId": "986fd05e-fcac-4a5a-befd-e8dbdb6e81df",
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+  },
+  {
+    "id": "toy_cute_goldfish",
+    "modelId": "grab3d-animals-3:cute-goldfish:original",
+    "n": "Рибка",
+    "i": "🐠",
+    "price": 20,
+    "asset": "review_ea94f34b02070cef2ce1.glb",
+    "sourcePath": "models/ea94f34b02070cef2ce1.glb",
+    "bytes": 1037796,
+    "sha256": "ea94f34b02070cef2ce169189990722c853c0deea5d1dede923fe9a754817203",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-goldfish/",
+    "draftId": "65662126-fe60-406d-b0b9-c5bf416bad37",
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+  },
+  {
+    "id": "toy_cute_horse",
+    "modelId": "grab3d-animals-3:cute-horse:original",
+    "n": "Коник",
+    "i": "🐴",
+    "price": 20,
+    "asset": "review_c80e03d3f39aa8716af0.glb",
+    "sourcePath": "models/c80e03d3f39aa8716af0.glb",
+    "bytes": 718940,
+    "sha256": "c80e03d3f39aa8716af0961542614ffb360ec30b714165e7e83865e90ad2452f",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-horse/",
+    "draftId": "d0856c5e-b850-46ca-a4d5-c3bf2b36222c",
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+  },
+  {
+    "id": "toy_cute_owl",
+    "modelId": "grab3d-animals-3:cute-owl:original",
+    "n": "Совунька",
+    "i": "🦉",
+    "price": 20,
+    "asset": "review_bef69bbd71dd7d1df7d5.glb",
+    "sourcePath": "models/bef69bbd71dd7d1df7d5.glb",
+    "bytes": 1056080,
+    "sha256": "bef69bbd71dd7d1df7d5abe2f39801e45b442a21262161e27b916f331a2b77d0",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-owl/",
+    "draftId": "4d021472-f8ed-4068-8e6e-9e7ffc041506",
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+  },
+  {
+    "id": "toy_cute_pig",
+    "modelId": "grab3d-animals-3:cute-pig:original",
+    "n": "Свинка",
+    "i": "🐷",
+    "price": 20,
+    "asset": "review_79b863bc0a335f130222.glb",
+    "sourcePath": "models/79b863bc0a335f130222.glb",
+    "bytes": 748596,
+    "sha256": "79b863bc0a335f130222d639426c2a293536f6d983ea2a5254d54e68c8766cef",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-pig/",
+    "draftId": "464784af-788a-4900-bd8f-d8bdfca50f4b",
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+  },
+  {
+    "id": "toy_cute_raccoon",
+    "modelId": "grab3d-animals-3:cute-raccoon:original",
+    "n": "Єнотик",
+    "i": "🦝",
+    "price": 20,
+    "asset": "review_ce39d80c3898e6945870.glb",
+    "sourcePath": "models/ce39d80c3898e6945870.glb",
+    "bytes": 704228,
+    "sha256": "ce39d80c3898e6945870ec08fcafa69d7fee109542c2f119334db6c62a4eb84c",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-raccoon/",
+    "draftId": "f1a1b084-a84b-4fce-b550-856523a50eca",
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+  },
+  {
+    "id": "toy_cute_snail",
+    "modelId": "grab3d-animals-3:cute-snail:original",
+    "n": "Равлик",
+    "i": "🐌",
+    "price": 20,
+    "asset": "review_53b6e7b66f256242748f.glb",
+    "sourcePath": "models/53b6e7b66f256242748f.glb",
+    "bytes": 857884,
+    "sha256": "53b6e7b66f256242748fdad9e0d269fda77e61133bf983314037b614fd1f62bd",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/cute-snail/",
+    "draftId": "50576a87-fe04-4021-a9b3-b02c9733f7c1",
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
   }
 ];
 export const TOY_MATERIALS = Object.fromEntries(TOYS.map(t=>[t.id,{n:t.n,i:t.i,price:t.price,collectible:true,model:t.asset}]));

@@ -877,8 +877,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-2:black-cat:original": {
     "draftId": "29f0d2b0-1d66-4542-b11f-9c2649ddbf86",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Чорний котик (предмет toy_black_cat), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-2:butterfly:original": {
     "draftId": "f7269250-0571-4c4a-885d-580db81cb4cb",
@@ -907,58 +907,58 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-2:crow-on-perch:original": {
     "draftId": "5a7e9dae-60bf-49a6-8d64-d7ecedc3416d",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Ворона (предмет toy_crow_on_perch), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-2:cute-butterfly:original": {
     "draftId": "99d7fa48-a2e6-46ee-b4f7-1a941f0d069a",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Метелик (предмет toy_cute_butterfly), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-2:cute-cow:original": {
     "draftId": "754af45f-8b7b-4f75-831d-9bd552949603",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Бичечок (предмет toy_cute_cow), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-2:cute-duck:original": {
     "draftId": "a7f03506-8598-4269-afa6-461b632a0ba8",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Голубок (предмет toy_cute_duck), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-2:cute-goat:original": {
     "draftId": "5356823e-2945-4b40-b951-de522ce47832",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Козлик (предмет toy_cute_goat), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-2:cute-hedgehog:original": {
     "draftId": "d6e620e0-f41f-4820-a8f1-b348b9f2b2fc",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Їжачок (предмет toy_cute_hedgehog), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-2:cute-mouse:original": {
     "draftId": "c393ac5a-e424-4e51-ba30-0569ea58cd73",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Мишка (предмет toy_cute_mouse), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-2:cute-penguin:original": {
     "draftId": "e31c3f17-60dd-45d2-9489-9f9afcba6dd6",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Пінгвінчик (предмет toy_cute_penguin), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-2:cute-rabbit:original": {
     "draftId": "ea2eaba7-5460-47ec-ba23-5bf8d92cf193",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Зайчик (предмет toy_cute_rabbit), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-2:cute-sheep:original": {
     "draftId": "4763e789-bc3a-467d-b53e-e8d031bd7fea",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Вівця (предмет toy_cute_sheep), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-2:cute-turtle:original": {
     "draftId": "f6ea46bd-c91c-46be-aa14-b9363793435a",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Черепашка (предмет toy_cute_turtle), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-2:dolphin:original": {
     "draftId": "2c6e9cc9-2974-4d3a-a8a7-69454a513756",
@@ -1137,53 +1137,53 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-3:cute-bear:original": {
     "draftId": "c30b6f94-a85a-4788-bb9d-d21cf1aeb415",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Ведмедик (предмет toy_cute_bear), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-3:cute-cat:original": {
     "draftId": "002a9f8b-bec0-4d2b-81ce-a06d5d92a56a",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Котик (предмет toy_cute_cat), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-3:cute-deer:original": {
     "draftId": "e8df0548-a4ad-4849-a61f-4b962bb8b66d",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Оленьчик (предмет toy_cute_deer), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-3:cute-fox:original": {
     "draftId": "986fd05e-fcac-4a5a-befd-e8dbdb6e81df",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Лисичка (предмет toy_cute_fox), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-3:cute-goldfish:original": {
     "draftId": "65662126-fe60-406d-b0b9-c5bf416bad37",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Рибка (предмет toy_cute_goldfish), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-3:cute-horse:original": {
     "draftId": "d0856c5e-b850-46ca-a4d5-c3bf2b36222c",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Коник (предмет toy_cute_horse), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-3:cute-owl:original": {
     "draftId": "4d021472-f8ed-4068-8e6e-9e7ffc041506",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Совунька (предмет toy_cute_owl), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-3:cute-pig:original": {
     "draftId": "464784af-788a-4900-bd8f-d8bdfca50f4b",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Свинка (предмет toy_cute_pig), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-3:cute-raccoon:original": {
     "draftId": "f1a1b084-a84b-4fce-b550-856523a50eca",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Єнотик (предмет toy_cute_raccoon), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-3:cute-snail:original": {
     "draftId": "50576a87-fe04-4021-a9b3-b02c9733f7c1",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано колекційну іграшку Равлик (предмет toy_cute_snail), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
   },
   "grab3d-animals-3:deer:original": {
     "draftId": "4d343dc6-c1e2-4d61-af4d-2ac0f2af8873",
