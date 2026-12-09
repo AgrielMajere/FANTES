@@ -436,6 +436,44 @@ export const REVIEW_NPCS = [
     "draftId": "503d04c5-dfce-457d-b932-a5219a011cd3",
     "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2",
     "gitBlobSha": "c7c53e427d359c1250de77a10534fedd07291ba8"
+  },
+  {
+    "id": "nm_review_wizard",
+    "modelId": "grab3d-characters:wizard:rigged",
+    "n": "Старий чарівник",
+    "npcId": "r_archmage",
+    "name": "Архімаг, голова Академії магів",
+    "h": 1.82,
+    "fallback": "man",
+    "place": "Сонцеград · Академія магів",
+    "asset": "review_dd89494059dfc45f2e39.glb",
+    "sourcePath": "models/dd89494059dfc45f2e39.glb",
+    "bytes": 13017984,
+    "sha256": "dd89494059dfc45f2e39bc02a06316314bc6d81433f3645d60830857b46ae848",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/characters/wizard/",
+    "draftId": "4e7d030d-4e41-4d9f-a661-e6986303f0a0",
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2",
+    "gitBlobSha": "48fee314f302304f25999f96dee2aa377cb74a09"
+  },
+  {
+    "id": "nm_review_baby_character",
+    "modelId": "grab3d-characters:baby-character:rigged",
+    "n": "Дитина",
+    "npcId": "r_child",
+    "name": "Малюк",
+    "h": 0.85,
+    "fallback": "man",
+    "place": "Хутір Вербівка",
+    "asset": "review_703bb66449915125869e.glb",
+    "sourcePath": "models/703bb66449915125869e.glb",
+    "bytes": 13592264,
+    "sha256": "703bb66449915125869eddb2b76e3ae57514af6ef28a155803bb74e4d80668e0",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/characters/baby-character/",
+    "draftId": "707c2bc1-3830-4e14-8083-88681ebabe70",
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2",
+    "gitBlobSha": "72cad08b6ba96b967bf9196df6480d14de230381"
   }
 ];
 export const REVIEW_NPC_BY_ID = Object.fromEntries(REVIEW_NPCS.map(n=>[n.npcId,n]));

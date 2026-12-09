@@ -535,6 +535,8 @@ export function buildTown(opts){
   for(let i = 0; i < 12; i++){ const [x, z] = at2((i*30 + 15)*deg, 17.4); lamp(x, z, i % 3 === 0); }
   for(let i = 0; i < 16; i++){ const [x, z] = at2((i*22.5 + 11)*deg, 33.6); lamp(x, z, i % 4 === 0); }
   for(let i = 0; i < 8; i++){ const a = (i*45 + 22.5)*deg; const [x, z] = at2(a, 9.2); bench(x, z, face2(x, z)); }
+  // Academy outpost: reserve footprint before procedural residential construction.
+  {const [x,z]=at2(52*deg,43); B2.academy=house({id:'academy',name:'Академія магів',desc:'Академія магів Сонцеграда. Архімаг зустрічає відвідувачів біля входу.',x,z,yaw:face2(x,z),w:10,d:8,h:9,wall:'#dad7df',roofType:'slate',roofH:4.4,style:'stone',shutter:'#4d3872',doubleDoor:true,sign:'АКАДЕМІЯ',labelUp:1});}
   // residential quarters: tall town houses
   const homes2 = [];
   for(let ring = 0; ring < 3; ring++){ const rr = [41, 48.5, 66][ring], nA = [22, 26, 34][ring];

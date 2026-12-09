@@ -724,6 +724,7 @@ export function open(ctx){
     if(life.building(b0)) return;
     const b = /^(guild|shop|forge|tavern|temple)2$/.test(b0.id || '') ? Object.assign({}, b0, { id: b0.id.slice(0, -1) }) : b0;
     if(b.id && b.id.startsWith('dun_')) return dungeonSheet(b);
+    if(b.id==='academy'){const teacher=npcs.find(n=>n.def.id==='r_archmage');if(teacher&&life.talk(teacher))return;return showSheet(b.name,b.desc,false);}
     if(b.id === 'guild') return ui.guild();
     if(b.id === 'temple') return temple();
     if(b.id === 'board') return P.reg ? ui.questBoard() : ui.guild();
@@ -932,7 +933,7 @@ export function open(ctx){
       if(n.def.adv) return;
       const dA = Math.hypot(a.x - agent.x, a.z - agent.z);
       if(dA > 75){ n.obj.visible=false; return; }
-      if(n.def.stat || n.def.post || n.def.at){ /* stays on post */ }
+      if(n.def.stat || n.def.post || n.def.at || n.def.stayPut){ /* stays on post */ }
       else if(!a.path.length && n.wait > 0){ n.wait -= dt; }
       else if(!a.path.length && npcRouteBudget>0){
         npcRouteBudget--;
