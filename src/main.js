@@ -111,6 +111,7 @@ function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
 
 import { createLife } from './life.js';
 import { rosterNpcs, patchNpcs } from './roster.js';
+import { REVIEW_NPC_BY_ID, REVIEW_NPC_BODIES } from './review-npcs.mjs';
 import { OPT as WOPT } from './world.js';
 export function open(ctx){
   if(state) close();
@@ -211,7 +212,7 @@ export function open(ctx){
     { id: 'hermit', body: 'man', look: { top: '#5a5248', bottom: '#4a4238', hat: false, hair: '#d8d4cc', beard: true }, gear: { right: { type: 'staff', color: '#ffd27a' } }, name: 'Волхв Велимир', at: [125, -210], face: Math.PI, lines: ['Велес бачить усіх, хто приходить з чистими думками.', 'Гори прокинулися. Земля гуде під шахтами.'] },
     { id: 'stroller1', body: 'man', look: { top: '#4f6a4a', bottom: '#3a3226', hat: false }, name: 'Перехожий Мирон', lines: ['Який чудовий вечір!', 'Чуєте? Фонтан сьогодні співає.'] },
     { id: 'stroller2', body: 'soldier', look: { armor: '#b8b0a8' }, gear: { right: { type: 'sword' } }, name: 'Вартовий Тарас', lines: ['Нічна варта — найтихіша.', 'Чотири брами, чотири дороги — обирайте свою.'] }
-  ].slice(0, Q.npcs).concat((() => {
+  ].filter((d,i)=>i<Q.npcs||!!REVIEW_NPC_BY_ID[d.id]).concat((() => {
     const C2 = CITY2, ZF = ZONES.find(z => z.id === 'fishing'), ZE = ZONES.find(z => z.id === 'elves'), ZD = ZONES.find(z => z.id === 'dwarves'), ZB = ZONES.find(z => z.id === 'beasts');
     const elf = (top, hair) => ({ skin: '#f0d8c0', top, bottom: '#2a3a2a', hair, hat: false, beard: false });
     const dwarf = (top, hair) => ({ top, bottom: '#3a2a1e', hat: false, beard: true, hair, shoes: '#1a1410' });
@@ -255,10 +256,16 @@ export function open(ctx){
       { id: 'beast2', body: 'man', look: { top: '#5a4a2a', bottom: '#2a2018', hat: false, hair: '#e8a040' }, gear: { beast: { kind: 'cat', color: '#e8a040', inner: '#f0c8a8', tip: '#fff0e0' }, right: { type: 'dagger' } }, name: 'Котолюд Рудько', area: [ZB.x, ZB.z, 24], lines: ['Мисливці повернулися з повними торбами.', 'Тотеми бережуть село від лиха.'] },
       { id: 'beast3', body: 'woman', look: { top: '#3a3a40', bottom: '#2a2620', hair: '#8a8a90' }, gear: { beast: { kind: 'wolf', color: '#9a9aa2', inner: '#d8c8c0', tip: '#eeeef0' }, right: { type: 'bow' } }, name: 'Вовчиця Ірта', area: [ZB.x, ZB.z, 24], lines: ['Моя зграя полює на сході.', 'Людям тут раді, якщо вони не кривдять нікого.'] }
     ];
-    return Q.npcs < 14 ? L.filter(d => d.service || ['herald', 'elfelder', 'dwarfking', 'beastchief', 'cg1', 'cg2'].includes(d.id)) : L;
+    return Q.npcs < 14 ? L.filter(d => d.service || REVIEW_NPC_BY_ID[d.id] || ['herald', 'elfelder', 'dwarfking', 'beastchief', 'cg1', 'cg2'].includes(d.id)) : L;
   })()).concat(ADV_DEFS.map(d => Object.assign({ adv: true, at: [0, 140] }, d)));
   patchNpcs(npcDefs); rosterNpcs().forEach((d, i) => { if(Q.npcs >= 14 || i % 4 === 0 || d.statue || d.essential) npcDefs.push(d); });
   const npcs = [];
+  let reviewedNpcLoadBusy=false;
+  async function loadReviewedNpc(n){
+    if(reviewedNpcLoadBusy||n.inst||n.reviewLoadAttempted)return;
+    n.reviewLoadAttempted=true; reviewedNpcLoadBusy=true;
+    try{let inst;try{inst=await F.make({body:n.def.body,height:n.def.height});}catch(e){console.warn('reviewed NPC model unavailable',n.def.id,e);inst=await F.make({body:n.def.fallbackBody||'man',height:n.def.height});}n.obj.add(inst.obj);n.inst=inst;n.shadowOn=true;}catch(e){console.warn('NPC load failed',n.def.id,e);}finally{reviewedNpcLoadBusy=false;}
+  }
   npcDefs.forEach((d, i) => {
     const o = new THREE.Group();
     let x, z;
@@ -356,7 +363,7 @@ export function open(ctx){
       setProg(.82, 'Кличемо мешканців…');
       await F.preload(['man', 'woman', 'soldier'], ['Idle', 'Walk', 'Run', 'Nod']);
       await spawnHero();
-      for(const n of npcs){ const inst = await F.make({ body: n.def.body, look: n.def.look, gear: n.def.gear, width: n.def.width, height: n.def.height || (n.def.body === 'woman' ? 1.64 + Math.random()*.06 : n.def.body === 'soldier' ? 1.84 : 1.76 + Math.random()*.1) }); n.obj.add(inst.obj); n.inst = inst; n.shadowOn=true; }
+      for(const n of npcs){ if(REVIEW_NPC_BODIES.has(n.def.body))continue; const inst = await F.make({ body: n.def.body, look: n.def.look, gear: n.def.gear, width: n.def.width, height: n.def.height || (n.def.body === 'woman' ? 1.64 + Math.random()*.06 : n.def.body === 'soldier' ? 1.84 : 1.76 + Math.random()*.1) }); n.obj.add(inst.obj); n.inst = inst; n.shadowOn=true; }
       setProg(.92, 'Будимо монстрів…');
       await F.preload(['bones'], ['Idle', 'Walk', 'Run']);
       setProg(1, 'Готово'); console.log('dressing done', performance.now()|0);
@@ -934,6 +941,7 @@ export function open(ctx){
           const [x, z] = town.randomFree(home[0], home[1], rad); a.path = town.where(home[0], home[1]) === 'town' ? town.findPath(a.x, a.z, x, z) : town.findPathWild(a.x, a.z, x, z); n.wait = 3 + Math.random()*7; }
       }
       const far = dA > 46; n.obj.visible = !far;
+      if(!n.inst && dA < 60 && REVIEW_NPC_BODIES.has(n.def.body))void loadReviewedNpc(n);
       if(far && !a.path.length) return;
       stepAgent(a, dt);
       n.obj.position.set(a.x, heightAt(a.x, a.z), a.z);

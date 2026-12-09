@@ -49,11 +49,13 @@ function clipFrom(R, name){
   const { A, g, def } = R;
   let out = null;
   if(def.static){ R.clips[name] = null; return null; }
-  if(def.own){ R.clips[name] = ownClip(g.animations || [], name); return R.clips[name]; }
+  if(def.own && !def.npcNative){ R.clips[name] = ownClip(g.animations || [], name); return R.clips[name]; }
+  if(def.npcNative && (name==='Walk'||name==='Run')){ R.clips[name]=(g.animations||[]).find(c=>c.name.toLowerCase()===name.toLowerCase())||null; return R.clips[name]; }
   const direct = (src, cn) => {
     const S = A[src]; const c = S.animations.find(a => a.name === cn); if(!c) return null;
     if(R.body === 'bones' && src === 'x') return c;   // the bones rig IS the Xbot skeleton
-    const r = bakeRetarget(c, S.scene, g.scene, { name }); A.rest[src](); return r;
+    if(def.npcNative && !['Hips','LeftArm','RightArm','LeftUpLeg','RightUpLeg','Head'].every(k=>findBone(g.scene,k))) return null;
+    try { return bakeRetarget(c, S.scene, g.scene, { name }); } finally { A.rest[src](); }
   };
   if(name === 'Idle') out = def.idle ? direct(...def.idle) : direct('x', 'idle');
   else if(name === 'Walk') out = direct(...def.walk);
@@ -62,7 +64,7 @@ function clipFrom(R, name){
   else if(name === 'Shake') out = direct('x', 'headShake');
   else if(name === 'Sad') out = direct('x', 'sad_pose');
   else if(name === 'Sneak') out = direct('x', 'sneak_pose');
-  else if(K[name]){
+  else if(K[name] && !def.npcNative){
     const c = A.k.animations.find(a => a.name === K[name]); const ref = A.k.animations.find(a => a.name === 'Unarmed_Idle');
     const idle = clipFrom(R, 'Idle');
     if(c && ref && idle){ out = bakeRetarget(c, A.k.scene, g.scene, { name, srcRef: { clip: ref, time: 0 }, tgtRef: { clip: idle, time: 0 } }); A.rest.k(); }
@@ -345,6 +347,7 @@ export async function make(spec){
     obj: wrap, inner, body, mixer, play, oneShot, attached, height: H,
     reviewAnimations(){
       const list=[];
+      if(def.npcNative){for(const name of ['Idle','Walk','Run','Nod','Shake'])if(clipFrom(R,name))list.push({id:'game:'+name,name,source:'Ігрова'});}
       if(!def.static&&!def.own){const names=['Idle','Walk','Run','Nod','Shake','Sad','Sneak',...Object.keys(K)];for(const name of names)list.push({id:'game:'+name,name,source:'Ігрова'});}
       for(const [i,c] of (R.g.animations||[]).entries())list.push({id:'raw:'+i,name:c.name||'Animation '+(i+1),source:'Оригінальна'});
       return list;

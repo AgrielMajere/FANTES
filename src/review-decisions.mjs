@@ -1362,8 +1362,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:chef-woman:rigged": {
     "draftId": "e2723b42-5bc0-4bdd-bbf1-83619867c755",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано NPC Пекарка Соломія (cz7) у Сонцеград. Оригінальна модель з власними Walk/Run, ретаргет Idle, відкладене завантаження. Потрібна візуальна перевірка анімацій та продуктивності."
   },
   "grab3d-characters:christmas-elf-girl:rigged": {
     "draftId": "d82e3fd3-25cd-49a2-a35b-a5c810c5902a",
@@ -1397,8 +1397,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:elderly-man:rigged": {
     "draftId": "66a20192-0d23-4cbb-a6d2-d203790c8628",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано NPC Старий купець Мирослав (merchant2) у Сонцеград. Оригінальна модель з власними Walk/Run, ретаргет Idle, відкладене завантаження. Потрібна візуальна перевірка анімацій та продуктивності."
   },
   "grab3d-characters:elf-toymaker:rigged": {
     "draftId": "a85f0da4-4f5a-4173-98a7-c9c7e85f8e4c",
@@ -1412,13 +1412,13 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:farmer-woman:rigged": {
     "draftId": "223e71ab-a228-4de0-aabd-a107e5f2e43d",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано NPC Фермерка Ганна (r_farmer_woman) у Хутір Вербівка. Оригінальна модель з власними Walk/Run, ретаргет Idle, відкладене завантаження. Потрібна візуальна перевірка анімацій та продуктивності."
   },
   "grab3d-characters:farmer:rigged": {
     "draftId": "65427032-b049-40cd-8dc5-92ee9e52fb21",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано NPC Фермер Петро (farmer) у Хутір Вербівка. Оригінальна модель з власними Walk/Run, ретаргет Idle, відкладене завантаження. Потрібна візуальна перевірка анімацій та продуктивності."
   },
   "grab3d-characters:female-knight:rigged": {
     "draftId": "23b0cf37-053a-4445-b586-26e157d1f3cc",
@@ -1447,8 +1447,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:fisherman:rigged": {
     "draftId": "68d821d5-6672-4d90-9f81-ab1afeea939a",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано NPC Дід Остап (fisher) у Тихе озеро. Оригінальна модель з власними Walk/Run, ретаргет Idle, відкладене завантаження. Потрібна візуальна перевірка анімацій та продуктивності."
   },
   "grab3d-characters:goblin:rigged": {
     "draftId": "f4ca3569-829c-48ec-bbc0-04b5afbe66cf",
@@ -1457,8 +1457,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:guitarist:rigged": {
     "draftId": "cc8a21a7-e332-4747-8f9e-c63dc8c4c043",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано NPC Бард Ярема (bard) у Сонцеград. Оригінальна модель з власними Walk/Run, ретаргет Idle, відкладене завантаження. Потрібна візуальна перевірка анімацій та продуктивності."
   },
   "grab3d-characters:hiker:rigged": {
     "draftId": "6d0dd4c9-5156-4181-8b1e-4f73495811f3",

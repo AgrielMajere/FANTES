@@ -7,6 +7,7 @@ import * as RPG from './rpg.js';
 import { ZONES, CITY2 } from './world.js';
 import './newmodels.js';
 import { REVIEW_STATUES } from './review-statues.mjs';
+import { REVIEW_NPC_BY_ID } from './review-npcs.mjs';
 
 export const ROSTER_ON = true;   // switched on after the roster is checked in-game
 const Z = id => ZONES.find(z => z.id === id);
@@ -92,7 +93,7 @@ const T = (id, body, h, name, lines, where) => Object.assign({ id, body, height:
 const town = r => ({ area: [0, 0, r || 30] }), cap = r => ({ area: [CITY2.x, CITY2.z, r || 45] });
 export function rosterNpcs(){
   if(!ROSTER_ON) return [];
-  const ZB = Z('beasts'), ZD = Z('dwarves'), ZS = Z('shrine'), ZF = Z('fishing');
+  const ZB = Z('beasts'), ZD = Z('dwarves'), ZS = Z('shrine'), ZF = Z('fishing'), ZFarm = Z('farm');
   return [
     T('r_akai', 'nm_mx_akai', 1.75, 'Слідопитка Акай', ['Тіні — мій дім.', 'На Вовчих пагорбах з\'явились примарні вовки. Будь обережний.'], town(26)),
     T('r_arissa', 'nm_mx_arissa', 1.72, 'Найманка Арісса', ['Плати — і я піду з тобою хоч до Мінотавра.', 'Чула, у болоті бачили щось нелюдське.'], town(28)),
@@ -111,6 +112,7 @@ export function rosterNpcs(){
     T('r_peasant_f', 'nm_mx_peasant_f', 1.66, 'Селянка Оксана', ['Купіть яблучка!', 'Коли кривавий місяць — гобліни лізуть на хутір.'], town(32)),
     T('r_peasant_m', 'nm_mx_peasant_m', 1.7, 'Селянин Панас', ['Ох, спина болить…', 'Дощ буде — риба клюватиме!'], town(32)),
     T('r_peasant_m2', 'nm_mx_peasant_m', 1.7, 'Дід Іван', ['У мої часи вовки були менші.'], cap(50)),
+    T('r_farmer_woman', REVIEW_NPC_BY_ID.r_farmer_woman.id, 1.67, 'Фермерка Ганна', ['Хліб починається з зернини.', 'Доглядаю поле й город біля Вербівки.'], { area: [ZFarm.x, ZFarm.z, 12], essential: true, fallbackBody: 'woman' }),
     T('r_pirate', 'nm_mx_pirate', 1.75, 'Мандрівний пірат', ['Я знаю чимало історій про далекі береги.', 'Тримайся подалі від небезпечних вод.'], { area: [ZF.x, ZF.z, 9], essential: true }),
     T('r_chiya', 'nm_chiya', 1.65, 'Чія з Пагорбів', ['Ти пахнеш містом!', 'Вожак зграї — мій дядько.'], { at: [ZB.x + 5, ZB.z - 3], face: 2.4 }),
     T('r_dwarf', 'nm_dwarf', 1.4, 'Гном-вартовий Барін', ['Залізний Кряж стоїть тисячу років!'], { area: [ZD.x, ZD.z, 16] }),
@@ -119,4 +121,4 @@ export function rosterNpcs(){
 }
 // existing NPCs that get a new body
 export const NPC_BODIES = { smith2:['nm_dwarf',1.36], dwarfking:['nm_dwarf',1.42], dwarfsmith:['nm_dwarf',1.34], dwarf1:['nm_dwarf',1.32], dwarf2:['nm_dwarf',1.3], beastchief:['nm_rabbitman',1.7], beastshop:['nm_foxgirl',1.68], beast1:['nm_bunnygirl',1.66], beast3:['nm_wolfgirl',1.75], merchant: ['nm_oldwizard', 1.8], merchant2: ['nm_oldwizard', 1.8], stroller1: ['nm_mx_peasant_m', 1.7], cz1: ['nm_mx_peasant_f', 1.66] };
-export function patchNpcs(list){ if(!ROSTER_ON) return list; list.forEach(d => { const b = NPC_BODIES[d.id]; if(b){ d.body = b[0]; d.height = b[1]; d.gear = {}; d.look = {}; delete d.width; if(d.id==='beastchief'){d.name='Старійшина Тупотун';d.lines=['Я очолюю поселення звіролюдів. Ласкаво просимо.'];} if(d.id==='beast3'){d.name='Генерал Ірта';d.lines=['Я відповідаю за захист поселень звіролюдів.'];} } }); return list; }
+export function patchNpcs(list){ if(!ROSTER_ON) return list; list.forEach(d => { const reviewed=REVIEW_NPC_BY_ID[d.id]; if(reviewed){d.fallbackBody=reviewed.fallback;d.body=reviewed.id;d.height=reviewed.h;d.name=reviewed.name;d.gear={};d.look={};delete d.width;return;} const b = NPC_BODIES[d.id]; if(b){ d.body = b[0]; d.height = b[1]; d.gear = {}; d.look = {}; delete d.width; if(d.id==='beastchief'){d.name='Старійшина Тупотун';d.lines=['Я очолюю поселення звіролюдів. Ласкаво просимо.'];} if(d.id==='beast3'){d.name='Генерал Ірта';d.lines=['Я відповідаю за захист поселень звіролюдів.'];} } }); return list; }
