@@ -29,6 +29,9 @@ try{
  await page.locator('.nv-map.on').waitFor({state:'visible'});
  for(const id of ['r_boxer','r_cyborg_pyke','r_cyborg_beni','r_dragonkin','r_chimney_sweep','r_envoy','r_nurse','r_dwarf_worker']){await page.locator('[data-n=npc]').selectOption(id);const name=await page.evaluate(id=>window.__gm.npcs.find(n=>n.def.id===id).def.name,id);if(!(await page.locator('.nv-pop.on').innerText()).includes(name))throw Error('NPC map search '+id);}
  await page.locator('[data-n=npc]').selectOption('');await page.locator('[data-n=close]').click();
+ const boxer=await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='r_boxer'),gate=g.town.interactives.find(b=>b.id==='arena');return {name:gate?.name,distance:Math.hypot(n.a.x-gate.door.x,n.a.z-gate.door.z),x:n.a.x,z:n.a.z,blocked:g.town.blocked(n.a.x,n.a.z,.3)};});
+ if(boxer.name!=='Брама Випробувань'||boxer.distance>8||boxer.blocked)throw Error('Boxer must stand at the actual southern gate, not an arena: '+JSON.stringify(boxer));
+ console.log('PASS boxer actual southern gate location',JSON.stringify(boxer));
  console.log('PASS eight reviewed NPCs discoverable on world map');
  for(const st of REVIEW_STATUES){
   await page.waitForFunction(id=>window.__gm.life.statueStatus().some(s=>s.body===id&&s.status!=='loading'),st.id,{timeout:180000});

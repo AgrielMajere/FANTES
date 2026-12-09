@@ -559,7 +559,7 @@ export const REVIEW_NPCS = [
     "name": "Боєць Остап",
     "h": 1.83,
     "fallback": "man",
-    "place": "Місто Шляху · Арена",
+    "place": "Місто Шляху · південна Брама Випробувань",
     "asset": "review_e47874914751aa063705.glb",
     "sourcePath": "models/e47874914751aa063705.glb",
     "bytes": 12791136,
