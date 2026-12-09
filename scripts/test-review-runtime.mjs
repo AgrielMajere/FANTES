@@ -25,10 +25,11 @@ try{
  await page.waitForFunction(()=>window.__gm?.isReady(),{},{timeout:240000});
  await page.locator('.gm-load').waitFor({state:'detached',timeout:60000});
 
+ await page.evaluate(()=>window.__gm.pause(true));
  await page.keyboard.press('m');
  await page.locator('.nv-map.on').waitFor({state:'visible'});
  for(const id of ['r_boxer','r_cyborg_pyke','r_cyborg_beni','r_dragonkin','r_chimney_sweep','r_envoy','r_nurse','r_dwarf_worker']){await page.locator('[data-n=npc]').selectOption(id);const name=await page.evaluate(id=>window.__gm.npcs.find(n=>n.def.id===id).def.name,id);if(!(await page.locator('.nv-pop.on').innerText()).includes(name))throw Error('NPC map search '+id);}
- await page.locator('[data-n=npc]').selectOption('');await page.locator('[data-n=close]').click();
+ await page.locator('[data-n=npc]').selectOption('');await page.locator('.nv-map.on [data-n=close]').click({timeout:60000});await page.locator('.nv-map').waitFor({state:'hidden'});await page.evaluate(()=>window.__gm.pause(false));
  const boxer=await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='r_boxer'),gate=g.town.interactives.find(b=>b.id==='arena');return {name:gate?.name,distance:Math.hypot(n.a.x-gate.door.x,n.a.z-gate.door.z),x:n.a.x,z:n.a.z,blocked:g.town.blocked(n.a.x,n.a.z,.3)};});
  if(boxer.name!=='Брама Випробувань'||boxer.distance>8||boxer.blocked)throw Error('Boxer must stand at the actual southern gate, not an arena: '+JSON.stringify(boxer));
  console.log('PASS boxer actual southern gate location',JSON.stringify(boxer));
@@ -110,6 +111,7 @@ try{
   await page.waitForFunction(i=>!!window.__gm.combat().monsters.find(m=>m.i===i)?.fig,ids[0],{timeout:150000});
   const actual=await page.evaluate(i=>{const g=window.__gm,m=g.combat().monsters.find(m=>m.i===i),f=m.fig;let meshes=0;f.obj.traverse(o=>{if(o.isMesh)meshes++;});const names=f.reviewAnimations().map(c=>c.name);const walk=!!f.play('Walk'),run=!!f.play('Run'),attack=!!f.reviewPlay('game:'+m.def.atk_anim[0]);f.play('Idle');return {body:f.body,meshes,names,walk,run,attack};},ids[0]);
   if(actual.body!==x.id||!actual.meshes||!actual.walk||!actual.run||!actual.attack)throw Error('Creature runtime '+x.type+': '+JSON.stringify(actual));
+  if(x.type==='review_skeleton_warrior'||x.type==='review_forest_troll'){const spawns=await page.evaluate(type=>window.__gm.combat().monsters.filter(m=>m.type===type).map(m=>({x:m.sx,z:m.sz})),x.type);const [cx,cz,rad,count]=x.zone==='ruins'?[0,262,34,3]:[205,-50,58,2];if(spawns.length!==count||spawns.some(p=>Math.hypot(p.x-cx,p.z-cz)>rad))throw Error('Incorrect creature world placement '+x.type+JSON.stringify(spawns));console.log('PASS reviewed creature actual world locations',x.type,JSON.stringify(spawns));}
   console.log('PASS reviewed creature actual rig and combat clip',x.type,JSON.stringify(actual));
  }
  const replaced=[{"type":"vodyanyk","body":"nm_lizardman"},{"type":"dark_knight","body":"nm_dark_orc"},{"type":"cultist","body":"nm_orc_shaman"},{"type":"raven","body":"nm_mx_akai"}];

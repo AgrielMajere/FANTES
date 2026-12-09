@@ -4,6 +4,8 @@ import savedReviewBackup from '../../reviews/backups/2026-12-08T21-04-37.json';
 import {REVIEW_DECISIONS,excludedReviewModel,decisionFor} from '../review-decisions.mjs';
 import {BODIES} from '../figures.js';
 import {REVIEW_NPCS} from '../review-npcs.mjs';
+import {REVIEW_CREATURES} from '../review-creatures.mjs';
+const integratedCreatures=new Map(REVIEW_CREATURES.map(n=>[n.id,n]));
 const integratedNPCs=new Map(REVIEW_NPCS.map(n=>[n.id,n]));
 import {NEW_MODELS,GROUPS} from '../newmodels.js';
 import {MODELS} from '../model-catalog.mjs';
@@ -19,7 +21,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const groups=new Map(GROUPS),names=new Map(MODELS.map(m=>[m.id,m])),newNames=new Map(NEW_MODELS.map(m=>[m.id,m]));
 let current=Object.entries(BODIES).map(([id,b])=>({id:'game:'+id,body:id,file:b.file,height:b.height,kind:'game',source:'FANTES',name:names.get(id)?.name||newNames.get(id)?.n||(id==='bones'?'Скелет':id),category:names.get(id)?.group||groups.get(newNames.get(id)?.g)||'Основні',static:!!b.static}));
 for(const [id,m] of Object.entries(MONSTERS)){if(m.slime)current.push({id:'game:monster:'+id,name:m.n,kind:'game',source:'FANTES',category:m.boss?'Боси':'Монстри',slime:m.slime});else if(m.fig?.body&&BODIES[m.fig.body])current.push({id:'game:monster:'+id,name:m.n,kind:'game',source:'FANTES',category:m.boss?'Боси':'Монстри',spec:m.fig});}
-current=groupGameModels(current.map(m=>{const n=integratedNPCs.get(m.body);return n?{...m,name:n.name,category:'Мешканці',aliases:[...(m.aliases||[]),n.modelId],worldLocation:n.place,integrated:true}:m;}));
+current=groupGameModels(current.map(m=>{const n=integratedNPCs.get(m.body);return n?{...m,name:n.name,category:'Мешканці',aliases:[...(m.aliases||[]),n.modelId],worldLocation:n.place,integrated:true}:(()=>{const c=integratedCreatures.get(m.body);return c?{...m,name:c.name,category:'Монстри',aliases:[...(m.aliases||[]),c.modelId],worldLocation:c.place||({'grove':'Гоблінський гай','ruins':'Руїни мертвих','mines':'Покинуті шахти','swamp':'Гниле болото','heath':'Вовчі пагорби','darkwood':'Темний ліс'}[c.zone]),integrated:true}:m;})();}));
 const savedNotes=new Map(savedReviewBackup.drafts.map(x=>[x.modelId,x]));
 let showExcluded=false,roleFilter='all';
 let imported=[],source='all',category='all',search='',reviews=new Map(),cards=new Map(),active=null,viewer=null,reviewBusy=false,lastRefresh=0,disposed=false;

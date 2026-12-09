@@ -101,5 +101,41 @@ export const REVIEW_CREATURES = [
     "origin": "https://grab3d.com/models/creatures/yeti/",
     "draftId": "780fa684-3bb4-4e7c-a68c-aba143dc2235",
     "sourceCommit": "1229ca4e47dffe77088f035bf9e2ec504d409247"
+  },
+  {
+    "id": "nm_review_skeleton_warrior",
+    "modelId": "grab3d-characters:skeleton-warrior:rigged",
+    "name": "Скелет-воїн",
+    "type": "review_skeleton_warrior",
+    "zone": "ruins",
+    "place": "Руїни мертвих",
+    "height": 1.85,
+    "asset": "review_51be383a6aa2495982f0.glb",
+    "sourcePath": "models/51be383a6aa2495982f0.glb",
+    "bytes": 14050020,
+    "sha256": "51be383a6aa2495982f056cca7919f0565f3d7fa0304ae04cf6c4d341c08ca95",
+    "gitBlobSha": "ff3157acea440409f190018640e2f624554fb048",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/characters/skeleton-warrior/",
+    "draftId": "bdc4c1c8-a5f0-41e2-82a7-6f8aeca4a924",
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2"
+  },
+  {
+    "id": "nm_review_forest_troll",
+    "modelId": "grab3d-characters:troll:rigged",
+    "name": "Лісовий троль",
+    "type": "review_forest_troll",
+    "zone": "darkwood",
+    "place": "Темний ліс",
+    "height": 2.8,
+    "asset": "review_b72cc314bc165bce7424.glb",
+    "sourcePath": "models/b72cc314bc165bce7424.glb",
+    "bytes": 13199080,
+    "sha256": "b72cc314bc165bce7424a0d923723edc1a8deb76c7592b632153b75b9a4ae0b2",
+    "gitBlobSha": "8394da4d9d0715e96bf5aa0d4feff7d97b86196f",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/characters/troll/",
+    "draftId": "e07e7834-535f-4365-b846-b19b3513b1db",
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2"
   }
 ];

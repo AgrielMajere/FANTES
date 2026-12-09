@@ -1577,8 +1577,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:skeleton-warrior:rigged": {
     "draftId": "bdc4c1c8-a5f0-41e2-82a7-6f8aeca4a924",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано окремого монстра Скелет-воїн у наявну локацію Руїни мертвих. Оригінальна модель CC0 без редагування, власні Walk/Run, бойові рухи через наявну систему. Браузерна та візуальна перевірки ще не підтверджені."
   },
   "grab3d-characters:soldier:rigged": {
     "draftId": "1b25fc45-2f41-4609-b378-27da2e8173e1",
@@ -1617,8 +1617,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:troll:rigged": {
     "draftId": "e07e7834-535f-4365-b846-b19b3513b1db",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано окремого монстра Лісовий троль у наявну локацію Темний ліс. Оригінальна модель CC0 без редагування, власні Walk/Run, бойові рухи через наявну систему. Браузерна та візуальна перевірки ще не підтверджені."
   },
   "grab3d-characters:viking:rigged": {
     "draftId": "8b28e91d-76a3-4e24-96fa-759cb1149943",

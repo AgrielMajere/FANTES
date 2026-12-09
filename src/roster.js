@@ -42,6 +42,8 @@ const NEW = {
   review_mummy: base({ n: 'Мумія', lvl: [14,16], hp: 390, atk: 32, def: 11, spd: 1.6, aggro: 12, xp: 95, undead: true, fig: fig('nm_review_mummy',1.85), atk_anim: ['Punch','Kick'], drops: [['bone',.6,1],['ecto',.2,1]] }),
   review_zombie: base({ n: 'Зомбі', lvl: [14,16], hp: 360, atk: 30, def: 9, spd: 1.6, xp: 90, undead: true, fig: fig('nm_review_stylized_zombie',1.8), atk_anim: ['Punch','Kick'], drops: [['bone',.5,1]] }),
   review_yeti: base({ n: 'Єті', lvl: [25,27], hp: 1200, atk: 77, def: 24, spd: 2.8, aggro: 12, range: 2.1, xp: 360, fig: fig('nm_review_yeti',2.5), atk_anim: ['Punch','Kick'], drops: [['pelt',.7,2],['fang',.35,1]], eq: .15, gp: 8 }),
+  review_skeleton_warrior: base({ n: 'Скелет-воїн', lvl: [13,15], hp: 290, atk: 31, def: 13, spd: 2.2, aggro: 12, range: 1.9, xp: 85, undead: true, fig: fig('nm_review_skeleton_warrior',1.85), atk_anim: ['Attack1H','Slash'], drops: [['bone',.6,1],['soul',.08,1]], eq: .14, gp: 5 }),
+  review_forest_troll: base({ n: 'Лісовий троль', lvl: [20,22], hp: 980, atk: 60, def: 20, spd: 2.2, aggro: 12, range: 2.5, xp: 220, gold:[24,44], fig: fig('nm_review_forest_troll',2.8), atk_anim: ['Punch','Kick'], drops: [['hide',.7,2],['herb',.25,1]], eq: .12, gp: 6 }),
   // bosses (roles from the Lab comments)
   uriel_boss: base({ n: 'Уріель, ангел-воїтель', boss: true, lvl: [32, 32], hp: 20000, atk: 115, def: 35, spd: 2.7, aggro: 14, range: 2.5, xp: 4400, gold: [600, 850], fig: fig('nm_mx_uriel', 2.15), atk_anim: ['Attack1H', 'Slash', 'SlashH'], drops: [['soul', 1, 3]], eq: 1, eqRar: 4, gp: 110, respawn: 600, slam: { r: 5, tele: 1.2, cd: 10, mult: 1.7 } }),
   priest_boss: base({ n: 'Жрець', boss: true, lvl: [24, 24], hp: 9200, atk: 82, def: 24, spd: 2.0, aggro: 15, range: 12, ranged: { color: '#fff2b0', speed: 17 }, xp: 2300, gold: [350, 500], fig: fig('nm_priest', 1.9), atk_anim: ['Cast', 'CastLong'], drops: [['soul', 1, 2]], eq: 1, eqRar: 3, gp: 80, respawn: 420 }),
@@ -80,7 +82,7 @@ export function rosterSpawns(spawns){
   at('swamp', 'parasite', -24, 22); at('swamp', 'skel_mutant', 6, 30); at('darkwood', 'maw', 34, 30); at('mines', 'mutant', 22, 18); at('mines', 'gravok', -18, -20);
   at('titan', 'dragon', -60, 55, { wander: 6 });
   // Append deterministic encounters without shifting any earlier spawn index.
-  for(const [zid,type,count,offset] of [['grove','review_faun',2,.7],['ruins','review_mummy',3,1.2],['swamp','review_zombie',3,.3],['mines','review_yeti',2,2.1]]){
+  for(const [zid,type,count,offset] of [['grove','review_faun',2,.7],['ruins','review_mummy',3,1.2],['swamp','review_zombie',3,.3],['mines','review_yeti',2,2.1],['ruins','review_skeleton_warrior',3,2.4],['darkwood','review_forest_troll',2,1.4]]){
     const z=Z(zid),added=[];
     for(let k=0;k<120&&added.length<count;k++){const angle=offset+k*2.3999632297,r=z.r*(.58+(k%5)*.07),x=z.x+Math.cos(angle)*r,pz=z.z+Math.sin(angle)*r;
       if(!inWild(x,pz,2)||deepWater(x,pz)||roadDist(x,pz)<4||spawns.some(s=>Math.hypot(s.x-x,s.z-pz)<4))continue;
