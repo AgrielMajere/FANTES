@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FANTES · Minotaur animation QA</title><style>
+*{box-sizing:border-box}body{margin:0;background:#161b21;color:#e7e5df;font:15px system-ui}header,main{padding:16px;max-width:1100px;margin:auto}h1{font-size:22px}button,select,input{font:inherit;margin:4px;padding:7px}#stage{height:480px;border:1px solid #49505b;position:relative}canvas{display:block}pre{white-space:pre-wrap;overflow-wrap:anywhere}label{display:inline-block}#result{color:#d7c4a4}
+</style></head><body><header><h1>FANTES — Мінотавр-воїн · тестова сцена</h1><p>Не запускає і не змінює ігровий світ. Перевіряє справжню модель, скелет, ретаргетинг і зброю з поточної тестової збірки.</p></header>
+<main><div><button id="run" disabled>Перевірити всі рухи</button><select id="clip" disabled></select><label>Ракурс <input id="angle" type="range" min="0" max="360" value="35"></label><label><input id="pause" type="checkbox">Пауза</label><label>Кадр <input id="seek" type="range" min="0" max="1000" value="0"></label></div><div id="stage"></div><pre id="result">Завантаження…</pre></main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const clips=["Idle","Walk","Run","Attack2H","Slice2H","Hit","Death"];
+const log=s=>{$("result").textContent=s};
+const assert=(condition,message)=>{if(!condition)throw Error(message)};
+let qa,figure,renderer,scene,camera,action,active="Idle",running=false,last=0;
+window.__qaResult={status:"loading"};
+try{
+ const response=await fetch("../world.js",{cache:"no-store"});assert(response.ok,"world.js: "+response.status);
+ const src=await response.text(), marker="var jM=new URLSearchParams(location.search).get";
+ assert(src.split(marker).length===2,"Game bundle boot marker changed; update harness rather than starting the world.");
+ const exposed="window.__fantesQA={qi,y4,y0,ws,hd,adapt:fantesAdaptMinotaurRig,map:fantesMinotaurBoneMap,Vector:U,Box:ea,Scene:yi,Camera:La,Renderer:wf,Hemisphere:ys,Directional:Gs,Group:$e};return;";
+ const script=document.createElement("script");script.textContent=src.replace(marker,exposed+marker);document.head.append(script);
+ qa=window.__fantesQA;assert(qa,"Game QA exports missing");
+ window.RITM_GAME_BASE="../";window.RITM_GAME_MODEL_EXT=".glb";
+ // Check real skinning in unmodified and adapted bind poses before testing animations.
+ const raw=await qa.ws("nm_minotaur_warrior_test");
+ raw.scene.updateMatrixWorld(true);
+ function sample(root,world=true){
+  const pts=[];root.updateMatrixWorld(true);
+  root.traverse(m=>{if(!m.isSkinnedMesh)return;const p=m.geometry.attributes.position;
+   for(let i=0;i<p.count;i++){const v=new qa.Vector().fromBufferAttribute(p,i);m.applyBoneTransform(i,v);if(world)v.applyMatrix4(m.matrixWorld);assert([v.x,v.y,v.z].every(Number.isFinite),"Invalid skinned vertex "+m.name+":"+i);pts.push(v)}});
+  return pts;
+ }
+ const before=sample(raw.scene);assert(before.length===14764,"Unexpected vertex count: "+before.length);
+ const map=qa.adapt(raw.scene);assert(map.size===22,"Incomplete canonical rig");
+ const after=sample(raw.scene);let bindError=0;for(let i=0;i<before.length;i++)bindError=Math.max(bindError,before[i].distanceTo(after[i]));
+ const rawBox=new qa.Box().setFromPoints(before),height=rawBox.max.y-rawBox.min.y;
+ assert(height>0&&bindError/height<0.0001,"Bind pose changed by "+bindError+" (height "+height+")");
+ figure=await qa.qi({body:"nm_minotaur_warrior_test",height:2.35,width:1.3,gear:{right:{type:"axe",two:true}}});
+ assert(figure.attached.right,"Two-handed axe not attached");
+ scene=new qa.Scene();scene.add(figure.obj);scene.add(new qa.Hemisphere(0xffffff,0x6a6155,2.4));
+ const key=new qa.Directional(0xffebd5,3.1);key.position.set(3,5,4);scene.add(key);
+ const fill=new qa.Directional(0xaac9ff,1.5);fill.position.set(-4,2,-3);scene.add(fill);
+ renderer=new qa.Renderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0x20252c);$("stage").append(renderer.domElement);
+ camera=new qa.Camera(37,1,.01,100);
+ function resize(){const w=$("stage").clientWidth,h=$("stage").clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
+ window.addEventListener("resize",resize);resize();
+ function draw(){const a=Number($("angle").value)*Math.PI/180;camera.position.set(Math.sin(a)*5,2.2,Math.cos(a)*5);camera.lookAt(0,1.25,0);renderer.render(scene,camera)}
+ function play(name){active=name;action=figure.reviewPlay("game:"+name);assert(action,"Missing runtime clip: "+name);$("clip").value=name;return action}
+ for(const c of clips)$("clip").add(new Option(c,c));
+ $("clip").onchange=()=>play($("clip").value);
+ $("seek").oninput=()=>{if(action){$("pause").checked=true;figure.mixer.setTime(action.getClip().duration*Number($("seek").value)/1000);draw()}};
+ play("Idle");$("clip").disabled=false;$("run").disabled=false;
+ function frame(t){if(!running&&action&&!$("pause").checked){figure.update(Math.min(.05,(t-last)/1000||0),active==="Run"||active==="Walk");$("seek").value=Math.round(action.time/action.getClip().duration*1000)}last=t;draw();requestAnimationFrame(frame)}requestAnimationFrame(frame);
+ log("Bind pose PASS · "+before.length+" vertices · 22 bones · max displacement "+bindError.toExponential(3)+"\nUse the clip selector for visual review.");
+ window.__qaResult={status:"ready",bindError,vertices:before.length};
+ async function run(){
+  if(running)return;running=true;$("run").disabled=true;$("pause").checked=true;const report=[];let failed=false;
+  try{
+   for(const name of clips){
+    try{
+     const a=play(name),clip=a.getClip();assert(clip.duration>0&&Number.isFinite(clip.duration),"Invalid duration");
+     assert(clip.tracks.length>=15,"Too few retargeted tracks: "+clip.tracks.length);
+     for(const track of clip.tracks){assert(Array.from(track.values).every(Number.isFinite),"Nonfinite track "+track.name);assert(Array.from(track.times).every(Number.isFinite),"Nonfinite times "+track.name)}
+     const bounds=new qa.Box();let movement=0,maxSpan=0,first=null;
+     const frameCount=Math.max(2,Math.ceil(clip.duration*30)+1);
+     for(let f=0;f<frameCount;f++){
+      figure.mixer.setTime(Math.min(clip.duration-1e-6,clip.duration*f/(frameCount-1)));
+      const pts=sample(figure.obj);assert(pts.length===before.length,"Skin vertex count changed");
+      if(!first)first=pts;
+      else for(let i=0;i<pts.length;i++)movement=Math.max(movement,pts[i].distanceTo(first[i]));
+      bounds.setFromPoints(pts);const size=bounds.getSize(new qa.Vector());maxSpan=Math.max(maxSpan,size.length());
+      assert(size.length()<2.35*5,"Exploded mesh at frame "+f);
+      assert(size.length()>.1,"Collapsed mesh at frame "+f);
+     }
+     assert(movement>0.002,"Animation has no visible vertex movement");
+     report.push({clip:name,status:"PASS",duration:clip.duration,frames:frameCount,tracks:clip.tracks.length,maxVertexMotion:movement,maxBoundingDiagonal:maxSpan});
+    }catch(error){failed=true;report.push({clip:name,status:"FAIL",error:String(error)})}
+    log(JSON.stringify({bindError,report},null,2));await new Promise(requestAnimationFrame);
+   }
+   window.__qaResult={status:failed?"fail":"pass",bindError,report,visualApproval:false};
+   log(JSON.stringify(window.__qaResult,null,2)+"\nNumerical pass is not visual approval. Inspect hands, axe, feet, clipping, combat contacts and transitions before release.");
+  }finally{running=false;$("run").disabled=false;play("Idle");draw()}
+ }
+ $("run").onclick=run;
+ if(new URLSearchParams(location.search).has("autorun"))await run();
+}catch(error){window.__qaResult={status:"fail",error:String(error)};log(String(error.stack||error));console.error(error)}
+</script></body></html>
