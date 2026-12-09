@@ -1,0 +1,54 @@
+{
+  "base": "416b60b9f51268514e14c679e52f4ce9fae8cf93",
+  "status": "staged_not_runtime_verified",
+  "reviewIds": [
+    "game:monster:minotaur_w",
+    "sketchfab-curated:fdb47e3496ef4cf5901313ea76ca23dd:model"
+  ],
+  "candidate": {
+    "id": "nm_minotaur_warrior_test",
+    "source": "https://sketchfab.com/3d-models/minotaur-walking-animation-fdb47e3496ef4cf5901313ea76ca23dd",
+    "author": "Mads.Stenberg",
+    "license": "CC-BY-4.0",
+    "sourceClips": [
+      "metarig|walk"
+    ],
+    "skins": 1,
+    "changes": "Game-scale adaptation; staged retargeting of FANTES animations. Original asset unchanged."
+  },
+  "checklist": [
+    "Verify model load, orientation, textures and feet contact",
+    "Verify humanoid bone mapping; idle, walk, run, Attack2H, Slice2H, hit and death; reject if missing or malformed",
+    "Check weapon grip, mesh clipping and contact with hitboxes",
+    "Check performance with multiple simultaneous warriors",
+    "Do not mark applied or deploy until visual combat QA passes"
+  ],
+  "otherCandidates": [
+    {
+      "id": "mint-creatures:minotaur-creature:model",
+      "path": "qa-assets/minotaur-mint.glb",
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/minotaur-creature",
+      "triangles": 19448,
+      "skins": 0,
+      "blocker": "Needs rig, weights, separate weapon and animations."
+    },
+    {
+      "id": "mint-creatures:werewolf-creature:model",
+      "path": "qa-assets/werewolf-mint.glb",
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/werewolf-creature",
+      "triangles": 18830,
+      "skins": 0,
+      "blocker": "Needs rig, weights, fantasy clothing and animations; do not activate."
+    }
+  ],
+  "unchanged": [
+    "review.js",
+    "all other monster definitions",
+    "boss minotaur",
+    "quests",
+    "loot",
+    "existing production branch"
+  ]
+}
