@@ -16,7 +16,8 @@ export const REVIEW_NPCS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/characters/chef-woman/",
     "draftId": "e2723b42-5bc0-4bdd-bbf1-83619867c755",
-    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2"
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2",
+    "gitBlobSha": "f34653c3292138acf96502b2c79854092e856512"
   },
   {
     "id": "nm_review_elderly_man",
@@ -34,7 +35,8 @@ export const REVIEW_NPCS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/characters/elderly-man/",
     "draftId": "66a20192-0d23-4cbb-a6d2-d203790c8628",
-    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2"
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2",
+    "gitBlobSha": "480badf65afbc6b24028496f93ac35220bd99e63"
   },
   {
     "id": "nm_review_farmer",
@@ -52,7 +54,8 @@ export const REVIEW_NPCS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/characters/farmer/",
     "draftId": "65427032-b049-40cd-8dc5-92ee9e52fb21",
-    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2"
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2",
+    "gitBlobSha": "7780abdd115181b82cc347fe5992e9957fbd4172"
   },
   {
     "id": "nm_review_farmer_woman",
@@ -70,7 +73,8 @@ export const REVIEW_NPCS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/characters/farmer-woman/",
     "draftId": "223e71ab-a228-4de0-aabd-a107e5f2e43d",
-    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2"
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2",
+    "gitBlobSha": "e36a30fee69e6ce31215eddc673f18c2e62a642a"
   },
   {
     "id": "nm_review_fisherman",
@@ -88,7 +92,8 @@ export const REVIEW_NPCS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/characters/fisherman/",
     "draftId": "68d821d5-6672-4d90-9f81-ab1afeea939a",
-    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2"
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2",
+    "gitBlobSha": "bf56b3c6add91c82de1b67c85b205a983e72ba9b"
   },
   {
     "id": "nm_review_guitarist",
@@ -106,7 +111,8 @@ export const REVIEW_NPCS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/characters/guitarist/",
     "draftId": "cc8a21a7-e332-4747-8f9e-c63dc8c4c043",
-    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2"
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2",
+    "gitBlobSha": "47861de38ff699e10aeb9fcb05af08f579c7a018"
   }
 ];
 export const REVIEW_NPC_BY_ID = Object.fromEntries(REVIEW_NPCS.map(n=>[n.npcId,n]));

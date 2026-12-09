@@ -14,7 +14,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cartoon-bat/",
     "draftId": "996cfa92-2903-410c-89d2-c0764aeead4b",
-    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655",
+    "gitBlobSha": "db591d43e0ae9126d3a3eaf108afe85479813a14"
   },
   {
     "id": "toy_cartoon_spider",
@@ -29,7 +30,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cartoon-spider/",
     "draftId": "6cf9409c-d856-41fb-85d2-1e2e2b77aced",
-    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655",
+    "gitBlobSha": "2cf5850a77e2bab89cea286aec508f00342ef890"
   },
   {
     "id": "toy_cute_bee",
@@ -44,7 +46,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-bee/",
     "draftId": "09ae9e57-95f9-468f-a447-9149721c8083",
-    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655",
+    "gitBlobSha": "fe2829684f01ddf24bee7e54fbe67b06b9d6fd0f"
   },
   {
     "id": "toy_cute_chicken",
@@ -59,7 +62,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-chicken/",
     "draftId": "fb5955e2-c225-4766-91fb-17cbe0969bad",
-    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655",
+    "gitBlobSha": "271cf173579a0fecd1d8ee2796a87d7acaede08a"
   },
   {
     "id": "toy_cute_dog",
@@ -74,7 +78,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-dog/",
     "draftId": "685f1d24-cc62-4c6f-aad8-cb1e74e58b27",
-    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655",
+    "gitBlobSha": "b5bc905af77374688cc2bbbd9ef553414ed6989f"
   },
   {
     "id": "toy_cute_frog",
@@ -89,7 +94,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-frog/",
     "draftId": "f75ed12d-339d-4d19-ad16-a50b4d594789",
-    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655",
+    "gitBlobSha": "9975820108d2d556a280dad45a56bc93487ff95f"
   },
   {
     "id": "toy_cute_hamster",
@@ -104,7 +110,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-hamster/",
     "draftId": "7798e67e-cc54-42cd-af54-10faa1b40bd5",
-    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655",
+    "gitBlobSha": "9c4a57517fd1fa4785ac75112bb3bb038e55365c"
   },
   {
     "id": "toy_cute_kitten",
@@ -119,7 +126,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-kitten/",
     "draftId": "16d90bb3-a7f7-4ff2-8c2e-610aab37bc04",
-    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655",
+    "gitBlobSha": "f6fabdfa7e126d76bbeea3d0462c3adb79c83939"
   },
   {
     "id": "toy_cute_parrot",
@@ -134,7 +142,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-parrot/",
     "draftId": "b87d308c-85c6-42c8-b77f-3ed66cf2e5f5",
-    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655",
+    "gitBlobSha": "81151ab80e5c9318755bfc976d5b68ed69e7ee98"
   },
   {
     "id": "toy_cute_puppy",
@@ -149,7 +158,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-puppy/",
     "draftId": "df8cded4-3f76-49bc-94d6-c1c79671bf75",
-    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655",
+    "gitBlobSha": "2e1215c26c3284754907f993d3b5862bde50834a"
   },
   {
     "id": "toy_cute_rooster",
@@ -164,7 +174,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-rooster/",
     "draftId": "e748ae12-c14b-4926-ab16-bfce2a459182",
-    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655",
+    "gitBlobSha": "bade9adbf75f8fccb75301dea63363815c51132c"
   },
   {
     "id": "toy_cute_squirrel",
@@ -179,7 +190,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-squirrel/",
     "draftId": "a3a20ef6-95e4-4b80-935f-cba44cdcb729",
-    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655",
+    "gitBlobSha": "86c77eaea8ff551d6ae79464b832fb97cf1adb1f"
   },
   {
     "id": "toy_black_cat",
@@ -194,7 +206,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/black-cat/",
     "draftId": "29f0d2b0-1d66-4542-b11f-9c2649ddbf86",
-    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a",
+    "gitBlobSha": "25ef920b487f50c59729663cc62650171693066a"
   },
   {
     "id": "toy_crow_on_perch",
@@ -209,7 +222,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/crow-on-perch/",
     "draftId": "5a7e9dae-60bf-49a6-8d64-d7ecedc3416d",
-    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a",
+    "gitBlobSha": "c7e7e27a72a7ac361f26afbeb0b5118731e1b15b"
   },
   {
     "id": "toy_cute_butterfly",
@@ -224,7 +238,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-butterfly/",
     "draftId": "99d7fa48-a2e6-46ee-b4f7-1a941f0d069a",
-    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a",
+    "gitBlobSha": "18bdb6f6f5bd531324312f230a54b75f08eeb9fa"
   },
   {
     "id": "toy_cute_cow",
@@ -239,7 +254,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-cow/",
     "draftId": "754af45f-8b7b-4f75-831d-9bd552949603",
-    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a",
+    "gitBlobSha": "e225111528b1a7b45b17cbfd399c1f03e9ac498a"
   },
   {
     "id": "toy_cute_duck",
@@ -254,7 +270,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-duck/",
     "draftId": "a7f03506-8598-4269-afa6-461b632a0ba8",
-    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a",
+    "gitBlobSha": "fb59ceec960d7bbd02fdedcc01f3f8888d0f33e7"
   },
   {
     "id": "toy_cute_goat",
@@ -269,7 +286,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-goat/",
     "draftId": "5356823e-2945-4b40-b951-de522ce47832",
-    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a",
+    "gitBlobSha": "d09affc1c89095b460304b32d03219d1be3f3827"
   },
   {
     "id": "toy_cute_hedgehog",
@@ -284,7 +302,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-hedgehog/",
     "draftId": "d6e620e0-f41f-4820-a8f1-b348b9f2b2fc",
-    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a",
+    "gitBlobSha": "cb1e77ba1ccdd7eb7fc021a8dd6983706a6df99d"
   },
   {
     "id": "toy_cute_mouse",
@@ -299,7 +318,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-mouse/",
     "draftId": "c393ac5a-e424-4e51-ba30-0569ea58cd73",
-    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a",
+    "gitBlobSha": "442e71d315c5c78e773fc155480c52a6902b2259"
   },
   {
     "id": "toy_cute_penguin",
@@ -314,7 +334,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-penguin/",
     "draftId": "e31c3f17-60dd-45d2-9489-9f9afcba6dd6",
-    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a",
+    "gitBlobSha": "bbb4223aa48755a9cfeada21ad09aa34062b5c83"
   },
   {
     "id": "toy_cute_rabbit",
@@ -329,7 +350,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-rabbit/",
     "draftId": "ea2eaba7-5460-47ec-ba23-5bf8d92cf193",
-    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a",
+    "gitBlobSha": "980a2c79fc7663fb033f059b8bf4b714786208cf"
   },
   {
     "id": "toy_cute_sheep",
@@ -344,7 +366,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-sheep/",
     "draftId": "4763e789-bc3a-467d-b53e-e8d031bd7fea",
-    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a",
+    "gitBlobSha": "74abad48a9b8e78a8e2620ada8afa182e4e2fbcd"
   },
   {
     "id": "toy_cute_turtle",
@@ -359,7 +382,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-turtle/",
     "draftId": "f6ea46bd-c91c-46be-aa14-b9363793435a",
-    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a",
+    "gitBlobSha": "4e40a502dcf2c5fe27e412c62cdf3d8320781f49"
   },
   {
     "id": "toy_cute_bear",
@@ -374,7 +398,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-bear/",
     "draftId": "c30b6f94-a85a-4788-bb9d-d21cf1aeb415",
-    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311",
+    "gitBlobSha": "c235eaea0ca2da4cedca339a008636e15cf0ffa3"
   },
   {
     "id": "toy_cute_cat",
@@ -389,7 +414,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-cat/",
     "draftId": "002a9f8b-bec0-4d2b-81ce-a06d5d92a56a",
-    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311",
+    "gitBlobSha": "76d37d94cf3e400ce8a6422ec509b60b4569d652"
   },
   {
     "id": "toy_cute_deer",
@@ -404,7 +430,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-deer/",
     "draftId": "e8df0548-a4ad-4849-a61f-4b962bb8b66d",
-    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311",
+    "gitBlobSha": "a3c3232c0aa792d92a70276d6b47ba74c2939c07"
   },
   {
     "id": "toy_cute_fox",
@@ -419,7 +446,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-fox/",
     "draftId": "986fd05e-fcac-4a5a-befd-e8dbdb6e81df",
-    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311",
+    "gitBlobSha": "0d36a7daf92783a5e304e7f4db6bd780cc6630af"
   },
   {
     "id": "toy_cute_goldfish",
@@ -434,7 +462,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-goldfish/",
     "draftId": "65662126-fe60-406d-b0b9-c5bf416bad37",
-    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311",
+    "gitBlobSha": "c94bece72124fbecd98eccea5515e217721b35d6"
   },
   {
     "id": "toy_cute_horse",
@@ -449,7 +478,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-horse/",
     "draftId": "d0856c5e-b850-46ca-a4d5-c3bf2b36222c",
-    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311",
+    "gitBlobSha": "dcb67e8624d509df06d0b48ad617d9f20ffaca1a"
   },
   {
     "id": "toy_cute_owl",
@@ -464,7 +494,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-owl/",
     "draftId": "4d021472-f8ed-4068-8e6e-9e7ffc041506",
-    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311",
+    "gitBlobSha": "723017e5899278d78cb1f9e866ae9c3e68c6c982"
   },
   {
     "id": "toy_cute_pig",
@@ -479,7 +510,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-pig/",
     "draftId": "464784af-788a-4900-bd8f-d8bdfca50f4b",
-    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311",
+    "gitBlobSha": "e013d56ae2f6c1e8264ebf56b9a4c0d3816dd8b9"
   },
   {
     "id": "toy_cute_raccoon",
@@ -494,7 +526,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-raccoon/",
     "draftId": "f1a1b084-a84b-4fce-b550-856523a50eca",
-    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311",
+    "gitBlobSha": "881a273ddf792235011d5738f87ab752bdc55214"
   },
   {
     "id": "toy_cute_snail",
@@ -509,7 +542,8 @@ export const TOYS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/animals/cute-snail/",
     "draftId": "50576a87-fe04-4021-a9b3-b02c9733f7c1",
-    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311",
+    "gitBlobSha": "61f9539bebe4e8c480cf7e936cbed800cfa49681"
   },
   {
     "id": "toy_griffin",
@@ -526,7 +560,8 @@ export const TOYS = [
     "draftId": "0b421390-0ae4-4b79-aba9-90b39ac9194f",
     "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525",
     "i": "🦅",
-    "price": 20
+    "price": 20,
+    "gitBlobSha": "f5de06030e909318c686577094040de9e32cabb0"
   }
 ];
 export const TOY_MATERIALS = Object.fromEntries(TOYS.map(t=>[t.id,{n:t.n,i:t.i,price:t.price,collectible:true,model:t.asset}]));

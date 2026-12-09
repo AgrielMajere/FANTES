@@ -17,7 +17,8 @@ export const REVIEW_STATUES = [
     "h": 2.4,
     "fit": "max",
     "building": "temple2",
-    "side": 2.1
+    "side": 2.1,
+    "gitBlobSha": "fd356c0ac5cf85ff95f7463e414a738093270cb3"
   },
   {
     "id": "nm_statue_stone_griffin",
@@ -36,6 +37,7 @@ export const REVIEW_STATUES = [
     "h": 1.9,
     "fit": "max",
     "building": "guild2",
-    "side": 2
+    "side": 2,
+    "gitBlobSha": "645ef3f75ce9c59fd8a2e606e6e8a881fb0ddc97"
   }
 ];

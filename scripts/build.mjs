@@ -27,3 +27,4 @@ for(const [html,js] of [['index.html','menu.js'],['world.html','world.js'],['rev
  writeFileSync('dist/'+html,page);
 }
 writeFileSync('dist/.nojekyll','');
+writeFileSync('dist/build-version.json',JSON.stringify({sourceCommit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),builtAt:new Date().toISOString()}));
