@@ -42,7 +42,7 @@ try{
  if(!academy.building||academy.teacher!=='nm_review_wizard'||!academy.doorFree)throw Error('Academy placement '+JSON.stringify(academy));
  console.log('PASS academy building and headmaster');
  await page.evaluate(()=>window.__gm.pause(true));
- for(const id of ["r_mechanic","r_explorer","r_medieval_traveler","r_inventor","r_professor","r_rescuer","r_archmage","r_child","r_chimney_sweep","r_envoy","r_nurse","r_dwarf_worker"]){
+ for(const id of ["r_mechanic","r_explorer","r_medieval_traveler","r_inventor","r_professor","r_rescuer","r_archmage","r_child","r_chimney_sweep","r_envoy","r_nurse","r_dwarf_worker","r_boxer","r_cyborg_pyke","r_cyborg_beni","r_dragonkin"]){
   const opened=await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);if(!n)throw Error('NPC missing '+id);g.teleport(n.a.x+2,n.a.z+2);return g.life.talk(n);},id);
   if(!opened)throw Error('Dialogue unavailable '+id);
   await page.locator('.gm-sheet.on').getByRole('button',{name:'Бувай.',exact:true}).click({timeout:60000});
@@ -117,9 +117,9 @@ try{
  await page.evaluate(m=>window.__gm.teleport(m.x,m.z),mermaids[0]);
  await page.waitForFunction(i=>window.__gm.combat().monsters.find(m=>m.i===i)?.fig?.body==='nm_mermaid',mermaids[0].i,{timeout:120000});
  console.log('PASS aquatic mermaid model',JSON.stringify(mermaids));
- await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='beastshop');if(!n)throw Error('Toy merchant absent');g.teleport(n.a.x+2,n.a.z+2);g.P.inv=[];g.P.gold=10000;if(!g.life.talk(n))throw Error('Merchant dialogue unavailable');});
+ await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='beastshop');if(!n)throw Error('Toy merchant absent');g.teleport(n.a.x+2,n.a.z+2);g.pause(true);g.P.inv=[];g.P.gold=10000;if(!g.life.talk(n))throw Error('Merchant dialogue unavailable');});
  await page.getByRole('button',{name:'Покажи.',exact:true}).click();
- for(const t of TOYS)await page.locator('.gm-sheet.on button[data-item-id="'+t.id+'"]').click({timeout:15000});
+ for(const t of TOYS){const btn=page.locator('.gm-sheet.on button[data-item-id="'+t.id+'"]');await btn.scrollIntoViewIfNeeded({timeout:60000});await btn.click({timeout:60000});await page.waitForFunction(id=>window.__gm.P.inv.some(i=>i.id===id),t.id,{timeout:15000});}
  const purchased=await page.evaluate(()=>window.__gm.P.inv.map(i=>i.id));if(!TOYS.every(t=>purchased.includes(t.id)))throw Error('Toy purchase missing '+JSON.stringify(purchased));
  await page.evaluate(()=>{const g=window.__gm;g.pause(true);g.ui.inventory();});
  for(const t of TOYS){await page.locator('.gm-sheet.on .rp-tile[data-item-id="'+t.id+'"]').click({timeout:45000});await page.locator('[data-toy-preview]').click();await page.waitForFunction(()=>{const h=document.querySelector('[data-toy-host]');return h?.dataset.modelReady==='true'||!!h?.dataset.modelError;},{},{timeout:90000});const result=await page.evaluate(()=>{const h=document.querySelector('[data-toy-host]');return {ready:h.dataset.modelReady,error:h.dataset.modelError,clips:Number(h.dataset.clipCount),canvas:!!h.querySelector('canvas')};});if(result.ready!=='true'||result.error||!result.canvas||(t.id==='toy_griffin'&&result.clips<1))throw Error('Toy preview '+t.id+': '+JSON.stringify(result));console.log('PASS purchase and real 3D preview',t.id);}
