@@ -105,7 +105,7 @@ const T = (id, body, h, name, lines, where) => Object.assign({ id, body, height:
 const town = r => ({ area: [0, 0, r || 30] }), cap = r => ({ area: [CITY2.x, CITY2.z, r || 45] });
 export function rosterNpcs(){
   if(!ROSTER_ON) return [];
-  const ZB = Z('beasts'), ZD = Z('dwarves'), ZS = Z('shrine'), ZF = Z('fishing'), ZFarm = Z('farm');
+  const ZB = Z('beasts'), ZD = Z('dwarves'), ZS = Z('shrine'), ZF = Z('fishing'), ZFarm = Z('farm'), ZE = Z('elves');
   return [
     T('r_akai', 'nm_mx_akai', 1.75, 'Слідопитка Акай', ['Тіні — мій дім.', 'На Вовчих пагорбах з\'явились примарні вовки. Будь обережний.'], town(26)),
     T('r_arissa', 'nm_mx_arissa', 1.72, 'Найманка Арісса', ['Плати — і я піду з тобою хоч до Мінотавра.', 'Чула, у болоті бачили щось нелюдське.'], town(28)),
@@ -134,6 +134,12 @@ export function rosterNpcs(){
     T("r_magistrate", REVIEW_NPC_BY_ID.r_magistrate.id, 1.78, "Магістрат", ["Дотримуйся законів королівства.","Скарги містян і суперечки купців — моя робота."], {...cap(25),essential:true}),
     T("r_hooded_rogue", REVIEW_NPC_BY_ID.r_hooded_rogue.id, 1.8, "Каптурник", ["Іноді тиша цінніша за меч.","У підземеллях не довіряй кожній тіні."], {...town(24),essential:true}),
     T("r_hiker", REVIEW_NPC_BY_ID.r_hiker.id, 1.77, "Мандрівник Марко", ["Дороги ведуть до незнайомих земель.","Біля озера бувають небезпечні істоти."], {area:[ZF.x,ZF.z,10],essential:true}),
+    T("r_mechanic", REVIEW_NPC_BY_ID.r_mechanic.id, 1.69, "Механік Зоряна", ["Механізми, замки, лебідки — усе має працювати надійно.","Відновлюю механізми майстерень і допомагаю ковалям. За зброєю звертайся до кузні."], {post:['forge2',2.8,3.2],essential:true}),
+    T("r_explorer", REVIEW_NPC_BY_ID.r_explorer.id, 1.72, "Дослідниця Лада", ["Мені цікаві невідомі землі, рослини й істоти.","Вивчаю лісові стежки. За межами поселення зустрічаються істоти, яких не знайдеш у міських книжках."], {area:[ZE.x,ZE.z,18],essential:true}),
+    T("r_medieval_traveler", REVIEW_NPC_BY_ID.r_medieval_traveler.id, 1.76, "Мандрівник Данило", ["Іду від села до села, збираю історії.","Через Вербівку до Сонцеграда. Якщо збираєшся йти далі, запасись зіллям."], {area:[ZFarm.x,ZFarm.z,14],essential:true}),
+    T("r_inventor", REVIEW_NPC_BY_ID.r_inventor.id, 1.78, "Винахідник Северин", ["У кожної задачі є механічне рішення. Іноді навіть два.","Вивчаю гномські механізми, з'єднання та важелі. Найцінніший винахід — той, який не ламається."], {area:[ZD.x,ZD.z,17],essential:true}),
+    T("r_professor", REVIEW_NPC_BY_ID.r_professor.id, 1.78, "Професор Остап", ["Знання — найнадійніший інструмент авантюриста.","Спочатку вивчай властивості спорядження і здібностей. Сила без розуміння власних можливостей небезпечна."], {...cap(34),essential:true}),
+    T("r_rescuer", REVIEW_NPC_BY_ID.r_rescuer.id, 1.83, "Рятувальник Богдан", ["Моя справа — допомагати людям у небезпеці.","Відступай у безпечне поселення. Якщо бачиш небезпеку на хуторі, попередь мешканців."], {area:[ZFarm.x,ZFarm.z,10],essential:true}),
     T('r_cursed', 'nm_dark_wraith', 3.2, 'Проклятий мечник', ['…Я не ворог тобі. Прокляття тримає мене тут.', 'Колись мене зрадив той, кому я вірив найбільше.', 'Може, колись ти допоможеш мені звільнитися.'], { at: [ZS.x - 14, ZS.z - 8], face: .6, stat: false, statue: true })
   ];
 }

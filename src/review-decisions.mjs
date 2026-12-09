@@ -1427,8 +1427,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:female-mechanic:rigged": {
     "draftId": "af0e1850-8f8b-480b-a50d-c2cbdbcfcaa4",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано NPC Механік Зоряна (r_mechanic), Сонцеград. Унікальні діалоги, точна модель і відкладене завантаження. Доступ до наявної кузні. Очікується перевірка в грі."
   },
   "grab3d-characters:female-pilot:rigged": {
     "draftId": "503d04c5-dfce-457d-b932-a5219a011cd3",
@@ -1442,8 +1442,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:firefighter:rigged": {
     "draftId": "c2295c63-cd34-4a9e-8c87-c498a58d2ce7",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано NPC Рятувальник Богдан (r_rescuer), Хутір Вербівка. Унікальні діалоги, точна модель і відкладене завантаження. Очікується перевірка в грі."
   },
   "grab3d-characters:fisherman:rigged": {
     "draftId": "68d821d5-6672-4d90-9f81-ab1afeea939a",
@@ -1482,8 +1482,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:jungle-explorer:rigged": {
     "draftId": "7649dd0c-56a0-42f0-9a5e-d1ce120bdb71",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано NPC Дослідниця Лада (r_explorer), Лісова Гавань ельфів. Унікальні діалоги, точна модель і відкладене завантаження. Очікується перевірка в грі."
   },
   "grab3d-characters:kid-in-snowsuit:rigged": {
     "draftId": "244f43b8-cefd-4a73-be51-a2e215f0b810",
@@ -1522,8 +1522,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:medieval-villager:rigged": {
     "draftId": "8fdfe100-2e8b-404a-b0ab-0b40162ef076",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано NPC Мандрівник Данило (r_medieval_traveler), Хутір Вербівка. Унікальні діалоги, точна модель і відкладене завантаження. Очікується перевірка в грі."
   },
   "grab3d-characters:mrs-claus:rigged": {
     "draftId": "0ddbbe2d-ccce-43c0-b429-7c8c5329e32a",
@@ -1592,8 +1592,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:steampunk-inventor:rigged": {
     "draftId": "1cb206c9-e6cd-438a-bd64-df985f2b20ac",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано NPC Винахідник Северин (r_inventor), Залізний Кряж гномів. Унікальні діалоги, точна модель і відкладене завантаження. Очікується перевірка в грі."
   },
   "grab3d-characters:stylized-mannequin:rigged": {
     "draftId": "3a6e4b24-091e-4119-bd63-cbb3bc75318f",
@@ -1602,8 +1602,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:teacher:rigged": {
     "draftId": "a5faf95a-15b9-4b93-a3ce-7d3a70d35bf3",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано NPC Професор Остап (r_professor), Сонцеград. Унікальні діалоги, точна модель і відкладене завантаження. Очікується перевірка в грі."
   },
   "grab3d-characters:teen-character:rigged": {
     "draftId": "136904f6-ea84-4edb-be3d-e30e14b35774",

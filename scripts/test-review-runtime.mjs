@@ -37,6 +37,12 @@ try{
   if(result.body!==n.id||result.error||!result.meshes||!result.clips.some(c=>c.toLowerCase()==='walk')||!result.clips.some(c=>c.toLowerCase()==='run'))throw Error('NPC runtime '+n.npcId+': '+JSON.stringify(result));
   console.log('PASS exact NPC model',n.npcId,JSON.stringify(result));
  }
+ for(const id of ["r_mechanic","r_explorer","r_medieval_traveler","r_inventor","r_professor","r_rescuer"]){
+  const opened=await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);if(!n)throw Error('NPC missing '+id);g.teleport(n.a.x+2,n.a.z+2);return g.life.talk(n);},id);
+  if(!opened)throw Error('Dialogue unavailable '+id);
+  await page.getByRole('button',{name:'Бувай.',exact:true}).click();
+  console.log('PASS reviewed NPC dialogue',id);
+ }
  const potionMerchant=await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='r_potion_merchant');if(!n)throw Error('Potion merchant absent');g.teleport(n.a.x+2,n.a.z+2);g.P.gold=10000;return g.life.talk(n);});
  if(!potionMerchant)throw Error('Potion merchant dialogue unavailable');
  await page.getByRole('button',{name:'Покажи зілля.',exact:true}).click();
