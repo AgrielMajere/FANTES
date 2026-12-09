@@ -39,6 +39,9 @@ model.nodes.forEach((n, i) => (n.children || []).forEach(c => nodes[i].add(nodes
 model.scenes[model.scene || 0].nodes.forEach(i => root.add(nodes[i]));
 const byName = new Map(nodes.map(n => [n.name, n]));
 assert.equal(map(root).size, 22);
+// GLTFLoader sanitizes binding-reserved punctuation from runtime bone names.
+for(const n of nodes)n.name=(n.name||'').replace(/\s/g,'_').replace(/[\[\].:\/]/g,'');
+assert.equal(map(root).size, 22);
 assert.equal(adapt(root).size, 22);
 for (const [p, c] of links) assert.equal(byName.get(c).parent, byName.get(p));
 assert.equal(adapt(root).size, 22);

@@ -20,9 +20,11 @@ jobs:
             /models/anims_x.glb
             /models/anims_s.glb
             /models/anims_k.glb
-            /tex/wood_c.jpg
-            /tex/wood_n.jpg
-            /tex/wood_r.jpg
+            /tex/
+            /assets/
+            /hud/
+            /fonts/
+            /cursors/
             /decoders/
       - uses: actions/setup-node@v4
         with:
@@ -43,6 +45,7 @@ jobs:
           const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
           const page=await browser.newPage({viewport:{width:1200,height:800}});
           const errors=[];
+          page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
           page.on('pageerror',e=>errors.push(String(e)));
           page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
           try{

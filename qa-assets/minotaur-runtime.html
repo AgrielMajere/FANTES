@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>FANTES · Minotaur animation QA</title><style>
 *{box-sizing:border-box}body{margin:0;background:#161b21;color:#e7e5df;font:15px system-ui}header,main{padding:16px;max-width:1100px;margin:auto}h1{font-size:22px}button,select,input{font:inherit;margin:4px;padding:7px}#stage{height:480px;border:1px solid #49505b;position:relative}canvas{display:block}pre{white-space:pre-wrap;overflow-wrap:anywhere}label{display:inline-block}#result{color:#d7c4a4}
 </style></head><body><header><h1>FANTES — Мінотавр-воїн · тестова сцена</h1><p>Не запускає і не змінює ігровий світ. Перевіряє справжню модель, скелет, ретаргетинг і зброю з поточної тестової збірки.</p></header>
@@ -16,6 +17,7 @@ try{
  const src=await response.text(), marker="var jM=new URLSearchParams(location.search).get";
  assert(src.split(marker).length===2,"Game bundle boot marker changed; update harness rather than starting the world.");
  const exposed="window.__fantesQA={qi,y4,y0,ws,hd,adapt:fantesAdaptMinotaurRig,map:fantesMinotaurBoneMap,Vector:U,Box:ea,Scene:yi,Camera:La,Renderer:wf,Hemisphere:ys,Directional:Gs,Group:$e};return;";
+ window.RITM_GAME_BASE="../";window.RITM_GAME_MODEL_EXT=".glb";
  const script=document.createElement("script");script.textContent=src.replace(marker,exposed+marker);document.head.append(script);
  qa=window.__fantesQA;assert(qa,"Game QA exports missing");
  window.RITM_GAME_BASE="../";window.RITM_GAME_MODEL_EXT=".glb";
