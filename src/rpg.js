@@ -1,3 +1,4 @@
+import { TOY_MATERIALS } from './review-toys.mjs';
 import { get as saveGet, commit as saveCommit } from './save.js';
 import { allocations } from './progression.mjs';
 import { PATRONS, RUNES } from './features.js';
@@ -92,6 +93,7 @@ export const ARMORS = {
 };
 export const SLOTS = [['weapon', 'Зброя'], ['shield', 'Щит'], ['helm', 'Шолом'], ['armor', 'Броня'], ['amulet', 'Амулет'], ['ring', 'Кільце']];
 export const MATERIALS = {
+  ...TOY_MATERIALS,
   jelly: { n: 'Желе слизу', i: '💚', price: 3 }, core: { n: 'Ядро слизу', i: '🔵', price: 12 }, ear: { n: 'Вухо гобліна', i: '👂', price: 6 }, totem: { n: 'Тотем шамана', i: '🎎', price: 15 },
   tusk: { n: 'Ікло орка', i: '🦷', price: 12 }, hide: { n: 'Шкура варга', i: '🐾', price: 9 }, bone: { n: 'Стара кістка', i: '🦴', price: 10 }, soul: { n: 'Уламок душі', i: '💠', price: 40 },
   crown: { n: 'Корона слизів', i: '👑', price: 120 }, banner: { n: 'Прапор вождя', i: '🚩', price: 220 }, phylactery: { n: 'Філактерій', i: '⚱️', price: 400 }, gchief: { n: 'Ніж ватажка', i: '🗡️', price: 90 },

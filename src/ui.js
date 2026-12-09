@@ -230,7 +230,7 @@ export function createUI(o){
   // ---------------- sheets ----------------
   const sheet = o.sheet, hide = o.hide;
   const itemStats = it => {
-    if(it.k === 'mat') return '<p>Матеріал. Ціна продажу: ' + RPG.itemValue(it) + ' 💰</p>';
+    if(it.k === 'mat'){ const mat=RPG.MATERIALS[it.id]; return '<p>'+(mat.collectible?'Колекційна іграшка.':'Матеріал.')+' Ціна продажу: '+RPG.itemValue(it)+' 💰</p>'+(mat.collectible?'<button class="gm-btn" data-toy-preview>Переглянути 3D</button><div data-toy-host></div>':''); }
     if(it.k === 'use'){ const c = RPG.CONSUMABLES[it.id]; return '<p>' + (c.heal ? 'Відновлює ' + (c.heal > 5000 ? 'усе' : c.heal) + ' здоров\'я. ' : '') + (c.mana ? 'Відновлює ' + (c.mana > 5000 ? 'всю' : c.mana) + ' мани.' : '') + '</p>'; }
     const pm = 1 + (it.plus || 0)*.1;
     let h = '<div style="color:' + RPG.itemColor(it) + ';font-size:11.5px">' + RPG.RARITY[it.rar].n + ' · рівень предмета ' + (it.tier + 1) + '</div>';
@@ -267,6 +267,10 @@ export function createUI(o){
       sheet({ title: mode === 'sell' ? 'Продаж · Крамниця' : 'Рюкзак і спорядження', html: h, buttons: [{ label: 'Закрити', fn: hide }], after: s => {
         s.querySelectorAll('[data-i]').forEach(t => t.onclick = () => { sel = { it: P.inv[+t.dataset.i] }; render(); });
         s.querySelectorAll('[data-slot]').forEach(t => t.onclick = () => { const it = P.eq[t.dataset.slot]; sel = it ? { it, slot: t.dataset.slot } : null; render(); });
+        const toyButton=s.querySelector('[data-toy-preview]'); if(toyButton) toyButton.onclick=async()=>{
+          const host=s.querySelector('[data-toy-host]'), model=RPG.MATERIALS[sel.it.id].model; toyButton.disabled=true; host.style.height='220px'; host.textContent='Завантаження 3D…';
+          try{const {mountReviewViewer}=await import('./client/review-viewer.js'); if(!host.isConnected)return; host.textContent=''; const viewer=mountReviewViewer(host,{kind:'archive',url:'./models/'+model},()=>{},e=>{host.textContent='Не вдалося завантажити модель: '+e;}); const observer=new MutationObserver(()=>{if(!host.isConnected||!host.querySelector('canvas')){observer.disconnect();viewer.dispose();}}); if(host.querySelector('canvas'))observer.observe(document.body,{childList:true,subtree:true}); else viewer.dispose();}catch(e){if(host.isConnected)host.textContent='3D недоступне';}
+        };
         s.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
           const a = b.dataset.a, it = sel.it;
           if(a === 'equip'){ const sl = slotOf(it); const old = P.eq[sl]; P.eq[sl] = it; P.inv.splice(P.inv.indexOf(it), 1); if(old) P.inv.push(old); toast('Одягнено: ' + RPG.itemName(it)); sel = null; o.onGear(); }
