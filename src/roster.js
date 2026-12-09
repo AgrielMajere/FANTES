@@ -29,13 +29,15 @@ const NEW = {
   fox: base({ n: 'Лис', lvl: [2, 2], hp: 20, atk: 3, def: 0, spd: 3.4, aggro: 0, xp: 4, gold: [0, 2], fig: fig('nm_fox', .9), drops: [['hide', .3, 1]], eq: 0 }),
   crow: base({ n: 'Ворона', lvl: [1, 2], hp: 10, atk: 2, def: 0, spd: 3, aggro: 0, xp: 3, gold: [0, 1], fig: fig('nm_crow', .55), drops: [], eq: 0 }),
   hobgoblin: base({ n: 'Хобгоблін', lvl: [7, 9], hp: 190, atk: 22, def: 7, aggro: 13, range: 10, ranged: { color: '#c86aff', speed: 15 }, xp: 50, fig: fig('nm_orc_shaman', 1.8), drops: [['totem', .5, 1], ['ear', .5, 1]], eq: .15, atk_anim: ['Cast'] }),
-  zombie: base({ n: 'Зомбі-в\'язень', lvl: [14, 16], hp: 380, atk: 30, def: 10, spd: 1.6, xp: 90, undead: true, fig: fig('nm_mx_prisoner', 1.8), drops: [['bone', .5, 1], ['herb', .3, 1]] }),
-  zombie_s: base({ n: 'Зомбі-волоцюга', lvl: [14, 16], hp: 400, atk: 28, def: 11, spd: 1.6, xp: 92, undead: true, fig: fig('nm_mx_survivor', 1.8), drops: [['bone', .5, 1], ['badge', .3, 1]] }),
+  zombie: base({ n: 'Однорукий зомбі', lvl: [14, 16], hp: 380, atk: 30, def: 10, spd: 1.6, xp: 90, undead: true, fig: fig('nm_mx_prisoner', 1.8), drops: [['bone', .5, 1], ['herb', .3, 1]] }),
+  zombie_s: base({ n: 'Зомбі-турист', lvl: [14, 16], hp: 400, atk: 28, def: 11, spd: 1.6, xp: 92, undead: true, fig: fig('nm_mx_survivor', 1.8), drops: [['bone', .5, 1], ['badge', .3, 1]] }),
   zombie_g: base({ n: 'Зомбі-утопленниця', lvl: [14, 16], hp: 360, atk: 31, def: 9, spd: 1.7, xp: 90, undead: true, fig: fig('nm_mx_zombiegirl', 1.7), drops: [['bone', .5, 1], ['pearl', .1, 1]] }),
   ghoul: base({ n: 'Гуль', lvl: [16, 18], hp: 520, atk: 38, def: 12, spd: 3.2, aggro: 14, xp: 130, undead: true, fig: fig('nm_mx_ch30', 2.0), drops: [['nail', .5, 1], ['ecto', .3, 1]], eq: .15 }),
   golem: base({ n: 'Кам\'яний голем', lvl: [28, 30], hp: 2400, atk: 90, def: 40, spd: 1.8, range: 2.6, xp: 600, fig: fig('nm_golem', 2.8), drops: [['ore', .6, 2], ['iron', .8, 3]], eq: .2, eqRar: 2 }),
   dwarf_bandit: base({ n: 'Гном-розбійник', lvl: [28, 30], hp: 1500, atk: 78, def: 28, spd: 2.5, aggro: 12, range: 1.9, xp: 410, gold: [40, 75], fig: fig('nm_dwarf_adv', 1.35), drops: [['ore', .45, 1]], eq: .12, gp: 8 }),
   // bosses (roles from the Lab comments)
+  uriel_boss: base({ n: 'Уріель, ангел-воїтель', boss: true, lvl: [32, 32], hp: 20000, atk: 115, def: 35, spd: 2.7, aggro: 14, range: 2.5, xp: 4400, gold: [600, 850], fig: fig('nm_mx_uriel', 2.15), atk_anim: ['Attack1H', 'Slash', 'SlashH'], drops: [['soul', 1, 3]], eq: 1, eqRar: 4, gp: 110, respawn: 600, slam: { r: 5, tele: 1.2, cd: 10, mult: 1.7 } }),
+  priest_boss: base({ n: 'Жрець', boss: true, lvl: [24, 24], hp: 9200, atk: 82, def: 24, spd: 2.0, aggro: 15, range: 12, ranged: { color: '#fff2b0', speed: 17 }, xp: 2300, gold: [350, 500], fig: fig('nm_priest', 1.9), atk_anim: ['Cast', 'CastLong'], drops: [['soul', 1, 2]], eq: 1, eqRar: 3, gp: 80, respawn: 420 }),
   cemetery_lich: base({ n: 'Володар лічів', boss: true, lvl: [22, 22], hp: 7200, atk: 72, def: 22, spd: 2.0, aggro: 15, range: 12, ranged: { color: '#5aff8a', speed: 18 }, summons: true, undead: true, xp: 1900, gold: [360, 520], fig: fig('nm_lich', 2.2), atk_anim: ['Cast', 'CastLong'], drops: [['soul', 1, 3], ['phylactery', .5, 1]], eq: 1, eqRar: 3, gp: 75, respawn: 360 }),
   cult_ganfaul: base({ n: 'Ганфаул, послідовник Темного культу', boss: true, lvl: [22,22], hp: 6800, atk: 72, def: 20, spd: 2.2, aggro: 16, range: 12, ranged: { color: '#b46aff', speed: 18 }, xp: 1750, gold: [240,350], fig: fig('nm_mx_ganfaul',1.9), atk_anim: ['Cast','CastLong'], drops: [['soul',1,2]], eq: 1, eqRar: 3, gp: 65, respawn: 420 }),
   demon_s: base({ n: 'Малий демон', boss: true, lvl: [16, 16], hp: 4200, atk: 55, def: 16, spd: 2.8, aggro: 13, range: 2.2, xp: 900, gold: [150, 240], fig: fig('nm_mx_demon', 2.3), drops: [['soul', 1, 2], ['sigil', 1, 2]], eq: 1, eqRar: 2, gp: 40, respawn: 300, enrage: .35 }),
@@ -43,7 +45,7 @@ const NEW = {
   sorcerer: base({ n: 'Чаклунка Найтшейд', boss: true, lvl: [20, 20], hp: 4800, atk: 70, def: 14, spd: 2.4, aggro: 16, range: 12, ranged: { color: '#b46aff', speed: 18 }, xp: 1400, gold: [200, 300], fig: fig('nm_mx_nightshade', 1.9), atk_anim: ['Cast', 'CastLong'], drops: [['soul', 1, 2], ['mstaff', .2, 1]], eq: 1, eqRar: 3, gp: 55, respawn: 360 }),
   alien: base({ n: 'Прибулець', boss: true, lvl: [18, 18], hp: 5600, atk: 60, def: 16, spd: 3.6, aggro: 14, range: 2.4, xp: 1300, gold: [180, 280], fig: fig('nm_wraith', 2.6), drops: [['ecto', 1, 3], ['moonstone', .6, 1]], eq: 1, eqRar: 2, gp: 50, respawn: 360 }),
   parasite: base({ n: 'Паразит', boss: true, lvl: [20, 20], hp: 6200, atk: 66, def: 18, spd: 2.6, aggro: 14, range: 2.2, xp: 1500, gold: [220, 320], undead: true, fig: fig('nm_mx_parasite', 2.2), drops: [['venom', 1, 3], ['soul', 1, 2]], eq: 1, eqRar: 3, gp: 60, respawn: 420 }),
-  skel_mutant: base({ n: 'Кістяний мутант', boss: true, lvl: [24, 24], hp: 9000, atk: 82, def: 24, spd: 2.6, aggro: 15, range: 2.4, xp: 2200, gold: [300, 420], undead: true, fig: fig('nm_mx_skelzombie', 2.5), drops: [['bone', 1, 5], ['soul', 1, 3]], eq: 1, eqRar: 3, gp: 70, respawn: 480, enrage: .3 }),
+  skel_mutant: base({ n: 'Мутант-зомбі', boss: true, lvl: [24, 24], hp: 9000, atk: 82, def: 24, spd: 2.6, aggro: 15, range: 2.4, xp: 2200, gold: [300, 420], undead: true, fig: fig('nm_mx_skelzombie', 2.5), drops: [['bone', 1, 5], ['soul', 1, 3]], eq: 1, eqRar: 3, gp: 70, respawn: 480, enrage: .3 }),
   maw: base({ n: 'Пащека', boss: true, lvl: [26, 26], hp: 11000, atk: 95, def: 26, spd: 2.8, aggro: 15, range: 3, xp: 2800, gold: [350, 500], fig: fig('nm_mx_maw', 3.0), drops: [['soul', 1, 4], ['gcore', .1, 1]], eq: 1, eqRar: 3, gp: 80, respawn: 540, enrage: .3, slam: { r: 7, tele: 1.3, cd: 9, mult: 1.8 } }),
   mutant: base({ n: 'Мутант-велетень', boss: true, lvl: [32, 32], hp: 26000, atk: 130, def: 34, spd: 2.6, aggro: 16, range: 3.2, xp: 6000, gold: [800, 1200], fig: fig('nm_mx_mutant', 3.6), drops: [['gcore', .5, 1], ['soul', 1, 5]], eq: 1, eqRar: 3, gp: 150, respawn: 600, enrage: .3, adds: { at: .6, type: 'ghoul' }, slam: { r: 9, tele: 1.4, cd: 8, mult: 2 } }),
   gravok: base({ n: 'Гравок, Генерал Повелителя Темряви', boss: true, lvl: [36, 36], hp: 34000, atk: 150, def: 42, spd: 2.8, aggro: 16, range: 2.8, xp: 9000, gold: [1200, 1800], fig: fig('nm_gravok', 2.6), atk_anim: ['Attack2H', 'Slice2H', 'Spin'], drops: [['dsteel', 1, 4], ['soul', 1, 5]], eq: 1, eqRar: 4, gp: 220, respawn: 720, enrage: .3, charge: { len: 16, w: 3, tele: 1, cd: 10, mult: 2 } }),
@@ -66,6 +68,8 @@ export function rosterSpawns(spawns){
   ring('mines', 'golem', 2, .4, .8);
   ring('mines', 'dwarf_bandit', 3, .5, .8, { wander: 4 });
   at('ruins', 'cemetery_lich', 9, -15, { wander: 2 });
+  at('mines', 'uriel_boss', 25, -22, { wander: 3 });
+  at('darkwood', 'priest_boss', 24, -25, { wander: 3 });
   at('ruins', 'cult_ganfaul', 20, -18); at('ruins', 'demon_s', -20, -18); at('heath', 'wendigo', 22, -24); at('darkwood', 'sorcerer', -30, 26); at('swamp', 'alien', 26, -18);
   at('swamp', 'parasite', -24, 22); at('swamp', 'skel_mutant', 6, 30); at('darkwood', 'maw', 34, 30); at('mines', 'mutant', 22, 18); at('mines', 'gravok', -18, -20);
   at('titan', 'dragon', -60, 55, { wander: 6 });
@@ -86,7 +90,7 @@ const T = (id, body, h, name, lines, where) => Object.assign({ id, body, height:
 const town = r => ({ area: [0, 0, r || 30] }), cap = r => ({ area: [CITY2.x, CITY2.z, r || 45] });
 export function rosterNpcs(){
   if(!ROSTER_ON) return [];
-  const ZB = Z('beasts'), ZD = Z('dwarves'), ZS = Z('shrine');
+  const ZB = Z('beasts'), ZD = Z('dwarves'), ZS = Z('shrine'), ZF = Z('fishing');
   return [
     T('r_akai', 'nm_mx_akai', 1.75, 'Слідопитка Акай', ['Тіні — мій дім.', 'На Вовчих пагорбах з\'явились примарні вовки. Будь обережний.'], town(26)),
     T('r_arissa', 'nm_mx_arissa', 1.72, 'Найманка Арісса', ['Плати — і я піду з тобою хоч до Мінотавра.', 'Чула, у болоті бачили щось нелюдське.'], town(28)),
@@ -105,6 +109,7 @@ export function rosterNpcs(){
     T('r_peasant_f', 'nm_mx_peasant_f', 1.66, 'Селянка Оксана', ['Купіть яблучка!', 'Коли кривавий місяць — гобліни лізуть на хутір.'], town(32)),
     T('r_peasant_m', 'nm_mx_peasant_m', 1.7, 'Селянин Панас', ['Ох, спина болить…', 'Дощ буде — риба клюватиме!'], town(32)),
     T('r_peasant_m2', 'nm_mx_peasant_m', 1.7, 'Дід Іван', ['У мої часи вовки були менші.'], cap(50)),
+    T('r_pirate', 'nm_mx_pirate', 1.75, 'Мандрівний пірат', ['Я знаю чимало історій про далекі береги.', 'Тримайся подалі від небезпечних вод.'], { area: [ZF.x, ZF.z, 9], essential: true }),
     T('r_chiya', 'nm_chiya', 1.65, 'Чія з Пагорбів', ['Ти пахнеш містом!', 'Вожак зграї — мій дядько.'], { at: [ZB.x + 5, ZB.z - 3], face: 2.4 }),
     T('r_dwarf', 'nm_dwarf', 1.4, 'Гном-вартовий Барін', ['Залізний Кряж стоїть тисячу років!'], { area: [ZD.x, ZD.z, 16] }),
     T('r_cursed', 'nm_dark_wraith', 3.2, 'Проклятий мечник', ['…Я не ворог тобі. Прокляття тримає мене тут.', 'Колись мене зрадив той, кому я вірив найбільше.', 'Може, колись ти допоможеш мені звільнитися.'], { at: [ZS.x - 14, ZS.z - 8], face: .6, stat: false, statue: true })

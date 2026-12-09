@@ -15,3 +15,16 @@ test('review: dwarf adventurer appears as a northern hostile mob',()=>{
  assert.match(roster,/ring\('mines', 'dwarf_bandit', 3/);
  assert.doesNotMatch(roster,/ring\('dwarves', 'dwarf_bandit'/);
 });
+
+const main=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
+test('review: Uriel and priest are distinct boss encounters',()=>{
+ assert.match(roster,/uriel_boss: base\(\{[^\n]*boss: true[^\n]*fig\('nm_mx_uriel',/);
+ assert.match(roster,/priest_boss: base\(\{[^\n]*boss: true[^\n]*fig\('nm_priest',/);
+ assert.match(roster,/at\('mines', 'uriel_boss'/);
+ assert.match(roster,/at\('darkwood', 'priest_boss'/);
+});
+test('review: pirate NPC survives density filtering and zombie names follow review',()=>{
+ assert.match(roster,/T\('r_pirate', 'nm_mx_pirate'[^\n]*essential: true/);
+ assert.match(main,/d\.statue \|\| d\.essential/);
+ for(const name of ['Однорукий зомбі','Зомбі-турист','Мутант-зомбі'])assert.ok(roster.includes("n: '"+name+"'"));
+});

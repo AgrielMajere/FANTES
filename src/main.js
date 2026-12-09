@@ -257,7 +257,7 @@ export function open(ctx){
     ];
     return Q.npcs < 14 ? L.filter(d => d.service || ['herald', 'elfelder', 'dwarfking', 'beastchief', 'cg1', 'cg2'].includes(d.id)) : L;
   })()).concat(ADV_DEFS.map(d => Object.assign({ adv: true, at: [0, 140] }, d)));
-  patchNpcs(npcDefs); rosterNpcs().forEach((d, i) => { if(Q.npcs >= 14 || i % 4 === 0 || d.statue) npcDefs.push(d); });
+  patchNpcs(npcDefs); rosterNpcs().forEach((d, i) => { if(Q.npcs >= 14 || i % 4 === 0 || d.statue || d.essential) npcDefs.push(d); });
   const npcs = [];
   npcDefs.forEach((d, i) => {
     const o = new THREE.Group();
