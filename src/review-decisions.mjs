@@ -162,8 +162,8 @@ export const REVIEW_DECISIONS={
   },
   "game:monster:raven": {
     "draftId": "8f29900f-d9db-43d1-8d09-ee6f77687ab0",
-    "state": "partial",
-    "result": "Замість стандартного солдата використано погоджену модель Акая (воїн у масці) nm_mx_akai з мечем і темним плащем. ID raven, характеристики, бойові механіки, нагороди й ціль квесту збережено; текст квесту узгоджено з новим образом. Браузерна та візуальна перевірки очікуються."
+    "state": "applied",
+    "result": "Замість стандартного солдата використано погоджену модель Акая (воїн у масці) nm_mx_akai з мечем і темним плащем. ID raven, характеристики, бойові механіки, нагороди й ціль квесту збережено; текст квесту узгоджено з новим образом. CI 48357926719 / review-runtime: точна модель, 7 мешів і бойовий кліп підтверджено. Візуальна оцінка лишається окремою."
   },
   "game:monster:rusalka": {
     "draftId": "cbd56b98-17f2-40b2-b7ef-ca0b2a1c097a",
@@ -1347,8 +1347,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:beekeeper:rigged": {
     "draftId": "25dd10df-7caa-4188-b3ef-39f16a0bfdbb",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано NPC Трубочист Мирон у локацію Місто Шляху, оригінальну погоджену GLB модель без змін, діалог, незалежність від щільності NPC і відкладене завантаження. Браузерна перевірка очікується."
   },
   "grab3d-characters:boxer:rigged": {
     "draftId": "0b427d36-f846-4a8d-a7b3-9bdc2e7e3f24",
@@ -1357,8 +1357,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:business-woman:rigged": {
     "draftId": "60a392f8-bda9-4037-aa6a-9d22bbcbaa92",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано NPC Дипломатка Віра у локацію Сонцеград, оригінальну погоджену GLB модель без змін, діалог, незалежність від щільності NPC і відкладене завантаження. Браузерна перевірка очікується."
   },
   "grab3d-characters:chef-woman:rigged": {
     "draftId": "e2723b42-5bc0-4bdd-bbf1-83619867c755",
@@ -1392,8 +1392,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:dwarf:rigged": {
     "draftId": "8b4731f8-111d-4630-a1e2-3e49545be8e2",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано NPC Гном-робітник Торін у локацію Залізний Кряж, оригінальну погоджену GLB модель без змін, діалог, незалежність від щільності NPC і відкладене завантаження. Браузерна перевірка очікується."
   },
   "grab3d-characters:elderly-man:rigged": {
     "draftId": "66a20192-0d23-4cbb-a6d2-d203790c8628",
@@ -1537,8 +1537,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:nurse:rigged": {
     "draftId": "4fc4ec06-e7e7-4896-8355-77f0a39ac7c9",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано NPC Медсестра Соломія у локацію Місто Шляху, оригінальну погоджену GLB модель без змін, діалог, незалежність від щільності NPC і відкладене завантаження. Браузерна перевірка очікується."
   },
   "grab3d-characters:orc:rigged": {
     "draftId": "15a6f75d-0203-44cc-807c-221ab265961a",

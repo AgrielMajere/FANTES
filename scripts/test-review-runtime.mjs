@@ -42,7 +42,7 @@ try{
  if(!academy.building||academy.teacher!=='nm_review_wizard'||!academy.doorFree)throw Error('Academy placement '+JSON.stringify(academy));
  console.log('PASS academy building and headmaster');
  await page.evaluate(()=>window.__gm.pause(true));
- for(const id of ["r_mechanic","r_explorer","r_medieval_traveler","r_inventor","r_professor","r_rescuer","r_archmage","r_child"]){
+ for(const id of ["r_mechanic","r_explorer","r_medieval_traveler","r_inventor","r_professor","r_rescuer","r_archmage","r_child","r_chimney_sweep","r_envoy","r_nurse","r_dwarf_worker"]){
   const opened=await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);if(!n)throw Error('NPC missing '+id);g.teleport(n.a.x+2,n.a.z+2);return g.life.talk(n);},id);
   if(!opened)throw Error('Dialogue unavailable '+id);
   await page.locator('.gm-sheet.on').getByRole('button',{name:'Бувай.',exact:true}).click({timeout:60000});
