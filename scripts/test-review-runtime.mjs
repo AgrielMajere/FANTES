@@ -1,0 +1,48 @@
+import {chromium} from 'playwright-core';
+import {TOYS} from '../src/review-toys.mjs';
+import {REVIEW_STATUES} from '../src/review-statues.mjs';
+import {REVIEW_NPCS} from '../src/review-npcs.mjs';
+import {createServer} from 'node:http';
+import {createReadStream,statSync} from 'node:fs';
+import {resolve,extname,sep} from 'node:path';
+const label='review-runtime',root=resolve('dist'),types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.glb':'model/gltf-binary','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.svg':'image/svg+xml'};
+const server=createServer((req,res)=>{try{const url=new URL(req.url,'http://localhost'),p=resolve(root,'.'+(url.pathname==='/'?'/index.html':decodeURIComponent(url.pathname)));if(!p.startsWith(root+sep)||!statSync(p).isFile()){res.writeHead(404).end();return;}res.setHeader('Content-Type',types[extname(p)]||'application/octet-stream');createReadStream(p).pipe(res);}catch{res.writeHead(404).end();}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+const page=await browser.newPage({viewport:{width:1100,height:760}}),errors=[];
+page.on('pageerror',e=>{errors.push(e.message);console.error('GAME ERROR',e.message);});
+page.on('console',m=>{if(m.type()==='warning'&&m.text().includes('FANTES WebRTC'))console.log(m.text());});
+try{
+ await page.addInitScript(()=>localStorage.setItem('fantes-game-quality-v2','low'));
+ await page.goto('http://127.0.0.1:'+server.address().port+'/');
+ await page.locator('[data-action=play]').click({timeout:60000});
+ await page.locator('#hero-name').fill('Combat test');
+ await page.locator('#create-submit').click();
+ await page.waitForURL('**/world.html?hero=*',{timeout:60000});
+ await page.waitForFunction(()=>window.__gm?.isReady(),{},{timeout:240000});
+ await page.locator('.gm-load').waitFor({state:'detached',timeout:60000});
+
+ for(const st of REVIEW_STATUES){
+  await page.waitForFunction(id=>window.__gm.life.statueStatus().some(s=>s.body===id&&s.status!=='loading'),st.id,{timeout:180000});
+  const result=await page.evaluate(id=>{const g=window.__gm,s=g.life.statueStatus().find(s=>s.body===id);if(s.status!=='ready')return s;const o=g.scene.getObjectByName(s.objectName);if(!o)return {...s,status:'not-in-scene'};const box=new g.T3.Box3().setFromObject(o,true),size=box.getSize(new g.T3.Vector3()),center=box.getCenter(new g.T3.Vector3());return {...s,size:[size.x,size.y,size.z],center:[center.x,center.z],blocked:g.town.blocked(s.x,s.z,.3),visible:o.visible};},st.id);
+  if(result.status!=='ready'||!result.visible||result.blocked||result.meshes<1||!result.size.every(Number.isFinite)||Math.max(...result.size)<.5||Math.hypot(result.center[0]-result.x,result.center[1]-result.z)>.4)throw Error('Statue runtime '+JSON.stringify(result));
+  console.log('PASS statue in scene',JSON.stringify(result));
+ }
+ for(const n of REVIEW_NPCS){
+  await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);if(!n)throw Error('Missing NPC '+id);g.teleport(n.a.x+3,n.a.z+3);},n.npcId);
+  await page.waitForFunction(id=>{const n=window.__gm.npcs.find(n=>n.def.id===id);return !!(n?.inst||n?.reviewLoadError);},n.npcId,{timeout:150000});
+  const result=await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id),inst=n.inst;let meshes=0;inst?.obj.traverse(o=>{if(o.isMesh)meshes++;});return {body:inst?.body,clips:inst?.reviewAnimations().map(c=>c.name)||[],meshes,error:n.reviewLoadError};},n.npcId);
+  if(result.body!==n.id||result.error||!result.meshes||!result.clips.some(c=>c.toLowerCase()==='walk')||!result.clips.some(c=>c.toLowerCase()==='run'))throw Error('NPC runtime '+n.npcId+': '+JSON.stringify(result));
+  console.log('PASS exact NPC model',n.npcId,JSON.stringify(result));
+ }
+ await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='beastshop');if(!n)throw Error('Toy merchant absent');g.teleport(n.a.x+2,n.a.z+2);g.P.inv=[];g.P.gold=10000;if(!g.life.talk(n))throw Error('Merchant dialogue unavailable');});
+ await page.getByRole('button',{name:'Покажи.',exact:true}).click();
+ for(const t of TOYS)await page.locator('.gm-sheet.on button[data-item-id="'+t.id+'"]').click({timeout:15000});
+ const purchased=await page.evaluate(()=>window.__gm.P.inv.map(i=>i.id));if(!TOYS.every(t=>purchased.includes(t.id)))throw Error('Toy purchase missing '+JSON.stringify(purchased));
+ await page.evaluate(()=>window.__gm.ui.inventory());
+ for(const t of TOYS){await page.locator('.gm-sheet.on .rp-tile[data-item-id="'+t.id+'"]').click({timeout:15000});await page.locator('[data-toy-preview]').click();await page.waitForFunction(()=>{const h=document.querySelector('[data-toy-host]');return h?.dataset.modelReady==='true'||!!h?.dataset.modelError;},{},{timeout:90000});const result=await page.evaluate(()=>{const h=document.querySelector('[data-toy-host]');return {ready:h.dataset.modelReady,error:h.dataset.modelError,clips:Number(h.dataset.clipCount),canvas:!!h.querySelector('canvas')};});if(result.ready!=='true'||result.error||!result.canvas||(t.id==='toy_griffin'&&result.clips<1))throw Error('Toy preview '+t.id+': '+JSON.stringify(result));console.log('PASS purchase and real 3D preview',t.id);}
+ const earlier=await page.evaluate(()=>{const g=window.__gm,ms=g.combat().monsters;return {monsters:['nm_lich','nm_dwarf_adv','nm_mx_uriel','nm_priest','nm_mx_prisoner','nm_mx_survivor','nm_mx_skelzombie'].map(id=>[id,ms.some(m=>m.def?.fig?.body===id)]),pirate:!!g.npcs.find(n=>n.def.id==='r_pirate'),fenrir:ms.some(m=>m.def?.fig?.body==='nm_alpha_wolf'&&m.def?.calamity)};});
+ if(!earlier.pirate||!earlier.fenrir||earlier.monsters.some(m=>!m[1]))throw Error('Earlier roster missing '+JSON.stringify(earlier));console.log('PASS earlier roster presence',JSON.stringify(earlier));
+ if(errors.length)throw Error('Game errors: '+errors.join('; '));
+ console.log('PASS actual game reviewed models '+(TOYS.length+REVIEW_STATUES.length+REVIEW_NPCS.length));
+}catch(e){console.error('FAIL',String(e));console.log('DIAGNOSTICS',await page.evaluate(()=>({ready:window.__gm?.isReady(),statues:window.__gm?.life.statueStatus(),error:document.querySelector('#error')?.textContent})).catch(()=>null));throw e;}finally{await browser.close();server.close();}

@@ -329,7 +329,7 @@ export function createLife(A){
         const nm = g.mat ? RPG.MATERIALS[g.mat].i + ' ' + RPG.MATERIALS[g.mat].n + ' ×' + g.q : g.use ? RPG.CONSUMABLES[g.use].i + ' ' + RPG.CONSUMABLES[g.use].n : g.i + ' ' + g.n;
         const lock = g.rep && tier < g.rep; const owned = g.kind === 'rod' && L.rod >= g.rod;
         const extra = g.bonus ? '<br><small>' + Object.entries(g.bonus).map(([k, v]) => '+' + v + ' ' + (RPG.BONUS_N[k] || k)).join(', ') + '</small>' : '';
-        return '<div class="lf-row"><div>' + esc(nm) + extra + (lock ? '<br><small>🔒 потрібна репутація «' + REP_TIERS[g.rep][1] + '»</small>' : '') + '</div><button class="gm-btn' + (lock || owned ? '' : ' primary') + '" data-b="' + i + '"' + (lock || owned || P.gold < price(g) ? ' disabled' : '') + '>' + (owned ? 'Є' : price(g) + ' 💰') + '</button></div>'; }).join('');
+        return '<div class="lf-row"><div>' + esc(nm) + extra + (lock ? '<br><small>🔒 потрібна репутація «' + REP_TIERS[g.rep][1] + '»</small>' : '') + '</div><button class="gm-btn' + (lock || owned ? '' : ' primary') + '" data-b="' + i + '" data-item-id="' + (g.mat||g.use||'') + '"' + (lock || owned || P.gold < price(g) ? ' disabled' : '') + '>' + (owned ? 'Є' : price(g) + ' 💰') + '</button></div>'; }).join('');
       A.sheet({ title: S.n, html: h, buttons: [{ label: 'Продати речі', fn: () => ui.inventory('sell') }, { label: 'Закрити', fn: A.hide }], after: s => {
         s.querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
           const g = S.goods[+b.dataset.b], pr = price(g); if(P.gold < pr) return;
@@ -816,17 +816,28 @@ export function createLife(A){
     return false;
   }
   // ---------- statues ----------
+  const statues = [], statueResults = new Map();
   (async () => {
     for(const st of STATUES){
-      let x, z;
-      if(st.building){ const b = A.town.interactives.find(q => q.id === st.building); if(!b) continue; const ux = b.door.x - b.pos.x, uz = b.door.z - b.pos.z, Lu = Math.hypot(ux, uz) || 1; x = b.door.x + (-uz/Lu)*3.6*st.side + ux/Lu*1.2; z = b.door.z + (ux/Lu)*3.6*st.side + uz/Lu*1.2; }
-      else { const Zn = ZONES.find(q => q.id === st.place); if(!Zn) continue; x = Zn.x + st.dx; z = Zn.z + st.dz; }
-      try{ const f = await F.make({ body: st.body, height: st.h }); const wl = waterLevel(x, z); f.obj.position.set(x, Math.max(heightAt(x, z), wl > -50 ? wl - .3 : -99), z);
-        if(st.building){ const b = A.town.interactives.find(q => q.id === st.building); f.obj.rotation.y = Math.atan2(b.door.x - b.pos.x, b.door.z - b.pos.z); } else f.obj.rotation.y = st.yaw || 0;
-        f.obj.traverse(m => { if(m.isMesh){ m.castShadow = true; m.receiveShadow = true; } }); scene.add(f.obj); statues.push(f); }catch(e){ console.warn('statue', e); }
+      const key=st.body+':'+(st.building||st.place)+':'+(st.side??0);
+      const record={body:st.body,name:st.name||st.body,building:st.building,place:st.place,status:'loading'};statueResults.set(key,record);
+      try{
+        let x,z,yaw=st.yaw||0;
+        if(st.building){const b=A.town.interactives.find(q=>q.id===st.building);if(!b)throw Error('Missing anchor '+st.building);
+          const ux=b.door.x-b.pos.x,uz=b.door.z-b.pos.z,L=Math.hypot(ux,uz)||1; yaw=Math.atan2(ux,uz);
+          const candidates=[];for(const forward of [2,4,6])for(const shift of [0,1.2,-1.2,2.4,-2.4]){const side=3.6*st.side+shift;candidates.push([b.door.x-uz/L*side+ux/L*forward,b.door.z+ux/L*side+uz/L*forward]);}
+          const free=candidates.find(([px,pz])=>!A.town.blocked(px,pz,Math.min(1.15,st.h*.38)));if(!free)throw Error('No free statue placement '+st.building);[x,z]=free;
+        }else{const zone=ZONES.find(q=>q.id===st.place);if(!zone)throw Error('Missing zone '+st.place);x=zone.x+st.dx;z=zone.z+st.dz;}
+        const f=await F.make({body:st.body,height:st.h});f.obj.updateMatrixWorld(true);
+        const bounds=new THREE.Box3().setFromObject(f.obj,true),mid=bounds.getCenter(new THREE.Vector3());if(bounds.isEmpty()||!Number.isFinite(mid.length()))throw Error('Invalid statue geometry');
+        f.inner.position.x-=mid.x;f.inner.position.z-=mid.z;f.inner.position.y-=bounds.min.y;
+        const wl=waterLevel(x,z);f.obj.position.set(x,Math.max(heightAt(x,z),wl>-50?wl-.3:-99),z);f.obj.rotation.y=yaw;f.obj.name='statue:'+key;f.obj.userData.statue=record.name;
+        let meshes=0;f.obj.traverse(m=>{if(m.isMesh){meshes++;m.castShadow=true;m.receiveShadow=true;}});if(!meshes)throw Error('Empty statue');scene.add(f.obj);f.obj.updateMatrixWorld(true);statues.push(f);
+        Object.assign(record,{status:'ready',x,z,meshes,objectName:f.obj.name});
+        if(st.body.startsWith('nm_statue_'))A.landmark?.(record.name,x,f.obj.position.y+st.h+.35,z);
+      }catch(e){record.status='error';record.error=String(e.message||e);console.warn('statue',key,e);}
     }
   })();
-  const statues = [];
   // ---------- cat companion: follows the hero, +8% damage reduction while out ----------
   const cat = { on: !!!!L.cat, inst: null, x: 0, z: 0, h: 0, loading: false };
   const bCat = ROSTER_ON ? sideBtn('🐈', 'Кіт-компаньйон', () => toggleCat()) : document.createElement('button');
@@ -847,5 +858,5 @@ export function createLife(A){
   }
   drawTut(); dailyList();
   return { update, post, key, tap, cursorHit, nodeReady, noteTap, presence, remote, gone, guard, mods, onKill, partyShare, preSpawns, postCombat, talk, shop, building, heroY, speedMul,
-    swimming: () => M.swim, force: o => Object.assign(FORCE, o), nearWater: () => nearWater(), state: () => ({ M, W: Object.assign({}, W), EV: { cur: EV.cur }, fishing: fishing && fishing.state, interior: interior && interior.music, horse: horse.on, L }), riding: () => horse.on, camSens: () => SET.cam, inInterior: () => !!interior, interiorFrame, blocking, partySheet, book, settingsSheet };
+    swimming: () => M.swim, force: o => Object.assign(FORCE, o), nearWater: () => nearWater(), statueStatus: () => [...statueResults.values()].map(r=>({...r})), state: () => ({ M, W: Object.assign({}, W), EV: { cur: EV.cur }, fishing: fishing && fishing.state, interior: interior && interior.music, horse: horse.on, L }), riding: () => horse.on, camSens: () => SET.cam, inInterior: () => !!interior, interiorFrame, blocking, partySheet, book, settingsSheet };
 }
