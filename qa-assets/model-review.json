@@ -1,6 +1,6 @@
 {
   "base": "416b60b9f51268514e14c679e52f4ce9fae8cf93",
-  "status": "rig_adaptation_staged_not_runtime_verified",
+  "status": "static_asset_and_adapter_verified_visual_runtime_pending",
   "reviewIds": [
     "game:monster:minotaur_w",
     "sketchfab-curated:fdb47e3496ef4cf5901313ea76ca23dd:model"
@@ -21,7 +21,7 @@
     "rigFindings": "GLB JSON and vertex skin weights inspected. Hand and heel deform bones are weighted and outside the hips subtree; original hand/heel IK controls have no direct vertex weights. Adaptation re-parents four weighted chains with Object3D.attach to preserve bind-world transforms, maps 22 explicit canonical names, disables incompatible original walk on adapted rig and restores two-handed axe. No browser combat or rendered animation test yet."
   },
   "checklist": [
-    "Run node qa-assets/minotaur-rig.test.mjs; this mock tests hierarchy only, not Three.js deformation.",
+    "Static asset and actual adapter test passed in JS compatibility execution. Repeat native node qa-assets/minotaur-rig.test.mjs in checkout; hierarchy mock does not prove Three.js deformation.",
     "Verify model load, orientation, textures and feet contact",
     "Verify humanoid bone mapping; idle, walk, run, Attack2H, Slice2H, hit and death; reject if missing or malformed",
     "Check weapon grip, mesh clipping and contact with hitboxes",
@@ -53,5 +53,21 @@
     "quests",
     "loot",
     "existing production branch"
-  ]
+  ],
+  "staticQA": {
+    "date": "2026-12-09",
+    "test": "qa-assets/minotaur-rig.test.mjs",
+    "testCommit": "f1af4577efe8a369790d46cb9ed1bd03b770506b",
+    "result": "PASS",
+    "execution": "Executed test logic against actual GitHub GLB and world.js using JavaScript compatibility shims for Node APIs; native Node and browser rendering not executed in this session.",
+    "vertices": 14764,
+    "triangles": 21088,
+    "joints": 46,
+    "weightedJoints": 38,
+    "maxWeightNormalizationError": 1.4156103134155273e-7,
+    "canonicalBones": 22,
+    "repairedLinks": 4,
+    "weightedOrphans": 0,
+    "adapterMatchesWorldBundle": true
+  }
 }
