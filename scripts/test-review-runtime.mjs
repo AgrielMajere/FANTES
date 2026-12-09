@@ -3,6 +3,7 @@ import {TOYS} from '../src/review-toys.mjs';
 import {REVIEW_STATUES} from '../src/review-statues.mjs';
 import {REVIEW_NPCS} from '../src/review-npcs.mjs';
 import {APPROVED_WORLD_NPCS} from '../src/approved-world-npcs.mjs';
+import {REVIEW_CREATURES} from '../src/review-creatures.mjs';
 import {createServer} from 'node:http';
 import {createReadStream,statSync} from 'node:fs';
 import {resolve,extname,sep} from 'node:path';
@@ -46,6 +47,13 @@ try{
  const witch=await page.evaluate(()=>{const g=window.__gm,ms=g.combat().monsters.filter(m=>m.def?.fig?.body==='nm_mx_nightshade');if(ms.length!==1||ms[0].type!=='witch')throw Error('Nightshade duplicate or missing');const m=ms[0];g.teleport(m.sx+6,m.sz+6);return m.i;});
  await page.waitForFunction(i=>window.__gm.combat().monsters.find(m=>m.i===i)?.fig?.body==='nm_mx_nightshade',witch,{timeout:120000});
  console.log('PASS unique replacement swamp boss Nightshade');
+ for(const x of REVIEW_CREATURES){
+  const ids=await page.evaluate(x=>{const g=window.__gm,ms=g.combat().monsters.filter(m=>m.type===x.type);if(!ms.length||ms.some(m=>m.def.fig.body!==x.id))throw Error('Missing exact creature '+x.type);const m=ms[0];g.teleport(m.sx+8,m.sz+8);return ms.map(m=>m.i);},x);
+  await page.waitForFunction(i=>!!window.__gm.combat().monsters.find(m=>m.i===i)?.fig,ids[0],{timeout:150000});
+  const actual=await page.evaluate(i=>{const g=window.__gm,m=g.combat().monsters.find(m=>m.i===i),f=m.fig;let meshes=0;f.obj.traverse(o=>{if(o.isMesh)meshes++;});const names=f.reviewAnimations().map(c=>c.name);const walk=!!f.play('Walk'),run=!!f.play('Run'),attack=!!f.reviewPlay('game:'+m.def.atk_anim[0]);f.play('Idle');return {body:f.body,meshes,names,walk,run,attack};},ids[0]);
+  if(actual.body!==x.id||!actual.meshes||!actual.walk||!actual.run||!actual.attack)throw Error('Creature runtime '+x.type+': '+JSON.stringify(actual));
+  console.log('PASS reviewed creature actual rig and combat clip',x.type,JSON.stringify(actual));
+ }
  const mermaids=await page.evaluate(()=>{const g=window.__gm;return g.combat().monsters.filter(m=>m.type==='rusalka').map(m=>({i:m.i,x:m.sx,z:m.sz,body:m.def.fig.body,aquatic:m.def.aquatic}));});
  if(mermaids.length!==6||mermaids.some(m=>!m.aquatic||m.body!=='nm_mermaid'))throw Error('Mermaid roster '+JSON.stringify(mermaids));
  await page.evaluate(m=>window.__gm.teleport(m.x,m.z),mermaids[0]);

@@ -88,7 +88,7 @@ export const REVIEW_DECISIONS={
   "game:monster:golem": {
     "draftId": "4e38577b-8176-4884-8005-7199edce2051",
     "state": "partial",
-    "result": "Нове тіло nm_golem призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
+    "result": "Заміна на погоджену модель Grab3D Кам'яний голем. Ідентифікатор, квести, характеристики та нагороди збережено. Потрібне підтвердження анімацій."
   },
   "game:monster:king_slime": {
     "draftId": "3e3afb2c-9e72-4e64-9177-b9a4047ee9b0",
@@ -138,12 +138,12 @@ export const REVIEW_DECISIONS={
   "game:monster:moon_alpha": {
     "draftId": "69495463-f9b0-4cc9-8878-29a6b8cc6a9e",
     "state": "partial",
-    "result": "Нове тіло nm_werewolf призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
+    "result": "Заміна на погоджену модель Grab3D Перевертень. Ідентифікатор, квести, характеристики та нагороди збережено. Потрібне підтвердження анімацій."
   },
   "game:monster:moonwolf": {
     "draftId": "afb26cb8-9053-4e0a-9039-3ec6f7e9c0c8",
     "state": "partial",
-    "result": "Нове тіло nm_werewolf призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
+    "result": "Заміна на погоджену модель Grab3D Перевертень. Ідентифікатор, квести, характеристики та нагороди збережено. Потрібне підтвердження анімацій."
   },
   "game:monster:orc": {
     "draftId": "2d36401f-3aca-49fc-bb4a-f7d77a51f925",
@@ -238,12 +238,12 @@ export const REVIEW_DECISIONS={
   "game:monster:wolf_alpha": {
     "draftId": "c951532c-5a89-418c-841c-95c910354960",
     "state": "partial",
-    "result": "Нове тіло nm_werewolf призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
+    "result": "Заміна на погоджену модель Grab3D Перевертень. Ідентифікатор, квести, характеристики та нагороди збережено. Потрібне підтвердження анімацій."
   },
   "game:monster:wolfling": {
     "draftId": "bff3f7bf-9f62-43ac-9e53-5ad1b23c444e",
     "state": "partial",
-    "result": "Нове тіло nm_werewolf призначено існуючому монстру; характеристики, квести й нагороди збережено. Потрібна візуальна перевірка."
+    "result": "Заміна на погоджену модель Grab3D Перевертень. Ідентифікатор, квести, характеристики та нагороди збережено. Потрібне підтвердження анімацій."
   },
   "game:monster:wraith": {
     "draftId": "2c91d2a0-4859-4ad1-a66a-be1e53569f14",
@@ -1717,8 +1717,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:krampus:rigged": {
     "draftId": "8106b80e-0f1a-40f8-9385-4da359229c5b",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Модель Фавн інтегрована в ігровий ростер (review_faun), локація grove. Оригінальні Walk/Run та ретаргет бойових кліпів; браузерна перевірка очікується."
   },
   "grab3d-creatures:low-poly-dragon-head:original": {
     "draftId": "9ae9ed45-98a2-4050-b521-581625f01243",
@@ -1757,8 +1757,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:mummy:rigged": {
     "draftId": "d100a954-0bd8-422c-8dd2-fb2c053a261d",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Модель Мумія інтегрована в ігровий ростер (review_mummy), локація ruins. Оригінальні Walk/Run та ретаргет бойових кліпів; браузерна перевірка очікується."
   },
   "grab3d-creatures:owlbear:original": {
     "draftId": "7cd6924d-c14f-4607-9cf5-ee7b9f4f6685",
@@ -1812,13 +1812,13 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:stone-golem:rigged": {
     "draftId": "5c02c8f5-8a84-4c6a-a2f4-b6e5ab6942af",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Модель Кам'яний голем інтегрована в ігровий ростер (golem), локація mines. Оригінальні Walk/Run та ретаргет бойових кліпів; браузерна перевірка очікується."
   },
   "grab3d-creatures:stylized-zombie:rigged": {
     "draftId": "83216510-730c-4a57-8e00-94587487a8b4",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Модель Зомбі інтегрована в ігровий ростер (review_zombie), локація swamp. Оригінальні Walk/Run та ретаргет бойових кліпів; браузерна перевірка очікується."
   },
   "grab3d-creatures:t-rex:original": {
     "draftId": "f0150115-3a63-4e02-9b56-98ec60c3f1cb",
@@ -1842,8 +1842,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:werewolf:rigged": {
     "draftId": "b84bf91e-3c71-4578-8b75-6112dfd5bc9f",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Модель Перевертень інтегрована в ігровий ростер (wolfling), локація heath. Оригінальні Walk/Run та ретаргет бойових кліпів; браузерна перевірка очікується."
   },
   "grab3d-creatures:wyvern:original": {
     "draftId": "8e3a88b0-9c5b-49c1-a66d-ce90d35a9b14",
@@ -1852,8 +1852,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:yeti:rigged": {
     "draftId": "780fa684-3bb4-4e7c-a68c-aba143dc2235",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Модель Єті інтегрована в ігровий ростер (review_yeti), локація mines. Оригінальні Walk/Run та ретаргет бойових кліпів; браузерна перевірка очікується."
   },
   "mint-animals:african-lion:model": {
     "draftId": "275525fe-0635-4eba-8933-6da83f6db286",

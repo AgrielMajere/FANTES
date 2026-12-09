@@ -64,10 +64,10 @@ function clipFrom(R, name){
   else if(name === 'Shake') out = direct('x', 'headShake');
   else if(name === 'Sad') out = direct('x', 'sad_pose');
   else if(name === 'Sneak') out = direct('x', 'sneak_pose');
-  else if(K[name] && !def.npcNative){
+  else if(K[name] && (!def.npcNative||def.combatNative)){
     const c = A.k.animations.find(a => a.name === K[name]); const ref = A.k.animations.find(a => a.name === 'Unarmed_Idle');
     const idle = clipFrom(R, 'Idle');
-    if(c && ref && idle){ out = bakeRetarget(c, A.k.scene, g.scene, { name, srcRef: { clip: ref, time: 0 }, tgtRef: { clip: idle, time: 0 } }); A.rest.k(); }
+    if(c && ref && idle){ try{out = bakeRetarget(c, A.k.scene, g.scene, { name, srcRef: { clip: ref, time: 0 }, tgtRef: { clip: idle, time: 0 } });}finally{A.rest.k();} }
   }
   R.clips[name] = out;
   return out;
@@ -347,7 +347,7 @@ export async function make(spec){
     obj: wrap, inner, body, mixer, play, oneShot, attached, height: H,
     reviewAnimations(){
       const list=[];
-      if(def.npcNative){for(const name of ['Idle','Walk','Run','Nod','Shake'])if(clipFrom(R,name))list.push({id:'game:'+name,name,source:'Ігрова'});}
+      if(def.npcNative){for(const name of ['Idle','Walk','Run','Nod','Shake',...(def.combatNative?['Punch','Kick','Attack1H','Attack2H','Slash','Hit','Death']:[])])if(clipFrom(R,name))list.push({id:'game:'+name,name,source:'Ігрова'});}
       if(!def.static&&!def.own){const names=['Idle','Walk','Run','Nod','Shake','Sad','Sneak',...Object.keys(K)];for(const name of names)list.push({id:'game:'+name,name,source:'Ігрова'});}
       for(const [i,c] of (R.g.animations||[]).entries())list.push({id:'raw:'+i,name:c.name||'Animation '+(i+1),source:'Оригінальна'});
       return list;
