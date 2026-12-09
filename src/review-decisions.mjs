@@ -62,8 +62,8 @@ export const REVIEW_DECISIONS={
   },
   "game:monster:fenrir": {
     "draftId": "e46ae055-5669-4f94-a102-914cd4189e70",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Замість людиноподібної заглушки у src/rpg.js призначено погоджене тіло nm_alpha_wolf, збережено ID, характеристики та сценарій боса. Коміт b591fba. Потрібна перевірка анімацій та масштабу в грі."
   },
   "game:monster:ghoul": {
     "draftId": "b5c67e80-3123-407f-bcf4-1b49a4c3b476",
