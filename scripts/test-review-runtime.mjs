@@ -2,6 +2,7 @@ import {chromium} from 'playwright-core';
 import {TOYS} from '../src/review-toys.mjs';
 import {REVIEW_STATUES} from '../src/review-statues.mjs';
 import {REVIEW_NPCS} from '../src/review-npcs.mjs';
+import {APPROVED_WORLD_NPCS} from '../src/approved-world-npcs.mjs';
 import {createServer} from 'node:http';
 import {createReadStream,statSync} from 'node:fs';
 import {resolve,extname,sep} from 'node:path';
@@ -35,6 +36,16 @@ try{
   if(result.body!==n.id||result.error||!result.meshes||!result.clips.some(c=>c.toLowerCase()==='walk')||!result.clips.some(c=>c.toLowerCase()==='run'))throw Error('NPC runtime '+n.npcId+': '+JSON.stringify(result));
   console.log('PASS exact NPC model',n.npcId,JSON.stringify(result));
  }
+ for(const n of APPROVED_WORLD_NPCS){
+  await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);if(!n)throw Error('Missing approved NPC '+id);g.teleport(n.a.x+3,n.a.z+3);},n.id);
+  await page.waitForFunction(id=>{const n=window.__gm.npcs.find(n=>n.def.id===id);return !!(n?.inst||n?.reviewLoadError);},n.id,{timeout:150000});
+  const actual=await page.evaluate(id=>{const n=window.__gm.npcs.find(n=>n.def.id===id);return {body:n.inst?.body,error:n.reviewLoadError};},n.id);
+  if(actual.body!==n.body||actual.error)throw Error('Approved NPC '+n.id+': '+JSON.stringify(actual));
+  console.log('PASS approved NPC at low quality',n.id,actual.body);
+ }
+ const witch=await page.evaluate(()=>{const g=window.__gm,ms=g.combat().monsters.filter(m=>m.def?.fig?.body==='nm_mx_nightshade');if(ms.length!==1||ms[0].type!=='witch')throw Error('Nightshade duplicate or missing');const m=ms[0];g.teleport(m.sx+6,m.sz+6);return m.i;});
+ await page.waitForFunction(i=>window.__gm.combat().monsters.find(m=>m.i===i)?.fig?.body==='nm_mx_nightshade',witch,{timeout:120000});
+ console.log('PASS unique replacement swamp boss Nightshade');
  const mermaids=await page.evaluate(()=>{const g=window.__gm;return g.combat().monsters.filter(m=>m.type==='rusalka').map(m=>({i:m.i,x:m.sx,z:m.sz,body:m.def.fig.body,aquatic:m.def.aquatic}));});
  if(mermaids.length!==6||mermaids.some(m=>!m.aquatic||m.body!=='nm_mermaid'))throw Error('Mermaid roster '+JSON.stringify(mermaids));
  await page.evaluate(m=>window.__gm.teleport(m.x,m.z),mermaids[0]);

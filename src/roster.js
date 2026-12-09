@@ -8,6 +8,7 @@ import { ZONES, CITY2 } from './world.js';
 import './newmodels.js';
 import { REVIEW_STATUES } from './review-statues.mjs';
 import { REVIEW_NPC_BY_ID } from './review-npcs.mjs';
+import { APPROVED_NPC_IDS } from './approved-world-npcs.mjs';
 
 export const ROSTER_ON = true;   // switched on after the roster is checked in-game
 const Z = id => ZONES.find(z => z.id === id);
@@ -44,7 +45,6 @@ const NEW = {
   cult_ganfaul: base({ n: 'Ганфаул, послідовник Темного культу', boss: true, lvl: [22,22], hp: 6800, atk: 72, def: 20, spd: 2.2, aggro: 16, range: 12, ranged: { color: '#b46aff', speed: 18 }, xp: 1750, gold: [240,350], fig: fig('nm_mx_ganfaul',1.9), atk_anim: ['Cast','CastLong'], drops: [['soul',1,2]], eq: 1, eqRar: 3, gp: 65, respawn: 420 }),
   demon_s: base({ n: 'Малий демон', boss: true, lvl: [16, 16], hp: 4200, atk: 55, def: 16, spd: 2.8, aggro: 13, range: 2.2, xp: 900, gold: [150, 240], fig: fig('nm_mx_demon', 2.3), drops: [['soul', 1, 2], ['sigil', 1, 2]], eq: 1, eqRar: 2, gp: 40, respawn: 300, enrage: .35 }),
   wendigo: base({ n: 'Вендіго', boss: true, lvl: [18, 18], hp: 5200, atk: 62, def: 18, spd: 3.4, aggro: 14, range: 2.2, xp: 1200, gold: [180, 280], undead: true, fig: fig('nm_mx_warzombie', 2.3), drops: [['pelt', 1, 3], ['soul', 1, 2]], eq: 1, eqRar: 2, gp: 50, respawn: 360, enrage: .35 }),
-  sorcerer: base({ n: 'Чаклунка Найтшейд', boss: true, lvl: [20, 20], hp: 4800, atk: 70, def: 14, spd: 2.4, aggro: 16, range: 12, ranged: { color: '#b46aff', speed: 18 }, xp: 1400, gold: [200, 300], fig: fig('nm_mx_nightshade', 1.9), atk_anim: ['Cast', 'CastLong'], drops: [['soul', 1, 2], ['mstaff', .2, 1]], eq: 1, eqRar: 3, gp: 55, respawn: 360 }),
   alien: base({ n: 'Прибулець', boss: true, lvl: [18, 18], hp: 5600, atk: 60, def: 16, spd: 3.6, aggro: 14, range: 2.4, xp: 1300, gold: [180, 280], fig: fig('nm_wraith', 2.6), drops: [['ecto', 1, 3], ['moonstone', .6, 1]], eq: 1, eqRar: 2, gp: 50, respawn: 360 }),
   parasite: base({ n: 'Паразит', boss: true, lvl: [20, 20], hp: 6200, atk: 66, def: 18, spd: 2.6, aggro: 14, range: 2.2, xp: 1500, gold: [220, 320], undead: true, fig: fig('nm_mx_parasite', 2.2), drops: [['venom', 1, 3], ['soul', 1, 2]], eq: 1, eqRar: 3, gp: 60, respawn: 420 }),
   skel_mutant: base({ n: 'Мутант-зомбі', boss: true, lvl: [24, 24], hp: 9000, atk: 82, def: 24, spd: 2.6, aggro: 15, range: 2.4, xp: 2200, gold: [300, 420], undead: true, fig: fig('nm_mx_skelzombie', 2.5), drops: [['bone', 1, 5], ['soul', 1, 3]], eq: 1, eqRar: 3, gp: 70, respawn: 480, enrage: .3 }),
@@ -72,7 +72,7 @@ export function rosterSpawns(spawns){
   at('ruins', 'cemetery_lich', 9, -15, { wander: 2 });
   at('mines', 'uriel_boss', 25, -22, { wander: 3 });
   at('darkwood', 'priest_boss', 24, -25, { wander: 3 });
-  at('ruins', 'cult_ganfaul', 20, -18); at('ruins', 'demon_s', -20, -18); at('heath', 'wendigo', 22, -24); at('darkwood', 'sorcerer', -30, 26); at('swamp', 'alien', 26, -18);
+  at('ruins', 'cult_ganfaul', 20, -18); at('ruins', 'demon_s', -20, -18); at('heath', 'wendigo', 22, -24); at('swamp', 'alien', 26, -18);
   at('swamp', 'parasite', -24, 22); at('swamp', 'skel_mutant', 6, 30); at('darkwood', 'maw', 34, 30); at('mines', 'mutant', 22, 18); at('mines', 'gravok', -18, -20);
   at('titan', 'dragon', -60, 55, { wander: 6 });
 }
@@ -88,7 +88,7 @@ export const STATUES = [
 ];
 
 // ---------- townsfolk & adventurers ----------
-const T = (id, body, h, name, lines, where) => Object.assign({ id, body, height: h, name, lines }, where);
+const T = (id, body, h, name, lines, where) => Object.assign({ id, body, height: h, name, lines }, where, APPROVED_NPC_IDS.has(id)?{essential:true,reviewLazy:true}:{});
 const town = r => ({ area: [0, 0, r || 30] }), cap = r => ({ area: [CITY2.x, CITY2.z, r || 45] });
 export function rosterNpcs(){
   if(!ROSTER_ON) return [];
@@ -105,7 +105,7 @@ export function rosterNpcs(){
     T('r_kachujin', 'nm_mx_kachujin', 1.72, 'Мечниця Качуджин', ['Швидкість — це сила.'], cap(40)),
     T('r_maria', 'nm_mx_maria', 1.75, 'Воїтелька Марія', ['Сонцеград не впаде, поки я жива!'], cap(42)),
     T('r_maria2', 'nm_mx_maria', 1.75, 'Варта Сонцеграда Марічка', ['Проходьте, мандрівнику.'], cap(36)),
-    T('r_medea', 'nm_mx_medea', 1.72, 'Відьма Медея', ['Зілля, привороти, прокляття — дорого.', 'Не довіряй Чаклунці з Темного лісу.'], town(28)),
+    T('r_medea', 'nm_mx_medea', 1.72, 'Відьма Медея', ['Зілля, привороти, прокляття — дорого.', 'Не довіряй чаклунці з болота.'], town(28)),
     T('r_paladin', 'nm_mx_paladin', 1.9, 'Паладин Остромир', ['Світло веде мене.', 'Нежить на болоті росте. Треба діяти.'], cap(44)),
     T('r_monk', 'nm_monk', 1.8, 'Монах Тихомир', ['Тиша — найкраща відповідь.'], { at: [ZS.x + 6, ZS.z + 4], face: 3.6 }),
     T('r_peasant_f', 'nm_mx_peasant_f', 1.66, 'Селянка Оксана', ['Купіть яблучка!', 'Коли кривавий місяць — гобліни лізуть на хутір.'], town(32)),
@@ -115,9 +115,10 @@ export function rosterNpcs(){
     T('r_pirate', 'nm_mx_pirate', 1.75, 'Мандрівний пірат', ['Я знаю чимало історій про далекі береги.', 'Тримайся подалі від небезпечних вод.'], { area: [ZF.x, ZF.z, 9], essential: true }),
     T('r_chiya', 'nm_chiya', 1.65, 'Чія з Пагорбів', ['Ти пахнеш містом!', 'Вожак зграї — мій дядько.'], { at: [ZB.x + 5, ZB.z - 3], face: 2.4 }),
     T('r_dwarf', 'nm_dwarf', 1.4, 'Гном-вартовий Барін', ['Залізний Кряж стоїть тисячу років!'], { area: [ZD.x, ZD.z, 16] }),
+    T('r_oldwizard', 'nm_oldwizard', 1.8, 'Старий чарівник', ['Магія вимагає терпіння та знань.', 'У руїнах досі блукають небезпечні лічі.'], town(24)),
     T('r_cursed', 'nm_dark_wraith', 3.2, 'Проклятий мечник', ['…Я не ворог тобі. Прокляття тримає мене тут.', 'Колись мене зрадив той, кому я вірив найбільше.', 'Може, колись ти допоможеш мені звільнитися.'], { at: [ZS.x - 14, ZS.z - 8], face: .6, stat: false, statue: true })
   ];
 }
 // existing NPCs that get a new body
-export const NPC_BODIES = { smith2:['nm_dwarf',1.36], dwarfking:['nm_dwarf',1.42], dwarfsmith:['nm_dwarf',1.34], dwarf1:['nm_dwarf',1.32], dwarf2:['nm_dwarf',1.3], beastchief:['nm_rabbitman',1.7], beastshop:['nm_foxgirl',1.68], beast1:['nm_bunnygirl',1.66], beast3:['nm_wolfgirl',1.75], merchant: ['nm_oldwizard', 1.8], merchant2: ['nm_oldwizard', 1.8], stroller1: ['nm_mx_peasant_m', 1.7], cz1: ['nm_mx_peasant_f', 1.66] };
+export const NPC_BODIES = { smith2:['nm_dwarf',1.36], dwarfking:['nm_dwarf',1.42], dwarfsmith:['nm_dwarf',1.34], dwarf1:['nm_dwarf',1.32], dwarf2:['nm_dwarf',1.3], beastchief:['nm_rabbitman',1.7], beastshop:['nm_foxgirl',1.68], beast1:['nm_bunnygirl',1.66], beast3:['nm_wolfgirl',1.75], stroller1: ['nm_mx_peasant_m', 1.7], cz1: ['nm_mx_peasant_f', 1.66] };
 export function patchNpcs(list){ if(!ROSTER_ON) return list; list.forEach(d => { const reviewed=REVIEW_NPC_BY_ID[d.id]; if(reviewed){d.fallbackBody=reviewed.fallback;d.body=reviewed.id;d.height=reviewed.h;d.name=reviewed.name;d.gear={};d.look={};delete d.width;return;} const b = NPC_BODIES[d.id]; if(b){ d.body = b[0]; d.height = b[1]; d.gear = {}; d.look = {}; delete d.width; if(d.id==='beastchief'){d.name='Старійшина Тупотун';d.lines=['Я очолюю поселення звіролюдів. Ласкаво просимо.'];} if(d.id==='beast3'){d.name='Генерал Ірта';d.lines=['Я відповідаю за захист поселень звіролюдів.'];} } }); return list; }

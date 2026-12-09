@@ -166,7 +166,7 @@ export const REVIEW_ROSTER={
     "draftId": "8f29900f-d9db-43d1-8d09-ee6f77687ab0"
   },
   "game:monster:rusalka": {
-    "role": "replacement",
+    "role": "monster",
     "label": "Русалка",
     "draftId": "cbd56b98-17f2-40b2-b7ef-ca0b2a1c097a"
   },
@@ -231,8 +231,8 @@ export const REVIEW_ROSTER={
     "draftId": "bd62cc97-ba3a-4444-8565-328c94f56c48"
   },
   "game:monster:witch": {
-    "role": "replacement",
-    "label": "Болотяна відьма Мара",
+    "role": "boss",
+    "label": "Найтшейд, болотяна чаклунка",
     "draftId": "2e961717-b963-4e27-9fff-e1eacba2f49d"
   },
   "game:monster:wolf_alpha": {

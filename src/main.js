@@ -264,7 +264,7 @@ export function open(ctx){
   async function loadReviewedNpc(n){
     if(reviewedNpcLoadBusy||n.inst||n.reviewLoadAttempted)return;
     n.reviewLoadAttempted=true; reviewedNpcLoadBusy=true;
-    try{let inst;try{inst=await F.make({body:n.def.body,height:n.def.height});}catch(e){n.reviewLoadError=String(e.message||e);console.warn('reviewed NPC model unavailable',n.def.id,e);inst=await F.make({body:n.def.fallbackBody||'man',height:n.def.height});}n.obj.add(inst.obj);n.inst=inst;n.shadowOn=true;}catch(e){console.warn('NPC load failed',n.def.id,e);}finally{reviewedNpcLoadBusy=false;}
+    try{let inst;try{inst=await F.make({body:n.def.body,height:n.def.height,look:n.def.look,gear:n.def.gear,width:n.def.width});}catch(e){n.reviewLoadError=String(e.message||e);console.warn('reviewed NPC model unavailable',n.def.id,e);inst=await F.make({body:n.def.fallbackBody||'man',height:n.def.height});}n.obj.add(inst.obj);n.inst=inst;n.shadowOn=true;}catch(e){console.warn('NPC load failed',n.def.id,e);}finally{reviewedNpcLoadBusy=false;}
   }
   npcDefs.forEach((d, i) => {
     const o = new THREE.Group();
@@ -363,7 +363,7 @@ export function open(ctx){
       setProg(.82, 'Кличемо мешканців…');
       await F.preload(['man', 'woman', 'soldier'], ['Idle', 'Walk', 'Run', 'Nod']);
       await spawnHero();
-      for(const n of npcs){ if(REVIEW_NPC_BODIES.has(n.def.body))continue; const inst = await F.make({ body: n.def.body, look: n.def.look, gear: n.def.gear, width: n.def.width, height: n.def.height || (n.def.body === 'woman' ? 1.64 + Math.random()*.06 : n.def.body === 'soldier' ? 1.84 : 1.76 + Math.random()*.1) }); n.obj.add(inst.obj); n.inst = inst; n.shadowOn=true; }
+      for(const n of npcs){ if(REVIEW_NPC_BODIES.has(n.def.body)||n.def.reviewLazy)continue; const inst = await F.make({ body: n.def.body, look: n.def.look, gear: n.def.gear, width: n.def.width, height: n.def.height || (n.def.body === 'woman' ? 1.64 + Math.random()*.06 : n.def.body === 'soldier' ? 1.84 : 1.76 + Math.random()*.1) }); n.obj.add(inst.obj); n.inst = inst; n.shadowOn=true; }
       setProg(.92, 'Будимо монстрів…');
       await F.preload(['bones'], ['Idle', 'Walk', 'Run']);
       setProg(1, 'Готово'); console.log('dressing done', performance.now()|0);
@@ -941,7 +941,7 @@ export function open(ctx){
           const [x, z] = town.randomFree(home[0], home[1], rad); a.path = town.where(home[0], home[1]) === 'town' ? town.findPath(a.x, a.z, x, z) : town.findPathWild(a.x, a.z, x, z); n.wait = 3 + Math.random()*7; }
       }
       const far = dA > 46; n.obj.visible = !far;
-      if(!n.inst && dA < 60 && REVIEW_NPC_BODIES.has(n.def.body))void loadReviewedNpc(n);
+      if(!n.inst && dA < 60 && (REVIEW_NPC_BODIES.has(n.def.body)||n.def.reviewLazy))void loadReviewedNpc(n);
       if(far && !a.path.length) return;
       stepAgent(a, dt);
       n.obj.position.set(a.x, heightAt(a.x, a.z), a.z);
