@@ -84,8 +84,7 @@ export const STATUES = [
   { body: 'nm_bishop', h: 2.6, building: 'temple2', side: -1.5, yaw: 0, name: 'Бог Люмінас' },
   { body: 'nm_lich_king', h: 2.8, building: 'temple', side: -1, yaw: 0 },
   { body: 'nm_lich_king', h: 2.8, building: 'temple', side: 1, yaw: 0 },
-  { body: 'nm_minotaur_boss', h: 3.4, building: 'arena', side: -1.6, yaw: 0 },
-  { body: 'nm_mermaid', h: 2.0, place: 'lake', dx: -10, dz: -4, yaw: .8, name: 'Русалка' }
+  { body: 'nm_minotaur_boss', h: 3.4, building: 'arena', side: -1.6, yaw: 0 }
 ];
 
 // ---------- townsfolk & adventurers ----------

@@ -167,8 +167,8 @@ export const REVIEW_DECISIONS={
   },
   "game:monster:rusalka": {
     "draftId": "cbd56b98-17f2-40b2-b7ef-ca0b2a1c097a",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Заміна старої людської моделі на nm_mermaid; шість русалок у воді, пересування обмежено водоймою, збережено бойові параметри та квести. Перевірка браузерним тестом ще очікується."
   },
   "game:monster:skeleton": {
     "draftId": "f2df4afe-5c04-485f-a1a2-a786da95f782",
@@ -402,8 +402,8 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_mermaid": {
     "draftId": "33cefaaa-f1af-4474-aa7b-a82754ca7312",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Використано погоджену модель для русалок озера, видалено статичну декорацію. Рух у воді, атаки і плавучі трофеї; скелетні анімації вимкнено через попереднє деформування моделі. Потрібна окрема перевірка плавання."
   },
   "game:nm_minotaur_boss": {
     "draftId": "b695b8bd-4706-4732-8681-5242546222c9",

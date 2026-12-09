@@ -35,12 +35,18 @@ try{
   if(result.body!==n.id||result.error||!result.meshes||!result.clips.some(c=>c.toLowerCase()==='walk')||!result.clips.some(c=>c.toLowerCase()==='run'))throw Error('NPC runtime '+n.npcId+': '+JSON.stringify(result));
   console.log('PASS exact NPC model',n.npcId,JSON.stringify(result));
  }
+ const mermaids=await page.evaluate(()=>{const g=window.__gm;return g.combat().monsters.filter(m=>m.type==='rusalka').map(m=>({i:m.i,x:m.sx,z:m.sz,body:m.def.fig.body,aquatic:m.def.aquatic}));});
+ if(mermaids.length!==6||mermaids.some(m=>!m.aquatic||m.body!=='nm_mermaid'))throw Error('Mermaid roster '+JSON.stringify(mermaids));
+ await page.evaluate(m=>window.__gm.teleport(m.x,m.z),mermaids[0]);
+ await page.waitForFunction(i=>window.__gm.combat().monsters.find(m=>m.i===i)?.fig?.body==='nm_mermaid',mermaids[0].i,{timeout:120000});
+ console.log('PASS aquatic mermaid model',JSON.stringify(mermaids));
  await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='beastshop');if(!n)throw Error('Toy merchant absent');g.teleport(n.a.x+2,n.a.z+2);g.P.inv=[];g.P.gold=10000;if(!g.life.talk(n))throw Error('Merchant dialogue unavailable');});
  await page.getByRole('button',{name:'Покажи.',exact:true}).click();
  for(const t of TOYS)await page.locator('.gm-sheet.on button[data-item-id="'+t.id+'"]').click({timeout:15000});
  const purchased=await page.evaluate(()=>window.__gm.P.inv.map(i=>i.id));if(!TOYS.every(t=>purchased.includes(t.id)))throw Error('Toy purchase missing '+JSON.stringify(purchased));
- await page.evaluate(()=>window.__gm.ui.inventory());
- for(const t of TOYS){await page.locator('.gm-sheet.on .rp-tile[data-item-id="'+t.id+'"]').click({timeout:15000});await page.locator('[data-toy-preview]').click();await page.waitForFunction(()=>{const h=document.querySelector('[data-toy-host]');return h?.dataset.modelReady==='true'||!!h?.dataset.modelError;},{},{timeout:90000});const result=await page.evaluate(()=>{const h=document.querySelector('[data-toy-host]');return {ready:h.dataset.modelReady,error:h.dataset.modelError,clips:Number(h.dataset.clipCount),canvas:!!h.querySelector('canvas')};});if(result.ready!=='true'||result.error||!result.canvas||(t.id==='toy_griffin'&&result.clips<1))throw Error('Toy preview '+t.id+': '+JSON.stringify(result));console.log('PASS purchase and real 3D preview',t.id);}
+ await page.evaluate(()=>{const g=window.__gm;g.pause(true);g.ui.inventory();});
+ for(const t of TOYS){await page.locator('.gm-sheet.on .rp-tile[data-item-id="'+t.id+'"]').click({timeout:45000});await page.locator('[data-toy-preview]').click();await page.waitForFunction(()=>{const h=document.querySelector('[data-toy-host]');return h?.dataset.modelReady==='true'||!!h?.dataset.modelError;},{},{timeout:90000});const result=await page.evaluate(()=>{const h=document.querySelector('[data-toy-host]');return {ready:h.dataset.modelReady,error:h.dataset.modelError,clips:Number(h.dataset.clipCount),canvas:!!h.querySelector('canvas')};});if(result.ready!=='true'||result.error||!result.canvas||(t.id==='toy_griffin'&&result.clips<1))throw Error('Toy preview '+t.id+': '+JSON.stringify(result));console.log('PASS purchase and real 3D preview',t.id);}
+ await page.getByRole('button',{name:'Закрити',exact:true}).click();await page.evaluate(()=>window.__gm.pause(false));
  const earlier=await page.evaluate(()=>{const g=window.__gm,ms=g.combat().monsters;return {monsters:['nm_lich','nm_dwarf_adv','nm_mx_uriel','nm_priest','nm_mx_prisoner','nm_mx_survivor','nm_mx_skelzombie'].map(id=>[id,ms.some(m=>m.def?.fig?.body===id)]),pirate:!!g.npcs.find(n=>n.def.id==='r_pirate'),fenrir:ms.some(m=>m.def?.fig?.body==='nm_alpha_wolf'&&m.def?.calamity)};});
  if(!earlier.pirate||!earlier.fenrir||earlier.monsters.some(m=>!m[1]))throw Error('Earlier roster missing '+JSON.stringify(earlier));console.log('PASS earlier roster presence',JSON.stringify(earlier));
  if(errors.length)throw Error('Game errors: '+errors.join('; '));

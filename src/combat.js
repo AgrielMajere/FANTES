@@ -5,7 +5,8 @@ import { sfx } from './audio.js';
 import * as F from './figures.js';
 import * as RPG from './rpg.js';
 import { heightAt } from './nature.js';
-import { WALL_R } from './world.js';
+import { WALL_R, waterLevel } from './world.js';
+import {mermaidWater,monsterGround,stayInWater} from './aquatic.mjs';
 import { softSprite } from './assets.js';
 
 // Combat runtime: monsters, hero attacks & skills, projectiles, effects, loot.
@@ -85,7 +86,7 @@ export function createCombat(o){
     if(m.fig || m.loading) return; m.loading = true;
     const def = m.def;
     const f = def.slime ? F.makeSlime(def.slime) : await F.make(def.fig);
-    m.fig = f; f.obj.position.set(m.x, heightAt(m.x, m.z), m.z); f.obj.rotation.y = m.heading; scene.add(f.obj);
+    m.fig = f; f.obj.position.set(m.x, monsterGround(m), m.z); f.obj.rotation.y = m.heading; scene.add(f.obj);
     if(m.dead) f.obj.visible = false;
     const proxy = new THREE.Mesh(new THREE.CylinderGeometry(Math.max(.5, m.rad + .2), Math.max(.5, m.rad + .2), (f.height || 1.8) + .4, 8), new THREE.MeshBasicMaterial({ visible: false }));
     proxy.position.y = ((f.height || 1.8) + .4)/2; proxy.userData.mon = m; f.obj.add(proxy); m.proxy = proxy;
@@ -104,14 +105,14 @@ export function createCombat(o){
     opts = opts || {};
     m.hp -= amount; m.aggroT = 8; if(m.state !== 'chase' && m.state !== 'attack') m.state = 'chase';
     if(m.horde && !m.provoked) provoke(m);
-    const y = heightAt(m.x, m.z) + (m.fig ? m.fig.height : 1.5) + .2;
+    const y = monsterGround(m) + (m.fig ? m.fig.height : 1.5) + .2;
     ui.float(String(amount), m.x, y, m.z, opts.crit ? 'crit' : opts.dot ? 'dot' : 'dmg');
     if(m.fig){ m.fig.flash(opts.holy ? '#ffe9a0' : '#ff2a1a'); if(!m.fig.busy() && Math.random() < .35 && !m.def.boss) m.fig.oneShot('Hit', { back: 'Idle', speed: 1.4 }); }
     emit(m.x, y - .6, m.z, opts.crit ? 22 : 12, opts.color || (m.def.slime ? m.def.slime.color : m.def.undead ? '#e8e0c8' : '#ff3a2a'), 3.5, .5, .12);
     if(D.buffLeech && !opts.remote && !opts.dot){ heal(amount*D.buffLeech, true); }
     if(m.hp <= 0){ kill(m); return; }
     const def = m.def, k = m.hp/m.maxHp;
-    if(def.enrage && !m.enraged && k < def.enrage){ m.enraged = true; ui.toast('🔥 ' + def.n + ' впадає в лють!', 'big'); shake = .5; const yy = heightAt(m.x, m.z); ring(m.x, yy, m.z, '#ff3a10', 6, .8); emit(m.x, yy + 1.5, m.z, 80, '#ff4a1a', 4, 1.1, .22, 2.5); if(m.fig) m.fig.flash('#ff3a10'); }
+    if(def.enrage && !m.enraged && k < def.enrage){ m.enraged = true; ui.toast('🔥 ' + def.n + ' впадає в лють!', 'big'); shake = .5; const yy = monsterGround(m); ring(m.x, yy, m.z, '#ff3a10', 6, .8); emit(m.x, yy + 1.5, m.z, 80, '#ff4a1a', 4, 1.1, .22, 2.5); if(m.fig) m.fig.flash('#ff3a10'); }
     if(def.adds && !m.addsDone && k < def.adds.at){ m.addsDone = true; let n = 0;
       monsters.forEach(a => { if(a.dormant && a.dead && a.type === def.adds.type && Math.hypot(a.sx - m.sx, a.sz - m.sz) < 60){ revive(a, a.sx, a.sz); n++; } });
       if(n) ui.toast('📯 ' + def.n + ' кличе підкріплення!', 'big'); }
@@ -138,7 +139,7 @@ export function createCombat(o){
     if(m.fig){ m.fig.oneShot(Math.random() < .5 ? 'Death' : 'DeathB', { keep: true, fade: .1 }); }
     if(!m.hitByMe || performance.now() - m.hitByMe > 45000){
       const sh = o.partyShare && o.partyShare(m); // a party member's kill near me
-      if(sh){ const lk = Math.max(.25, Math.min(1.6, 1 + (m.lvl - P.lvl)*.12)); gainXp(Math.round(m.def.xp*lk*sh.xp*D.mods.xp)); const g = Math.round(m.def.gold[0]*sh.gold); if(g > 0){ P.gold += g; ui.float('+' + g + ' 💰 (загін)', m.x, heightAt(m.x, m.z) + 2.2, m.z, 'gold'); } RPG.save(); ui.hud(); }
+      if(sh){ const lk = Math.max(.25, Math.min(1.6, 1 + (m.lvl - P.lvl)*.12)); gainXp(Math.round(m.def.xp*lk*sh.xp*D.mods.xp)); const g = Math.round(m.def.gold[0]*sh.gold); if(g > 0){ P.gold += g; ui.float('+' + g + ' 💰 (загін)', m.x, monsterGround(m) + 2.2, m.z, 'gold'); } RPG.save(); ui.hud(); }
       return;
     }
     m.hitByMe = 0;
@@ -147,7 +148,7 @@ export function createCombat(o){
     const lvlK = Math.max(.25, Math.min(1.6, 1 + (m.lvl - P.lvl)*.12));
     gainXp(Math.round(def.xp*(1 + (m.lvl - def.lvl[0])*.15)*lvlK*D.mods.xp*WM.xp));
     const gold = Math.round((def.gold[0] + Math.random()*(def.gold[1] - def.gold[0]))*D.mods.gold);
-    P.gold += gold; ui.float('+' + gold + ' 💰', m.x, heightAt(m.x, m.z) + 2.2, m.z, 'gold');
+    P.gold += gold; ui.float('+' + gold + ' 💰', m.x, monsterGround(m) + 2.2, m.z, 'gold');
     P.kills[m.type] = (P.kills[m.type] || 0) + 1;
     P.quests.forEach(q => { const Q = RPG.QUEST_POOL.find(x => x.id === q.id); if(Q && Q.type === 'kill' && Q.target.includes(m.type) && q.prog < Q.need){ q.prog++; if(q.prog >= Q.need) ui.toast('📜 Завдання «' + Q.n + '» виконано — поверніться до Гільдії'); } });
     if(def.boss){ P.bosses[m.type] = (P.bosses[m.type] || 0) + 1; ui.toast('👑 Переможено боса: ' + def.n + '!', 'big'); shake = .6; }
@@ -183,7 +184,7 @@ export function createCombat(o){
     if(best >= 3) sfx('chime');
     beam.position.y = (best >= 2 ? 6 : 2.2)/2; g.add(beam);
     const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: softSprite(), color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); gl.scale.set(1.2, 1.2, 1); gl.position.y = .3; g.add(gl);
-    g.position.set(x + (Math.random() - .5)*.6, heightAt(x, z), z + (Math.random() - .5)*.6); scene.add(g);
+    g.position.set(x + (Math.random() - .5)*.6, Math.max(heightAt(x,z),waterLevel(x,z)+.06), z + (Math.random() - .5)*.6); scene.add(g);
     bags.push({ g, items, t: 0, beam });
   }
   function gainXp(n){
@@ -246,7 +247,7 @@ export function createCombat(o){
     return dmg;
   }
   function hitFx(m, amount, opts){
-    const y = heightAt(m.x, m.z) + (m.fig ? m.fig.height : 1.5) + .2;
+    const y = monsterGround(m) + (m.fig ? m.fig.height : 1.5) + .2;
     ui.float(String(amount), m.x, y, m.z, opts.crit ? 'crit' : 'dmg');
     if(m.fig){ m.fig.flash(opts.holy ? '#ffe9a0' : '#ff2a1a'); if(!m.fig.busy() && Math.random() < .35 && !m.def.boss) m.fig.oneShot('Hit', { back: 'Idle', speed: 1.4 }); }
     emit(m.x, y - .6, m.z, opts.crit ? 22 : 12, opts.color || (m.def.slime ? m.def.slime.color : m.def.undead ? '#e8e0c8' : '#ff3a2a'), 3.5, .5, .12);
@@ -279,7 +280,7 @@ export function createCombat(o){
   function shoot(m, mult, opt){
     opt = opt || {};
     const p = heroPos(); const from = new THREE.Vector3(p.x + Math.sin(hero.agent.heading)*.5, p.y + 1.35, p.z + Math.cos(hero.agent.heading)*.5);
-    spawnProj(from, m, opt.color || '#7ad8ff', opt.speed || 22, opt.arrow, (tgt) => { hitMonster(tgt, mult, opt); if(opt.aoe){ const q = tgt; ring(q.x, heightAt(q.x, q.z), q.z, opt.color, opt.aoe, .5); emit(q.x, heightAt(q.x, q.z) + .6, q.z, 30, opt.color, 5, .6, .2); monsters.forEach(o2 => { if(o2 !== q && !o2.dead && Math.hypot(o2.x - q.x, o2.z - q.z) < opt.aoe) hitMonster(o2, mult*.6, opt); }); } }, opt.big);
+    spawnProj(from, m, opt.color || '#7ad8ff', opt.speed || 22, opt.arrow, (tgt) => { hitMonster(tgt, mult, opt); if(opt.aoe){ const q = tgt; ring(q.x, monsterGround(q), q.z, opt.color, opt.aoe, .5); emit(q.x, monsterGround(q) + .6, q.z, 30, opt.color, 5, .6, .2); monsters.forEach(o2 => { if(o2 !== q && !o2.dead && Math.hypot(o2.x - q.x, o2.z - q.z) < opt.aoe) hitMonster(o2, mult*.6, opt); }); } }, opt.big);
   }
   function spawnProj(from, target, color, speed, arrow, onHit, big, hostile){
     let mesh;
@@ -293,7 +294,7 @@ export function createCombat(o){
       const pr = projectiles[i]; pr.t += dt;
       let tx, ty, tz;
       if(pr.hostile){ const p = pr.target === 'hero' ? heroPos() : pr.target.obj.position; tx = p.x; ty = p.y + 1.2; tz = p.z; }
-      else { const m = pr.target; tx = m.x; ty = heightAt(m.x, m.z) + (m.fig ? m.fig.height*.6 : 1); tz = m.z; }
+      else { const m = pr.target; tx = m.x; ty = monsterGround(m) + (m.fig ? m.fig.height*.6 : 1); tz = m.z; }
       tmpV.set(tx - pr.mesh.position.x, ty - pr.mesh.position.y, tz - pr.mesh.position.z);
       const d = tmpV.length(); const step = pr.speed*dt;
       if(d <= step + .2 || pr.t > 4 || (!pr.hostile && pr.target.dead)){
@@ -324,7 +325,7 @@ export function createCombat(o){
     const col = sk.color || (sk.holy ? '#ffe9a0' : '#ffffff');
     const done = { hitAt: sk.kind === 'melee' ? .45 : .5, speed: 1.1 };
     switch(sk.kind){
-      case 'melee': inst.oneShot(sk.anim, Object.assign(done, { onHit: () => { if(m.dead) return; slash((p.x + m.x)/2, p.y + 1.2, (p.z + m.z)/2, hero.agent.heading, sk.holy ? '#ffe9a0' : '#ffd0a0'); if(sk.holy) flashSprite(m.x, heightAt(m.x, m.z) + 1, m.z, '#ffe9a0', 3, .4); hitMonster(m, sk.mult, { crit: sk.crit, holy: sk.holy, dot: sk.dot, color: col }); shake = .15; } })); break;
+      case 'melee': inst.oneShot(sk.anim, Object.assign(done, { onHit: () => { if(m.dead) return; slash((p.x + m.x)/2, p.y + 1.2, (p.z + m.z)/2, hero.agent.heading, sk.holy ? '#ffe9a0' : '#ffd0a0'); if(sk.holy) flashSprite(m.x, monsterGround(m) + 1, m.z, '#ffe9a0', 3, .4); hitMonster(m, sk.mult, { crit: sk.crit, holy: sk.holy, dot: sk.dot, color: col }); shake = .15; } })); break;
       case 'aoe': inst.oneShot(sk.anim, Object.assign(done, { hitAt: .5, onHit: () => { const q = heroPos(); ring(q.x, q.y, q.z, '#ffd0a0', sk.radius, .45); emit(q.x, q.y + .8, q.z, 40, '#ffe0b0', 6, .5, .14); monsters.forEach(mm => { if(!mm.dead && Math.hypot(mm.x - q.x, mm.z - q.z) < sk.radius + mm.rad) hitMonster(mm, sk.mult); }); shake = .25; } })); break;
       case 'buff': inst.oneShot(sk.anim, Object.assign(done, { onHit: () => { H.buffs = H.buffs.filter(b => b.id !== sk.id); H.buffs.push({ id: sk.id, buff: sk.buff, t: sk.dur, n: sk.n, i: sk.i }); const q = heroPos(); ring(q.x, q.y, q.z, '#ffcf5a', 2.5, .6); emit(q.x, q.y + .2, q.z, 40, sk.buff.dr ? '#ffe9a0' : sk.buff.leech ? '#ff3a4a' : '#ffcf5a', 1.2, 1.2, .16, 2.4); ui.toast(sk.i + ' ' + sk.n); } })); break;
       case 'heal': inst.oneShot(sk.anim, Object.assign(done, { onHit: () => { heal(D.maxHp*sk.heal); const q = heroPos(); pillar(q.x, q.y, q.z, '#7aff9a', 1); emit(q.x, q.y + .2, q.z, 50, '#7aff9a', 1, 1.3, .16, 2.6); } })); break;
@@ -335,7 +336,7 @@ export function createCombat(o){
           spawnProj(from, fake, '#ff6a1a', 26, false, () => { const y = heightAt(tx, tz); flashSprite(tx, y + 1, tz, '#ffaa3a', 9, .6); ring(tx, y, tz, '#ff7a2a', sk.radius, .6); emit(tx, y + .5, tz, 90, '#ff8a3a', 8, .9, .25); shake = .5; monsters.forEach(mm => { if(!mm.dead && Math.hypot(mm.x - tx, mm.z - tz) < sk.radius + mm.rad) hitMonster(mm, sk.mult, { color: '#ff7a2a' }); }); }, true); } })); break; }
       case 'dash': { const d = Math.hypot(m.x - p.x, m.z - p.z); const k = d>0?Math.max(0, (d - m.rad - .9)/d):0; const tx = p.x + (m.x - p.x)*k, tz = p.z + (m.z - p.z)*k;
         emit(p.x, p.y + 1, p.z, 30, '#6a5aff', 2, .5, .2); hero.agent.x = tx; hero.agent.z = tz; hero.obj.position.set(tx, heightAt(tx, tz), tz);
-        inst.oneShot(sk.anim, Object.assign(done, { hitAt: .3, onHit: () => { if(!m.dead){ slash(m.x, heightAt(m.x, m.z) + 1.1, m.z, hero.agent.heading, '#a08aff'); hitMonster(m, sk.mult, { crit: true }); } } })); break; }
+        inst.oneShot(sk.anim, Object.assign(done, { hitAt: .3, onHit: () => { if(!m.dead){ slash(m.x, monsterGround(m) + 1.1, m.z, hero.agent.heading, '#a08aff'); hitMonster(m, sk.mult, { crit: true }); } } })); break; }
       case 'summon': inst.oneShot(sk.anim, Object.assign(done, { hitAt: .6, onHit: () => summon(sk.dur) })); break;
     }
     ui.hud();
@@ -438,12 +439,12 @@ export function createCombat(o){
       m.active = dAny < (m.def.calamity ? 200 : 118);
       if(m.dead){
         m.deadT += dt;
-        if(f){ if(m.deadT > 3 && m.deadT < 4.5){ f.obj.position.y = heightAt(m.x, m.z) - (m.deadT - 3)*.6; } }
+        if(f){ if(m.deadT > 3 && m.deadT < 4.5){ f.obj.position.y = monsterGround(m) - (m.deadT - 3)*.6; } }
         if(m.dormant) return;
         if(m.deadT > (m.def.respawn || 30) && dAny > 18){ // respawn
           m.enraged = false; m.addsDone = false; m.spCd = 4;
           m.dead = false; m.hp = m.maxHp; m.x = m.sx; m.z = m.sz; m.state = 'idle'; m.dots = [];
-          if(f){ f.obj.visible = true; f.obj.position.set(m.x, heightAt(m.x, m.z), m.z); if(f.body === 'slime'){ scene.remove(f.obj); m.fig = null; m.loading = false; m.proxy = null; } else f.play('Idle', { fade: 0, restart: true }); }
+          if(f){ f.obj.visible = true; f.obj.position.set(m.x, monsterGround(m), m.z); if(f.body === 'slime'){ scene.remove(f.obj); m.fig = null; m.loading = false; m.proxy = null; } else f.play('Idle', { fade: 0, restart: true }); }
         }
         return;
       }
@@ -454,11 +455,12 @@ export function createCombat(o){
       m.slow = Math.max(0, m.slow - dt);
       const spd = m.def.spd*(m.slow > 0 ? .5 : 1)*(m.enraged ? 1.25 : 1);
       const pT = tg || { x: m.sx, z: m.sz };
-      if(m.sp){ special(m, dt, pT, fx); if(f){ f.obj.position.set(m.x, heightAt(m.x, m.z), m.z); let dr0 = m.heading - f.obj.rotation.y; while(dr0 > Math.PI) dr0 -= Math.PI*2; while(dr0 < -Math.PI) dr0 += Math.PI*2; f.obj.rotation.y += dr0*Math.min(1, dt*10); f.update(dt, true); f.tick(dt); } return; }
+      if(m.sp){ special(m, dt, pT, fx); if(f){ f.obj.position.set(m.x, monsterGround(m), m.z); let dr0 = m.heading - f.obj.rotation.y; while(dr0 > Math.PI) dr0 -= Math.PI*2; while(dr0 < -Math.PI) dr0 += Math.PI*2; f.obj.rotation.y += dr0*Math.min(1, dt*10); f.update(dt, true); f.tick(dt); } return; }
       if(m.def.slam || m.def.charge) m.spCd -= dt*(m.enraged ? 1.4 : 1);
       const fromSpawn = Math.hypot(m.x - m.sx, m.z - m.sz);
       const heroOk = !!tg;
       let moving = false;
+      const oldX=m.x,oldZ=m.z;
       m.atkCd -= dt;
       if(m.state === 'idle' || m.state === 'wander'){
         if(heroOk && dh < (m.provoked ? 90 : m.def.aggro) && (!m.passive || m.provoked)){ m.state = 'chase'; m.tgtKey = tg.me ? 'me' : tg.peer; }
@@ -481,10 +483,10 @@ export function createCombat(o){
         if(dd > .5){ m.x += dx/dd*spd*1.2*dt; m.z += dz/dd*spd*1.2*dt; m.heading = Math.atan2(dx, dz); moving = 'run'; m.hp = Math.min(m.maxHp, m.hp + m.maxHp*.2*dt); }
         else { m.state = 'idle'; m.t = 2; m.hp = m.maxHp; m.enraged = false; m.addsDone = false; if(m.horde){ m.provoked = false; if(m.lord) monsters.forEach(a => { if(a.horde === m.horde){ a.provoked = false; if(a.dormant && !a.dead){ a.dead = true; a.deadT = 99; if(a.fig) a.fig.obj.visible = false; } } }); } }
       }
-      if(moving){ const [rx, rz] = town.resolve(m.x, m.z, Math.max(.3, m.rad*.8)); m.x = rx; m.z = rz; if(inTownSafe(m.x, m.z)){ m.state = 'return'; } }
+      if(moving){ if(m.def.aquatic){const [rx,rz]=stayInWater(oldX,oldZ,m.x,m.z,m.sx,m.sz);m.x=rx;m.z=rz;if(Math.hypot(rx-oldX,rz-oldZ)<.001){moving=false;m.state='return';m.tgtKey=null;}}else{const [rx, rz] = town.resolve(m.x, m.z, Math.max(.3, m.rad*.8)); m.x = rx; m.z = rz; if(inTownSafe(m.x, m.z)){ m.state = 'return'; } }}
       m.mv = moving === 'run' ? 2 : moving === 'walk' ? 1 : 0;
       if(!f) return;
-      f.obj.position.set(m.x, heightAt(m.x, m.z), m.z);
+      f.obj.position.set(m.x, monsterGround(m), m.z);
       let dr = m.heading - f.obj.rotation.y; while(dr > Math.PI) dr -= Math.PI*2; while(dr < -Math.PI) dr += Math.PI*2; f.obj.rotation.y += dr*Math.min(1, dt*8);
       if(!f.busy()) f.play(moving === 'run' ? 'Run' : moving === 'walk' ? 'Walk' : 'Idle', { speed: moving === 'run' ? Math.min(1.3, spd/3.2 + .3) : 1 });
       if(dme < 70) f.update(dt, !!moving); else if(Math.random() < .2) f.update(dt*5, !!moving);
@@ -560,7 +562,7 @@ export function createCombat(o){
     return false;
   }
   function slamImpact(m, r, mult){
-    const y = heightAt(m.x, m.z), p = heroPos(), near = Math.hypot(p.x - m.x, p.z - m.z) < 60;
+    const y = monsterGround(m), p = heroPos(), near = Math.hypot(p.x - m.x, p.z - m.z) < 60;
     if(near){ ring(m.x, y, m.z, '#ff6a2a', r, .55); flashSprite(m.x, y + .6, m.z, '#ff8a3a', r*1.8, .45); emit(m.x, y + .3, m.z, 70, '#b89870', 7, .9, .24, 2); emit(m.x, y + .3, m.z, 40, '#ff7a2a', 6, .6, .18); shake = Math.max(shake, .75*Math.max(0, 1 - Math.hypot(p.x - m.x, p.z - m.z)/40)); }
     if(!H.dead && Math.hypot(p.x - m.x, p.z - m.z) < r + .2) damageHero(m.atk*(m.enraged ? 1.35 : 1)*mult, m.def.n);
   }
@@ -579,19 +581,19 @@ export function createCombat(o){
     m.heading = sp.ang;
     if(sp.phase === 'tele'){
       sp.dec.setK(sp.t/sp.tele);
-      if(Math.random() < .5) emit(m.x, heightAt(m.x, m.z) + .2, m.z, 2, '#a08868', 1.5, .5, .2, .6);
+      if(Math.random() < .5) emit(m.x, monsterGround(m) + .2, m.z, 2, '#a08868', 1.5, .5, .2, .6);
       if(sp.t >= sp.tele){ sp.phase = 'dash'; sp.t = 0; sp.dec.dispose(); sp.dec = null; f.play('Run', { speed: 2.4, fade: .08 }); }
       return;
     }
     const step = sp.len/.55*dt; const ox = m.x, oz = m.z;
     m.x += Math.sin(sp.ang)*step; m.z += Math.cos(sp.ang)*step; sp.done += step;
     const [rx, rz] = town.resolve(m.x, m.z, Math.max(.4, m.rad*.7)); const stuck = Math.hypot(rx - m.x, rz - m.z) > .2; m.x = rx; m.z = rz;
-    emit((ox + m.x)/2, heightAt(m.x, m.z) + .2, (oz + m.z)/2, 4, '#a08868', 2, .6, .26, .8);
+    emit((ox + m.x)/2, monsterGround(m) + .2, (oz + m.z)/2, 4, '#a08868', 2, .6, .26, .8);
     const p = heroPos();
     if(!sp.hit && !H.dead && Math.hypot(p.x - m.x, p.z - m.z) < m.rad + 1.0){ sp.hit = true; chargeHit(m, sp.ang, sp.mult); }
     if(sp.done >= sp.len || stuck){
       m.sp = null; m.spCd = def.charge.cd*(.85 + Math.random()*.3); m.atkCd = .8; shake = Math.max(shake, .35);
-      ring(m.x, heightAt(m.x, m.z), m.z, '#ff8a3a', 2.5, .4); f.oneShot(def.atk_anim[0], { speed: 1.2 });
+      ring(m.x, monsterGround(m), m.z, '#ff8a3a', 2.5, .4); f.oneShot(def.atk_anim[0], { speed: 1.2 });
     }
   }
   // one swing / shot. tg: { me } or { peer, x, z }. Damage only lands on this client's own hero.
@@ -605,11 +607,11 @@ export function createCombat(o){
     f.oneShot(anim, { hitAt: def.ranged ? .5 : .45, speed: def.boss ? .9 : 1.1, onHit: () => {
       if(m.dead) return;
       const atk = Math.round(m.atk*(m.enraged ? 1.35 : 1)*(o.mods ? o.mods().matk : 1));
-      const from = new THREE.Vector3(m.x + Math.sin(m.heading)*.5, heightAt(m.x, m.z) + ((m.fig && m.fig.height) || 1.6)*.75, m.z + Math.cos(m.heading)*.5);
+      const from = new THREE.Vector3(m.x + Math.sin(m.heading)*.5, monsterGround(m) + ((m.fig && m.fig.height) || 1.6)*.75, m.z + Math.cos(m.heading)*.5);
       if(mine){
         const p = heroPos(); const d = Math.hypot(p.x - m.x, p.z - m.z);
         if(def.ranged){ if(m.fig) spawnProj(from, 'hero', def.ranged.color, def.ranged.speed, def.ranged.arrow, () => damageHero(atk, def.n), false, true); else setTimeout(() => damageHero(atk, def.n), 500); }
-        else if(d < def.range + m.rad + 1.6){ damageHero(atk, def.n); if(def.boss){ shake = .3; ring(m.x, heightAt(m.x, m.z), m.z, '#ff6a3a', 3, .4); } }
+        else if(d < def.range + m.rad + 1.6){ damageHero(atk, def.n); if(def.boss){ shake = .3; ring(m.x, monsterGround(m), m.z, '#ff6a3a', 3, .4); } }
       } else if(!fromNet && tg && tg.npc != null && o.hitNpc){
         const ad = o.extra().find(t => t.npc === tg.npc); if(ad){ const d = Math.hypot(ad.x - m.x, ad.z - m.z); if(def.ranged){ if(m.fig){ const fake = { obj: { position: new THREE.Vector3(ad.x, heightAt(ad.x, ad.z), ad.z) } }; spawnProj(from, fake, def.ranged.color, def.ranged.speed, def.ranged.arrow, () => o.hitNpc(tg.npc, atk), false, true); } else o.hitNpc(tg.npc, atk); } else if(d < def.range + m.rad + 1.6) o.hitNpc(tg.npc, atk); }
       } else if(def.ranged && m.fig && tg && tg.x != null){
@@ -648,26 +650,26 @@ export function createCombat(o){
   function clientMonster(m, f, dt, dme){
     const e = m.net;
     if(!e || performance.now() - m.netAt > 4000){ // nothing from the host about it: idle in place
-      if(f && !m.dead){ f.obj.position.set(m.x, heightAt(m.x, m.z), m.z); if(!f.busy()) f.play('Idle'); if(dme < 70) f.update(dt, false); f.tick(dt); }
+      if(f && !m.dead){ f.obj.position.set(m.x, monsterGround(m), m.z); if(!f.busy()) f.play('Idle'); if(dme < 70) f.update(dt, false); f.tick(dt); }
       if(m.dead){ m.deadT += dt; }
       return;
     }
-    const nx = e[1]/10, nz = e[2]/10, hd = e[3]/100, hp = e[4]/1000*m.maxHp, stc = e[5], st = stc % 10, enr = stc >= 10;
+    let nx=e[1]/10,nz=e[2]/10;if(m.def.aquatic&&!mermaidWater(nx,nz)){nx=m.sx;nz=m.sz;}const hd = e[3]/100, hp = e[4]/1000*m.maxHp, stc = e[5], st = stc % 10, enr = stc >= 10;
     const first = !m.seen; m.seen = true;
     if(st === 4){
       if(!m.dead){ m.dead = true; m.hp = 0; m.state = 'dead'; m.x = nx; m.z = nz; if(first){ m.deadT = 99; } else { m.deadT = 0; onDeath(m); } }
-      m.deadT += dt; if(f){ if(m.deadT > 3 && m.deadT < 4.5) f.obj.position.y = heightAt(m.x, m.z) - (m.deadT - 3)*.6; }
+      m.deadT += dt; if(f){ if(m.deadT > 3 && m.deadT < 4.5) f.obj.position.y = monsterGround(m) - (m.deadT - 3)*.6; }
       return;
     }
     if(m.dead){ // respawned or summoned
       m.dead = false; m.deadT = 0; m.x = nx; m.z = nz;
       if(f){ if(f.body === 'slime'){ scene.remove(f.obj); m.fig = null; m.loading = false; m.proxy = null; return; } f.obj.visible = true; f.play('Idle', { fade: 0, restart: true }); }
-      if(!first) emit(nx, heightAt(nx, nz) + .3, nz, 30, m.def.undead ? '#5aff8a' : '#ff6a2a', 2, .9, .2, 2);
+      if(!first) emit(nx, monsterGround(m,nx,nz) + .3, nz, 30, m.def.undead ? '#5aff8a' : '#ff6a2a', 2, .9, .2, 2);
     }
     if(!m.enraged && enr && !first) ui.toast('🔥 ' + m.def.n + ' впадає в лють!', 'big');
     m.enraged = enr; m.hp = hp; m.state = st === 3 ? 'attack' : st ? 'chase' : 'idle';
     if(Math.hypot(nx - m.x, nz - m.z) > 8) { m.x = nx; m.z = nz; }
-    else { const k = Math.min(1, dt*9); m.x += (nx - m.x)*k; m.z += (nz - m.z)*k; }
+    else { const k = Math.min(1, dt*9); if(m.def.aquatic){[m.x,m.z]=stayInWater(m.x,m.z,m.x+(nx-m.x)*k,m.z+(nz-m.z)*k,m.sx,m.sz);}else{m.x += (nx - m.x)*k; m.z += (nz - m.z)*k;} }
     m.heading = hd;
     // attack events
     const seq = e[6];
@@ -698,7 +700,7 @@ export function createCombat(o){
       }
     }
     if(!f) return;
-    f.obj.position.set(m.x, heightAt(m.x, m.z), m.z);
+    f.obj.position.set(m.x, monsterGround(m), m.z);
     let dr = m.heading - f.obj.rotation.y; while(dr > Math.PI) dr -= Math.PI*2; while(dr < -Math.PI) dr += Math.PI*2; f.obj.rotation.y += dr*Math.min(1, dt*8);
     const moving = st === 1 || st === 2;
     if(!f.busy() && !(c && c.dashT >= 0)) f.play(st === 2 ? 'Run' : st === 1 ? 'Walk' : 'Idle', { speed: st === 2 ? Math.min(1.3, m.def.spd/3.2 + .3) : 1 });
