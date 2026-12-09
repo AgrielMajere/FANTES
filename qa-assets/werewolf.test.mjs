@@ -1,0 +1,16 @@
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {mapWerewolf} from './werewolf-adapter.mjs';
+const b=readFileSync(new URL('./werewolf-source.glb',import.meta.url));
+assert.equal(b.readUInt32LE(0),0x46546c67);assert.equal(b.readUInt32LE(8),b.length);
+const j=JSON.parse(b.toString('utf8',20,20+b.readUInt32LE(12)));
+assert.equal(j.skins.length,1);
+const ids=new Set(j.skins[0].joints),nodes=j.nodes.map((n,i)=>({name:n.name,isBone:ids.has(i),children:[],traverse(fn){fn(this);this.children.forEach(c=>c.traverse(fn))}}));
+j.nodes.forEach((n,i)=>nodes[i].children=(n.children||[]).map(c=>nodes[c]));
+const root={traverse(fn){j.scenes[j.scene||0].nodes.forEach(i=>nodes[i].traverse(fn))}};
+const map=mapWerewolf(root);assert.equal(map.size,22);
+assert(map.get('Spine').children.includes(map.get('Spine1')));assert(map.get('Spine1').children.includes(map.get('Spine2')));
+const mesh=j.meshes.flatMap(m=>m.primitives);const triangles=mesh.reduce((n,p)=>n+j.accessors[p.indices].count/3,0);
+assert.equal(triangles,297634);
+assert.deepEqual(j.animations.map(a=>a.name).sort(),['run','walk']);
+console.log(JSON.stringify({joints:ids.size,canonicalBones:map.size,triangles,clips:j.animations.map(a=>a.name),productionReady:false},null,2));

@@ -1,0 +1,29 @@
+name: Werewolf and mermaid asset QA
+on:
+  push:
+    branches: [review/werewolf-mermaid-qa-20261209]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa-assets/
+            /models/nm_mermaid.glb
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          mkdir -p qa-results
+          node qa-assets/werewolf.test.mjs | tee qa-results/werewolf.json
+          node qa-assets/compact-mermaid.mjs models/nm_mermaid.glb qa-results/mermaid-compact.glb | tee qa-results/mermaid.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: werewolf-mermaid-qa
+          path: qa-results/

@@ -1,0 +1,35 @@
+{
+  "status": "staged_not_deployed",
+  "werewolf": {
+    "source": "grab3d-creatures:werewolf:rigged",
+    "sourceLicense": "CC0-1.0 according to existing FANTES manifest; verify before release",
+    "sourceSha": "45105bd2fc954eba9a9a9ab7f4fa8c0c7b7964e7",
+    "vertices": 179196,
+    "triangles": 297634,
+    "joints": 24,
+    "canonicalBones": 22,
+    "clips": [
+      "run",
+      "walk"
+    ],
+    "next": "Reduce topology with skin preservation; retarget idle/combat/hit/death; validate clothing and rendering."
+  },
+  "mermaid": {
+    "source": "models/nm_mermaid.glb",
+    "vertices": 29741,
+    "skins": 7,
+    "jointsPerSkin": 957,
+    "weightedNodesAcrossSkins": 174,
+    "weightedNodesAndAncestors": 309,
+    "originalClips": [
+      "idol",
+      "sitting idol",
+      "swim",
+      "pose 1",
+      "static pose.2",
+      "static pose"
+    ],
+    "next": "Palette compaction preserves all weighted joint identities and inverse bind matrices; inspect actual animation deformation, optimize hierarchy and add water navigation. Do not deploy until visual approval."
+  },
+  "productionUnchanged": true
+}
