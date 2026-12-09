@@ -1,3 +1,4 @@
+import { REVIEW_EQUIPMENT_BY_ID } from './review-equipment.mjs';
 import * as THREE from 'three';
 import { sfx } from './audio.js';
 import * as RPG from './rpg.js';
@@ -239,6 +240,7 @@ export function createUI(o){
     Object.entries(it.bonus || {}).forEach(([k, v]) => h += '<div style="color:#8fd88f">+' + v + ' ' + RPG.BONUS_N[k] + '</div>');
     if(it.k === 'weapon'){ const W = RPG.WEAPONS[it.w]; const ok = W.cls.includes(P.cls); h += '<div style="opacity:.75;font-size:11.5px;margin-top:3px">Для класів: ' + W.cls.map(c => RPG.CLASSES[c].n).join(', ') + (ok ? '' : ' — <span style="color:#ff7a6a">не для вашого класу</span>') + '</div>'; }
     if(it.k === 'shield' && !RPG.CLASSES[P.cls].off) h += '<div style="color:#ff7a6a;font-size:11.5px">Ваш клас не носить щит</div>';
+    if(REVIEW_EQUIPMENT_BY_ID[it.reviewAsset])h+='<button class="gm-btn" data-toy-preview>Переглянути 3D</button><div data-toy-host></div>';
     return h;
   };
   const slotOf = it => it.k === 'weapon' ? 'weapon' : it.k;
@@ -263,12 +265,12 @@ export function createUI(o){
         (it.k === 'use' ? '<button class="gm-btn primary" data-a="use">Використати</button>' : '') +
         (mode === 'sell' && !sel.slot ? '<button class="gm-btn primary" data-a="sell">Продати за ' + RPG.itemValue(it) + ' 💰</button>' : '') +
         (!sel.slot && mode !== 'sell' ? '<button class="gm-btn ghost" data-a="drop">Викинути</button>' : '') + '</div></div>'; }
-      h += '<p style="margin:0;font-size:12px;opacity:.7">Рюкзак ' + P.inv.length + '/40 · торкніться предмета</p><div class="rp-grid">' + P.inv.map((it, i) => '<div class="rp-tile' + (sel && sel.it === it ? ' sel' : '') + '" data-i="' + i + '" data-item-id="' + (it.id||'') + '" style="border-color:' + RPG.itemColor(it) + '">' + RPG.itemIcon(it) + (it.q > 1 ? '<small>' + it.q + '</small>' : '') + (it.plus ? '<span class="pl">+' + it.plus + '</span>' : '') + '</div>').join('') + '</div>';
+      h += '<p style="margin:0;font-size:12px;opacity:.7">Рюкзак ' + P.inv.length + '/40 · торкніться предмета</p><div class="rp-grid">' + P.inv.map((it, i) => '<div class="rp-tile' + (sel && sel.it === it ? ' sel' : '') + '" data-i="' + i + '" data-item-id="' + (it.id||it.reviewAsset||'') + '" style="border-color:' + RPG.itemColor(it) + '">' + RPG.itemIcon(it) + (it.q > 1 ? '<small>' + it.q + '</small>' : '') + (it.plus ? '<span class="pl">+' + it.plus + '</span>' : '') + '</div>').join('') + '</div>';
       sheet({ title: mode === 'sell' ? 'Продаж · Крамниця' : 'Рюкзак і спорядження', html: h, buttons: [{ label: 'Закрити', fn: hide }], after: s => {
         s.querySelectorAll('[data-i]').forEach(t => t.onclick = () => { sel = { it: P.inv[+t.dataset.i] }; render(); });
         s.querySelectorAll('[data-slot]').forEach(t => t.onclick = () => { const it = P.eq[t.dataset.slot]; sel = it ? { it, slot: t.dataset.slot } : null; render(); });
         const toyButton=s.querySelector('[data-toy-preview]'); if(toyButton) toyButton.onclick=async()=>{
-          const host=s.querySelector('[data-toy-host]'), model=RPG.MATERIALS[sel.it.id].model; toyButton.disabled=true; host.style.height='220px'; host.textContent='Завантаження 3D…';
+          const host=s.querySelector('[data-toy-host]'), model=REVIEW_EQUIPMENT_BY_ID[sel.it.reviewAsset]?.asset||RPG.MATERIALS[sel.it.id]?.model; toyButton.disabled=true; host.style.height='220px'; host.textContent='Завантаження 3D…';
           try{const {mountReviewViewer}=await import('./client/review-viewer.js'); if(!host.isConnected)return; host.textContent=''; const viewer=mountReviewViewer(host,{kind:'archive',url:'./models/'+model},(clips)=>{host.dataset.modelReady='true';host.dataset.clipCount=String(clips.length);},e=>{host.dataset.modelError=String(e);host.textContent='Не вдалося завантажити модель: '+e;}); const observer=new MutationObserver(()=>{if(!host.isConnected||!host.querySelector('canvas')||!s.classList.contains('on')){observer.disconnect();viewer.dispose();if(host.isConnected)host.replaceChildren();}}); if(host.querySelector('canvas')){observer.observe(document.body,{childList:true,subtree:true});observer.observe(s,{attributes:true,attributeFilter:['class']});}else viewer.dispose();}catch(e){if(host.isConnected)host.textContent='3D недоступне';}
         };
         s.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {

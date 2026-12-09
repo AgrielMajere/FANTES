@@ -1,4 +1,5 @@
 import { TOY_GOODS } from './review-toys.mjs';
+import { REVIEW_EQUIPMENT_GOODS } from './review-equipment.mjs';
 // =====================================================================================
 //  Data for the living-world systems (life.js): materials, fish, gathering nodes,
 //  recipes, settlement shops, reputation, achievements, daily errands, NPC dialogues.
@@ -58,6 +59,7 @@ export const REP_TIERS = [[0, 'Чужинець', 0], [100, 'Знайомий', 
 // ---------- settlement shops ----------
 // unique goods; rep: tier index needed. eq goods carry fixed bonuses
 export const SHOPS = {
+  reviewed_armory: { n: 'Коваль Назар · Нове спорядження', goods: REVIEW_EQUIPMENT_GOODS },
   nfoodia: { n: 'NFoodia · Джейсон Хуянг', goods: [{mat:'roach',q:3,price:18},{mat:'mushroom',q:5,price:40},{use:'hp1',price:15},{use:'mp1',price:15}] },
   potions: { n: 'Зілляр Теодор · Лавка зілля', goods: [{use:'hp1',price:15},{use:'hp2',price:45},{use:'hp3',price:120},{use:'mp1',price:15},{use:'mp2',price:45}] },
   elves: { n: 'Лавка Аеліона · Лісова Гавань', faction: 'elves', goods: [
@@ -435,7 +437,7 @@ export const DIALOGS = {
   merchant: { s: { t: 'Найкращі товари у місті! Хоча… у гномів сталь міцніша, а в ельфів луки влучніші — не кажіть їм, що я так сказав.', a: [{ t: 'Покажи товар.', fx: { open: 'shop' } }, { t: 'Де найкраща зброя?', go: 'where' }, { t: 'Бувай.', go: 'end' }] },
     where: { t: 'У кожного народу своя крамниця: гномська сталь на Кряжі, ельфійські луки в Гавані, хутра в Пагорбах. Але без репутації вас там і на поріг не пустять до кращого.', a: [{ t: 'Як заслужити репутацію?', go: 'rep' }, { t: 'Ясно.', go: 'end' }] },
     rep: { t: 'Допомагайте їм. Доручення, торгівля, захист їхніх земель від монстрів — усе рахується.', a: [{ t: 'Дякую.', go: 'end' }] } },
-  smith: { s: { t: 'Кує той, хто приносить руду. Маєш руду?', a: [{ t: 'Відкрий кузню.', fx: { open: 'forge' } }, { t: 'Де взяти руду?', go: 'ore' }, { t: 'Іншим разом.', go: 'end' }] },
+  smith: { s: { t: 'Кує той, хто приносить руду. Маєш руду?', a: [{ t: 'Відкрий кузню.', fx: { open: 'forge' } }, {t:'Покажи спорядження.',fx:{shop:'reviewed_armory'}}, { t: 'Де взяти руду?', go: 'ore' }, { t: 'Іншим разом.', go: 'end' }] },
     ore: { t: 'Рудні жили блищать на Вовчих пагорбах і в Покинутих шахтах. Торкнися жили — і довбай. А з руди тут, за верстатом ⚗️, зробиш і шолом, і кольчугу.', a: [{ t: 'Піду копати.', go: 'end' }] } },
   priest: { s: { t: 'Світло з вами, мандрівнику.', a: [{ t: 'Прошу зцілення.', fx: { open: 'temple' } }, { t: 'Вам потрібна допомога?', go: 'help' }, { t: 'Мир вам.', go: 'end' }] },
     help: { t: 'Мені бракує цілющої ромашки для хворих. Принесете п\'ять — віддячу.', a: [{ t: 'Ось вони. (віддати 5 🌼)', fx: { give: ['chamomile', 5], gold: 60, rep: ['elves', 10], say: 'Дякую! Хай Світло береже вас.' } }, { t: 'Пошукаю.', go: 'end' }] } },

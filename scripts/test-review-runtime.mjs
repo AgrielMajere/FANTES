@@ -4,6 +4,7 @@ import {REVIEW_STATUES} from '../src/review-statues.mjs';
 import {REVIEW_NPCS} from '../src/review-npcs.mjs';
 import {APPROVED_WORLD_NPCS} from '../src/approved-world-npcs.mjs';
 import {REVIEW_CREATURES} from '../src/review-creatures.mjs';
+import {REVIEW_EQUIPMENT} from '../src/review-equipment.mjs';
 import {createServer} from 'node:http';
 import {createReadStream,statSync} from 'node:fs';
 import {resolve,extname,sep} from 'node:path';
@@ -57,6 +58,22 @@ try{
  if(afterN!==beforeN+3)throw Error('NFoodia sale failed');
  await page.getByRole('button',{name:'Закрити',exact:true}).click();
  console.log('PASS NFoodia purchase');
+ await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='smith');g.teleport(n.a.x+2,n.a.z+2);g.P.gold=10000;if(!g.life.talk(n))throw Error('Smith unavailable');});
+ await page.getByRole('button',{name:'Покажи спорядження.',exact:true}).click();
+ for(const item of REVIEW_EQUIPMENT)await page.locator('.gm-sheet.on button[data-item-id="'+item.id+'"]').click();
+ await page.getByRole('button',{name:'Закрити',exact:true}).click();
+ await page.evaluate(()=>{const g=window.__gm;g.pause(true);g.ui.inventory();});
+ for(const item of REVIEW_EQUIPMENT){
+   const actual=await page.evaluate(id=>window.__gm.P.inv.find(it=>it.reviewAsset===id),item.id);
+   if(!actual||actual.k!==(item.kind==='sword'?'weapon':item.kind))throw Error('Equipment purchase failed '+item.id);
+   await page.locator('.gm-sheet.on .rp-tile[data-item-id="'+item.id+'"]').click({timeout:45000});
+   await page.locator('[data-toy-preview]').click();
+   await page.waitForFunction(()=>{const h=document.querySelector('[data-toy-host]');return h?.dataset.modelReady==='true'||!!h?.dataset.modelError;},{},{timeout:90000});
+   if(await page.locator('[data-toy-host]').getAttribute('data-model-ready')!=='true')throw Error('Equipment preview failed '+item.id);
+   console.log('PASS reviewed equipment purchased and previewed',item.id);
+ }
+ await page.getByRole('button',{name:'Закрити',exact:true}).click();
+ await page.evaluate(()=>window.__gm.pause(false));
  const potionMerchant=await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='r_potion_merchant');if(!n)throw Error('Potion merchant absent');g.teleport(n.a.x+2,n.a.z+2);g.P.gold=10000;return g.life.talk(n);});
  if(!potionMerchant)throw Error('Potion merchant dialogue unavailable');
  await page.getByRole('button',{name:'Покажи зілля.',exact:true}).click();

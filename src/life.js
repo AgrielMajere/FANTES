@@ -329,14 +329,14 @@ export function createLife(A){
         const nm = g.mat ? RPG.MATERIALS[g.mat].i + ' ' + RPG.MATERIALS[g.mat].n + ' ×' + g.q : g.use ? RPG.CONSUMABLES[g.use].i + ' ' + RPG.CONSUMABLES[g.use].n : g.i + ' ' + g.n;
         const lock = g.rep && tier < g.rep; const owned = g.kind === 'rod' && L.rod >= g.rod;
         const extra = g.bonus ? '<br><small>' + Object.entries(g.bonus).map(([k, v]) => '+' + v + ' ' + (RPG.BONUS_N[k] || k)).join(', ') + '</small>' : '';
-        return '<div class="lf-row"><div>' + esc(nm) + extra + (lock ? '<br><small>🔒 потрібна репутація «' + REP_TIERS[g.rep][1] + '»</small>' : '') + '</div><button class="gm-btn' + (lock || owned ? '' : ' primary') + '" data-b="' + i + '" data-item-id="' + (g.mat||g.use||'') + '"' + (lock || owned || P.gold < price(g) ? ' disabled' : '') + '>' + (owned ? 'Є' : price(g) + ' 💰') + '</button></div>'; }).join('');
+        return '<div class="lf-row"><div>' + esc(nm) + extra + (lock ? '<br><small>🔒 потрібна репутація «' + REP_TIERS[g.rep][1] + '»</small>' : '') + '</div><button class="gm-btn' + (lock || owned ? '' : ' primary') + '" data-b="' + i + '" data-item-id="' + (g.mat||g.use||g.reviewAsset||'') + '"' + (lock || owned || P.gold < price(g) ? ' disabled' : '') + '>' + (owned ? 'Є' : price(g) + ' 💰') + '</button></div>'; }).join('');
       A.sheet({ title: S.n, html: h, buttons: [{ label: 'Продати речі', fn: () => ui.inventory('sell') }, { label: 'Закрити', fn: A.hide }], after: s => {
         s.querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
           const g = S.goods[+b.dataset.b], pr = price(g); if(P.gold < pr) return;
           let it = null;
           if(g.mat) it = { k: 'mat', id: g.mat, q: g.q }; else if(g.use) it = { k: 'use', id: g.use, q: 1 };
           else if(g.kind === 'rod'){ L.rod = Math.max(L.rod, g.rod); }
-          else { it = RPG.makeEquip(g.kind, g.tier, g.rar); it.n = g.n; it.i = g.i; it.bonus = Object.assign({}, g.bonus); }
+          else { it = RPG.makeEquip(g.kind, g.tier, g.rar); it.n = g.n; it.i = g.i; it.bonus = Object.assign({}, g.bonus); if(g.reviewAsset)it.reviewAsset=g.reviewAsset; }
           if(it && !RPG.addItem(P, it)){ ui.toast('Рюкзак переповнений'); return; }
           P.gold -= pr; if(S.faction) addRep(S.faction, Math.max(2, Math.round(pr/60)));
           ui.toast('Куплено: ' + (it ? RPG.itemIcon(it) + ' ' + RPG.itemName(it) : g.i + ' ' + g.n)); sfx('coin'); save(); ui.hud(); render(); });

@@ -2202,8 +2202,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:elf-hat:model": {
     "draftId": "a1fd1e2f-53d4-4c64-a7d4-bd3ff0201db0",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано предмет Ельфійський капелюх у крамницю коваля Назара: купівля, екіпірування, характеристики та 3D-перегляд оригіналу. На персонажі поки стандартна геометрія спорядження; потрібна адаптація кріплення та перевірка гри."
   },
   "mint-creatures:elf-mage-character:model": {
     "draftId": "525ac3ad-03ed-443a-be89-dbc0c10e587c",
@@ -2457,13 +2457,13 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:481ca7b5403745708373aa497aa06473:model": {
     "draftId": "6738afce-039f-4200-9b74-577610689ce2",
-    "state": "pending",
-    "result": ""
+    "state": "hold",
+    "result": "Book of Vile Darkness — назва відомого артефакту D&D. Архів містить CC-BY 4.0 від автора моделі, але права на конкретний дизайн не підтверджено. Потрібна перевірка або незалежна оригінальна модель."
   },
   "sketchfab-curated:4c8be666fe584087bfd51b8c63b9487c:model": {
     "draftId": "4cbf97ac-f4ea-4af0-ae21-52c2acc5bcc0",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано предмет Залізний меч у крамницю коваля Назара: купівля, екіпірування, характеристики та 3D-перегляд оригіналу. На персонажі поки стандартна геометрія спорядження; потрібна адаптація кріплення та перевірка гри."
   },
   "sketchfab-curated:4fec8a5871284a21a44c202ac97a433b:model": {
     "draftId": "9f93d8f7-9de1-459f-800c-a1b47dc786d5",
