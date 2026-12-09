@@ -34,7 +34,9 @@ const NEW = {
   zombie_g: base({ n: 'Зомбі-утопленниця', lvl: [14, 16], hp: 360, atk: 31, def: 9, spd: 1.7, xp: 90, undead: true, fig: fig('nm_mx_zombiegirl', 1.7), drops: [['bone', .5, 1], ['pearl', .1, 1]] }),
   ghoul: base({ n: 'Гуль', lvl: [16, 18], hp: 520, atk: 38, def: 12, spd: 3.2, aggro: 14, xp: 130, undead: true, fig: fig('nm_mx_ch30', 2.0), drops: [['nail', .5, 1], ['ecto', .3, 1]], eq: .15 }),
   golem: base({ n: 'Кам\'яний голем', lvl: [28, 30], hp: 2400, atk: 90, def: 40, spd: 1.8, range: 2.6, xp: 600, fig: fig('nm_golem', 2.8), drops: [['ore', .6, 2], ['iron', .8, 3]], eq: .2, eqRar: 2 }),
+  dwarf_bandit: base({ n: 'Гном-розбійник', lvl: [28, 30], hp: 1500, atk: 78, def: 28, spd: 2.5, aggro: 12, range: 1.9, xp: 410, gold: [40, 75], fig: fig('nm_dwarf_adv', 1.35), drops: [['ore', .45, 1]], eq: .12, gp: 8 }),
   // bosses (roles from the Lab comments)
+  cemetery_lich: base({ n: 'Володар лічів', boss: true, lvl: [22, 22], hp: 7200, atk: 72, def: 22, spd: 2.0, aggro: 15, range: 12, ranged: { color: '#5aff8a', speed: 18 }, summons: true, undead: true, xp: 1900, gold: [360, 520], fig: fig('nm_lich', 2.2), atk_anim: ['Cast', 'CastLong'], drops: [['soul', 1, 3], ['phylactery', .5, 1]], eq: 1, eqRar: 3, gp: 75, respawn: 360 }),
   cult_ganfaul: base({ n: 'Ганфаул, послідовник Темного культу', boss: true, lvl: [22,22], hp: 6800, atk: 72, def: 20, spd: 2.2, aggro: 16, range: 12, ranged: { color: '#b46aff', speed: 18 }, xp: 1750, gold: [240,350], fig: fig('nm_mx_ganfaul',1.9), atk_anim: ['Cast','CastLong'], drops: [['soul',1,2]], eq: 1, eqRar: 3, gp: 65, respawn: 420 }),
   demon_s: base({ n: 'Малий демон', boss: true, lvl: [16, 16], hp: 4200, atk: 55, def: 16, spd: 2.8, aggro: 13, range: 2.2, xp: 900, gold: [150, 240], fig: fig('nm_mx_demon', 2.3), drops: [['soul', 1, 2], ['sigil', 1, 2]], eq: 1, eqRar: 2, gp: 40, respawn: 300, enrage: .35 }),
   wendigo: base({ n: 'Вендіго', boss: true, lvl: [18, 18], hp: 5200, atk: 62, def: 18, spd: 3.4, aggro: 14, range: 2.2, xp: 1200, gold: [180, 280], undead: true, fig: fig('nm_mx_warzombie', 2.3), drops: [['pelt', 1, 3], ['soul', 1, 2]], eq: 1, eqRar: 2, gp: 50, respawn: 360, enrage: .35 }),
@@ -62,6 +64,8 @@ export function rosterSpawns(spawns){
   ring('heath', 'ghost_wolf', 3, .3, .8); ring('grove', 'hobgoblin', 2, .5, .85);
   ring('swamp', 'zombie', 2, .3, .8); ring('swamp', 'zombie_s', 2, .3, .8); ring('swamp', 'zombie_g', 2, .3, .8); ring('swamp', 'ghoul', 2, .4, .8);
   ring('mines', 'golem', 2, .4, .8);
+  ring('mines', 'dwarf_bandit', 3, .5, .8, { wander: 4 });
+  at('ruins', 'cemetery_lich', 9, -15, { wander: 2 });
   at('ruins', 'cult_ganfaul', 20, -18); at('ruins', 'demon_s', -20, -18); at('heath', 'wendigo', 22, -24); at('darkwood', 'sorcerer', -30, 26); at('swamp', 'alien', 26, -18);
   at('swamp', 'parasite', -24, 22); at('swamp', 'skel_mutant', 6, 30); at('darkwood', 'maw', 34, 30); at('mines', 'mutant', 22, 18); at('mines', 'gravok', -18, -20);
   at('titan', 'dragon', -60, 55, { wander: 6 });
