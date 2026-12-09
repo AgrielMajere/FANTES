@@ -104,7 +104,7 @@ try{
   if(actual.body!==x.id||!actual.meshes||!actual.walk||!actual.run||!actual.attack)throw Error('Creature runtime '+x.type+': '+JSON.stringify(actual));
   console.log('PASS reviewed creature actual rig and combat clip',x.type,JSON.stringify(actual));
  }
- const replaced=[{"type":"vodyanyk","body":"nm_lizardman"},{"type":"dark_knight","body":"nm_dark_orc"},{"type":"cultist","body":"nm_orc_shaman"}];
+ const replaced=[{"type":"vodyanyk","body":"nm_lizardman"},{"type":"dark_knight","body":"nm_dark_orc"},{"type":"cultist","body":"nm_orc_shaman"},{"type":"raven","body":"nm_mx_akai"}];
  for(const x of replaced){
    const idx=await page.evaluate(x=>{const g=window.__gm,ms=g.combat().monsters.filter(m=>m.type===x.type&&!m.dead);if(!ms.length||ms.some(m=>m.def.fig.body!==x.body))throw Error('Replacement missing '+x.type);const m=ms[0];g.teleport(m.sx+3,m.sz+3);return m.i;},x);
    await page.waitForFunction(i=>!!window.__gm.combat().monsters.find(m=>m.i===i)?.fig,idx,{timeout:150000});
