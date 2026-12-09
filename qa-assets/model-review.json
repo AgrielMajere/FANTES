@@ -1,6 +1,6 @@
 {
   "base": "416b60b9f51268514e14c679e52f4ce9fae8cf93",
-  "status": "staged_not_runtime_verified",
+  "status": "rig_adaptation_staged_not_runtime_verified",
   "reviewIds": [
     "game:monster:minotaur_w",
     "sketchfab-curated:fdb47e3496ef4cf5901313ea76ca23dd:model"
@@ -14,9 +14,14 @@
       "metarig|walk"
     ],
     "skins": 1,
-    "changes": "Game-scale adaptation; staged retargeting of FANTES animations. Original asset unchanged."
+    "changes": "Game-scale adaptation; staged retargeting of FANTES animations. Original asset unchanged.",
+    "triangles": 21088,
+    "materials": 2,
+    "joints": 46,
+    "rigFindings": "GLB JSON and vertex skin weights inspected. Hand and heel deform bones are weighted and outside the hips subtree; original hand/heel IK controls have no direct vertex weights. Adaptation re-parents four weighted chains with Object3D.attach to preserve bind-world transforms, maps 22 explicit canonical names, disables incompatible original walk on adapted rig and restores two-handed axe. No browser combat or rendered animation test yet."
   },
   "checklist": [
+    "Run node qa-assets/minotaur-rig.test.mjs; this mock tests hierarchy only, not Three.js deformation.",
     "Verify model load, orientation, textures and feet contact",
     "Verify humanoid bone mapping; idle, walk, run, Attack2H, Slice2H, hit and death; reject if missing or malformed",
     "Check weapon grip, mesh clipping and contact with hitboxes",
@@ -29,7 +34,6 @@
       "path": "qa-assets/minotaur-mint.glb",
       "license": "CC0-1.0",
       "source": "https://mint.gg/free-3d-models/minotaur-creature",
-      "triangles": 19448,
       "skins": 0,
       "blocker": "Needs rig, weights, separate weapon and animations."
     },
@@ -38,7 +42,6 @@
       "path": "qa-assets/werewolf-mint.glb",
       "license": "CC0-1.0",
       "source": "https://mint.gg/free-3d-models/werewolf-creature",
-      "triangles": 18830,
       "skins": 0,
       "blocker": "Needs rig, weights, fantasy clothing and animations; do not activate."
     }
