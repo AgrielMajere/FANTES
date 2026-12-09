@@ -363,7 +363,7 @@ export function open(ctx){
       setProg(.82, 'Кличемо мешканців…');
       await F.preload(['man', 'woman', 'soldier'], ['Idle', 'Walk', 'Run', 'Nod']);
       await spawnHero();
-      for(const n of npcs){ if(REVIEW_NPC_BODIES.has(n.def.body)||n.def.reviewLazy)continue; const inst = await F.make({ body: n.def.body, look: n.def.look, gear: n.def.gear, width: n.def.width, height: n.def.height || (n.def.body === 'woman' ? 1.64 + Math.random()*.06 : n.def.body === 'soldier' ? 1.84 : 1.76 + Math.random()*.1) }); n.obj.add(inst.obj); n.inst = inst; n.shadowOn=true; }
+      for(const n of npcs){ if(REVIEW_NPC_BODIES.has(n.def.body))continue; if(n.def.reviewLazy)continue; const inst = await F.make({ body: n.def.body, look: n.def.look, gear: n.def.gear, width: n.def.width, height: n.def.height || (n.def.body === 'woman' ? 1.64 + Math.random()*.06 : n.def.body === 'soldier' ? 1.84 : 1.76 + Math.random()*.1) }); n.obj.add(inst.obj); n.inst = inst; n.shadowOn=true; }
       setProg(.92, 'Будимо монстрів…');
       await F.preload(['bones'], ['Idle', 'Walk', 'Run']);
       setProg(1, 'Готово'); console.log('dressing done', performance.now()|0);
