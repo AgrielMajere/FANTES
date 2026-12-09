@@ -58,6 +58,7 @@ export const REP_TIERS = [[0, 'Чужинець', 0], [100, 'Знайомий', 
 // ---------- settlement shops ----------
 // unique goods; rep: tier index needed. eq goods carry fixed bonuses
 export const SHOPS = {
+  potions: { n: 'Зілляр Теодор · Лавка зілля', goods: [{use:'hp1',price:15},{use:'hp2',price:45},{use:'hp3',price:120},{use:'mp1',price:15},{use:'mp2',price:45}] },
   elves: { n: 'Лавка Аеліона · Лісова Гавань', faction: 'elves', goods: [
     { n: 'Ельфійський лук Світанку', i: '🏹', kind: 'bow', tier: 2, rar: 2, bonus: { agi: 8, crit: 4 }, price: 520, rep: 1 },
     { n: 'Плащ лісового слідопита', i: '🧥', kind: 'armor', tier: 2, rar: 2, bonus: { agi: 6 }, price: 480, rep: 1 },
@@ -138,6 +139,11 @@ export const DAILY_POOL = [
 // node: { t: text, a: [ { t, go?, fx? } ] }  fx: { rep:[f,n], gold, item:{k,id,q}, open:'shop'|'forge'|'tavern'|'guild', hint, mark }
 // 'end' closes. each npc dialog starts at node 's'.
 export const DIALOGS = {
+  r_potion_merchant: { s: { t:'Здоров’я і мана — без цього в дорогу не вирушають.', a:[{t:'Покажи зілля.',fx:{shop:'potions'}},{t:'Бувай.',go:'end'}] } },
+  r_herbalist: { s:{t:'Я знаю, які трави лікують, а які отруюють.',a:[{t:'Розкажи про трави.',go:'herbs'},{t:'Бувай.',go:'end'}]},herbs:{t:'Шукай ромашку й волошки на луках. Збирай лише те, що впізнаєш.',a:[{t:'Дякую.',go:'end'}]} },
+  r_magistrate: { s:{t:'Я розглядаю справи містян Сонцеграда.',a:[{t:'Які правила міста?',go:'law'},{t:'Бувай.',go:'end'}]},law:{t:'Не нападай на мирних мешканців. Завдання авантюристів приймає Гільдія.',a:[{t:'Зрозуміло.',go:'end'}]} },
+  r_hooded_rogue: { s:{t:'Я авантюрист. Ім’я нічого тобі не скаже.',a:[{t:'Що порадиш новачку?',go:'tip'},{t:'Бувай.',go:'end'}]},tip:{t:'Перевіряй спорядження й запаси перед походом. Не поспішай у бій з босом.',a:[{t:'Дякую.',go:'end'}]} },
+  r_hiker: { s:{t:'Я мандрую від поселення до поселення.',a:[{t:'Що цікавого поблизу?',go:'tip'},{t:'Бувай.',go:'end'}]},tip:{t:'У Тихому озері водяться русалки. У Поріччі можна купити вудку й відпочити.',a:[{t:'Дякую.',go:'end'}]} },
   receptionist: { s: { t: 'Вітаю в Гільдії авантюристів! Чим можу допомогти?', a: [
       { t: 'Розкажи про ранги.', go: 'ranks' }, { t: 'Де заробити перші гроші?', go: 'money' }, { t: 'Відкрий мені Гільдію.', fx: { open: 'guild' } }, { t: 'Бувай.', go: 'end' }] },
     ranks: { t: 'Від F до S. Виконуйте завдання з дошки — і ранг росте. Вищий ранг відкриває кращі товари й глибші яруси Підземелля.', a: [{ t: 'Зрозуміло.', go: 's' }] },

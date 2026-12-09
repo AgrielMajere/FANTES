@@ -37,6 +37,15 @@ try{
   if(result.body!==n.id||result.error||!result.meshes||!result.clips.some(c=>c.toLowerCase()==='walk')||!result.clips.some(c=>c.toLowerCase()==='run'))throw Error('NPC runtime '+n.npcId+': '+JSON.stringify(result));
   console.log('PASS exact NPC model',n.npcId,JSON.stringify(result));
  }
+ const potionMerchant=await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='r_potion_merchant');if(!n)throw Error('Potion merchant absent');g.teleport(n.a.x+2,n.a.z+2);g.P.gold=10000;return g.life.talk(n);});
+ if(!potionMerchant)throw Error('Potion merchant dialogue unavailable');
+ await page.getByRole('button',{name:'Покажи зілля.',exact:true}).click();
+ const potionBefore=await page.evaluate(()=>window.__gm.P.inv.filter(i=>i.id==='hp1').reduce((s,i)=>s+(i.q||1),0));
+ await page.locator('.gm-sheet.on button[data-item-id="hp1"]').click();
+ const potionAfter=await page.evaluate(()=>window.__gm.P.inv.filter(i=>i.id==='hp1').reduce((s,i)=>s+(i.q||1),0));
+ if(potionAfter!==potionBefore+1)throw Error('Potion sale failed');
+ await page.getByRole('button',{name:'Закрити',exact:true}).click();
+ console.log('PASS potion merchant purchase');
  for(const n of APPROVED_WORLD_NPCS){
   await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);if(!n)throw Error('Missing approved NPC '+id);g.teleport(n.a.x+3,n.a.z+3);},n.id);
   await page.waitForFunction(id=>{const n=window.__gm.npcs.find(n=>n.def.id===id);return !!(n?.inst||n?.reviewLoadError);},n.id,{timeout:150000});
@@ -69,5 +78,5 @@ try{
  const earlier=await page.evaluate(()=>{const g=window.__gm,ms=g.combat().monsters;return {monsters:['nm_lich','nm_dwarf_adv','nm_mx_uriel','nm_priest','nm_mx_prisoner','nm_mx_survivor','nm_mx_skelzombie'].map(id=>[id,ms.some(m=>m.def?.fig?.body===id)]),pirate:!!g.npcs.find(n=>n.def.id==='r_pirate'),fenrir:ms.some(m=>m.def?.fig?.body==='nm_alpha_wolf'&&m.def?.calamity)};});
  if(!earlier.pirate||!earlier.fenrir||earlier.monsters.some(m=>!m[1]))throw Error('Earlier roster missing '+JSON.stringify(earlier));console.log('PASS earlier roster presence',JSON.stringify(earlier));
  if(errors.length)throw Error('Game errors: '+errors.join('; '));
- console.log('PASS actual game reviewed models '+(TOYS.length+REVIEW_STATUES.length+REVIEW_NPCS.length));
+ console.log('PASS actual game reviewed models '+(TOYS.length+REVIEW_STATUES.length+REVIEW_NPCS.length+REVIEW_CREATURES.length));
 }catch(e){console.error('FAIL',String(e));console.log('DIAGNOSTICS',await page.evaluate(()=>({ready:window.__gm?.isReady(),statues:window.__gm?.life.statueStatus(),error:document.querySelector('#error')?.textContent})).catch(()=>null));throw e;}finally{await browser.close();server.close();}

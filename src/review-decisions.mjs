@@ -87,8 +87,8 @@ export const REVIEW_DECISIONS={
   },
   "game:monster:golem": {
     "draftId": "4e38577b-8176-4884-8005-7199edce2051",
-    "state": "partial",
-    "result": "Заміна на погоджену модель Grab3D Кам'яний голем. Ідентифікатор, квести, характеристики та нагороди збережено. Потрібне підтвердження анімацій."
+    "state": "applied",
+    "result": "Перевірено нову модель кам'яного голема й кліп атаки в грі. CI 48309969186."
   },
   "game:monster:king_slime": {
     "draftId": "3e3afb2c-9e72-4e64-9177-b9a4047ee9b0",
@@ -232,8 +232,8 @@ export const REVIEW_DECISIONS={
   },
   "game:monster:witch": {
     "draftId": "2e961717-b963-4e27-9fff-e1eacba2f49d",
-    "state": "partial",
-    "result": "Відхилену стандартну модель замінено погодженою Найтшейд. Бос залишився в болоті; ідентифікатор квесту, механіки й нагороди збережено. Перевірка в грі очікується."
+    "state": "applied",
+    "result": "Модель замінено на Найтшейд. Браузер підтвердив єдиного боса та завантаження моделі. CI 48309969186."
   },
   "game:monster:wolf_alpha": {
     "draftId": "c951532c-5a89-418c-841c-95c910354960",
@@ -242,8 +242,8 @@ export const REVIEW_DECISIONS={
   },
   "game:monster:wolfling": {
     "draftId": "bff3f7bf-9f62-43ac-9e53-5ad1b23c444e",
-    "state": "partial",
-    "result": "Заміна на погоджену модель Grab3D Перевертень. Ідентифікатор, квести, характеристики та нагороди збережено. Потрібне підтвердження анімацій."
+    "state": "applied",
+    "result": "Перевірено нову модель перевертня й кліп атаки в грі. CI 48309969186."
   },
   "game:monster:wraith": {
     "draftId": "2c91d2a0-4859-4ad1-a66a-be1e53569f14",
@@ -292,8 +292,8 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_chiya": {
     "draftId": "4702c21e-5f73-49f6-8f11-92162c39fe8b",
-    "state": "partial",
-    "result": "NPC Чія з Пагорбів (r_chiya), Пухнасті Пагорби. Гарантовано включено до ростеру за будь-якої якості графіки, відкладене завантаження. Очікується підтвердження в браузері."
+    "state": "applied",
+    "result": "Перевірено у грі на мінімальній якості: Чія з Пагорбів, точна модель. CI 48309969186."
   },
   "game:nm_crow": {
     "draftId": "183ec44f-ca30-4828-b2da-22349884563c",
@@ -422,13 +422,13 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_mx_arissa": {
     "draftId": "18e47d8a-8cf1-4770-ab77-49416412fbd9",
-    "state": "partial",
-    "result": "NPC Найманка Арісса (r_arissa), Місто Шляху. Гарантовано включено до ростеру за будь-якої якості графіки, відкладене завантаження. Очікується підтвердження в браузері."
+    "state": "applied",
+    "result": "Перевірено у грі на мінімальній якості: Найманка Арісса, точна модель. CI 48309969186."
   },
   "game:nm_mx_brute": {
     "draftId": "921d4dc1-0568-4d5c-8dff-61645145e597",
-    "state": "partial",
-    "result": "NPC Здоровань Бойко (r_brute), Місто Шляху. Гарантовано включено до ростеру за будь-якої якості графіки, відкладене завантаження. Очікується підтвердження в браузері."
+    "state": "applied",
+    "result": "Перевірено у грі на мінімальній якості: Здоровань Бойко, точна модель. CI 48309969186."
   },
   "game:nm_mx_ch05": {
     "draftId": "4c138a91-ed64-453b-8b30-5c2c0eb71e90",
@@ -462,8 +462,8 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_mx_eve": {
     "draftId": "175a5a38-938b-4756-b293-f2196a42fe22",
-    "state": "partial",
-    "result": "NPC Мандрівниця Єва (r_eve), Сонцеград. Гарантовано включено до ростеру за будь-якої якості графіки, відкладене завантаження. Очікується підтвердження в браузері."
+    "state": "applied",
+    "result": "Перевірено у грі на мінімальній якості: Мандрівниця Єва, точна модель. CI 48309969186."
   },
   "game:nm_mx_ganfaul": {
     "draftId": "afb9afd4-0ab2-4445-9813-6cb838e1a01b",
@@ -477,18 +477,18 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_mx_heraklios": {
     "draftId": "132020f6-4715-464e-a5f4-f193c41449bf",
-    "state": "partial",
-    "result": "NPC Мандрівний лікар Гераклій (r_heraklios), Місто Шляху. Гарантовано включено до ростеру за будь-якої якості графіки, відкладене завантаження. Очікується підтвердження в браузері."
+    "state": "applied",
+    "result": "Перевірено у грі на мінімальній якості: Мандрівний лікар Гераклій, точна модель. CI 48309969186."
   },
   "game:nm_mx_kachujin": {
     "draftId": "fafa7b1a-555d-4958-a9bc-f54e5689bb37",
-    "state": "partial",
-    "result": "NPC Мечниця Качуджин (r_kachujin), Сонцеград. Гарантовано включено до ростеру за будь-якої якості графіки, відкладене завантаження. Очікується підтвердження в браузері."
+    "state": "applied",
+    "result": "Перевірено у грі на мінімальній якості: Мечниця Качуджин, точна модель. CI 48309969186."
   },
   "game:nm_mx_maria": {
     "draftId": "1e5cbf9e-9fff-4665-b2da-653ee57f45a8",
-    "state": "partial",
-    "result": "NPC Воїтелька Марія (r_maria), Сонцеград. Гарантовано включено до ростеру за будь-якої якості графіки, відкладене завантаження. Очікується підтвердження в браузері."
+    "state": "applied",
+    "result": "Перевірено у грі на мінімальній якості: Воїтелька Марія, точна модель. CI 48309969186."
   },
   "game:nm_mx_maw": {
     "draftId": "eac75fac-dd8f-4472-8a0d-c98cfbdef197",
@@ -497,8 +497,8 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_mx_medea": {
     "draftId": "015dac6c-2b03-4007-9192-09f238091854",
-    "state": "partial",
-    "result": "NPC Відьма Медея (r_medea), Місто Шляху. Гарантовано включено до ростеру за будь-якої якості графіки, відкладене завантаження. Очікується підтвердження в браузері."
+    "state": "applied",
+    "result": "Перевірено у грі на мінімальній якості: Відьма Медея, точна модель. CI 48309969186."
   },
   "game:nm_mx_mutant": {
     "draftId": "1ef1daed-8179-45a8-991d-5496a3a5e32f",
@@ -507,13 +507,13 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_mx_nightshade": {
     "draftId": "3b1c20ba-4ed3-4ee5-a94b-cb7a176cced8",
-    "state": "partial",
-    "result": "Найтшейд — унікальний бос болота, замість відхиленої Мари. Прибрано дубль у Темному лісі, збережено квест і бойові здібності. Очікується тест."
+    "state": "applied",
+    "result": "Перевірено у грі: унікальний бос болота, модель завантажена. CI 48309969186."
   },
   "game:nm_mx_paladin": {
     "draftId": "894e9970-ea48-43bd-8500-9868494f7d45",
-    "state": "partial",
-    "result": "NPC Паладин Остромир (r_paladin), Сонцеград. Гарантовано включено до ростеру за будь-якої якості графіки, відкладене завантаження. Очікується підтвердження в браузері."
+    "state": "applied",
+    "result": "Перевірено у грі на мінімальній якості: Паладин Остромир, точна модель. CI 48309969186."
   },
   "game:nm_mx_parasite": {
     "draftId": "f7389860-258a-455a-81a8-4f212fc767cc",
@@ -567,8 +567,8 @@ export const REVIEW_DECISIONS={
   },
   "game:nm_oldwizard": {
     "draftId": "ee3f676a-4255-4131-bac2-5c7ddebd8867",
-    "state": "partial",
-    "result": "NPC Старий чарівник (r_oldwizard), Місто Шляху. Гарантовано включено до ростеру за будь-якої якості графіки, відкладене завантаження. Очікується підтвердження в браузері."
+    "state": "applied",
+    "result": "Перевірено у грі на мінімальній якості: Старий чарівник, точна модель. CI 48309969186."
   },
   "game:nm_orc_shaman": {
     "draftId": "275fd95d-b2a5-4cf9-952f-166e71e15b35",
@@ -657,13 +657,13 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-1:cartoon-bat:original": {
     "draftId": "996cfa92-2903-410c-89d2-c0764aeead4b",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Кажанчик (предмет toy_cartoon_bat), продаж у крамниці звіролюдів, збереження в інвентарі та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-1:cartoon-spider:original": {
     "draftId": "6cf9409c-d856-41fb-85d2-1e2e2b77aced",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Паучок (предмет toy_cartoon_spider), продаж у крамниці звіролюдів, збереження в інвентарі та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-1:chicken:original": {
     "draftId": "ebf0b7bf-a913-443f-8921-415a94733e75",
@@ -682,53 +682,53 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-1:cute-bee:original": {
     "draftId": "09ae9e57-95f9-468f-a447-9149721c8083",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Бджілка (предмет toy_cute_bee), продаж у крамниці звіролюдів, збереження в інвентарі та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-1:cute-chicken:original": {
     "draftId": "fb5955e2-c225-4766-91fb-17cbe0969bad",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Курочка (предмет toy_cute_chicken), продаж у крамниці звіролюдів, збереження в інвентарі та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-1:cute-dog:original": {
     "draftId": "685f1d24-cc62-4c6f-aad8-cb1e74e58b27",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Песик (предмет toy_cute_dog), продаж у крамниці звіролюдів, збереження в інвентарі та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-1:cute-frog:original": {
     "draftId": "f75ed12d-339d-4d19-ad16-a50b4d594789",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Жабка (предмет toy_cute_frog), продаж у крамниці звіролюдів, збереження в інвентарі та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-1:cute-hamster:original": {
     "draftId": "7798e67e-cc54-42cd-af54-10faa1b40bd5",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Хом'ячок (предмет toy_cute_hamster), продаж у крамниці звіролюдів, збереження в інвентарі та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-1:cute-kitten:original": {
     "draftId": "16d90bb3-a7f7-4ff2-8c2e-610aab37bc04",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Котик (предмет toy_cute_kitten), продаж у крамниці звіролюдів, збереження в інвентарі та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-1:cute-parrot:original": {
     "draftId": "b87d308c-85c6-42c8-b77f-3ed66cf2e5f5",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Папужка (предмет toy_cute_parrot), продаж у крамниці звіролюдів, збереження в інвентарі та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-1:cute-puppy:original": {
     "draftId": "df8cded4-3f76-49bc-94d6-c1c79671bf75",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Цуценя (предмет toy_cute_puppy), продаж у крамниці звіролюдів, збереження в інвентарі та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-1:cute-rooster:original": {
     "draftId": "e748ae12-c14b-4926-ab16-bfce2a459182",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Півник (предмет toy_cute_rooster), продаж у крамниці звіролюдів, збереження в інвентарі та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-1:cute-squirrel:original": {
     "draftId": "a3a20ef6-95e4-4b80-935f-cba44cdcb729",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Білочка (предмет toy_cute_squirrel), продаж у крамниці звіролюдів, збереження в інвентарі та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-1:dog:original": {
     "draftId": "fdf83ab7-8efb-4fba-a0cb-e0559e409b62",
@@ -877,8 +877,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-2:black-cat:original": {
     "draftId": "29f0d2b0-1d66-4542-b11f-9c2649ddbf86",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Чорний котик (предмет toy_black_cat), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-2:butterfly:original": {
     "draftId": "f7269250-0571-4c4a-885d-580db81cb4cb",
@@ -907,58 +907,58 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-2:crow-on-perch:original": {
     "draftId": "5a7e9dae-60bf-49a6-8d64-d7ecedc3416d",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Ворона (предмет toy_crow_on_perch), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-2:cute-butterfly:original": {
     "draftId": "99d7fa48-a2e6-46ee-b4f7-1a941f0d069a",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Метелик (предмет toy_cute_butterfly), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-2:cute-cow:original": {
     "draftId": "754af45f-8b7b-4f75-831d-9bd552949603",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Бичечок (предмет toy_cute_cow), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-2:cute-duck:original": {
     "draftId": "a7f03506-8598-4269-afa6-461b632a0ba8",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Голубок (предмет toy_cute_duck), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-2:cute-goat:original": {
     "draftId": "5356823e-2945-4b40-b951-de522ce47832",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Козлик (предмет toy_cute_goat), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-2:cute-hedgehog:original": {
     "draftId": "d6e620e0-f41f-4820-a8f1-b348b9f2b2fc",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Їжачок (предмет toy_cute_hedgehog), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-2:cute-mouse:original": {
     "draftId": "c393ac5a-e424-4e51-ba30-0569ea58cd73",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Мишка (предмет toy_cute_mouse), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-2:cute-penguin:original": {
     "draftId": "e31c3f17-60dd-45d2-9489-9f9afcba6dd6",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Пінгвінчик (предмет toy_cute_penguin), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-2:cute-rabbit:original": {
     "draftId": "ea2eaba7-5460-47ec-ba23-5bf8d92cf193",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Зайчик (предмет toy_cute_rabbit), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-2:cute-sheep:original": {
     "draftId": "4763e789-bc3a-467d-b53e-e8d031bd7fea",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Вівця (предмет toy_cute_sheep), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-2:cute-turtle:original": {
     "draftId": "f6ea46bd-c91c-46be-aa14-b9363793435a",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Черепашка (предмет toy_cute_turtle), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-2:dolphin:original": {
     "draftId": "2c6e9cc9-2974-4d3a-a8a7-69454a513756",
@@ -1137,53 +1137,53 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-3:cute-bear:original": {
     "draftId": "c30b6f94-a85a-4788-bb9d-d21cf1aeb415",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Ведмедик (предмет toy_cute_bear), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-3:cute-cat:original": {
     "draftId": "002a9f8b-bec0-4d2b-81ce-a06d5d92a56a",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Котик (предмет toy_cute_cat), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-3:cute-deer:original": {
     "draftId": "e8df0548-a4ad-4849-a61f-4b962bb8b66d",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Оленьчик (предмет toy_cute_deer), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-3:cute-fox:original": {
     "draftId": "986fd05e-fcac-4a5a-befd-e8dbdb6e81df",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Лисичка (предмет toy_cute_fox), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-3:cute-goldfish:original": {
     "draftId": "65662126-fe60-406d-b0b9-c5bf416bad37",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Рибка (предмет toy_cute_goldfish), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-3:cute-horse:original": {
     "draftId": "d0856c5e-b850-46ca-a4d5-c3bf2b36222c",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Коник (предмет toy_cute_horse), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-3:cute-owl:original": {
     "draftId": "4d021472-f8ed-4068-8e6e-9e7ffc041506",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Совунька (предмет toy_cute_owl), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-3:cute-pig:original": {
     "draftId": "464784af-788a-4900-bd8f-d8bdfca50f4b",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Свинка (предмет toy_cute_pig), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-3:cute-raccoon:original": {
     "draftId": "f1a1b084-a84b-4fce-b550-856523a50eca",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Єнотик (предмет toy_cute_raccoon), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-3:cute-snail:original": {
     "draftId": "50576a87-fe04-4021-a9b3-b02c9733f7c1",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Равлик (предмет toy_cute_snail), продаж у крамниці звіролюдів, інвентар та 3D-перегляд точної архівної моделі. Потрібна перевірка збірки та UI."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "grab3d-animals-3:deer:original": {
     "draftId": "4d343dc6-c1e2-4d61-af4d-2ac0f2af8873",
@@ -1362,8 +1362,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:chef-woman:rigged": {
     "draftId": "e2723b42-5bc0-4bdd-bbf1-83619867c755",
-    "state": "partial",
-    "result": "Інтегровано NPC Пекарка Соломія (cz7) у Сонцеград. Оригінальна модель з власними Walk/Run, ретаргет Idle, відкладене завантаження. Потрібна візуальна перевірка анімацій та продуктивності."
+    "state": "applied",
+    "result": "Перевірено у грі: Пекарка Соломія; точна модель, завантаження та кліпи ходьби/бігу. CI 48309969186."
   },
   "grab3d-characters:christmas-elf-girl:rigged": {
     "draftId": "d82e3fd3-25cd-49a2-a35b-a5c810c5902a",
@@ -1397,13 +1397,13 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:elderly-man:rigged": {
     "draftId": "66a20192-0d23-4cbb-a6d2-d203790c8628",
-    "state": "partial",
-    "result": "Інтегровано NPC Старий купець Мирослав (merchant2) у Сонцеград. Оригінальна модель з власними Walk/Run, ретаргет Idle, відкладене завантаження. Потрібна візуальна перевірка анімацій та продуктивності."
+    "state": "applied",
+    "result": "Перевірено у грі: Старий купець Мирослав; точна модель, завантаження та кліпи ходьби/бігу. CI 48309969186."
   },
   "grab3d-characters:elf-toymaker:rigged": {
     "draftId": "a85f0da4-4f5a-4173-98a7-c9c7e85f8e4c",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано Зілляр Теодор (r_potion_merchant), Сонцеград. Робоча лавка зілля. Перевірка у грі очікується."
   },
   "grab3d-characters:elf:rigged": {
     "draftId": "45756e6b-b28c-4c03-9286-56033f92b46d",
@@ -1412,13 +1412,13 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:farmer-woman:rigged": {
     "draftId": "223e71ab-a228-4de0-aabd-a107e5f2e43d",
-    "state": "partial",
-    "result": "Інтегровано NPC Фермерка Ганна (r_farmer_woman) у Хутір Вербівка. Оригінальна модель з власними Walk/Run, ретаргет Idle, відкладене завантаження. Потрібна візуальна перевірка анімацій та продуктивності."
+    "state": "applied",
+    "result": "Перевірено у грі: Фермерка Ганна; точна модель, завантаження та кліпи ходьби/бігу. CI 48309969186."
   },
   "grab3d-characters:farmer:rigged": {
     "draftId": "65427032-b049-40cd-8dc5-92ee9e52fb21",
-    "state": "partial",
-    "result": "Інтегровано NPC Фермер Петро (farmer) у Хутір Вербівка. Оригінальна модель з власними Walk/Run, ретаргет Idle, відкладене завантаження. Потрібна візуальна перевірка анімацій та продуктивності."
+    "state": "applied",
+    "result": "Перевірено у грі: Фермер Петро; точна модель, завантаження та кліпи ходьби/бігу. CI 48309969186."
   },
   "grab3d-characters:female-knight:rigged": {
     "draftId": "23b0cf37-053a-4445-b586-26e157d1f3cc",
@@ -1447,8 +1447,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:fisherman:rigged": {
     "draftId": "68d821d5-6672-4d90-9f81-ab1afeea939a",
-    "state": "partial",
-    "result": "Інтегровано NPC Дід Остап (fisher) у Тихе озеро. Оригінальна модель з власними Walk/Run, ретаргет Idle, відкладене завантаження. Потрібна візуальна перевірка анімацій та продуктивності."
+    "state": "applied",
+    "result": "Перевірено у грі: Дід Остап; точна модель, завантаження та кліпи ходьби/бігу. CI 48309969186."
   },
   "grab3d-characters:goblin:rigged": {
     "draftId": "f4ca3569-829c-48ec-bbc0-04b5afbe66cf",
@@ -1457,18 +1457,18 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:guitarist:rigged": {
     "draftId": "cc8a21a7-e332-4747-8f9e-c63dc8c4c043",
-    "state": "partial",
-    "result": "Інтегровано NPC Бард Ярема (bard) у Сонцеград. Оригінальна модель з власними Walk/Run, ретаргет Idle, відкладене завантаження. Потрібна візуальна перевірка анімацій та продуктивності."
+    "state": "applied",
+    "result": "Перевірено у грі: Бард Ярема; точна модель, завантаження та кліпи ходьби/бігу. CI 48309969186."
   },
   "grab3d-characters:hiker:rigged": {
     "draftId": "6d0dd4c9-5156-4181-8b1e-4f73495811f3",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано Мандрівник Марко (r_hiker), Рибальське Поріччя. Діалоги NPC. Перевірка у грі очікується."
   },
   "grab3d-characters:hooded-rogue:rigged": {
     "draftId": "1465dfb3-60bd-484f-9a34-3ef48f9f0514",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано Каптурник (r_hooded_rogue), Місто Шляху. Діалоги NPC. Перевірка у грі очікується."
   },
   "grab3d-characters:ice-skater:original": {
     "draftId": "383b7d7c-56aa-4bf4-9b9c-5d54e6e7114e",
@@ -1477,8 +1477,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:judge:rigged": {
     "draftId": "eb050dfd-904f-4c90-befb-8bb6e6a7e3cc",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано Магістрат (r_magistrate), Сонцеград. Діалоги NPC. Перевірка у грі очікується."
   },
   "grab3d-characters:jungle-explorer:rigged": {
     "draftId": "7649dd0c-56a0-42f0-9a5e-d1ce120bdb71",
@@ -1517,8 +1517,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:mechanic:rigged": {
     "draftId": "ee28a28b-513c-47af-ad91-68c38c19d3d9",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано Коваль Назар (smith), Місто Шляху. Збережено кузню. Перевірка у грі очікується."
   },
   "grab3d-characters:medieval-villager:rigged": {
     "draftId": "8fdfe100-2e8b-404a-b0ab-0b40162ef076",
@@ -1627,8 +1627,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:witch:rigged": {
     "draftId": "2c429d56-b6c2-4b0d-b4ba-18ba57ba96aa",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано Травниця Мирослава (r_herbalist), Хутір Вербівка. Діалоги NPC. Перевірка у грі очікується."
   },
   "grab3d-characters:wizard:rigged": {
     "draftId": "4e7d030d-4e41-4d9f-a661-e6986303f0a0",
@@ -1717,8 +1717,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:krampus:rigged": {
     "draftId": "8106b80e-0f1a-40f8-9385-4da359229c5b",
-    "state": "partial",
-    "result": "Модель Фавн інтегрована в ігровий ростер (review_faun), локація grove. Оригінальні Walk/Run та ретаргет бойових кліпів; браузерна перевірка очікується."
+    "state": "applied",
+    "result": "Перевірено у грі: Фавн, точна модель, наявні кліпи руху та атаки. CI 48309969186. Візуальна поліровка анімацій окрема."
   },
   "grab3d-creatures:low-poly-dragon-head:original": {
     "draftId": "9ae9ed45-98a2-4050-b521-581625f01243",
@@ -1757,8 +1757,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:mummy:rigged": {
     "draftId": "d100a954-0bd8-422c-8dd2-fb2c053a261d",
-    "state": "partial",
-    "result": "Модель Мумія інтегрована в ігровий ростер (review_mummy), локація ruins. Оригінальні Walk/Run та ретаргет бойових кліпів; браузерна перевірка очікується."
+    "state": "applied",
+    "result": "Перевірено у грі: Мумія, точна модель, наявні кліпи руху та атаки. CI 48309969186. Візуальна поліровка анімацій окрема."
   },
   "grab3d-creatures:owlbear:original": {
     "draftId": "7cd6924d-c14f-4607-9cf5-ee7b9f4f6685",
@@ -1812,13 +1812,13 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:stone-golem:rigged": {
     "draftId": "5c02c8f5-8a84-4c6a-a2f4-b6e5ab6942af",
-    "state": "partial",
-    "result": "Модель Кам'яний голем інтегрована в ігровий ростер (golem), локація mines. Оригінальні Walk/Run та ретаргет бойових кліпів; браузерна перевірка очікується."
+    "state": "applied",
+    "result": "Перевірено у грі: Кам'яний голем, точна модель, наявні кліпи руху та атаки. CI 48309969186. Візуальна поліровка анімацій окрема."
   },
   "grab3d-creatures:stylized-zombie:rigged": {
     "draftId": "83216510-730c-4a57-8e00-94587487a8b4",
-    "state": "partial",
-    "result": "Модель Зомбі інтегрована в ігровий ростер (review_zombie), локація swamp. Оригінальні Walk/Run та ретаргет бойових кліпів; браузерна перевірка очікується."
+    "state": "applied",
+    "result": "Перевірено у грі: Зомбі, точна модель, наявні кліпи руху та атаки. CI 48309969186. Візуальна поліровка анімацій окрема."
   },
   "grab3d-creatures:t-rex:original": {
     "draftId": "f0150115-3a63-4e02-9b56-98ec60c3f1cb",
@@ -1842,8 +1842,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:werewolf:rigged": {
     "draftId": "b84bf91e-3c71-4578-8b75-6112dfd5bc9f",
-    "state": "partial",
-    "result": "Модель Перевертень інтегрована в ігровий ростер (wolfling), локація heath. Оригінальні Walk/Run та ретаргет бойових кліпів; браузерна перевірка очікується."
+    "state": "applied",
+    "result": "Перевірено у грі: Перевертень, точна модель, наявні кліпи руху та атаки. CI 48309969186. Візуальна поліровка анімацій окрема."
   },
   "grab3d-creatures:wyvern:original": {
     "draftId": "8e3a88b0-9c5b-49c1-a66d-ce90d35a9b14",
@@ -1852,8 +1852,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:yeti:rigged": {
     "draftId": "780fa684-3bb4-4e7c-a68c-aba143dc2235",
-    "state": "partial",
-    "result": "Модель Єті інтегрована в ігровий ростер (review_yeti), локація mines. Оригінальні Walk/Run та ретаргет бойових кліпів; браузерна перевірка очікується."
+    "state": "applied",
+    "result": "Перевірено у грі: Єті, точна модель, наявні кліпи руху та атаки. CI 48309969186. Візуальна поліровка анімацій окрема."
   },
   "mint-animals:african-lion:model": {
     "draftId": "275525fe-0635-4eba-8933-6da83f6db286",
@@ -2467,8 +2467,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:4fec8a5871284a21a44c202ac97a433b:model": {
     "draftId": "9f93d8f7-9de1-459f-800c-a1b47dc786d5",
-    "state": "partial",
-    "result": "Додано статую Спляча Аріадна біля собору Сонцеграда (temple2), нерухома модель зі збереженим авторством. Потрібна візуальна перевірка."
+    "state": "applied",
+    "result": "Перевірено у грі: статуя в сцені, коректний розмір, вільне місце біля будівлі. CI 48309969186."
   },
   "sketchfab-curated:595defc6c81e40ddbca435b78e0ae9f7:model": {
     "draftId": "73debd05-09a1-414d-a3e5-7ec57f760f31",
@@ -2552,8 +2552,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:a8852f113416426bb06e6bba49a525a9:model": {
     "draftId": "0b421390-0ae4-4b79-aba9-90b39ac9194f",
-    "state": "partial",
-    "result": "Додано колекційну іграшку Грифончик з оригінальною анімацією в 3D-перегляді, інвентарем і продажем. Авторство додано. Потрібна ігрова перевірка."
+    "state": "applied",
+    "result": "Перевірено у грі: купівля, інвентар та 3D-перегляд. CI 48309969186."
   },
   "sketchfab-curated:a8956b4006d54b9998a81aa4c9b1eb23:model": {
     "draftId": "e59670d3-7ab7-4ad7-944a-624738cbffa8",
@@ -2602,8 +2602,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:d94638d6c6ad4119b868567cf8e9fe2b:model": {
     "draftId": "55b42d7f-a94b-4aa0-80ce-0f9d01412030",
-    "state": "partial",
-    "result": "Додано статую Кам'яний грифон біля гільдії Сонцеграда (guild2), нерухома модель зі збереженим авторством. Потрібна візуальна перевірка."
+    "state": "applied",
+    "result": "Перевірено у грі: статуя в сцені, коректний розмір, вільне місце біля будівлі. CI 48309969186."
   },
   "sketchfab-curated:d9666d3f7005478d8fcbb65285ab0191:model": {
     "draftId": "f919f099-1278-460f-ad62-57796b7aca77",
