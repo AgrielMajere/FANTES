@@ -129,7 +129,7 @@ export function createAdventurers(o){
       list.forEach(a => { const n = a.n, A = n.a; const far = Math.hypot(A.x - o.me().x, A.z - o.me().z) > 90;
         n.obj.visible = !far && !(a.dead && a.deadT > 6); n.obj.position.set(A.x, heightAt(A.x, A.z), A.z);
         let dr = A.heading - n.obj.rotation.y; while(dr > Math.PI) dr -= Math.PI*2; while(dr < -Math.PI) dr += Math.PI*2; n.obj.rotation.y += dr*Math.min(1, dt*8);
-        if(n.inst && !far){ n.inst.update(dt, A.moving); if(!n.inst.busy() && !a.dead) n.inst.play(A.moving ? (a.run ? 'Run' : 'Walk') : 'Idle'); n.inst.tick && n.inst.tick(dt); }
+        if(n.inst && !far){ if(!n.inst.busy() && !a.dead) n.inst.play(A.moving ? (a.run ? 'Run' : 'Walk') : 'Idle'); n.inst.update(dt,A.moving);n.inst.tick?.(dt); }
         a.chatT -= dt; if(a.chatT <= 0 && !a.dead){ a.chatT = 25 + Math.random()*40; if(!far && Math.hypot(A.x - o.me().x, A.z - o.me().z) < 14) say(n, a.d.lines[Math.floor(Math.random()*a.d.lines.length)]); } });
     },
     // monsters may chase adventurers (host only)

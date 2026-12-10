@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { loadModel, softSprite } from './assets.js';
 import { bakeRetarget, snapshotRest, findBone } from './retarget.js';
+import {inPlaceLocomotion,closeLocomotionLoop} from './animation-motion.mjs';
 import { buildWeapon, buildCape, buildWizardHat, buildHood, buildCrown } from './weapons.js';
 
 // Figures: realistic humans, armoured soldiers, procedural skeletons and slimes,
@@ -50,7 +51,7 @@ function clipFrom(R, name){
   let out = null;
   if(def.static){ R.clips[name] = null; return null; }
   if(def.own && !def.npcNative){ R.clips[name] = ownClip(g.animations || [], name); return R.clips[name]; }
-  if(def.npcNative && (name==='Walk'||name==='Run')){ R.clips[name]=(g.animations||[]).find(c=>c.name.toLowerCase()===name.toLowerCase())||null; return R.clips[name]; }
+  if(def.npcNative && (name==='Walk'||name==='Run')){const native=(g.animations||[]).find(c=>c.name.toLowerCase()===name.toLowerCase())||null;R.clips[name]=closeLocomotionLoop(inPlaceLocomotion(native,g.scene,findBone(g.scene,'Hips')));return R.clips[name];}
   const direct = (src, cn) => {
     const S = A[src]; const c = S.animations.find(a => a.name === cn); if(!c) return null;
     if(R.body === 'bones' && src === 'x') return c;   // the bones rig IS the Xbot skeleton
@@ -69,6 +70,7 @@ function clipFrom(R, name){
     const idle = clipFrom(R, 'Idle');
     if(c && ref && idle){ try{out = bakeRetarget(c, A.k.scene, g.scene, { name, srcRef: { clip: ref, time: 0 }, tgtRef: { clip: idle, time: 0 } });}finally{A.rest.k();} }
   }
+  if(out&&(name==='Walk'||name==='Run'))out=closeLocomotionLoop(out);
   R.clips[name] = out;
   return out;
 }

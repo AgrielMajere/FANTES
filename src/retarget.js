@@ -96,7 +96,7 @@ export function bakeRetarget(clip, sourceRoot, targetRoot, opts){
   const ratio = tH.wp.y/Math.max(1e-6, sH.wp.y);
 
   const mixer = new THREE.AnimationMixer(sourceRoot);
-  const action = mixer.clipAction(clip); action.play();
+  const action = mixer.clipAction(clip); action.setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true;action.play();
   const n = Math.max(2, Math.round(clip.duration*fps) + 1);
   const times = new Float32Array(n);
   const qv = new Map(); keys.forEach(k => qv.set(k, new Float32Array(n*4)));
@@ -104,7 +104,7 @@ export function bakeRetarget(clip, sourceRoot, targetRoot, opts){
   const world = new Map();
   const hipsParentW = tHips.parent.getWorldQuaternion(new THREE.Quaternion());
   for(let i = 0; i < n; i++){
-    const t = Math.min(clip.duration, i/fps); times[i] = t;
+    const t = clip.duration*i/(n-1); times[i] = t;
     mixer.setTime(t); sourceRoot.updateMatrixWorld(true);
     world.clear();
     for(const o of order){

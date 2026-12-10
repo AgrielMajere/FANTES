@@ -8,6 +8,7 @@ import {EXCLUDED_NEW_HERO_BODIES} from './review-decisions.mjs';
 import {NON_PLAYER_BODIES} from './review-roster.mjs';
 import { frameDelta, fpsFromWindow, nextQuality, pixelRatio } from './performance.mjs';
 import { advancePath, advanceDirection, smoothFactor } from './movement.mjs';
+import {advanceVisibleAnimation} from './animation-motion.mjs';
 import { AZIMUTH,ELEVATION,DEFAULT_DISTANCE,clampZoom,cameraOffset,cameraFov,screenMovement } from './arpg-camera.mjs';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -544,7 +545,7 @@ export function open(ctx){
         remotes.set(o2.peer, r); if(p.n) logChat('', '👋 ' + cleanText(p.n) + ' приєднується до гри', true); }
       r.guest = o2.guest;
       const tx = Math.max(-10000,Math.min(10000,(+p.x||0)/10)), tz=Math.max(-10000,Math.min(10000,(+p.z||0)/10));
-      if(r.x == null || Math.hypot(tx - r.x, tz - r.z) > 12){ r.x = tx; r.z = tz; } else { const k = Math.min(1, dt*10); r.x += (tx - r.x)*k; r.z += (tz - r.z)*k; }
+      if(r.x == null || Math.hypot(tx - r.x, tz - r.z) > 12){ r.x = tx; r.z = tz; } else { const k = smoothFactor(dt,10); r.x += (tx - r.x)*k; r.z += (tz - r.z)*k; }
       r.hd = (+p.hd || 0)/100; r.mv = p.mv | 0; r.dead = !!p.d; r.name = cleanText(p.n || 'Авантюрист').slice(0, 24); r.lvl = +p.l || 1; r.cls = p.c; r.hp = +p.hp || 0; r.rank = +p.r || 0;
       life.remote(o2.peer, p, r);
       r.label.textContent = r.name + ' · ' + r.lvl + (p.c && RPG.CLASSES[p.c] ? ' ' + RPG.CLASSES[p.c].i : '');
@@ -912,7 +913,7 @@ export function open(ctx){
     } else stepAgent(agent, dt, (agent.run ? 4.4 : 1.6)*(combat ? combat.D.mods.spd : 1)*life.speedMul());
     heroObj.position.set(agent.x, life.heroY(heightAt(agent.x, agent.z)), agent.z);
     dungeonTick(dt);
-    if(heroInst){ heroInst.obj.rotation.y = lerpAngle(heroInst.obj.rotation.y, agent.heading, smoothFactor(dt,14)); heroInst.update(dt, agent.moving); heroInst.tick(dt); if(!heroBusy && !heroInst.busy() && !(combat && combat.H.dead) && !life.blocking() && !life.riding()) heroInst.play(agent.moving ? (agent.run ? 'Run' : 'Walk') : 'Idle'); }
+    if(heroInst){ heroInst.obj.rotation.y = lerpAngle(heroInst.obj.rotation.y, agent.heading, smoothFactor(dt,14)); if(!heroBusy && !heroInst.busy() && !(combat && combat.H.dead) && !life.blocking() && !life.riding()) heroInst.play(agent.moving ? (agent.run ? 'Run' : 'Walk') : 'Idle');advanceVisibleAnimation(heroInst,dt,agent.moving,true); }
     life.update(dt);
     if(combat){ combat.update(dt, T); }
     if(forest&&!under) forest.update(agent.x, agent.z);
@@ -948,7 +949,7 @@ export function open(ctx){
       stepAgent(a, dt);
       n.obj.position.set(a.x, heightAt(a.x, a.z), a.z);
       n.obj.rotation.y = lerpAngle(n.obj.rotation.y, a.heading, Math.min(1, dt*6));
-      if(n.inst && !far){const shadows=!inCity||cityNPCs.has(n);if(n.shadowOn!==shadows){n.shadowOn=shadows;n.inst.obj.traverse(o=>{if(o.isMesh)o.castShadow=shadows;});}n.animT+=dt;const hz=!inCity||dA<12?60:cityNPCs.has(n)?30:12;if(n.animT>=1/hz){const step=n.animT;n.animT=0;n.inst.update(step,a.moving);n.inst.tick(step);if(!n.inst.busy())n.inst.play(a.moving?'Walk':'Idle',{speed:a.moving?.95:1});}}
+      if(n.inst && !far){const shadows=!inCity||cityNPCs.has(n);if(n.shadowOn!==shadows){n.shadowOn=shadows;n.inst.obj.traverse(o=>{if(o.isMesh)o.castShadow=shadows;});}if(!n.inst.busy())n.inst.play(a.moving?'Walk':'Idle',{speed:a.moving?.95:1});advanceVisibleAnimation(n.inst,dt,a.moving,true);}
       if(n.bubbleT > 0){ n.bubbleT -= dt; if(n.bubbleT <= 0 && bubbleNpc === n){ bubble.classList.remove('on'); bubbleNpc = null; } }
     });
     cityFxT+=dt;const updateCityFx=!inCity||cityFxT>=1/24;const cityFxDt=cityFxT;if(updateCityFx){cityFxT=0;town.anim.forEach(f=>f(T,cityFxDt));}

@@ -1,5 +1,7 @@
 import {effectiveSkill} from './progression.mjs';
 import {validTarget,nearbyTargets,nextTarget,chasePoint} from './targeting.mjs';
+import {advanceVisibleAnimation} from './animation-motion.mjs';
+import {smoothFactor} from './movement.mjs';
 import * as THREE from 'three';
 import { sfx } from './audio.js';
 import * as F from './figures.js';
@@ -491,14 +493,13 @@ export function createCombat(o){
         if(dd > .5){ m.x += dx/dd*spd*1.2*dt; m.z += dz/dd*spd*1.2*dt; m.heading = Math.atan2(dx, dz); moving = 'run'; m.hp = Math.min(m.maxHp, m.hp + m.maxHp*.2*dt); }
         else { m.state = 'idle'; m.t = 2; m.hp = m.maxHp; m.enraged = false; m.addsDone = false; if(m.horde){ m.provoked = false; if(m.lord) monsters.forEach(a => { if(a.horde === m.horde){ a.provoked = false; if(a.dormant && !a.dead){ a.dead = true; a.deadT = 99; if(a.fig) a.fig.obj.visible = false; } } }); } }
       }
-      if(moving){ if(m.def.aquatic){const [rx,rz]=stayInWater(oldX,oldZ,m.x,m.z,m.sx,m.sz);m.x=rx;m.z=rz;if(Math.hypot(rx-oldX,rz-oldZ)<.001){moving=false;m.state='return';m.tgtKey=null;}}else{const [rx, rz] = town.resolve(m.x, m.z, Math.max(.3, m.rad*.8)); m.x = rx; m.z = rz; if(inTownSafe(m.x, m.z)){ m.state = 'return'; } }}
+      if(moving){ if(m.def.aquatic){const [rx,rz]=stayInWater(oldX,oldZ,m.x,m.z,m.sx,m.sz);m.x=rx;m.z=rz;if(Math.hypot(rx-oldX,rz-oldZ)<.001){moving=false;m.state='return';m.tgtKey=null;}}else{const [rx, rz] = town.resolve(m.x, m.z, Math.max(.3, m.rad*.8)); m.x = rx; m.z = rz; if(inTownSafe(m.x, m.z)){ m.state = 'return'; } if(Math.hypot(m.x-oldX,m.z-oldZ)<.0001)moving=false; }}
       m.mv = moving === 'run' ? 2 : moving === 'walk' ? 1 : 0;
       if(!f) return;
       f.obj.position.set(m.x, monsterGround(m), m.z);
       let dr = m.heading - f.obj.rotation.y; while(dr > Math.PI) dr -= Math.PI*2; while(dr < -Math.PI) dr += Math.PI*2; f.obj.rotation.y += dr*Math.min(1, dt*8);
       if(!f.busy()) f.play(moving === 'run' ? 'Run' : moving === 'walk' ? 'Walk' : 'Idle', { speed: moving === 'run' ? Math.min(1.3, spd/3.2 + .3) : 1 });
-      if(dme < 70) f.update(dt, !!moving); else if(Math.random() < .2) f.update(dt*5, !!moving);
-      f.tick(dt);
+      advanceVisibleAnimation(f,dt,moving);
     });
     if(host && net && net.room){ snapT -= dt; if(snapT <= 0){ snapT = .12; net.mobsOut(buildSnap(), performance.now()); } }
     else if(!host && net) { if(wasHost){ wasHost = false; } }
@@ -678,7 +679,7 @@ export function createCombat(o){
     if(!m.enraged && enr && !first) ui.toast('🔥 ' + m.def.n + ' впадає в лють!', 'big');
     m.enraged = enr; m.hp = hp; m.state = st === 3 ? 'attack' : st ? 'chase' : 'idle';
     if(Math.hypot(nx - m.x, nz - m.z) > 8) { m.x = nx; m.z = nz; }
-    else { const k = Math.min(1, dt*9); if(m.def.aquatic){[m.x,m.z]=stayInWater(m.x,m.z,m.x+(nx-m.x)*k,m.z+(nz-m.z)*k,m.sx,m.sz);}else{m.x += (nx - m.x)*k; m.z += (nz - m.z)*k;} }
+    else { const k = smoothFactor(dt,9); if(m.def.aquatic){[m.x,m.z]=stayInWater(m.x,m.z,m.x+(nx-m.x)*k,m.z+(nz-m.z)*k,m.sx,m.sz);}else{m.x += (nx - m.x)*k; m.z += (nz - m.z)*k;} }
     m.heading = hd;
     // attack events
     const seq = e[6];
@@ -713,8 +714,7 @@ export function createCombat(o){
     let dr = m.heading - f.obj.rotation.y; while(dr > Math.PI) dr -= Math.PI*2; while(dr < -Math.PI) dr += Math.PI*2; f.obj.rotation.y += dr*Math.min(1, dt*8);
     const moving = st === 1 || st === 2;
     if(!f.busy() && !(c && c.dashT >= 0)) f.play(st === 2 ? 'Run' : st === 1 ? 'Walk' : 'Idle', { speed: st === 2 ? Math.min(1.3, m.def.spd/3.2 + .3) : 1 });
-    if(dme < 70) f.update(dt, moving); else if(Math.random() < .2) f.update(dt*5, moving);
-    f.tick(dt);
+    advanceVisibleAnimation(f,dt,moving);
   }
   if(net) net.listeners.snap.push(applySnap);
   return {
