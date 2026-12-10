@@ -17,6 +17,7 @@ import { LIFE_MATS, FISH, NODE_KINDS, NODE_ZONES, RECIPES, FACTIONS, REP_TIERS, 
 import { buildInterior, INTERIORS } from './interiors.js';
 import {advancePath,advanceDirection} from './movement.mjs';
 import { REVIEW_EVENTS, DEMON_INVASION } from './review-events.mjs';
+import {NFOODIA_PROFILE,tradeDay,tradeRep,canDeliver} from './nfoodia.mjs';
 import './newmodels.js';   // registers the downloaded bodies (horse, etc.)
 import { rosterSpawns, STATUES as STATUES0, ROSTER_ON } from './roster.js';
 const STATUES = ROSTER_ON ? STATUES0 : [];
@@ -60,7 +61,9 @@ export function createLife(A){
   if(!document.getElementById('lf-css')){ const st = document.createElement('style'); st.id = 'lf-css'; st.textContent = CSS; document.head.appendChild(st); }
   // ---------- persistent state (in the RPG save) ----------
   const L = P.life = Object.assign({ fish: 0, herbs: 0, ores: 0, crafted: 0, rolls: 0, blocks: 0, perfect: 0, rep: { elves: 0, dwarves: 0, beasts: 0 }, ach: {}, daily: null, nodes: {}, tut: 0, rod: 0, visited: {}, talked: {}, seen: {} }, P.life || {});
-  L.rep = Object.assign({ elves: 0, dwarves: 0, beasts: 0 }, L.rep);
+  L.rep = Object.assign({ elves: 0, dwarves: 0, beasts: 0, nfoodia:0 }, L.rep);
+  L.nfoodia=Object.assign({claimed:'',deliveries:0},L.nfoodia||{});
+  if(!Number.isFinite(L.rep.nfoodia))L.rep.nfoodia=0;
   const save = () => RPG.save();
   const C = () => A.combat();
   const SET = Object.assign({ cam: 1, ui: 1 }, lsGet('fantes-game-settings', {}));
@@ -322,29 +325,42 @@ export function createLife(A){
   // =====================================================================
   function shop(zid){
     const S = SHOPS[zid]; if(!S) return false;
-    const disc = (S.faction ? REP_TIERS[tierOf(L.rep[S.faction])][2] : 0) + (EV.cur === 'fair' ? .2 : 0);
-    const price = g => Math.max(1, Math.round(g.price*(1 - disc)));
     const render = () => {
+      const dailyOffer=zid==='nfoodia'?tradeDay(today()).special:null;
+      const goods=dailyOffer?[...S.goods,dailyOffer]:S.goods;
+      const disc = (S.faction ? REP_TIERS[tierOf(L.rep[S.faction])][2] : 0) + (EV.cur === 'fair' ? .2 : 0);
+      const price = g => Math.max(1, Math.round(g.price*(1 - disc)));
       const tier = S.faction ? tierOf(L.rep[S.faction]) : 9;
       let h = '<p style="font-size:12px;opacity:.75;margin:0 0 6px">У вас: 💰 ' + P.gold + (S.faction ? ' · ' + FACTIONS[S.faction].i + ' «' + REP_TIERS[tierOf(L.rep[S.faction])][1] + '» (' + L.rep[S.faction] + ')' : '') + (disc ? ' · знижка ' + Math.round(disc*100) + '%' : '') + '</p>';
-      h += S.goods.map((g, i) => {
+      if(zid==='nfoodia')h+='<p style="font-size:12px">Торгова гільдія · Харизма '+NFOODIA_PROFILE.charisma+'/100 · Удача '+NFOODIA_PROFILE.luck+'/100'+(dailyOffer?' · Спеціальна пропозиція дня':'')+'</p>';
+      h += goods.map((g, i) => {
         const nm = g.mat ? RPG.MATERIALS[g.mat].i + ' ' + RPG.MATERIALS[g.mat].n + ' ×' + g.q : g.use ? RPG.CONSUMABLES[g.use].i + ' ' + RPG.CONSUMABLES[g.use].n : g.i + ' ' + g.n;
         const lock = g.rep && tier < g.rep; const owned = g.kind === 'rod' && L.rod >= g.rod;
         const extra = g.bonus ? '<br><small>' + Object.entries(g.bonus).map(([k, v]) => '+' + v + ' ' + (RPG.BONUS_N[k] || k)).join(', ') + '</small>' : '';
         return '<div class="lf-row"><div>' + esc(nm) + extra + (lock ? '<br><small>🔒 потрібна репутація «' + REP_TIERS[g.rep][1] + '»</small>' : '') + '</div><button class="gm-btn' + (lock || owned ? '' : ' primary') + '" data-b="' + i + '" data-item-id="' + (g.mat||g.use||g.reviewAsset||'') + '"' + (lock || owned || P.gold < price(g) ? ' disabled' : '') + '>' + (owned ? 'Є' : price(g) + ' 💰') + '</button></div>'; }).join('');
       A.sheet({ title: S.n, html: h, buttons: [{ label: 'Продати речі', fn: () => ui.inventory('sell') }, { label: 'Закрити', fn: A.hide }], after: s => {
         s.querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
-          const g = S.goods[+b.dataset.b], pr = price(g); if(P.gold < pr) return;
+          const g = goods[+b.dataset.b]; if(!g)return;const pr = price(g); if(P.gold < pr || (g.rep&&tier<g.rep)) return;
           let it = null;
           if(g.mat) it = { k: 'mat', id: g.mat, q: g.q }; else if(g.use) it = { k: 'use', id: g.use, q: 1 };
           else if(g.kind === 'rod'){ L.rod = Math.max(L.rod, g.rod); }
           else { it = RPG.makeEquip(g.kind, g.tier, g.rar); it.n = g.n; it.i = g.i; it.bonus = Object.assign({}, g.bonus); if(g.reviewAsset)it.reviewAsset=g.reviewAsset; }
           if(it && !RPG.addItem(P, it)){ ui.toast('Рюкзак переповнений'); return; }
-          P.gold -= pr; if(S.faction) addRep(S.faction, Math.max(2, Math.round(pr/60)));
+          P.gold -= pr; if(S.faction){const gain=Math.max(2,Math.round(pr/60));addRep(S.faction,zid==='nfoodia'?tradeRep(gain):gain);}
           ui.toast('Куплено: ' + (it ? RPG.itemIcon(it) + ' ' + RPG.itemName(it) : g.i + ' ' + g.n)); sfx('coin'); save(); ui.hud(); render(); });
       } });
     };
     render(); return true;
+  }
+  function nfoodiaGuild(){
+    const day=tradeDay(today()),o=day.order,mat=RPG.MATERIALS[o.item],rep=L.rep.nfoodia,tier=tierOf(rep);
+    const available=RPG.countItem(P,o.item),completed=L.nfoodia.claimed===day.date;
+    const h='<p>Власник: Джейсон Хуянг · благословення Фалоса</p><p>Харизма '+NFOODIA_PROFILE.charisma+'/100 · Удача '+NFOODIA_PROFILE.luck+'/100</p><p>Репутація: '+rep+' · «'+REP_TIERS[tier][1]+'» · виконано замовлень: '+L.nfoodia.deliveries+'</p><hr><b>Торгове замовлення дня</b><p>'+esc(mat.n)+' '+Math.min(available,o.q)+'/'+o.q+' · '+o.gold+' 💰 · +'+tradeRep(o.rep)+' репутації</p><p>'+(completed?'Замовлення виконано. Наступне — завтра.':available>=o.q?'Готово до здачі.':'Потрібно зібрати товари.')+'</p>';
+    A.sheet({title:'Торгова гільдія NFoodia',html:h,buttons:[{label:'Здати замовлення',fn:()=>{
+      const current=tradeDay(today()),req=current.order;
+      if(!canDeliver(current.date,L.nfoodia.claimed,RPG.countItem(P,req.item),req.q)){ui.toast('Замовлення вже виконано або бракує товарів');nfoodiaGuild();return;}
+      RPG.takeItem(P,req.item,req.q);L.nfoodia.claimed=current.date;L.nfoodia.deliveries++;P.gold+=req.gold;addRep('nfoodia',tradeRep(req.rep));save();ui.hud();ui.toast('Замовлення NFoodia виконано · +'+req.gold+' 💰');nfoodiaGuild();
+    }},{label:'Магазин NFoodia',fn:()=>shop('nfoodia')},{label:'Закрити',fn:A.hide}]});
   }
   function sellFish(){
     let gold = 0, n = 0; P.inv.slice().forEach(it => { if(it.k === 'mat' && FISH_IDS.has(it.id)){ gold += RPG.MATERIALS[it.id].price*(it.q || 1); n += it.q || 1; P.inv.splice(P.inv.indexOf(it), 1); } });
@@ -622,6 +638,7 @@ export function createLife(A){
     show('s'); return true;
   }
   function effect(fx, n){
+    if(fx.nfoodiaGuild){nfoodiaGuild();return 'stay';}
     if(fx.give){ const [id, q] = fx.give; if(have(id) < q){ ui.toast('Не вистачає: ' + RPG.MATERIALS[id].i + ' ' + RPG.MATERIALS[id].n + ' ' + have(id) + '/' + q); return 'stay'; } RPG.takeItem(P, id, q); }
     if(fx.gold){ if(fx.gold < 0 && P.gold < -fx.gold){ ui.toast('Не вистачає золота'); return 'stay'; } P.gold += fx.gold; if(fx.gold > 0) ui.toast('+' + fx.gold + ' 💰'); }
     if(fx.item){ RPG.addItem(P, Object.assign({}, fx.item)); ui.toast('Отримано: ' + RPG.itemIcon(fx.item) + ' ' + RPG.itemName(fx.item)); }

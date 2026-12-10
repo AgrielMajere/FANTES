@@ -1,6 +1,7 @@
 import { TOY_GOODS } from './review-toys.mjs';
 import { RELIC_GOODS } from './review-relics.mjs';
 import { REVIEW_EQUIPMENT_GOODS } from './review-equipment.mjs';
+import {NFOODIA_PROFILE} from './nfoodia.mjs';
 // =====================================================================================
 //  Data for the living-world systems (life.js): materials, fish, gathering nodes,
 //  recipes, settlement shops, reputation, achievements, daily errands, NPC dialogues.
@@ -54,14 +55,14 @@ export const RECIPES = [
 ];
 
 // ---------- reputation ----------
-export const FACTIONS = { elves: { n: 'Ельфи Лісової Гавані', i: '🧝', zone: 'elves' }, dwarves: { n: 'Гноми Залізного Кряжу', i: '⛏️', zone: 'dwarves' }, beasts: { n: 'Звіролюди Пухнастих Пагорбів', i: '🐾', zone: 'beasts' } };
+export const FACTIONS = { elves: { n: 'Ельфи Лісової Гавані', i: '🧝', zone: 'elves' }, dwarves: { n: 'Гноми Залізного Кряжу', i: '⛏️', zone: 'dwarves' }, beasts: { n: 'Звіролюди Пухнастих Пагорбів', i: '🐾', zone: 'beasts' }, nfoodia:{n:'Торгова гільдія NFoodia',i:'⚖️',zone:'sun'} };
 export const REP_TIERS = [[0, 'Чужинець', 0], [100, 'Знайомий', .05], [300, 'Друг', .1], [700, 'Шанований', .15], [1500, 'Герой народу', .2]];
 
 // ---------- settlement shops ----------
 // unique goods; rep: tier index needed. eq goods carry fixed bonuses
 export const SHOPS = {
   reviewed_armory: { n: 'Коваль Назар · Нове спорядження', goods: REVIEW_EQUIPMENT_GOODS },
-  nfoodia: { n: 'NFoodia · Джейсон Хуянг', goods: [{mat:'roach',q:3,price:18},{mat:'mushroom',q:5,price:40},{use:'hp1',price:15},{use:'mp1',price:15}] },
+  nfoodia: { n: 'NFoodia · Джейсон Хуянг', faction:'nfoodia', profile:NFOODIA_PROFILE, goods: [{mat:'roach',q:3,price:18},{mat:'mushroom',q:5,price:40},{use:'hp1',price:15},{use:'mp1',price:15}] },
   potions: { n: 'Зілляр Теодор · Лавка зілля', goods: [{use:'hp1',price:15},{use:'hp2',price:45},{use:'hp3',price:120},{use:'mp1',price:15},{use:'mp2',price:45}] },
   elves: { n: 'Лавка Аеліона · Лісова Гавань', faction: 'elves', goods: [
     { n: 'Ельфійський лук Світанку', i: '🏹', kind: 'bow', tier: 2, rar: 2, bonus: { agi: 8, crit: 4 }, price: 520, rep: 1 },
@@ -648,6 +649,7 @@ export const DIALOGS = {
             "shop": "nfoodia"
           }
         },
+        {"t":"Торгові справи гільдії NFoodia.","fx":{"nfoodiaGuild":true}},
         {
           "t": "Бувай.",
           "go": "end"
@@ -655,7 +657,7 @@ export const DIALOGS = {
       ]
     },
     "tip": {
-      "t": "Від заходу до сходу моїй торгівлі сприяють харизма та удача. У NFoodia можна поповнити запаси перед мандрівкою.",
+      "t": "Мої харизма 95/100 і удача 98/100 допомагають укладати угоди. Виконуй торгові замовлення й здобувай репутацію NFoodia; постачальники майже щодня знаходять для нас вигідні пропозиції.",
       "a": [
         {
           "t": "Дякую.",
