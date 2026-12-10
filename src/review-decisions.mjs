@@ -1407,8 +1407,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:elf:rigged": {
     "draftId": "45756e6b-b28c-4c03-9286-56033f92b46d",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано Ельфійка до створення ігрових героїв, точна GLB CC0, власні Walk/Run, ігрова бойова система та вибір класу. Потрібні браузерна перевірка бойових кліпів і візуальна оцінка (зокрема кріплення зброї)."
   },
   "grab3d-characters:farmer-woman:rigged": {
     "draftId": "223e71ab-a228-4de0-aabd-a107e5f2e43d",
@@ -1423,7 +1423,7 @@ export const REVIEW_DECISIONS={
   "grab3d-characters:female-knight:rigged": {
     "draftId": "23b0cf37-053a-4445-b586-26e157d1f3cc",
     "state": "partial",
-    "result": "Додано Воїтелька до створення ігрових героїв, точна GLB CC0, власні Walk/Run, ігрова бойова система та вибір класу. Потрібні браузерна перевірка бойових кліпів і візуальна оцінка (зокрема кріплення зброї). CI 48569817230: публікацію та 3D-перегляд Attack1H обох героїв підтверджено; повна ігрова перевірка ще не завершена."
+    "result": "Додано Воїтелька до створення ігрових героїв, точна GLB CC0, власні Walk/Run, ігрова бойова система та вибір класу. Потрібні браузерна перевірка бойових кліпів і візуальна оцінка (зокрема кріплення зброї). CI 48569817230: публікацію та 3D-перегляд Attack1H обох героїв підтверджено; повна ігрова перевірка ще не завершена. Назву уточнено на «Воїтелька в обладунках», щоб не плутати з окремою погодженою моделлю «Воїтелька»; ID і збереження не змінено."
   },
   "grab3d-characters:female-mechanic:rigged": {
     "draftId": "af0e1850-8f8b-480b-a50d-c2cbdbcfcaa4",
@@ -1547,13 +1547,13 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:pirate:rigged": {
     "draftId": "3be65d9a-dc13-4d06-8ef2-daae709a4adc",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано Капітан піратів до створення ігрових героїв, точна GLB CC0, власні Walk/Run, ігрова бойова система та вибір класу. Потрібні браузерна перевірка бойових кліпів і візуальна оцінка (зокрема кріплення зброї)."
   },
   "grab3d-characters:plague-doctor:rigged": {
     "draftId": "65bbf48c-9b78-4d8c-b4af-e772a28388b6",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано Чумний лікар до створення ігрових героїв, точна GLB CC0, власні Walk/Run, ігрова бойова система та вибір класу. Потрібні браузерна перевірка бойових кліпів і візуальна оцінка (зокрема кріплення зброї)."
   },
   "grab3d-characters:queen:rigged": {
     "draftId": "68e01a69-876a-434b-9c9c-153aee6f5be9",
@@ -1637,8 +1637,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:woman-base-character:rigged": {
     "draftId": "0cf6cdba-40e0-4525-8271-d8d9529d15d7",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано Воїтелька до створення ігрових героїв, точна GLB CC0, власні Walk/Run, ігрова бойова система та вибір класу. Потрібні браузерна перевірка бойових кліпів і візуальна оцінка (зокрема кріплення зброї)."
   },
   "grab3d-creatures:baby-dragon:original": {
     "draftId": "9808df06-9635-48cb-977c-8dea3b35919d",

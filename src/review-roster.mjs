@@ -1408,7 +1408,7 @@ export const REVIEW_ROSTER={
   },
   "grab3d-characters:elf:rigged": {
     "role": "hero",
-    "label": "elf",
+    "label": "Ельфійка",
     "draftId": "45756e6b-b28c-4c03-9286-56033f92b46d"
   },
   "grab3d-characters:farmer-woman:rigged": {
@@ -1423,7 +1423,7 @@ export const REVIEW_ROSTER={
   },
   "grab3d-characters:female-knight:rigged": {
     "role": "hero",
-    "label": "Воїтелька",
+    "label": "Воїтелька в обладунках",
     "draftId": "23b0cf37-053a-4445-b586-26e157d1f3cc"
   },
   "grab3d-characters:female-mechanic:rigged": {
@@ -1548,12 +1548,12 @@ export const REVIEW_ROSTER={
   },
   "grab3d-characters:pirate:rigged": {
     "role": "hero",
-    "label": "pirate",
+    "label": "Капітан піратів",
     "draftId": "3be65d9a-dc13-4d06-8ef2-daae709a4adc"
   },
   "grab3d-characters:plague-doctor:rigged": {
     "role": "hero",
-    "label": "plague doctor",
+    "label": "Чумний лікар",
     "draftId": "65bbf48c-9b78-4d8c-b4af-e772a28388b6"
   },
   "grab3d-characters:queen:rigged": {
@@ -1637,8 +1637,8 @@ export const REVIEW_ROSTER={
     "draftId": "4e7d030d-4e41-4d9f-a661-e6986303f0a0"
   },
   "grab3d-characters:woman-base-character:rigged": {
-    "role": "candidate",
-    "label": "woman base character",
+    "role": "hero",
+    "label": "Воїтелька",
     "draftId": "0cf6cdba-40e0-4525-8271-d8d9529d15d7"
   },
   "grab3d-creatures:baby-dragon:original": {
