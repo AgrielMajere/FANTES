@@ -3,6 +3,7 @@ import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { loadModel, softSprite } from './assets.js';
 import { bakeRetarget, snapshotRest, findBone } from './retarget.js';
 import {prepareMinotaur} from './minotaur-rig.mjs';
+import {fitDruidGloves,updateDruidGloves} from './druid-hands.mjs';
 import {inPlaceLocomotion,closeLocomotionLoop} from './animation-motion.mjs';
 import { buildWeapon, buildCape, buildWizardHat, buildHood, buildCrown } from './weapons.js';
 
@@ -214,6 +215,8 @@ export async function make(spec){
   // gear
   const gear = spec.gear || {};
   const attached = {};
+  const druidGloves=body==='nm_druid'?fitDruidGloves(obj,findBone,H):[];
+  if(druidGloves.length)updateDruidGloves(druidGloves,'Idle',1,gear);
   const _s = new THREE.Vector3();
   function attach(boneKey, objG, pos, rot, sc){
     const b = findBone(obj, boneKey); if(!b) return null;
@@ -385,6 +388,7 @@ export async function make(spec){
     talk(sec){ talkT = sec; }, smile(v){ smile = v; },
     update(dt, moving){
       mixer.update(dt);
+      if(druidGloves.length)updateDruidGloves(druidGloves,curName,dt,gear);
       if(def.armOut) armsOut(def.armOut);
       if(locked > 0) locked -= dt;
       if(onceCb){ onceCb.t += dt; if(!onceCb.hitFired && onceCb.t >= onceCb.hitAt){ onceCb.hitFired = true; onceCb.hit && onceCb.hit(); }

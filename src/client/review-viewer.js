@@ -9,7 +9,7 @@ import '../newmodels.js';
 
 function resources(obj,disposeGeometry=true){
  const geometries=new Set(),materials=new Set(),textures=new Set();
- obj.traverse(m=>{if(disposeGeometry&&m.geometry)geometries.add(m.geometry);for(const mat of Array.isArray(m.material)?m.material:m.material?[m.material]:[]){materials.add(mat);if(disposeGeometry)for(const v of Object.values(mat))if(v?.isTexture)textures.add(v);}});
+ obj.traverse(m=>{if((disposeGeometry||m.userData.ownedGeometry)&&m.geometry)geometries.add(m.geometry);for(const mat of Array.isArray(m.material)?m.material:m.material?[m.material]:[]){materials.add(mat);if(disposeGeometry)for(const v of Object.values(mat))if(v?.isTexture)textures.add(v);}});
  for(const g of geometries)g.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();
 }
 function setup(renderer){
@@ -33,7 +33,7 @@ function setup(renderer){
  return {scene,camera,loader,frame,dispose(){draco.dispose();ktx.dispose();floor.geometry.dispose();floor.material.dispose();}};
 }
 async function load(model,ctx,thumb=false){
- if(model.kind==='archive'||(thumb&&model.file&&model.body!=='bones'&&!model.spec&&!model.slime)){
+ if(model.kind==='archive'||(thumb&&model.file&&model.body!=='bones'&&model.body!=='nm_druid'&&!model.spec&&!model.slime)){
   const gltf=await ctx.loader.loadAsync(model.url||'./models/'+model.file+'.glb'),obj=gltf.scene,mixer=new THREE.AnimationMixer(obj);
   const clips=gltf.animations.map((c,i)=>({id:String(i),name:c.name||'Animation '+(i+1),source:'Оригінальна'}));
   let action=null;
@@ -60,7 +60,7 @@ export function mountReviewViewer(host,model,onClips,onError){
  let disposed=false,raf=0,last=performance.now(),modelObj=null,paused=false,speed=1,action=null,wrapper=null;
  const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);ctx.camera.aspect=w/h;ctx.camera.updateProjectionMatrix();};const ro=new ResizeObserver(resize);ro.observe(host);resize();
  const api={select(id){if(!modelObj)return false;if(model.slime&&id==='Death'&&action==='Death')return false;action=modelObj.select(id);return model.slime||!!action;},pause(v){paused=v;},speed(v){speed=Math.max(.1,Math.min(2,+v||1));},spin(v){controls.autoRotate=v;},reset(){controls.reset();},dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();controls.dispose();if(wrapper)ctx.scene.remove(wrapper);modelObj?.dispose();ctx.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();}};
- load(model,ctx).then(m=>{if(disposed){m.dispose();return;}modelObj=m;wrapper=ctx.frame(m.obj,controls);onClips(m.clips,api);}).catch(e=>{if(!disposed)onError(String(e.message||e));});
+ load(model,ctx).then(m=>{if(disposed){m.dispose();return;}modelObj=m;wrapper=ctx.frame(m.obj,controls);if(model.body==='nm_druid'){let hands=0,digits=0;m.obj.traverse(o=>{if(/^druid-glove-/.test(o.name))hands++;if(/^digit-/.test(o.name))digits++;});host.dataset.fittedHands=String(hands);host.dataset.fittedDigits=String(digits);}onClips(m.clips,api);}).catch(e=>{if(!disposed)onError(String(e.message||e));});
  function draw(now){if(disposed)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden){if(!paused)modelObj?.tick(dt*speed);controls.update();renderer.render(ctx.scene,ctx.camera);}raf=requestAnimationFrame(draw);}
  raf=requestAnimationFrame(draw);return api;
 }
