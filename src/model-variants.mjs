@@ -7,6 +7,10 @@ const legacyToBase=Object.fromEntries(Object.entries(WEAPON_VARIANTS).map(([base
 export const baseBody=id=>legacyToBase[id]||id;
 import {EXCLUDED_NEW_HERO_BODIES} from './review-decisions.mjs';
 import {NON_PLAYER_BODIES} from './review-roster.mjs';
+// Retired appearances may survive in a legacy local save or an older peer's packet.
+const RETIRED_FALLBACK=Object.freeze({bones:'nm_review_armored_knight',gen_berserker:'nm_review_barbarian',gen_berserker2:'nm_review_viking',nm_anime_girl:'nm_review_woman_base_character',nm_catboy:'nm_review_ninja',nm_catfig:'nm_review_kunoichi',nm_mx_ch09:'nm_review_armored_knight'});
+export function activeHeroBody(id){return EXCLUDED_NEW_HERO_BODIES.has(id)?(RETIRED_FALLBACK[id]||'nm_review_armored_knight'):id;}
+export function migrateRetiredAppearance(save){const before=save?.look3d?.kind,after=activeHeroBody(before);if(before===after)return false;save.look3d={...save.look3d,kind:after};return true;}
 export const baseCatalog=models=>models.filter(m=>baseBody(m.id)===m.id&&!EXCLUDED_NEW_HERO_BODIES.has(m.id)&&!NON_PLAYER_BODIES.has(m.id));
 export function groupGameModels(models){
  const bodies=new Set(models.filter(m=>m.body).map(m=>m.body));

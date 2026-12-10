@@ -3,7 +3,7 @@ import { HUD_CSS, ONLINE_CSS } from './hud-layout.js';
 import {FANTES_HUD_CSS} from './fantes-hud.js';
 import {createGameCursor,CURSOR_CSS} from './game-cursor.js';
 import {cursorKind} from './cursor-policy.mjs';
-import {baseBody} from './model-variants.mjs';
+import {baseBody,activeHeroBody,migrateRetiredAppearance} from './model-variants.mjs';
 import {EXCLUDED_NEW_HERO_BODIES} from './review-decisions.mjs';
 import {NON_PLAYER_BODIES} from './review-roster.mjs';
 import { frameDelta, fpsFromWindow, nextQuality, pixelRatio } from './performance.mjs';
@@ -413,6 +413,7 @@ export function open(ctx){
   async function spawnHero(){
     const seq = ++spawnSeq;
     const S = saveGet();
+    if(migrateRetiredAppearance(S))saveCommit();
     const kind = (S.look3d && F.BODIES[S.look3d.kind]) ? S.look3d.kind : 'man';
     const C = P.reg ? RPG.CLASSES[P.cls] : null;
     const chosen = S.look3d && S.look3d.outfit != null ? OUTFITS[S.look3d.outfit] : null;
@@ -528,7 +529,7 @@ export function open(ctx){
   function lookOf(p){ return [p.k, p.o, p.c, p.w, p.sh].join('|'); }
   async function buildRemote(r, p){
     const key = lookOf(p); if(r.building || r.key === key) return; r.building = true; r.key = key;
-    const kind = F.BODIES[p.k] ? p.k : 'man', C = RPG.CLASSES[p.c] || null;
+    const active=activeHeroBody(p.k),kind = F.BODIES[active] ? active : 'man', C = RPG.CLASSES[p.c] || null;
     const outfit = p.o >= 0 && OUTFITS[p.o] ? OUTFITS[p.o] : null;
     const look = Object.assign({ hat: false }, outfit || (C ? { top: C.look.top, bottom: C.look.bottom, shoes: '#2a201a' } : OUTFITS[0]));
     if(kind === 'soldier') look.armor = C && C.look.armor ? C.look.armor : (outfit ? outfit.top : undefined);
@@ -611,7 +612,7 @@ export function open(ctx){
 
   function wardrobe(){
     const S = saveGet(); S.look3d = S.look3d || { kind: 'man', outfit: 0 };
-    const kinds = [['man', '🧔', 'Чоловік'], ['woman', '👩', 'Жінка'], ['soldier', '🛡️', 'У латах'], ['nm_catfig', '🐱', 'Котяча шапка'],
+    const kinds = [['man', '🧔', 'Чоловік'], ['woman', '👩', 'Жінка'], ['soldier', '🛡️', 'У латах'],
       ['nm_mx_akai', '🏹', 'Акай'], ['nm_mx_erika', '🎯', 'Еріка'], ['nm_mx_arissa', '🗡️', 'Арісса'], ['nm_mx_kachujin', '⚔️', 'Качуджин'], ['nm_mx_maria', '⚒️', 'Марія'], ['nm_mx_maria_w', '🗡️', 'Марія з мечем'],
       ['nm_mx_eve', '🧭', 'Єва'], ['nm_mx_medea', '🔮', 'Медея'], ['nm_mx_brute', '💪', 'Громило'], ['nm_mx_ch05', '⛑️', 'Ветеран'], ['nm_mx_dreyar', '🛡️', 'Дреяр'], ['nm_mx_ganfaul', '🧙', 'Ганфаул'],
       ['nm_mx_heraklios', '🎭', 'Гераклій'], ['nm_mx_paladin', '✝️', 'Паладин'], ['nm_mx_uriel', '👑', 'Уріель'], ['nm_mx_peasant_m', '🌾', 'Селянин'], ['nm_mx_peasant_f', '🧺', 'Селянка']];
