@@ -1438,7 +1438,7 @@ export const REVIEW_ROSTER={
   },
   "grab3d-characters:female-soldier:rigged": {
     "role": "hero",
-    "label": "female soldier",
+    "label": "Воїн ЗСУ (жінка)",
     "draftId": "3891c29d-f62b-4a14-9136-e000948d7129"
   },
   "grab3d-characters:firefighter:rigged": {
@@ -1583,7 +1583,7 @@ export const REVIEW_ROSTER={
   },
   "grab3d-characters:soldier:rigged": {
     "role": "hero",
-    "label": "soldier",
+    "label": "Воїн ЗСУ",
     "draftId": "1b25fc45-2f41-4609-b378-27da2e8173e1"
   },
   "grab3d-characters:space-marine:rigged": {

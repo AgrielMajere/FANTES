@@ -15,4 +15,4 @@ for(const p of REVIEW_NPCS) BODIES[p.id]={file:p.asset.replace(/\.glb$/,''),heig
 
 for(const p of REVIEW_CREATURES) BODIES[p.id]={file:p.asset.replace(/\.glb$/,''),height:p.height,yaw:0,bbox:true,own:true,npcNative:true,combatNative:true,walk:['x','walk'],run:['x','run']};
 
-for(const h of REVIEW_HEROES) BODIES[h.id]={file:h.asset.replace(/\.glb$/,''),height:h.h,yaw:0,bbox:true,own:true,npcNative:true,combatNative:true,heroNative:true,walk:['x','walk'],run:['x','run']};
+for(const h of REVIEW_HEROES) BODIES[h.id]={file:h.asset.replace(/\.glb$/,''),height:h.h,yaw:0,bbox:true,own:true,npcNative:true,combatNative:true,heroNative:true,ukrainePatch:!!h.ukrainePatch,walk:['x','walk'],run:['x','run']};

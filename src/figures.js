@@ -249,6 +249,25 @@ export async function make(spec){
   play(spec.idle || 'Idle', { fade: 0 }); mixer.update(0); wrap.updateMatrixWorld(true);
   if(def.own){ // own clips may move/rotate the root: put the posed creature back on the ground, centred
     const bb = new THREE.Box3().setFromObject(obj, true); if(!bb.isEmpty()){ const c = bb.getCenter(new THREE.Vector3()); inner.position.y -= bb.min.y; inner.position.x -= c.x; inner.position.z -= c.z; wrap.updateMatrixWorld(true); } }
+  // Small detachable national insignia: fit against the posed sleeve, without changing the original GLB.
+  if(def.ukrainePatch){
+    const arm=findBone(obj,'LeftArm'),elbow=findBone(obj,'LeftForeArm');
+    if(arm&&elbow){
+      const a=arm.getWorldPosition(new THREE.Vector3()),b=elbow.getWorldPosition(new THREE.Vector3()),axis=b.clone().sub(a).normalize();
+      const shoulder=a.clone().lerp(b,.34),torso=findBone(obj,'Spine2')||findBone(obj,'Spine');
+      const out=shoulder.clone().sub(torso?torso.getWorldPosition(new THREE.Vector3()):new THREE.Vector3(0,shoulder.y,0));
+      out.addScaledVector(axis,-out.dot(axis));if(out.lengthSq()<1e-5){out.set(0,0,1);out.addScaledVector(axis,-out.dot(axis));}out.normalize();
+      const k=H/1.8,w=.082*k,h=.05*k,ray=new THREE.Raycaster(shoulder.clone().addScaledVector(out,.35*k),out.clone().negate(),0,.35*k);
+      const meshes=[];obj.traverse(m=>{if(m.isMesh&&m.visible){if(m.isSkinnedMesh)m.computeBoundingSphere();meshes.push(m);}});
+      const hit=ray.intersectObjects(meshes,false).find(hit=>hit.point.distanceTo(shoulder)<.17*k);
+      const center=hit?hit.point.clone().addScaledVector(out,.004*k):shoulder.clone().addScaledVector(out,.085*k);
+      const up=axis.clone().negate(),right=new THREE.Vector3().crossVectors(up,out).normalize();up.crossVectors(out,right).normalize();
+      const patch=new THREE.Group();patch.name='ukraine-shoulder-flag';patch.userData.surfaceFit=!!hit;
+      const strip=(name,color,y)=>{const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h/2),new THREE.MeshStandardMaterial({color,roughness:.9,metalness:0,side:THREE.DoubleSide}));mesh.name=name;mesh.position.y=y;patch.add(mesh);};
+      strip('flag-blue','#0057b7',h/4);strip('flag-yellow','#ffd700',-h/4);
+      const holder=new THREE.Group();arm.add(holder);holder.name='ukraine-flag-holder';holder.position.copy(arm.worldToLocal(center));holder.quaternion.copy(arm.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(right,up,out))));arm.getWorldScale(_s);holder.scale.set(1/_s.x,1/_s.y,1/_s.z);holder.add(patch);attached.ukrainePatch=holder;
+    }
+  }
   const VERT = { staff: 1, scepter: 1, bow: 1 };
   const LIFT = { staff: 4, scepter: .6, sword: -.15, greatsword: -.1, axe: -.1, mace: -.1, club: -.1, dagger: -.3, bow: 5 };
   if(gear.right){ const w = buildWeapon(gear.right.type, gear.right); if(w){ w.userData.type = gear.right.type; attached.right = grip('Right', w, LIFT[gear.right.type]); attached.rightObj = w; } }

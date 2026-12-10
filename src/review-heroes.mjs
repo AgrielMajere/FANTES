@@ -194,5 +194,37 @@ export const REVIEW_HEROES = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/characters/woman-base-character/",
     "draftId": "0cf6cdba-40e0-4525-8271-d8d9529d15d7"
+  },
+  {
+    "id": "nm_review_ukrainian_soldier",
+    "name": "Воїн ЗСУ",
+    "h": 1.83,
+    "ukrainePatch": true,
+    "modelId": "grab3d-characters:soldier:rigged",
+    "asset": "review_b1f32017868a6f951c21.glb",
+    "sourcePath": "models/b1f32017868a6f951c21.glb",
+    "bytes": 12741616,
+    "sha256": "b1f32017868a6f951c21c45b84646696431e6b4c813d563af37944123f673a59",
+    "gitBlobSha": "77faf0b65c7096e6e9a1a866070892a4c5253d49",
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/characters/soldier/",
+    "draftId": "1b25fc45-2f41-4609-b378-27da2e8173e1"
+  },
+  {
+    "id": "nm_review_ukrainian_female_soldier",
+    "name": "Воїн ЗСУ (жінка)",
+    "h": 1.72,
+    "ukrainePatch": true,
+    "modelId": "grab3d-characters:female-soldier:rigged",
+    "asset": "review_8cda1f60e5aa056cd2fc.glb",
+    "sourcePath": "models/8cda1f60e5aa056cd2fc.glb",
+    "bytes": 14275300,
+    "sha256": "8cda1f60e5aa056cd2fc35ba38c0707f1fed8b2982349d7c2c951c2e0d8e325f",
+    "gitBlobSha": "1a6cb20d2fd20386f430545cbd3aa99e5ec4177a",
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/characters/female-soldier/",
+    "draftId": "3891c29d-f62b-4a14-9136-e000948d7129"
   }
 ];
