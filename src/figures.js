@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { loadModel, softSprite } from './assets.js';
 import { bakeRetarget, snapshotRest, findBone } from './retarget.js';
+import {prepareMinotaur} from './minotaur-rig.mjs';
 import {inPlaceLocomotion,closeLocomotionLoop} from './animation-motion.mjs';
 import { buildWeapon, buildCape, buildWizardHat, buildHood, buildCrown } from './weapons.js';
 
@@ -36,6 +37,7 @@ async function rig(body){
     const def = BODIES[body];
     const A = await sources();
     const g = body === 'bones' ? { scene: A.x.scene.clone(true) } : await loadModel(def.file);
+    if(def.minotaurRig){prepareMinotaur(g.scene);}
     g.scene.updateMatrixWorld(true);
     let top = 0, head = 0, y0 = 0; g.scene.traverse(o => { if(/HeadTop_End$/.test(o.name)) top = o.getWorldPosition(new THREE.Vector3()).y; if(/Head$/.test(o.name) && !/Top/.test(o.name)) head = o.getWorldPosition(new THREE.Vector3()).y; });
     if(def.gen || def.bbox){ const bb = new THREE.Box3().setFromObject(g.scene, true); const sz = bb.getSize(new THREE.Vector3()); top = def.fit === 'max' ? Math.max(sz.x, sz.y, sz.z) : sz.y; y0 = bb.min.y; }

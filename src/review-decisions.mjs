@@ -132,8 +132,8 @@ export const REVIEW_DECISIONS={
   },
   "game:monster:minotaur_w": {
     "draftId": "30247315-d21e-49e0-8c39-02f39297fff4",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Людиноподібну заглушку замінено на окрему погоджену модель мінотавра-воїна з відновленими 22 канонічними кістками та двома руками, дворучною сокирою і збереженими бойовими параметрами. Окрема QA-збірка пройшла; інтеграція у поточний рушій очікує браузерної перевірки."
   },
   "game:monster:moon_alpha": {
     "draftId": "69495463-f9b0-4cc9-8878-29a6b8cc6a9e",
@@ -2647,8 +2647,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:fdb47e3496ef4cf5901313ea76ca23dd:model": {
     "draftId": "681cd2df-deff-4cbe-92df-baaa3c58d182",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Модель інтегровано як Мінотавр-воїн III ярусу підземелля. Джерело CC-BY-4.0 з атрибуцією Mads.Stenberg, чотири зв’язки рига виправлено, ігрові анімації ретаргетуються. Очікує перевірки поточної збірки."
   },
   "sketchfab-curated:ffcfbc6d0a3c479a97b928c47f4b861a:model": {
     "draftId": "f7aec12d-34a8-4306-84bb-b4b87cd4ec06",
