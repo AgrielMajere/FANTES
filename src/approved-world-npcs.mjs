@@ -62,3 +62,64 @@ export const APPROVED_WORLD_NPCS = [
   }
 ];
 export const APPROVED_NPC_IDS = new Set(APPROVED_WORLD_NPCS.map(n=>n.id));
+
+// Explicitly requested settlement roles are not optional decorative population.
+export const APPROVED_SETTLEMENT_NPCS = [
+  {
+    "id": "beastchief",
+    "body": "nm_rabbitman",
+    "name": "Старійшина Тупотун",
+    "zone": "beasts",
+    "location": "Пухнасті Пагорби"
+  },
+  {
+    "id": "beastshop",
+    "body": "nm_foxgirl",
+    "name": "Лисиця-міняйло Фіра",
+    "zone": "beasts",
+    "location": "Пухнасті Пагорби"
+  },
+  {
+    "id": "beast1",
+    "body": "nm_bunnygirl",
+    "name": "Зайчиха Пушинка",
+    "zone": "beasts",
+    "location": "Пухнасті Пагорби"
+  },
+  {
+    "id": "beast3",
+    "body": "nm_wolfgirl",
+    "name": "Генерал Ірта",
+    "zone": "beasts",
+    "location": "Пухнасті Пагорби"
+  },
+  {
+    "id": "dwarfking",
+    "body": "nm_dwarf",
+    "name": "Тан Бруні Залізнобородий",
+    "zone": "dwarves",
+    "location": "Залізний Кряж гномів"
+  },
+  {
+    "id": "dwarfsmith",
+    "body": "nm_dwarf",
+    "name": "Коваль Двалін",
+    "zone": "dwarves",
+    "location": "Залізний Кряж гномів"
+  },
+  {
+    "id": "dwarf1",
+    "body": "nm_dwarf",
+    "name": "Шахтар Гімлі",
+    "zone": "dwarves",
+    "location": "Залізний Кряж гномів"
+  },
+  {
+    "id": "dwarf2",
+    "body": "nm_dwarf",
+    "name": "Пивовар Борін",
+    "zone": "dwarves",
+    "location": "Залізний Кряж гномів"
+  }
+];
+export const APPROVED_SETTLEMENT_IDS = new Set(APPROVED_SETTLEMENT_NPCS.map(n=>n.id));

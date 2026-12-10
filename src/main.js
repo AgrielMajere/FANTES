@@ -115,6 +115,7 @@ function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
 
 import { createLife } from './life.js';
 import { rosterNpcs, patchNpcs } from './roster.js';
+import {APPROVED_SETTLEMENT_IDS} from './approved-world-npcs.mjs';
 import { REVIEW_NPC_BY_ID, REVIEW_NPC_BODIES } from './review-npcs.mjs';
 import { OPT as WOPT } from './world.js';
 export function open(ctx){
@@ -266,7 +267,7 @@ export function open(ctx){
       { id: 'beast2', body: 'man', look: { top: '#5a4a2a', bottom: '#2a2018', hat: false, hair: '#e8a040' }, gear: { beast: { kind: 'cat', color: '#e8a040', inner: '#f0c8a8', tip: '#fff0e0' }, right: { type: 'dagger' } }, name: 'Котолюд Рудько', area: [ZB.x, ZB.z, 24], lines: ['Мисливці повернулися з повними торбами.', 'Тотеми бережуть село від лиха.'] },
       { id: 'beast3', body: 'woman', look: { top: '#3a3a40', bottom: '#2a2620', hair: '#8a8a90' }, gear: { beast: { kind: 'wolf', color: '#9a9aa2', inner: '#d8c8c0', tip: '#eeeef0' }, right: { type: 'bow' } }, name: 'Вовчиця Ірта', area: [ZB.x, ZB.z, 24], lines: ['Моя зграя полює на сході.', 'Людям тут раді, якщо вони не кривдять нікого.'] }
     ];
-    return Q.npcs < 14 ? L.filter(d => d.service || REVIEW_NPC_BY_ID[d.id] || ['herald', 'elfelder', 'dwarfking', 'beastchief', 'cg1', 'cg2'].includes(d.id)) : L;
+    return Q.npcs < 14 ? L.filter(d => d.service || REVIEW_NPC_BY_ID[d.id] || APPROVED_SETTLEMENT_IDS.has(d.id) || ['herald', 'elfelder', 'dwarfking', 'beastchief', 'cg1', 'cg2'].includes(d.id)) : L;
   })()).concat(ADV_DEFS.map(d => Object.assign({ adv: true, at: [0, 140] }, d)));
   patchNpcs(npcDefs); rosterNpcs().forEach((d, i) => { if(Q.npcs >= 14 || i % 4 === 0 || d.statue || d.essential) npcDefs.push(d); });
   const npcs = [];

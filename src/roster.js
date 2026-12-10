@@ -8,7 +8,7 @@ import { ZONES, CITY2, inWild, deepWater, roadDist } from './world.js';
 import './newmodels.js';
 import { REVIEW_STATUES } from './review-statues.mjs';
 import { REVIEW_NPC_BY_ID } from './review-npcs.mjs';
-import { APPROVED_NPC_IDS } from './approved-world-npcs.mjs';
+import { APPROVED_NPC_IDS, APPROVED_SETTLEMENT_IDS } from './approved-world-npcs.mjs';
 
 export const ROSTER_ON = true;   // switched on after the roster is checked in-game
 const Z = id => ZONES.find(z => z.id === id);
@@ -54,7 +54,7 @@ const NEW = {
   demon_s: base({ n: 'Малий демон', boss: true, lvl: [16, 16], hp: 4200, atk: 55, def: 16, spd: 2.8, aggro: 13, range: 2.2, xp: 900, gold: [150, 240], fig: fig('nm_mx_demon', 2.3), drops: [['soul', 1, 2], ['sigil', 1, 2]], eq: 1, eqRar: 2, gp: 40, respawn: 300, enrage: .35 }),
   wendigo: base({ n: 'Вендіго', boss: true, lvl: [18, 18], hp: 5200, atk: 62, def: 18, spd: 3.4, aggro: 14, range: 2.2, xp: 1200, gold: [180, 280], undead: true, fig: fig('nm_mx_warzombie', 2.3), drops: [['pelt', 1, 3], ['soul', 1, 2]], eq: 1, eqRar: 2, gp: 50, respawn: 360, enrage: .35 }),
   alien: base({ n: 'Прибулець', boss: true, lvl: [18, 18], hp: 5600, atk: 60, def: 16, spd: 3.6, aggro: 14, range: 2.4, xp: 1300, gold: [180, 280], fig: fig('nm_wraith', 2.6), drops: [['ecto', 1, 3], ['moonstone', .6, 1]], eq: 1, eqRar: 2, gp: 50, respawn: 360 }),
-  parasite: base({ n: 'Паразит', boss: true, lvl: [20, 20], hp: 6200, atk: 66, def: 18, spd: 2.6, aggro: 14, range: 2.2, xp: 1500, gold: [220, 320], undead: true, fig: fig('nm_mx_parasite', 2.2), drops: [['venom', 1, 3], ['soul', 1, 2]], eq: 1, eqRar: 3, gp: 60, respawn: 420 }),
+  parasite: base({ n: 'Зомбі-паразит', boss: true, lvl: [20, 20], hp: 6200, atk: 66, def: 18, spd: 2.6, aggro: 14, range: 2.2, xp: 1500, gold: [220, 320], undead: true, fig: fig('nm_mx_parasite', 2.2), drops: [['venom', 1, 3], ['soul', 1, 2]], eq: 1, eqRar: 3, gp: 60, respawn: 420 }),
   skel_mutant: base({ n: 'Мутант-зомбі', boss: true, lvl: [24, 24], hp: 9000, atk: 82, def: 24, spd: 2.6, aggro: 15, range: 2.4, xp: 2200, gold: [300, 420], undead: true, fig: fig('nm_mx_skelzombie', 2.5), drops: [['bone', 1, 5], ['soul', 1, 3]], eq: 1, eqRar: 3, gp: 70, respawn: 480, enrage: .3 }),
   maw: base({ n: 'Пащека', boss: true, lvl: [26, 26], hp: 11000, atk: 95, def: 26, spd: 2.8, aggro: 15, range: 3, xp: 2800, gold: [350, 500], fig: fig('nm_mx_maw', 3.0), drops: [['soul', 1, 4], ['gcore', .1, 1]], eq: 1, eqRar: 3, gp: 80, respawn: 540, enrage: .3, slam: { r: 7, tele: 1.3, cd: 9, mult: 1.8 } }),
   mutant: base({ n: 'Мутант-велетень', boss: true, lvl: [32, 32], hp: 26000, atk: 130, def: 34, spd: 2.6, aggro: 16, range: 3.2, xp: 6000, gold: [800, 1200], fig: fig('nm_mx_mutant', 3.6), drops: [['gcore', .5, 1], ['soul', 1, 5]], eq: 1, eqRar: 3, gp: 150, respawn: 600, enrage: .3, adds: { at: .6, type: 'ghoul' }, slam: { r: 9, tele: 1.4, cd: 8, mult: 2 } }),
@@ -166,4 +166,4 @@ export function rosterNpcs(){
 }
 // existing NPCs that get a new body
 export const NPC_BODIES = { smith2:['nm_dwarf',1.36], dwarfking:['nm_dwarf',1.42], dwarfsmith:['nm_dwarf',1.34], dwarf1:['nm_dwarf',1.32], dwarf2:['nm_dwarf',1.3], beastchief:['nm_rabbitman',1.7], beastshop:['nm_foxgirl',1.68], beast1:['nm_bunnygirl',1.66], beast3:['nm_wolfgirl',1.75], stroller1: ['nm_mx_peasant_m', 1.7], cz1: ['nm_mx_peasant_f', 1.66] };
-export function patchNpcs(list){ if(!ROSTER_ON) return list; list.forEach(d => { const reviewed=REVIEW_NPC_BY_ID[d.id]; if(reviewed){d.fallbackBody=reviewed.fallback;d.body=reviewed.id;d.height=reviewed.h;d.name=reviewed.name;d.gear={};d.look={};delete d.width;return;} const b = NPC_BODIES[d.id]; if(b){ d.body = b[0]; d.height = b[1]; d.gear = {}; d.look = {}; delete d.width; if(d.id==='beastchief'){d.name='Старійшина Тупотун';d.lines=['Я очолюю поселення звіролюдів. Ласкаво просимо.'];} if(d.id==='beast3'){d.name='Генерал Ірта';d.lines=['Я відповідаю за захист поселень звіролюдів.'];} } }); return list; }
+export function patchNpcs(list){ if(!ROSTER_ON) return list; list.forEach(d => { const reviewed=REVIEW_NPC_BY_ID[d.id]; if(reviewed){d.fallbackBody=reviewed.fallback;d.body=reviewed.id;d.height=reviewed.h;d.name=reviewed.name;d.gear={};d.look={};delete d.width;return;} const b = NPC_BODIES[d.id]; if(b){ if(APPROVED_SETTLEMENT_IDS.has(d.id)){d.essential=true;d.reviewLazy=true;} d.body = b[0]; d.height = b[1]; d.gear = {}; d.look = {}; delete d.width; if(d.id==='beastchief'){d.name='Старійшина Тупотун';d.lines=['Я очолюю поселення звіролюдів. Ласкаво просимо.'];} if(d.id==='beast3'){d.name='Генерал Ірта';d.lines=['Я відповідаю за захист поселень звіролюдів.','Наші воїни захищають мирних мешканців і дороги. Не чіпайте жителів — і ми зустрінемо вас як друзів.'];} } }); return list; }

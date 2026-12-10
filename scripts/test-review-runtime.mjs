@@ -2,7 +2,7 @@ import {chromium} from 'playwright-core';
 import {TOYS} from '../src/review-toys.mjs';
 import {REVIEW_STATUES} from '../src/review-statues.mjs';
 import {REVIEW_NPCS} from '../src/review-npcs.mjs';
-import {APPROVED_WORLD_NPCS} from '../src/approved-world-npcs.mjs';
+import {APPROVED_WORLD_NPCS,APPROVED_SETTLEMENT_NPCS} from '../src/approved-world-npcs.mjs';
 import {REVIEW_CREATURES} from '../src/review-creatures.mjs';
 import {REVIEW_EQUIPMENT} from '../src/review-equipment.mjs';
 import {REVIEW_RELICS} from '../src/review-relics.mjs';
@@ -113,11 +113,11 @@ try{
  await page.getByRole('button',{name:'Закрити',exact:true}).click();
  console.log('PASS potion merchant purchase');
  await page.evaluate(()=>window.__gm.pause(false));
- for(const n of APPROVED_WORLD_NPCS){
+ for(const n of [...APPROVED_WORLD_NPCS,...APPROVED_SETTLEMENT_NPCS]){
   await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);if(!n)throw Error('Missing approved NPC '+id);g.teleport(n.a.x+3,n.a.z+3);},n.id);
   await page.waitForFunction(id=>{const n=window.__gm.npcs.find(n=>n.def.id===id);return !!(n?.inst||n?.reviewLoadError);},n.id,{timeout:150000});
-  const actual=await page.evaluate(id=>{const n=window.__gm.npcs.find(n=>n.def.id===id);return {body:n.inst?.body,error:n.reviewLoadError};},n.id);
-  if(actual.body!==n.body||actual.error)throw Error('Approved NPC '+n.id+': '+JSON.stringify(actual));
+  const actual=await page.evaluate(id=>{const n=window.__gm.npcs.find(n=>n.def.id===id);return {body:n.inst?.body,error:n.reviewLoadError,name:n.def.name};},n.id);
+  if(actual.body!==n.body||actual.error||(n.zone&&actual.name!==n.name))throw Error('Approved NPC '+n.id+': '+JSON.stringify(actual));
   console.log('PASS approved NPC at low quality',n.id,actual.body);
  }
  const witch=await page.evaluate(()=>{const g=window.__gm,ms=g.combat().monsters.filter(m=>m.def?.fig?.body==='nm_mx_nightshade');if(ms.length!==1||ms[0].type!=='witch')throw Error('Nightshade duplicate or missing');const m=ms[0];g.teleport(m.sx+6,m.sz+6);return m.i;});
@@ -168,6 +168,7 @@ try{
  await page.evaluate(()=>{const g=window.__gm,b=g.town.interactives.find(b=>b.id==='minotaur_labyrinth');if(!g.life.building(b))throw Error('Labyrinth not enterable');});await page.waitForFunction(()=>window.__gm.life.interiorDetails()?.id==='minotaur_labyrinth',{},{timeout:20000});const labyrinth=await page.evaluate(()=>window.__gm.life.interiorDetails());if(!labyrinth.maze.blocked||labyrinth.maze.width!==200||labyrinth.maze.depth!==200||labyrinth.maze.cells!==625||labyrinth.maze.walls!==576||labyrinth.maze.route.length!==labyrinth.maze.distance+1)throw Error('Labyrinth interior '+JSON.stringify(labyrinth));console.log('PASS real labyrinth entrance, collision, route and map',JSON.stringify(labyrinth));await page.keyboard.press('Escape');await page.waitForFunction(()=>!window.__gm.life.inInterior(),{},{timeout:15000});await page.evaluate(()=>window.__gm.pause(false));
  const earlier=await page.evaluate(()=>{const g=window.__gm,ms=g.combat().monsters;return {monsters:['nm_lich','nm_dwarf_adv','nm_mx_uriel','nm_priest','nm_mx_prisoner','nm_mx_survivor','nm_mx_skelzombie'].map(id=>[id,ms.some(m=>m.def?.fig?.body===id)]),pirate:!!g.npcs.find(n=>n.def.id==='r_pirate'),fenrir:ms.some(m=>m.def?.fig?.body==='nm_alpha_wolf'&&m.def?.calamity)};});
  if(!earlier.pirate||!earlier.fenrir||earlier.monsters.some(m=>!m[1]))throw Error('Earlier roster missing '+JSON.stringify(earlier));console.log('PASS earlier roster presence',JSON.stringify(earlier));
+ const parasite=await page.evaluate(()=>{const g=window.__gm,m=g.combat().monsters.find(m=>m.type==='parasite');return {name:m?.def?.n,body:m?.def?.fig?.body,undead:m?.def?.undead};});if(parasite.name!=='Зомбі-паразит'||parasite.body!=='nm_mx_parasite'||!parasite.undead)throw Error('Zombie parasite review '+JSON.stringify(parasite));console.log('PASS zombie parasite identity',JSON.stringify(parasite));
  if(errors.length)throw Error('Game errors: '+errors.join('; '));
  console.log('PASS actual game reviewed models '+(TOYS.length+REVIEW_STATUES.length+REVIEW_NPCS.length+REVIEW_CREATURES.length+REVIEW_EQUIPMENT.length+REVIEW_RELICS.length+REVIEW_HEROES.length+REVIEW_SUMMONS.length+REVIEW_INTERIOR_DECOR.length+REVIEW_EVENTS.length));
 }catch(e){console.error('FAIL',String(e));console.log('DIAGNOSTICS',await page.evaluate(()=>({ready:window.__gm?.isReady(),event:window.__gm?.life.state().EV,npcs:window.__gm?.npcs.filter(n=>n.reviewLoadAttempted||n.def.event).map(n=>({id:n.def.id,loaded:!!n.inst,eventActive:n.eventActive,error:n.reviewLoadError})),statues:window.__gm?.life.statueStatus(),error:document.querySelector('#error')?.textContent})).catch(()=>null));throw e;}finally{await browser.close();server.close();}
