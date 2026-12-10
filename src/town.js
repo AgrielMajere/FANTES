@@ -727,6 +727,16 @@ export function buildTown(opts){
       interactives.push(info); waystones.push({ id, n, x, z, door: info.door }); });
   }
 
+  // Separate ancient labyrinth entrance near the eastern edge of the ruins.
+  {
+    const candidates=[[28,236],[36,240],[37,252],[27,224],[45,238],[30,213]];
+    const free=candidates.find(([x,z])=>!blocked(x,z,2.6)&&!blocked(x,z-3.3,.6)&&!blocked(x+6.1,z-6.1,2.2));
+    if(!free)throw Error('No safe labyrinth entrance');
+    const [x,z]=free,y=heightAt(x,z),g=new THREE.Group();g.position.set(x,y,z);
+    for(const side of [-1,1]){const dx=side*2.05;g.add(boxM(1.2,4.2,1.4,M.stoneDark,dx,2.1,0));g.add(boxM(1.5,.35,1.65,M.stone,dx,4.2,0));colliders.push({type:'circle',x:x+dx,z,r:.95,h:4.5});}
+    g.add(boxM(5.4,.8,1.5,M.stone,0,4.75,0));g.add(boxM(2.7,.25,1.7,M.stoneDark,0,5.25,0));g.add(boxM(3,3.6,.18,M.wood,0,1.8,.12));
+    world.add(g);interactives.push({id:'minotaur_labyrinth',name:'Лабіринт мінотавра',desc:'Стародавній кам’яний лабіринт',group:g,pos:new THREE.Vector3(x,y,z),door:new THREE.Vector3(x,0,z-3.3),labelY:y+5.8});
+  }
   const merged = mergeStatic(world, interactives, pickables, 40);
   // distance culling for baked props and small lights/sprites far from the viewer (big draw-call saver on a 1 km map)
   const cullList = merged.map(m => ({ o: m, c: m.geometry.boundingSphere.center.clone(), r: m.geometry.boundingSphere.radius }));

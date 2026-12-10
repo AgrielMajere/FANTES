@@ -2597,8 +2597,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:d3f9aaecb7e94b12bc28256c85a40ce0:model": {
     "draftId": "9247f1a9-3a2b-469e-9f2b-9161d5d46205",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано точну статую мінотавра CC-BY біля входу до нового прохідного лабіринту: 7×7 комірок, 28×28 м, кам’яні стіни з колізіями, детерміновані розгалужені ходи, віддалене святилище, маршрут кліком та WASD, вихід і пошук на карті. Браузерна перевірка очікується."
   },
   "sketchfab-curated:d94638d6c6ad4119b868567cf8e9fe2b:model": {
     "draftId": "55b42d7f-a94b-4aa0-80ce-0f9d01412030",

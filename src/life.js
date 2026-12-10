@@ -377,7 +377,7 @@ export function createLife(A){
   const [maskX,maskZ]=A.town.resolve(mx,mz,.65);demonMarker.position.set(maskX,heightAt(maskX,maskZ),maskZ);
   const plinth=new THREE.Mesh(new THREE.CylinderGeometry(.7,.85,.78,8),new THREE.MeshStandardMaterial({color:'#4d4b50',roughness:.93}));plinth.position.y=.39;demonMarker.add(plinth);
   const sigil=new THREE.Mesh(new THREE.TorusGeometry(.92,.045,8,36),new THREE.MeshBasicMaterial({color:'#ff5d36',transparent:true,opacity:.75,depthWrite:false}));sigil.rotation.x=-Math.PI/2;sigil.position.y=.05;sigil.visible=false;demonMarker.add(sigil);
-  const omen=new THREE.Sprite(new THREE.SpriteMaterial({map:softSprite(),color:'#ff351e',transparent:true,opacity:.65,depthWrite:false,blending:THREE.AdditiveBlending}));omen.scale.set(3.4,3.4,1);omen.position.y=1.5;omen.visible=false;demonMarker.add(omen);scene.add(demonMarker);A.town.addDecorCollider(maskX,maskZ,.78);A.landmark?.('Маска Хання',maskX,demonMarker.position.y+2.6,maskZ);
+  const omen=new THREE.Sprite(new THREE.SpriteMaterial({map:softSprite(),color:'#ff351e',transparent:true,opacity:.65,depthWrite:false,blending:THREE.AdditiveBlending}));omen.scale.set(3.4,3.4,1);omen.position.y=1.5;omen.visible=false;demonMarker.add(omen);scene.add(demonMarker);A.town.addDecorCollider({type:'circle',x:maskX,z:maskZ,r:.85,h:2.2});A.landmark?.('Маска Хання',maskX,demonMarker.position.y+2.6,maskZ);
   let demonMaskStatus='idle',demonSlot=null,demonWon=false,demonMaskMeshes=0;
   function ensureDemonMask(){if(demonMaskStatus!=='idle')return;demonMaskStatus='loading';F.make({body:REVIEW_EVENTS[0].id,height:REVIEW_EVENTS[0].h}).then(f=>{f.obj.position.y=.80;f.obj.name='hannya:original-model';f.obj.traverse(o=>{if(o.isMesh)demonMaskMeshes++;});demonMarker.add(f.obj);demonMaskStatus='ready';}).catch(e=>{demonMaskStatus='error';console.warn('Hannya mask unavailable',e);});}
   function syncDemonInvasion(active,slot){
@@ -743,10 +743,10 @@ export function createLife(A){
     const it = interior; const k = A.keys;
     let kx = 0, kz = 0;
     if(k.has('KeyW') || k.has('ArrowUp')) kz -= 1; if(k.has('KeyS') || k.has('ArrowDown')) kz += 1; if(k.has('KeyA') || k.has('ArrowLeft')) kx -= 1; if(k.has('KeyD') || k.has('ArrowRight')) kx += 1;
-    const h = it.heroState; let moving = false;
-    if(kx || kz){ h.target = null; const c = Math.cos(it.camYaw), s = Math.sin(it.camYaw); const wx = kx*c + kz*s, wz = -kx*s + kz*c, l = Math.hypot(wx, wz); h.x += wx/l*2.6*dt; h.z += wz/l*2.6*dt; h.heading = Math.atan2(wx, wz); moving = true; }
-    else if(h.target){ const dx = h.target.x - h.x, dz = h.target.z - h.z, d = Math.hypot(dx, dz); if(d < .15){ const cb = h.target.cb; h.target = null; cb && cb(); } else { const st = Math.min(d, 2.6*dt); h.x += dx/d*st; h.z += dz/d*st; h.heading = Math.atan2(dx, dz); moving = true; } }
-    [h.x, h.z] = it.clamp(h.x, h.z);
+    const h = it.heroState; let moving = false;const oldX=h.x,oldZ=h.z;
+    if(kx || kz){ h.target = null;h.route=null; const c = Math.cos(it.camYaw), s = Math.sin(it.camYaw); const wx = kx*c + kz*s, wz = -kx*s + kz*c, l = Math.hypot(wx, wz); h.x += wx/l*2.6*dt; h.z += wz/l*2.6*dt; h.heading = Math.atan2(wx, wz); moving = true; }
+    else if(h.target){const t=h.route?.length?{x:h.route[0][0],z:h.route[0][1]}:h.target;const dx=t.x-h.x,dz=t.z-h.z,d=Math.hypot(dx,dz);if(d<.15){if(h.route?.length)h.route.shift();else{const cb=h.target.cb;h.target=null;h.route=null;cb&&cb();}}else{const st=Math.min(d,2.6*dt);h.x+=dx/d*st;h.z+=dz/d*st;h.heading=Math.atan2(dx,dz);moving=true;}}
+    [h.x, h.z] = it.clamp(h.x, h.z);moving=moving&&Math.hypot(h.x-oldX,h.z-oldZ)>1e-5;
     it.heroHolder.position.set(h.x, 0, h.z);
     const hi = it.hero; hi.obj.rotation.y = lerpA(hi.obj.rotation.y, h.heading, Math.min(1, dt*10)); hi.update(dt, moving); hi.tick(dt); if(!hi.busy()) hi.play(moving ? 'Walk' : 'Idle');
     it.update(dt);
@@ -766,12 +766,12 @@ export function createLife(A){
     const ray = new THREE.Raycaster(); ray.setFromCamera(nd, it.camera);
     const hits = ray.intersectObjects(it.pickables, false);
     if(hits.length){ const u = hits[0].object.userData;
-      const go = (x, z, cb) => { it.heroState.target = { x, z, cb }; };
+      const go = (x, z, cb) => {const [tx,tz]=it.clamp(x,z);it.heroState.target={x:tx,z:tz,cb};it.heroState.route=it.routeTo?.(tx,tz)||null;};
       if(u.exit){ go(u.x, u.z, () => leave()); return true; }
       if(u.npc){ go(u.x, u.z, () => { it.heroState.heading = Math.atan2(u.npc.x - it.heroState.x, u.npc.z - it.heroState.z); const nn = { def: { id: u.npc.id, name: u.npc.name, lines: [u.npc.line] }, inst: u.npc.inst, a: { x: 0, z: 0 } };
         if(u.npc.service) { A.say(nn, u.npc.line); setTimeout(() => A.openService(u.npc.service), 600); } else if(!talk(nn)) A.sheet({ title: u.npc.name, html: '<p>' + esc(u.npc.line) + '</p>' }); }); return true; }
     }
-    const p = new THREE.Vector3(); if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p)) it.heroState.target = { x: p.x, z: p.z };
+    const p = new THREE.Vector3(); if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),p)){const [x,z]=it.clamp(p.x,p.z);it.heroState.target={x,z};it.heroState.route=it.routeTo?.(x,z)||null;}
     return true;
   }
 
@@ -847,7 +847,7 @@ export function createLife(A){
   function noteTap(x, z){ lastTap = { x, z, t: performance.now() }; }
   // buildings / pickables routed here by main.openBuilding
   function building(b){
-    if(!b.id || !b.id.startsWith('life:')) { if(b.id==='dreyar_home'){enter('dreyar_home');return true;} if(b.id === 'tavern' || b.id === 'tavern2'){ enter('tavern'); return true; } return false; }
+    if(!b.id || !b.id.startsWith('life:')) { if(b.id==='minotaur_labyrinth'){enter('minotaur_labyrinth');return true;} if(b.id==='dreyar_home'){enter('dreyar_home');return true;} if(b.id === 'tavern' || b.id === 'tavern2'){ enter('tavern'); return true; } return false; }
     if(b.node){ gather(b.node); return true; }
     if(b.id.startsWith('life:enter:')){ enter(b.id.slice(11)); return true; }
     return false;
@@ -896,5 +896,5 @@ export function createLife(A){
   }
   drawTut(); dailyList();
   return { update, post, key, tap, cursorHit, nodeReady, noteTap, presence, remote, gone, guard, mods, onKill, partyShare, preSpawns, postCombat, talk, shop, building, heroY, speedMul,
-    swimming: () => M.swim, force: o => {Object.assign(FORCE,o);if('event' in o)evTick();}, nearWater: () => nearWater(), statueStatus: () => [...statueResults.values()].map(r=>({...r})), demonStatus:()=>({status:demonMaskStatus,meshes:demonMaskMeshes,marker:[maskX,maskZ],active:demonSlot!==null,won:demonWon,glowing:omen.visible,monsters:C()?.monsters.filter(m=>m.eventId==='demon').map(m=>({i:m.i,dead:m.dead,dormant:m.dormant,x:m.x,z:m.z,body:m.def.fig.body,hp:m.hp}))||[]}), state: () => ({ M, W: Object.assign({}, W), EV: { cur: EV.cur }, fishing: fishing && fishing.state, interior: interior && interior.music, horse: horse.on, L }), riding: () => horse.on, camSens: () => SET.cam, inInterior: () => !!interior, interiorDetails:()=>interior?{id:interior.id,decor:interior.decorStatus(),hero:{x:interior.heroState.x,z:interior.heroState.z},standBlocked:Math.hypot(...interior.clamp(0,-3.75).map((x,i)=>x-[0,-3.75][i]))>.1}:null, interiorFrame, blocking, partySheet, book, settingsSheet };
+    swimming: () => M.swim, force: o => {Object.assign(FORCE,o);if('event' in o)evTick();}, nearWater: () => nearWater(), statueStatus: () => [...statueResults.values()].map(r=>({...r})), demonStatus:()=>({status:demonMaskStatus,meshes:demonMaskMeshes,marker:[maskX,maskZ],active:demonSlot!==null,won:demonWon,glowing:omen.visible,monsters:C()?.monsters.filter(m=>m.eventId==='demon').map(m=>({i:m.i,dead:m.dead,dormant:m.dormant,x:m.x,z:m.z,body:m.def.fig.body,hp:m.hp}))||[]}), state: () => ({ M, W: Object.assign({}, W), EV: { cur: EV.cur }, fishing: fishing && fishing.state, interior: interior && interior.music, horse: horse.on, L }), riding: () => horse.on, camSens: () => SET.cam, inInterior: () => !!interior, interiorDetails:()=>interior?{id:interior.id,decor:interior.decorStatus(),maze:interior.mazeInfo(),hero:{x:interior.heroState.x,z:interior.heroState.z},standBlocked:Math.hypot(...interior.clamp(0,-3.75).map((x,i)=>x-[0,-3.75][i]))>.1}:null, interiorFrame, blocking, partySheet, book, settingsSheet };
 }

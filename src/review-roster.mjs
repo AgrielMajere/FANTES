@@ -2616,7 +2616,7 @@ export const REVIEW_ROSTER={
   },
   "sketchfab-curated:d3f9aaecb7e94b12bc28256c85a40ce0:model": {
     "role": "statue",
-    "label": "Minotaur Statue",
+    "label": "Статуя мінотавра",
     "draftId": "9247f1a9-3a2b-469e-9f2b-9161d5d46205"
   },
   "sketchfab-curated:d94638d6c6ad4119b868567cf8e9fe2b:model": {

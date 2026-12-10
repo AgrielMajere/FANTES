@@ -6,8 +6,10 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { softSprite } from './assets.js';
 import { REVIEW_INTERIOR_DECOR } from './review-interior-decor.mjs';
+import {mazePlan,mazeRoute,MAZE_WIDTH} from './labyrinth.mjs';
 
 export const INTERIORS = {
+  minotaur_labyrinth:{n:'Лабіринт мінотавра',w:MAZE_WIDTH,d:MAZE_WIDTH,music:'dungeon'},
   dreyar_home: { n:'Оселя лицаря Дреяра',w:12,d:10,music:'town' },
   tavern: { n: '🍺 Таверна «Лимонний Дракон»', w: 16, d: 11, music: 'tavern' },
   throne: { n: '👑 Тронна зала Сонцеграда', w: 18, d: 26, music: 'town' },
@@ -68,7 +70,7 @@ export function buildInterior(id, opts){
     if(ceil){ const c = new THREE.Mesh(new THREE.PlaneGeometry(W, D), mat(ceil)); c.rotation.x = Math.PI/2; c.position.y = H;c.visible=false;scene.add(c); }
   }
   const hero = { x: 0, z: D/2 - 4.2, heading: Math.PI, target: null };
-  let music = I.music, camDist = 6.5;
+  let music = I.music, camDist = 6.5, maze=null;
 
   if(id === 'tavern'){
     room(canvasTex(512, 512, planks('#6a4428'), [4, 3]), canvasTex(512, 512, stones('#8a7a66'), [3, 1]), 4.2, '#2a1c12');
@@ -89,6 +91,15 @@ export function buildInterior(id, opts){
     npc({ body: 'woman', look: { top: '#2a5a4a', bottom: '#3a2a20' }, height: 1.66 }, 1.5, -2.3, .3, { id: 'tav1', name: 'Мандрівниця Віра', line: 'Кажуть, у Покинутих шахтах світиться місячний камінь…' });
     npc({ body: 'soldier', look: { armor: '#a8a098' }, height: 1.86 }, -3.8, 4.4, Math.PI, { id: 'tav2', name: 'Найманець Кирило', line: 'Набіги на Вербівку — щокривавого місяця. Ходімо разом, як почуєш ріг.' });
     door(0, D/2 - .1, Math.PI);
+  }
+  else if(id==='minotaur_labyrinth'){
+    room(canvasTex(512,512,stones('#777064'),[7,7]),canvasTex(512,512,stones('#54534e'),[5,1]),3.1,'#171619');
+    maze=mazePlan();hero.x=maze.startPoint[0];hero.z=maze.startPoint[1];const stone=mat('#65615a'),cap=mat('#858174');
+    for(const [x,z,w,d] of maze.walls){box(w,2.05,d,stone,x,1.025,z);box(w+.06,.16,d+.06,cap,x,2.08,z);solid(x,z,w,d);}
+    const [gx,gz]=maze.goalPoint,altar=box(1.35,.16,1.35,mat('#716c60'),gx,.08,gz);altar.name='maze-sanctuary';
+    const light=new THREE.PointLight('#9ec4ff',4,8,2);light.position.set(gx,1.4,gz);scene.add(light);
+    const glyph=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,8,28),new THREE.MeshBasicMaterial({color:'#9ed9ff'}));glyph.rotation.x=-Math.PI/2;glyph.position.set(gx,.19,gz);scene.add(glyph);anim.push(()=>{glyph.rotation.z=performance.now()*.001;});
+    const entrance=new THREE.PointLight('#ffc17a',4,8,2);entrance.position.set(0,2,D/2-2);scene.add(entrance);door(0,D/2-.1,Math.PI);camDist=7.2;
   }
   else if(id==='dreyar_home'){
     room(canvasTex(512,512,planks('#62452c'),[3,3]),canvasTex(512,512,stones('#8a8071'),[3,1]),4.6,'#2a1c12');
@@ -156,7 +167,7 @@ export function buildInterior(id, opts){
     return [x, z];
   }
   const it = {
-    scene, camera, heroHolder, heroState: hero, pickables, clamp, music, id, decorStatus:()=>decorStatus.map(r=>({...r})), camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: id === 'tavern' ? 3.7 : id === 'throne' ? 6.5 : 5.5,
+    scene, camera, heroHolder, heroState: hero, pickables, clamp, music, id, mazeInfo:()=>maze?{walls:maze.walls.length,distance:maze.distance,goal:maze.goalPoint,start:maze.startPoint,route:mazeRoute(maze,...maze.startPoint,...maze.goalPoint),blocked:maze.walls.every(([x,z])=>Math.hypot(...clamp(x,z).map((v,i)=>v-[x,z][i]))>.1)}:null, routeTo:maze?(x,z)=>mazeRoute(maze,hero.x,hero.z,...clamp(x,z)):null, decorStatus:()=>decorStatus.map(r=>({...r})), camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: id === 'tavern' ? 3.7 : id === 'throne' ? 6.5 : 5.5,
     update(dt){ anim.forEach(f => f(dt)); npcs.forEach(n => { if(n.inst){ n.inst.update(dt, false); n.inst.tick(dt); } }); },
     dispose(){ disposed=true;const trophy=scene.getObjectByName('interior:dragon-trophy');if(trophy){trophy.removeFromParent();trophy.traverse(o=>{if(o.isMesh){for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose();}});}scene.traverse(o => { if(o.geometry) o.geometry.dispose(); if(o.material && o.material.map && o.material.map.isCanvasTexture) o.material.map.dispose(); });scene.environment?.dispose();pm.dispose(); }
   };

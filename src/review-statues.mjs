@@ -108,5 +108,29 @@ export const REVIEW_STATUES = [
     "draftId": "013255cb-7c57-4a4d-9f99-a2cc059bc3b4",
     "fit": "max",
     "prop": true
+  },
+  {
+    "id": "nm_statue_labyrinth_minotaur",
+    "n": "Статуя мінотавра",
+    "h": 2.4,
+    "fit": "max",
+    "building": "minotaur_labyrinth",
+    "side": 1.7,
+    "prop": true,
+    "solid": true,
+    "category": "Статуї",
+    "modelId": "sketchfab-curated:d3f9aaecb7e94b12bc28256c85a40ce0:model",
+    "asset": "review_ea1c33a51e7ecb54e15b.glb",
+    "sourcePath": "models/ea1c33a51e7ecb54e15b.glb",
+    "bytes": 3002944,
+    "sha256": "ea1c33a51e7ecb54e15b794de014cc5f773cd2b5b1daabcc868eeed02d0b8f59",
+    "gitBlobSha": "646f4525dd6fc7d2337dfdae6d18c65a9e65e3b5",
+    "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "author": "plasmaernst",
+    "origin": "https://sketchfab.com/3d-models/minotaur-statue-d3f9aaecb7e94b12bc28256c85a40ce0",
+    "title": "Minotaur Statue",
+    "draftId": "9247f1a9-3a2b-469e-9f2b-9161d5d46205",
+    "place": "Руїни мертвих · Вхід до Лабіринту мінотавра"
   }
 ];
