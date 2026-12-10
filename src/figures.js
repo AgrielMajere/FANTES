@@ -190,7 +190,7 @@ export async function make(spec){
   const inner = new THREE.Group(); inner.add(obj); inner.scale.set(scale*(spec.width || 1), scale, scale*(spec.width || 1)); inner.rotation.y = def.yaw; if(R.y0) inner.position.y = -R.y0*scale;
   const wrap = new THREE.Group(); wrap.add(inner);
   wrap.updateMatrixWorld(true);
-  if(def.isolateNode){const bb=new THREE.Box3().setFromObject(wrap,true),center=bb.getCenter(new THREE.Vector3());inner.position.x-=center.x;inner.position.z-=center.z;inner.position.y+=(def.hoverHeight||0)-bb.min.y;wrap.updateMatrixWorld(true);}
+  if(def.isolateNode||def.centerStatic){const bb=new THREE.Box3().setFromObject(wrap,true),center=bb.getCenter(new THREE.Vector3());inner.position.x-=center.x;inner.position.z-=center.z;inner.position.y+=(def.hoverHeight||0)-bb.min.y;wrap.updateMatrixWorld(true);}
   // body build: proportions on top of the overall height/width (bone scaling; clips only key rotations + hips position)
   const BLD = spec.build;
   if(BLD && body !== 'bones'){

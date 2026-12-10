@@ -14,7 +14,7 @@ NEW_MODELS.forEach(m => { BODIES[m.id] = { file: m.id, height: m.h, yaw: m.yaw |
 // Decorative statues only: no hero registration and no animation retargeting.
 for(const s of [...REVIEW_STATUES,...REVIEW_BUILDINGS]) BODIES[s.id]={file:s.asset.replace(/\.glb$/,''),height:s.h,yaw:0,bbox:true,static:true,fit:s.fit};
 
-for(const p of [...REVIEW_NPCS,...REVIEW_NPC_OUTFITS]) BODIES[p.id]={file:p.asset.replace(/\.glb$/,''),height:p.h,yaw:0,bbox:true,own:true,npcNative:true,nativeClips:p.nativeClips,idleFrame:p.idleFrame,isolateNode:p.isolateNode,removeSibling:p.removeSibling,hoverHeight:p.hoverHeight,walk:['x','walk'],run:['x','run']};
+for(const p of [...REVIEW_NPCS,...REVIEW_NPC_OUTFITS]) BODIES[p.id]={file:p.asset.replace(/\.glb$/,''),height:p.h,yaw:0,bbox:true,own:true,npcNative:true,nativeClips:p.nativeClips,static:!!p.static,centerStatic:!!p.static,idleFrame:p.idleFrame,isolateNode:p.isolateNode,removeSibling:p.removeSibling,hoverHeight:p.hoverHeight,walk:['x','walk'],run:['x','run']};
 
 for(const p of REVIEW_CREATURES) BODIES[p.id]={file:p.asset.replace(/\.glb$/,''),height:p.height,yaw:0,bbox:true,own:true,npcNative:true,combatNative:true,walk:['x','walk'],run:['x','run']};
 

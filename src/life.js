@@ -6,6 +6,7 @@
 //  main.js calls a handful of hooks; everything else lives here.
 // =====================================================================================
 import CREDITS from './credits.json';
+import {discoverSentinel,sentinelCount} from './sentinel-discovery.mjs';
 import {REVIEW_BUILDINGS} from './review-statues.mjs';
 import {fitBuildingExterior} from './building-placement.mjs';
 import * as THREE from 'three';
@@ -650,6 +651,7 @@ export function createLife(A){
     }catch(e){console.warn('Santa outfit',e);ui.toast('Не вдалося змінити вбрання');}finally{n.outfitBusy=false;}
   }
   function effect(fx, n){
+    if(fx.sentinelDiscovery){if(n.def.id!==fx.sentinelDiscovery)return 'stay';if(discoverSentinel(L,n.def.id)){save();ui.toast('Досліджено давніх вартових: '+sentinelCount(L)+'/2');}}
     if(fx.santaOutfit){void santaOutfit(n,fx.santaOutfit);return 'stay';}
     if(fx.nfoodiaGuild){nfoodiaGuild();return 'stay';}
     if(fx.give){ const [id, q] = fx.give; if(have(id) < q){ ui.toast('Не вистачає: ' + RPG.MATERIALS[id].i + ' ' + RPG.MATERIALS[id].n + ' ' + have(id) + '/' + q); return 'stay'; } RPG.takeItem(P, id, q); }

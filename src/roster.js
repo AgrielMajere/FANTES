@@ -172,6 +172,8 @@ export function rosterNpcs(){
     T("r_prowler_dragon", REVIEW_NPC_BY_ID.r_prowler_dragon.id, 2.4, "Дракон-мисливець", ["Дракон-мисливець спокійно обходить свою територію. Він не нападає на подорожніх."], {area:[ZE.x+23,ZE.z+17,8],essential:true}),
     T("r_water_elemental", REVIEW_NPC_BY_ID.r_water_elemental.id, 2.15, "Елементаль води", ["Холодні потоки кружляють навколо духа води. Він спостерігає за берегом."], {at:[ZF.x+16,ZF.z+12],essential:true,stayPut:true}),
     T("r_fire_elemental", REVIEW_NPC_BY_ID.r_fire_elemental.id, 2.15, "Елементаль вогню", ["Вогняний дух зависає над камінням. Його полум’я не згасає."], {at:[Z('mines').x-22,Z('mines').z+14],essential:true,stayPut:true}),
+    T("r_ancient_sentinel", REVIEW_NPC_BY_ID.r_ancient_sentinel.id, 3.2, "Голем давньої цивілізації", ["Стародавній вартовий завмер. На його корпусі видніються сліди невідомої цивілізації."], {at:[Z('ruins').x-19,Z('ruins').z+20],essential:true,stayPut:true}),
+    T("r_rock_sentinel", REVIEW_NPC_BY_ID.r_rock_sentinel.id, 2.7, "Кам’яний вартовий", ["Зібрані в людиноподібну постать уламки скель нерухомо стоять біля шахт."], {at:[Z('mines').x+18,Z('mines').z-20],essential:true,stayPut:true}),
     T('r_cursed', 'nm_dark_wraith', 3.2, 'Проклятий мечник', ['…Я не ворог тобі. Прокляття тримає мене тут.', 'Колись мене зрадив той, кому я вірив найбільше.', 'Може, колись ти допоможеш мені звільнитися.'], { at: [ZS.x - 14, ZS.z - 8], face: .6, stat: false, statue: true })
   ];
 }
