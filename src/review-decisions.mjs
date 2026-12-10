@@ -1328,7 +1328,7 @@ export const REVIEW_DECISIONS={
   "grab3d-characters:armored-knight:rigged": {
     "draftId": "539ece85-76a0-4b8b-8144-e0af256f565c",
     "state": "partial",
-    "result": "Додано Воїн до створення ігрових героїв, точна GLB CC0, власні Walk/Run, ігрова бойова система та вибір класу. Потрібні браузерна перевірка бойових кліпів і візуальна оцінка (зокрема кріплення зброї)."
+    "result": "Додано Воїн до створення ігрових героїв, точна GLB CC0, власні Walk/Run, ігрова бойова система та вибір класу. Потрібні браузерна перевірка бойових кліпів і візуальна оцінка (зокрема кріплення зброї). CI 48569817230: публікацію та 3D-перегляд Attack1H обох героїв підтверджено; повна ігрова перевірка ще не завершена."
   },
   "grab3d-characters:astronaut-in-spacesuit:rigged": {
     "draftId": "014dbe49-12a3-43e2-a3cd-9f01e51f5a46",
@@ -1423,7 +1423,7 @@ export const REVIEW_DECISIONS={
   "grab3d-characters:female-knight:rigged": {
     "draftId": "23b0cf37-053a-4445-b586-26e157d1f3cc",
     "state": "partial",
-    "result": "Додано Воїтелька до створення ігрових героїв, точна GLB CC0, власні Walk/Run, ігрова бойова система та вибір класу. Потрібні браузерна перевірка бойових кліпів і візуальна оцінка (зокрема кріплення зброї)."
+    "result": "Додано Воїтелька до створення ігрових героїв, точна GLB CC0, власні Walk/Run, ігрова бойова система та вибір класу. Потрібні браузерна перевірка бойових кліпів і візуальна оцінка (зокрема кріплення зброї). CI 48569817230: публікацію та 3D-перегляд Attack1H обох героїв підтверджено; повна ігрова перевірка ще не завершена."
   },
   "grab3d-characters:female-mechanic:rigged": {
     "draftId": "af0e1850-8f8b-480b-a50d-c2cbdbcfcaa4",
@@ -1497,8 +1497,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:kunoichi:rigged": {
     "draftId": "1472ecb9-b6a7-42a4-86e6-c2a2d380ad67",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано Куноіті до створення ігрових героїв, точна GLB CC0, власні Walk/Run, ігрова бойова система та вибір класу. Потрібні браузерна перевірка бойових кліпів і візуальна оцінка (зокрема кріплення зброї)."
   },
   "grab3d-characters:leather-armor-warrior:rigged": {
     "draftId": "db4642a4-efce-4a49-815d-7d52d96d022b",
@@ -1532,8 +1532,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:ninja:rigged": {
     "draftId": "17932b5c-16e3-4c7f-bd15-7329a870b6d4",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано Ніндзя до створення ігрових героїв, точна GLB CC0, власні Walk/Run, ігрова бойова система та вибір класу. Потрібні браузерна перевірка бойових кліпів і візуальна оцінка (зокрема кріплення зброї)."
   },
   "grab3d-characters:nurse:rigged": {
     "draftId": "4fc4ec06-e7e7-4896-8355-77f0a39ac7c9",
@@ -1562,8 +1562,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:samurai:rigged": {
     "draftId": "d69d8bed-3fb1-43d7-ab22-4e503b9f2c79",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано Самурай до створення ігрових героїв, точна GLB CC0, власні Walk/Run, ігрова бойова система та вибір класу. Потрібні браузерна перевірка бойових кліпів і візуальна оцінка (зокрема кріплення зброї)."
   },
   "grab3d-characters:santa-claus-workshop:rigged": {
     "draftId": "d24f474b-b98c-4e6f-a82d-a0bc7233710e",

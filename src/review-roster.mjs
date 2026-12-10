@@ -1498,7 +1498,7 @@ export const REVIEW_ROSTER={
   },
   "grab3d-characters:kunoichi:rigged": {
     "role": "hero",
-    "label": "kunoichi",
+    "label": "Куноіті",
     "draftId": "1472ecb9-b6a7-42a4-86e6-c2a2d380ad67"
   },
   "grab3d-characters:leather-armor-warrior:rigged": {
@@ -1533,7 +1533,7 @@ export const REVIEW_ROSTER={
   },
   "grab3d-characters:ninja:rigged": {
     "role": "hero",
-    "label": "ninja",
+    "label": "Ніндзя",
     "draftId": "17932b5c-16e3-4c7f-bd15-7329a870b6d4"
   },
   "grab3d-characters:nurse:rigged": {
@@ -1563,7 +1563,7 @@ export const REVIEW_ROSTER={
   },
   "grab3d-characters:samurai:rigged": {
     "role": "hero",
-    "label": "samurai",
+    "label": "Самурай",
     "draftId": "d69d8bed-3fb1-43d7-ab22-4e503b9f2c79"
   },
   "grab3d-characters:santa-claus-workshop:rigged": {

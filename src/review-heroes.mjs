@@ -29,5 +29,50 @@ export const REVIEW_HEROES = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/characters/female-knight/",
     "draftId": "23b0cf37-053a-4445-b586-26e157d1f3cc"
+  },
+  {
+    "id": "nm_review_ninja",
+    "name": "Ніндзя",
+    "h": 1.78,
+    "modelId": "grab3d-characters:ninja:rigged",
+    "asset": "review_dcaedffe5f363db7a07b.glb",
+    "sourcePath": "models/dcaedffe5f363db7a07b.glb",
+    "bytes": 13355760,
+    "sha256": "dcaedffe5f363db7a07bdca70edb72d364288f8dff6d4b5539560c5ce1bb9bfb",
+    "gitBlobSha": "ba012ee3af696e948f6b1933448c95db639f25ae",
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/characters/ninja/",
+    "draftId": "17932b5c-16e3-4c7f-bd15-7329a870b6d4"
+  },
+  {
+    "id": "nm_review_kunoichi",
+    "name": "Куноіті",
+    "h": 1.68,
+    "modelId": "grab3d-characters:kunoichi:rigged",
+    "asset": "review_34665a2dbfec597fc0af.glb",
+    "sourcePath": "models/34665a2dbfec597fc0af.glb",
+    "bytes": 13873444,
+    "sha256": "34665a2dbfec597fc0afdc9b24cf8152d28fdc828e77cec4378ff84042e0f089",
+    "gitBlobSha": "cbcdee0cf621fe0f69415ad013cf52594d47cc6b",
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/characters/kunoichi/",
+    "draftId": "1472ecb9-b6a7-42a4-86e6-c2a2d380ad67"
+  },
+  {
+    "id": "nm_review_samurai",
+    "name": "Самурай",
+    "h": 1.82,
+    "modelId": "grab3d-characters:samurai:rigged",
+    "asset": "review_9d7873cbde9425cb9ad6.glb",
+    "sourcePath": "models/9d7873cbde9425cb9ad6.glb",
+    "bytes": 13475860,
+    "sha256": "9d7873cbde9425cb9ad664fb479eab679692fa6baca11bce3d686a40d722becf",
+    "gitBlobSha": "3cb20e059af4bcd01a96daeb88c9934f1a97e665",
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/characters/samurai/",
+    "draftId": "d69d8bed-3fb1-43d7-ab22-4e503b9f2c79"
   }
 ];
