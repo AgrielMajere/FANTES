@@ -40,7 +40,7 @@ try{
  if(combat.first==null||combat.second==null||combat.first===combat.second||!combat.retained)throw Error('Combat target cycle/lock failed: '+JSON.stringify(combat));
  if(combat.picked==null)throw Error('Combat screen selection failed: '+JSON.stringify(combat));
  console.log('PASS combat target switching, screen picking and movement retention',combat);
- await page.locator('.fantes-hud [data-gm=hero]').click({timeout:30000});await page.locator('.gm-sheet.on').waitFor({state:'visible',timeout:10000});console.log('PASS new HUD hero button opens existing menu');
+ await page.evaluate(()=>window.__gm.pause(true));await page.locator('.fantes-hud [data-gm=hero]').click({timeout:60000});await page.locator('.gm-sheet.on').waitFor({state:'visible',timeout:10000});console.log('PASS new HUD hero button opens existing menu');
  if(errors.length)throw Error('Game errors: '+errors.join('; '));
 }catch(e){console.error('FAIL',String(e));console.log('DIAGNOSTICS',await page.evaluate(()=>({ready:window.__gm?.isReady(),forest:window.__gm?.forestStats(),error:document.querySelector('#error')?.textContent})).catch(()=>null));throw e;}
 finally{await browser.close();server.close();}

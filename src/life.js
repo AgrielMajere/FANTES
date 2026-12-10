@@ -367,7 +367,7 @@ export function createLife(A){
       if(was === 'raid' && cur !== 'raid') raidStop();
     }
     if(cur === 'raid') raidRun();
-    syncRift(cur==='rift');
+    syncRift(cur==='rift',slot);
     evEl.style.display = cur ? '' : 'none';
     if(cur){ const left = Math.max(0, Math.round((end - now)/60000)); evEl.textContent = EV_N[cur].split(' — ')[0].split('!')[0] + ' · ще ' + left + ' хв'; }
   }
@@ -676,7 +676,20 @@ export function createLife(A){
   let interior = null;
   const portals = [];
   const riftGate=new THREE.Group();const riftRing=new THREE.Mesh(new THREE.TorusGeometry(1.25,.085,12,48),new THREE.MeshBasicMaterial({color:'#74e5ff',transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));riftRing.position.y=1.35;riftGate.add(riftRing);const riftGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:softSprite(),color:'#76a7ff',transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));riftGlow.position.y=1.35;riftGlow.scale.set(3,3,1);riftGate.add(riftGlow);riftGate.name='event:rift';riftGate.visible=false;scene.add(riftGate);
-  function syncRift(active){const visitors=A.npcs.filter(n=>n.def.event==='rift');for(const n of visitors){if(n.eventActive&&!active){n.obj.visible=false;n.a.path=[];}n.eventActive=active;}const n=visitors[0];if(n){riftGate.position.set(n.a.x-2,heightAt(n.a.x-2,n.a.z),n.a.z);riftGate.visible=active;} }
+  let riftSlot=null;
+  function syncRift(active,slot){
+    const visitors=A.npcs.filter(n=>n.def.event==='rift');
+    if(!active){for(const n of visitors){if(n.eventActive){n.obj.visible=false;n.a.path=[];}n.eventActive=false;}riftGate.visible=false;riftSlot=null;return;}
+    if(riftSlot===slot&&riftGate.visible)return;
+    const zone=ZONES.find(z=>z.id==='shrine');if(!zone||visitors.length!==2)return;
+    const start=hash('rift-position:'+slot)/4294967296*Math.PI*2;
+    const free=(x,z,r)=>Math.hypot(x-zone.x,z-zone.z)<zone.r-r&&!deepWater(x,z)&&!A.town.blocked(x,z,r);
+    let placement=null;
+    for(let k=0;k<48&&!placement;k++){const angle=start+k*2.3999632297,rad=9+(k%4)*2.5,px=zone.x+Math.cos(angle)*rad,pz=zone.z+Math.sin(angle)*rad,sideX=-Math.sin(angle)*2.3,sideZ=Math.cos(angle)*2.3;const pts=[[px+sideX,pz+sideZ],[px-sideX,pz-sideZ]];if(free(px,pz,1.6)&&pts.every(([x,z])=>free(x,z,.65))&&!A.npcs.some(n=>n.def.event!=='rift'&&Math.hypot(n.a.x-px,n.a.z-pz)<3.2))placement={px,pz,pts};}
+    if(!placement){for(const n of visitors){n.eventActive=false;n.obj.visible=false;}riftGate.visible=false;return;}
+    for(let i=0;i<visitors.length;i++){const n=visitors[i],[x,z]=placement.pts[i];n.a.x=x;n.a.z=z;n.a.path=[];n.a.heading=Math.atan2(placement.px-x,placement.pz-z);n.obj.position.set(x,heightAt(x,z),z);n.obj.rotation.y=n.a.heading;n.eventActive=true;}
+    riftGate.position.set(placement.px,heightAt(placement.px,placement.pz),placement.pz);riftGate.visible=true;riftSlot=slot;
+  }
 
   function addPortal(id, x, z, label){
     const g = new THREE.Group(); const arch = new THREE.Mesh(new THREE.TorusGeometry(1.1, .08, 8, 24, Math.PI), new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false }));

@@ -172,7 +172,7 @@ export function createNav(o){
       if(!isWay && (view.s > .55 || p.ic === '🏰' || (p.zone && p.zone.calamity))){ cx.font = '600 ' + fs + 'px Georgia,serif'; const t = kn ? p.n : '???'; cx.lineWidth = 3*dpr; cx.strokeStyle = 'rgba(0,0,0,.75)'; const ly = p.id === 'dun' ? sy - 14*dpr : sy + 16*dpr; cx.strokeText(t, sx, ly); cx.fillStyle = p.zone && p.zone.calamity ? '#ff8a7a' : '#f4e6c8'; cx.fillText(t, sx, ly);
         if(kn && p.rank && view.s > .9){ cx.font = Math.round(10*dpr) + 'px system-ui,sans-serif'; cx.fillStyle = 'rgba(240,225,200,.75)'; cx.strokeText(p.rank, sx, sy + 29*dpr); cx.fillText(p.rank, sx, sy + 29*dpr); } } });
     // Selected reviewed NPC, drawn over fog so its actual current position is easy to find.
-    const targetNpc=selectedNPC();if(targetNpc){const [sx,sy]=w2s(targetNpc.a.x,targetNpc.a.z);cx.beginPath();cx.arc(sx,sy,8*dpr,0,Math.PI*2);cx.fillStyle='#66ddc8';cx.fill();cx.strokeStyle='#102d28';cx.lineWidth=2*dpr;cx.stroke();cx.font='600 '+fs+'px system-ui';cx.textAlign='center';cx.lineWidth=3*dpr;cx.strokeStyle='#111';cx.strokeText(targetNpc.def.name,sx,sy-15*dpr);cx.fillStyle='#c6fff5';cx.fillText(targetNpc.def.name,sx,sy-15*dpr);}
+    refreshNpcOptions();const targetNpc=selectedNPC();if(targetNpc){const [sx,sy]=w2s(targetNpc.a.x,targetNpc.a.z);cx.beginPath();cx.arc(sx,sy,8*dpr,0,Math.PI*2);cx.fillStyle='#66ddc8';cx.fill();cx.strokeStyle='#102d28';cx.lineWidth=2*dpr;cx.stroke();cx.font='600 '+fs+'px system-ui';cx.textAlign='center';cx.lineWidth=3*dpr;cx.strokeStyle='#111';cx.strokeText(targetNpc.def.name,sx,sy-15*dpr);cx.fillStyle='#c6fff5';cx.fillText(targetNpc.def.name,sx,sy-15*dpr);}
     // quests
     quests().forEach(x => { if(!x.t) return; const [sx, sy] = w2s(x.t.x, x.t.z); cx.font = Math.round((x.a.id === tracked ? 20 : 15)*dpr) + 'px system-ui,sans-serif'; cx.textAlign = 'center'; cx.fillText(x.prog >= x.Q.need ? '❓' : '❗', sx, sy - 10*dpr); });
     // adventurer parties & friends
@@ -183,8 +183,9 @@ export function createNav(o){
     // compass
     cx.font = '700 ' + Math.round(13*dpr) + 'px Georgia,serif'; cx.fillStyle = '#ffe2a8'; cx.textAlign = 'center'; cx.fillText('Пн ▲', W - 34*dpr, 74*dpr);
   }
+  function refreshNpcOptions(){for(const opt of npcSelect.options){const n=o.npcs.find(n=>n.def.id===opt.value);opt.disabled=!!(n?.def.event&&!n.eventActive);}if(npcSelect.selectedOptions[0]?.disabled){npcSelect.value='';hidePop();}}
   function openMap(){
-    for(const opt of npcSelect.options){const n=o.npcs.find(n=>n.def.id===opt.value);opt.disabled=!!(n?.def.event&&!n.eventActive);}if(npcSelect.selectedOptions[0]?.disabled)npcSelect.value='';
+    refreshNpcOptions();
     if(isDun(agent.x)){ o.toast('У підземеллі карта світу не працює — шукайте сходи нагору'); return; }
     if(!terrainImg) buildTerrain();
     map.classList.add('on'); sizeCanvas(); view.x = agent.x; view.z = agent.z; view.s = Math.min(cv.width, cv.height)/700; hidePop(); drawMap();

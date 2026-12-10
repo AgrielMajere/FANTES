@@ -38,6 +38,7 @@ try{
  for(const [id,name] of [['nm_review_astronaut_in_spacesuit','Космонавт Оріон'],['nm_review_space_marine','Космонавт Астер']]){await page.locator('#review-search').fill(name);const card=page.locator('#current-row [data-model-id="game:'+id+'"]');if(await card.count()!==1||!(await card.locator('.model-meta').innerText()).includes('Міжсвітовий розлом')||await card.getAttribute('data-review-state')!=='partial')throw Error('Rift gallery '+id);}
  await page.locator('#review-search').fill('');
  console.log('PASS integrated NPC, monster, item and decor gallery names, locations and review states');
+ if(await page.locator('[data-model-id="sketchfab-curated:e662a834e5fb4b65ad4f8194f8af515b:model"]').count())throw Error('Unused railway module should be excluded');
  const first=page.locator('[data-model-id="game:man"]');
  await first.locator('.note.backup').waitFor({state:'attached'});
  await first.locator('.open-preview').click();await page.waitForFunction(()=>document.querySelector('[data-model-id="game:man"] .clip option')!==null,{},{timeout:180000});

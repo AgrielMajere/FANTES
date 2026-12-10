@@ -2636,7 +2636,7 @@ export const REVIEW_ROSTER={
     "conditional": true
   },
   "sketchfab-curated:e662a834e5fb4b65ad4f8194f8af515b:model": {
-    "role": "review",
+    "role": "excluded",
     "label": "Train Track   Modular Pack",
     "draftId": "e0639b96-1ae6-4c32-bde3-13c67ed1bb93",
     "conditional": true
