@@ -15,6 +15,7 @@ import { sfx, extraSfx, setVolumes, volumes, rain as rainSound, setMusic, musicT
 import { get as saveGet, commit as saveCommit } from './save.js';
 import { LIFE_MATS, FISH, NODE_KINDS, NODE_ZONES, RECIPES, FACTIONS, REP_TIERS, SHOPS, ACHIEVEMENTS, DAILY_POOL, DIALOGS } from './life_data.js';
 import { buildInterior, INTERIORS } from './interiors.js';
+import { REVIEW_EVENTS, DEMON_INVASION } from './review-events.mjs';
 import './newmodels.js';   // registers the downloaded bodies (horse, etc.)
 import { rosterSpawns, STATUES as STATUES0, ROSTER_ON } from './roster.js';
 const STATUES = ROSTER_ON ? STATUES0 : [];
@@ -354,22 +355,38 @@ export function createLife(A){
   //  world events (shared by everyone: derived from the clock)
   // =====================================================================
   const EV = { cur: null, slot: -1, start: 0, end: 0, raidIdx: [], raidOn: false, raidWon: false };
-  const EV_N = { moon: '🌕 Кривавий місяць — монстри лютіші, але щедріші (досвід і здобич ×1.5)', raid: '⚔️ Набіг на хутір Вербівка! Гобліни нападають — на допомогу!', fair: '🎪 Ярмарок: знижка 20% у крамницях поселень', rift: '🌀 Міжсвітовий розлом — біля Святилища Велеса з’явилися космонавти' };
+  const EV_N = { moon: '🌕 Кривавий місяць — монстри лютіші, але щедріші (досвід і здобич ×1.5)', raid: '⚔️ Набіг на хутір Вербівка! Гобліни нападають — на допомогу!', fair: '🎪 Ярмарок: знижка 20% у крамницях поселень', rift: '🌀 Міжсвітовий розлом — біля Святилища Велеса з’явилися космонавти', demon:'👹 Вторгнення демонів — маска Хання пробудилася біля Руїн мертвих!' };
   const FORCE = {};
-  function evFor(slot){ if(FORCE.event !== undefined) return FORCE.event; const h = hash('ev' + slot) % 100; return h < 22 ? 'moon' : h < 36 ? 'raid' : h < 46 ? 'fair' : h < 51 ? 'rift' : null; }
+  function evFor(slot){ if(FORCE.event !== undefined) return FORCE.event; const h = hash('ev' + slot) % 100; return h < 22 ? 'moon' : h < 36 ? 'raid' : h < 46 ? 'fair' : h < 51 ? 'rift' : h < 51+DEMON_INVASION.chance ? 'demon' : null; }
   const SLOT = 40*60*1000;
   function evTick(){
     const now = Date.now(), slot = Math.floor(now/SLOT), t0 = slot*SLOT;
-    let cur = evFor(slot); const end = cur === 'raid' ? t0 + 15*60*1000 : cur==='rift' ? (FORCE.event==='rift'?now+12*60*1000:t0+12*60*1000) : t0 + SLOT; if(now > end) cur = null;
+    let cur = evFor(slot); const end = cur === 'raid' ? t0 + 15*60*1000 : cur==='rift' ? (FORCE.event==='rift'?now+12*60*1000:t0+12*60*1000) : cur==='demon'?(FORCE.event==='demon'?now+DEMON_INVASION.duration:t0+DEMON_INVASION.duration):t0 + SLOT; if(now > end) cur = null;
     if(slot !== EV.slot || cur !== EV.cur){
       const was = EV.cur; EV.slot = slot; EV.cur = cur; EV.end = end;
-      if(cur && cur !== was){ ui.toast(EV_N[cur], 'big'); if(cur === 'raid' || cur === 'moon') extraSfx('horn'); }
+      if(cur && cur !== was){ ui.toast(EV_N[cur], 'big'); if(cur === 'raid' || cur === 'moon' || cur==='demon') extraSfx('horn'); }
       if(was === 'raid' && cur !== 'raid') raidStop();
     }
     if(cur === 'raid') raidRun();
     syncRift(cur==='rift',slot);
+    syncDemonInvasion(cur==='demon',slot);
     evEl.style.display = cur ? '' : 'none';
     if(cur){ const left = Math.max(0, Math.round((end - now)/60000)); evEl.textContent = EV_N[cur].split(' — ')[0].split('!')[0] + ' · ще ' + left + ' хв'; }
+  }
+  const demonMarker=new THREE.Group();demonMarker.name='event:hannya-mask';const [mx,mz]=DEMON_INVASION.marker;
+  const [maskX,maskZ]=A.town.resolve(mx,mz,.65);demonMarker.position.set(maskX,heightAt(maskX,maskZ),maskZ);
+  const plinth=new THREE.Mesh(new THREE.CylinderGeometry(.7,.85,.78,8),new THREE.MeshStandardMaterial({color:'#4d4b50',roughness:.93}));plinth.position.y=.39;demonMarker.add(plinth);
+  const sigil=new THREE.Mesh(new THREE.TorusGeometry(.92,.045,8,36),new THREE.MeshBasicMaterial({color:'#ff5d36',transparent:true,opacity:.75,depthWrite:false}));sigil.rotation.x=-Math.PI/2;sigil.position.y=.05;sigil.visible=false;demonMarker.add(sigil);
+  const omen=new THREE.Sprite(new THREE.SpriteMaterial({map:softSprite(),color:'#ff351e',transparent:true,opacity:.65,depthWrite:false,blending:THREE.AdditiveBlending}));omen.scale.set(3.4,3.4,1);omen.position.y=1.5;omen.visible=false;demonMarker.add(omen);scene.add(demonMarker);A.town.addDecorCollider(maskX,maskZ,.78);A.landmark?.('Маска Хання',maskX,demonMarker.position.y+2.6,maskZ);
+  let demonMaskStatus='idle',demonSlot=null,demonWon=false,demonMaskMeshes=0;
+  function ensureDemonMask(){if(demonMaskStatus!=='idle')return;demonMaskStatus='loading';F.make({body:REVIEW_EVENTS[0].id,height:REVIEW_EVENTS[0].h}).then(f=>{f.obj.position.y=.80;f.obj.name='hannya:original-model';f.obj.traverse(o=>{if(o.isMesh)demonMaskMeshes++;});demonMarker.add(f.obj);demonMaskStatus='ready';}).catch(e=>{demonMaskStatus='error';console.warn('Hannya mask unavailable',e);});}
+  function syncDemonInvasion(active,slot){
+    const c=C();if(!c)return;const ms=c.monsters.filter(m=>m.eventId==='demon');
+    if(!active){if(demonSlot!==null){for(const m of ms)c.eventMonster(m,false);demonSlot=null;demonWon=false;}sigil.visible=false;omen.visible=false;return;}
+    ensureDemonMask();
+    if(demonSlot!==slot){demonSlot=slot;demonWon=false;for(const m of ms)c.eventMonster(m,true);}
+    if(!demonWon&&ms.length&&ms.every(m=>m.dead)){demonWon=true;ui.toast('Вторгнення демонів відбито! Маска Хання згасла.','big');}
+    sigil.visible=omen.visible=!demonWon;
   }
   const evEl = document.createElement('div'); evEl.className = 'lf-ev'; evEl.style.display = 'none'; root.appendChild(evEl);
   // raid monsters: extra spawns near the farm, dormant until the event
@@ -378,9 +395,10 @@ export function createLife(A){
     const FARM = ZONES.find(z => z.id === 'farm'); EV.raidStart = spawns.length;
     const types = ['goblin', 'goblin', 'goblin_sh', 'goblin', 'goblin_sh', 'goblin'];
     types.forEach((type, i) => { const a = i/types.length*Math.PI*2 + .3, r = FARM.r*.75; spawns.push({ type, x: FARM.x + Math.cos(a)*r, z: FARM.z + Math.sin(a)*r, wander: 6, raid: true }); });
+    const z=ZONES.find(z=>z.id===DEMON_INVASION.zone);for(const [i,type] of DEMON_INVASION.types.entries()){const [dx,dz]=DEMON_INVASION.offsets[i],x=z.x+dx,y=z.z+dz;spawns.push({type,x,z:y,wander:4,dormant:true,eventId:'demon'});}
   }
   function postCombat(c){
-    EV.raidIdx = c.monsters.filter(m => m.i >= EV.raidStart).map(m => m.i);
+    EV.raidIdx = c.monsters.filter(m => m.i >= EV.raidStart&&!m.eventId).map(m => m.i);
     raidMons().forEach(m => { m.dead = true; m.dormant = true; m.deadT = 0; m.hp = 0; });
   }
   const raidMons = () => { const c = C(); return c ? c.monsters.filter(m => EV.raidIdx.includes(m.i)) : []; };
@@ -791,7 +809,7 @@ export function createLife(A){
     // horse
     if(horse.on && horse.inst){ if(hi) horse.hold.rotation.y = hi.obj.rotation.y; horse.inst.update(dt, a.moving); horse.inst.mixer.timeScale = a.moving ? 1.2 : 0; if(hi){ hi.obj.position.y = 1.5; if(!hi.busy()) hi.play('Idle'); hi.mixer.update(0); seatPose(hi); } if(a.moving) L.ridden = (L.ridden || 0) + dt*speedMul()*4.4; if(A.town.where(a.x, a.z) === 'town'){ dismount(); ui.toast('У місто — пішки'); } }
     catTick(dt); fishTick(dt); nodeTick(dt); weatherTick(dt); arrowsTick(dt); achTick(dt); tutTick(dt); musicPick(dt);
-    evT -= dt; if(evT <= 0){ evT = 1; evTick(); }
+    evT -= dt; if(evT <= 0){ evT = 1; evTick(); if(Math.hypot(A.agent.x-maskX,A.agent.z-maskZ)<55)ensureDemonMask(); }
     portals.forEach(p => { p.arch.material.opacity = .45 + Math.sin(performance.now()*.003)*.2; });
     if(riftGate.visible){riftRing.rotation.z+=dt*.6;riftGate.rotation.y=Math.atan2(A.camera.position.x-riftGate.position.x,A.camera.position.z-riftGate.position.z);riftGlow.material.opacity=.5+Math.sin(performance.now()*.004)*.15;}
   }
@@ -878,5 +896,5 @@ export function createLife(A){
   }
   drawTut(); dailyList();
   return { update, post, key, tap, cursorHit, nodeReady, noteTap, presence, remote, gone, guard, mods, onKill, partyShare, preSpawns, postCombat, talk, shop, building, heroY, speedMul,
-    swimming: () => M.swim, force: o => {Object.assign(FORCE,o);if('event' in o)evTick();}, nearWater: () => nearWater(), statueStatus: () => [...statueResults.values()].map(r=>({...r})), state: () => ({ M, W: Object.assign({}, W), EV: { cur: EV.cur }, fishing: fishing && fishing.state, interior: interior && interior.music, horse: horse.on, L }), riding: () => horse.on, camSens: () => SET.cam, inInterior: () => !!interior, interiorDetails:()=>interior?{id:interior.id,decor:interior.decorStatus(),hero:{x:interior.heroState.x,z:interior.heroState.z},standBlocked:Math.hypot(...interior.clamp(0,-3.75).map((x,i)=>x-[0,-3.75][i]))>.1}:null, interiorFrame, blocking, partySheet, book, settingsSheet };
+    swimming: () => M.swim, force: o => {Object.assign(FORCE,o);if('event' in o)evTick();}, nearWater: () => nearWater(), statueStatus: () => [...statueResults.values()].map(r=>({...r})), demonStatus:()=>({status:demonMaskStatus,meshes:demonMaskMeshes,marker:[maskX,maskZ],active:demonSlot!==null,won:demonWon,glowing:omen.visible,monsters:C()?.monsters.filter(m=>m.eventId==='demon').map(m=>({i:m.i,dead:m.dead,dormant:m.dormant,x:m.x,z:m.z,body:m.def.fig.body,hp:m.hp}))||[]}), state: () => ({ M, W: Object.assign({}, W), EV: { cur: EV.cur }, fishing: fishing && fishing.state, interior: interior && interior.music, horse: horse.on, L }), riding: () => horse.on, camSens: () => SET.cam, inInterior: () => !!interior, interiorDetails:()=>interior?{id:interior.id,decor:interior.decorStatus(),hero:{x:interior.heroState.x,z:interior.heroState.z},standBlocked:Math.hypot(...interior.clamp(0,-3.75).map((x,i)=>x-[0,-3.75][i]))>.1}:null, interiorFrame, blocking, partySheet, book, settingsSheet };
 }

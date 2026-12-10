@@ -83,7 +83,7 @@ export function createCombat(o){
     const sr = ((i*2654435761) >>> 0)/4294967296; // deterministic per spawn so every player agrees
     const lvl = def.lvl[0] + Math.floor(sr*(def.lvl[1] - def.lvl[0] + 1));
     const st = RPG.monsterStats(def, lvl);
-    monsters.push({ i, type: s.type, def, lvl, hp: st.hp, atk: st.atk, arm: st.def, maxHp: st.hp, sx: s.x, sz: s.z, wander: s.wander, passive: !!s.passive, horde: s.horde || null, lord: !!s.lord, x: s.x, z: s.z, heading: s.dungeon != null ? Math.PI + (Math.random() - .5) : Math.random()*6.28, state: 'idle', t: Math.random()*3, fig: null, loading: false, dead: !!s.dormant, dormant: !!s.dormant, atkCd: 1 + Math.random(), deadT: s.dormant ? 99 : 0, slow: 0, dots: [], rad: def.slime ? def.slime.size*.42 : (def.fig.width || 1)*.42*(def.fig.height || 1.8)/1.8 + .1, home: true, spCd: 4 });
+    monsters.push({ i, type: s.type, eventId:s.eventId||null, def, lvl, hp: st.hp, atk: st.atk, arm: st.def, maxHp: st.hp, sx: s.x, sz: s.z, wander: s.wander, passive: !!s.passive, horde: s.horde || null, lord: !!s.lord, x: s.x, z: s.z, heading: s.dungeon != null ? Math.PI + (Math.random() - .5) : Math.random()*6.28, state: 'idle', t: Math.random()*3, fig: null, loading: false, dead: !!s.dormant, dormant: !!s.dormant, atkCd: 1 + Math.random(), deadT: s.dormant ? 99 : 0, slow: 0, dots: [], rad: def.slime ? def.slime.size*.42 : (def.fig.width || 1)*.42*(def.fig.height || 1.8)/1.8 + .1, home: true, spCd: 4 });
   });
   async function ensureFig(m){
     if(m.fig || m.loading) return; m.loading = true;
@@ -408,7 +408,7 @@ export function createCombat(o){
     P.hp = Math.round(H.hp); P.mp = Math.round(H.mp);
 
     // lazy monster creation when the hero approaches
-    lazyT -= dt; if(lazyT <= 0){ lazyT = .5; monsters.forEach(m => { if(!m.fig && !m.loading && Math.hypot(m.sx - p.x, m.sz - p.z) < (m.def.calamity ? 140 : 65)) ensureFig(m); }); }
+    lazyT -= dt; if(lazyT <= 0){ lazyT = .5; monsters.forEach(m => { if(!m.fig && !m.loading && !(m.eventId&&m.dormant) && Math.hypot(m.sx - p.x, m.sz - p.z) < (m.def.calamity ? 140 : 65)) ensureFig(m); }); }
 
     // Keep lock while moving manually; do not fight the movement input.
     if(H.target&&!validTarget(H.target,p,40))setTarget(null);
@@ -441,6 +441,7 @@ export function createCombat(o){
       const f = m.fig;
       const dme = Math.hypot(m.x - p.x, m.z - p.z);
       if(f){ f.obj.visible = dme < (m.def.calamity ? 120 : 55) && !(m.dead && m.deadT > 4.5); }
+      if(m.eventId&&m.dormant){if(f)f.obj.visible=false;return;}
       if(!host){ clientMonster(m, f, dt, dme); return; }
       let tg = null, dh = 1e9, dAny = 1e9;
       for(const t of T){ const d = Math.hypot(m.x - t.x, m.z - t.z); if(d < dAny) dAny = d; if(t.dead || t.safe) continue; if(d < dh){ dh = d; tg = t; } }
@@ -450,7 +451,7 @@ export function createCombat(o){
       if(m.dead){
         m.deadT += dt;
         if(f){ if(m.deadT > 3 && m.deadT < 4.5){ f.obj.position.y = monsterGround(m) - (m.deadT - 3)*.6; } }
-        if(m.dormant) return;
+        if(m.dormant||m.eventId) return;
         if(m.deadT > (m.def.respawn || 30) && dAny > 18){ // respawn
           m.enraged = false; m.addsDone = false; m.spCd = 4;
           m.dead = false; m.hp = m.maxHp; m.x = m.sx; m.z = m.sz; m.state = 'idle'; m.dots = [];
@@ -655,7 +656,7 @@ export function createCombat(o){
   function applySnap(snap){
     if(!snap || !Array.isArray(snap.m)) return;
     const now = performance.now();
-    snap.m.forEach(e => { if(!Array.isArray(e)) return; const m = monsters[e[0]]; if(!m) return; m.net = e; m.netT = snap.T || []; m.netAt = now; });
+    snap.m.forEach(e => { if(!Array.isArray(e)) return; const m = monsters[e[0]]; if(!m||(m.eventId&&m.dormant)) return; m.net = e; m.netT = snap.T || []; m.netAt = now; });
   }
   function clientMonster(m, f, dt, dme){
     const e = m.net;
@@ -719,6 +720,7 @@ export function createCombat(o){
   if(net) net.listeners.snap.push(applySnap);
   return {
     update, monsters, pickables, summonedAllies:()=>allies.map(a=>({kind:a.kind,body:a.fig.body,obj:a.fig.obj,x:a.x,z:a.z,t:a.t,hits:a.hits})), lootBags:()=>bags, setTarget, useSkill, usePotion, consume, H, get D(){ return D; }, recalc(){ D = RPG.derived(P, o.appStats); H.hp = Math.min(H.hp, D.maxHp); H.mp = Math.min(H.mp, D.maxMp); },
+    eventMonster(m,active){if(!m?.eventId)return false;m.net=null;m.netAt=0;m.seen=false;m.dots=[];m.tgtKey=null;m.enraged=false;m.addsDone=false;m.spCd=4;if(m.sp){m.sp.dec?.dispose();m.sp=null;}if(m.csp){m.csp.dec?.dispose();m.csp=null;}m.dormant=!active;if(active){m.hitByMe=0;m.atkCd=1;revive(m,m.sx,m.sz);}else{m.dead=true;m.hp=0;m.deadT=99;m.active=false;if(H.target===m)setTarget(null);if(m.fig)m.fig.obj.visible=false;}return true;},
     gainXp, damage: damageMonster, absorbHits, hitOut, isHost, cycleTarget, shake: () => shake, fullHeal(){ H.hp = D.maxHp; H.mp = D.maxMp; ui.hud(); }, nearestMonster, emit, ring, pillar,
     proj(from, m, color, arrow){ spawnProj(from, m, color, arrow ? 30 : 22, arrow, () => {}, false, false); }
   };

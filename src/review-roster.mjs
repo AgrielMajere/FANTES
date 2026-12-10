@@ -2545,8 +2545,8 @@ export const REVIEW_ROSTER={
     "draftId": "2669d3af-da8b-42c1-a347-8ef434d35350"
   },
   "sketchfab-curated:96340255c7e94659bb97e8736f5907e2:model": {
-    "role": "candidate",
-    "label": "Hannya Mask",
+    "role": "decor",
+    "label": "Маска Хання",
     "draftId": "bb15673c-466e-46f6-bc9a-ea3eebcce5cf"
   },
   "sketchfab-curated:9be852ac3f15407f87b11d60cbcedc8e:model": {
