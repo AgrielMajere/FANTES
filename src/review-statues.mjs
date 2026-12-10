@@ -167,6 +167,7 @@ export const REVIEW_BUILDINGS = [
     "n": "Таверна «П’яний троль»",
     "category": "Будівлі",
     "building": "drunk_troll",
+    "removeNodes": ["ground"],
     "place": "Сонцеград · південно-східна сторона центральної площі",
     "h": 10,
     "fit": "max",

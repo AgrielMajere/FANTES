@@ -7,6 +7,7 @@
 // =====================================================================================
 import CREDITS from './credits.json';
 import {REVIEW_BUILDINGS} from './review-statues.mjs';
+import {fitBuildingExterior} from './building-placement.mjs';
 import * as THREE from 'three';
 import * as RPG from './rpg.js';
 import * as F from './figures.js';
@@ -893,14 +894,10 @@ export function createLife(A){
   for(const asset of REVIEW_BUILDINGS){
     const b=A.town.city2[asset.building],record={id:asset.building,body:asset.id,status:'loading'};buildingResults.set(asset.building,record);
     (async()=>{try{if(!b)throw Error('Missing architecture plot');const f=await F.make({body:asset.id,height:asset.h});if(f.body!==asset.id)throw Error('Incorrect exterior asset');
-      const holder=new THREE.Group();holder.add(f.obj);holder.updateMatrixWorld(true);
-      const bb=new THREE.Box3().setFromObject(holder,true),size=bb.getSize(new THREE.Vector3()),center=bb.getCenter(new THREE.Vector3());
-      if(bb.isEmpty()||![size.x,size.y,size.z].every(v=>Number.isFinite(v)&&v>.01))throw Error('Invalid exterior bounds');
-      const scale=Math.min((b.w-.6)/size.x,(b.d-.6)/size.z,(b.h+b.roofH)/size.y);
-      holder.scale.setScalar(scale);holder.position.set(-center.x*scale,-bb.min.y*scale,-center.z*scale);
-      holder.name='building:'+asset.building;let meshes=0;holder.traverse(o=>{if(o.isMesh){meshes++;o.castShadow=true;o.receiveShadow=true;}});if(!meshes)throw Error('Empty exterior');
+      const fitted=fitBuildingExterior(f.obj,asset,b),{holder,removed,meshes,size,baseY}=fitted;
+      holder.name='building:'+asset.building;
       const fallback=[...b.g.children];b.g.add(holder);for(const child of fallback)child.visible=false;
-      Object.assign(record,{status:'ready',meshes,size:[size.x*scale,size.y*scale,size.z*scale],name:holder.name});
+      Object.assign(record,{status:'ready',meshes,size,removed,baseY,name:holder.name});
     }catch(e){record.status='fallback';record.error=String(e.message||e);console.warn('Reviewed building',asset.id,e);}})();
   }
   const statues = [], statueResults = new Map();
