@@ -742,6 +742,44 @@ export const REVIEW_NPCS = [
     "origin": "https://grab3d.com/models/characters/santa-claus/",
     "draftId": "b56b5a49-d79f-4a45-9e57-f0a2f64a6c6e",
     "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2"
+  },
+  {
+    "id": "nm_review_north_king",
+    "modelId": "grab3d-characters:king:rigged",
+    "npcId": "r_north_king",
+    "n": "Молодий король півночі",
+    "name": "Король півночі Ейрік",
+    "h": 1.83,
+    "fallback": "man",
+    "place": "Сонцеград · біля Пантеону Богів",
+    "asset": "review_d727d646a6f1304bc3d1.glb",
+    "sourcePath": "models/d727d646a6f1304bc3d1.glb",
+    "bytes": 13174772,
+    "sha256": "d727d646a6f1304bc3d1b73633b950947db6452c9d370161f100fc362aac3490",
+    "gitBlobSha": "7264e7ee437fe5c932ae48600dd5c704f6405cf8",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/characters/king/",
+    "draftId": "e1820298-fb75-4719-8c81-a0fbbaf9e229",
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2"
+  },
+  {
+    "id": "nm_review_desert_queen",
+    "modelId": "grab3d-characters:queen:rigged",
+    "npcId": "r_desert_queen",
+    "n": "Цариця пустелі",
+    "name": "Цариця пустелі Нефіра",
+    "h": 1.76,
+    "fallback": "woman",
+    "place": "Сонцеград · біля Пантеону Богів",
+    "asset": "review_1e7e11b1bddc817fcbe4.glb",
+    "sourcePath": "models/1e7e11b1bddc817fcbe4.glb",
+    "bytes": 12875628,
+    "sha256": "1e7e11b1bddc817fcbe4453a6dcb73fff1c73be017c7883a5172a525682d209a",
+    "gitBlobSha": "e125507a1527ce2b2bfc1597a6d33f7c47223e89",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/characters/queen/",
+    "draftId": "68e01a69-876a-434b-9c9c-153aee6f5be9",
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2"
   }
 ];
 export const REVIEW_NPC_BY_ID = Object.fromEntries(REVIEW_NPCS.map(n=>[n.npcId,n]));

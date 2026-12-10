@@ -355,7 +355,7 @@ export function createLife(A){
   function nfoodiaGuild(){
     const day=tradeDay(today()),o=day.order,mat=RPG.MATERIALS[o.item],rep=L.rep.nfoodia,tier=tierOf(rep);
     const available=RPG.countItem(P,o.item),completed=L.nfoodia.claimed===day.date;
-    const h='<p>Власниця: Аурелія Вельмонт · благословення Фалоса</p><p>Харизма '+NFOODIA_PROFILE.charisma+'/100 · Удача '+NFOODIA_PROFILE.luck+'/100</p><p>Репутація: '+rep+' · «'+REP_TIERS[tier][1]+'» · виконано замовлень: '+L.nfoodia.deliveries+'</p><hr><b>Торгове замовлення дня</b><p>'+esc(mat.n)+' '+Math.min(available,o.q)+'/'+o.q+' · '+o.gold+' 💰 · +'+tradeRep(o.rep)+' репутації</p><p>'+(completed?'Замовлення виконано. Наступне — завтра.':available>=o.q?'Готово до здачі.':'Потрібно зібрати товари.')+'</p>';
+    const h='<p>Власниця: Аурелія Вельмонт</p><p>Харизма '+NFOODIA_PROFILE.charisma+'/100 · Удача '+NFOODIA_PROFILE.luck+'/100</p><p>Репутація: '+rep+' · «'+REP_TIERS[tier][1]+'» · виконано замовлень: '+L.nfoodia.deliveries+'</p><hr><b>Торгове замовлення дня</b><p>'+esc(mat.n)+' '+Math.min(available,o.q)+'/'+o.q+' · '+o.gold+' 💰 · +'+tradeRep(o.rep)+' репутації</p><p>'+(completed?'Замовлення виконано. Наступне — завтра.':available>=o.q?'Готово до здачі.':'Потрібно зібрати товари.')+'</p>';
     A.sheet({title:'Торгова гільдія NFoodia',html:h,buttons:[{label:'Здати замовлення',fn:()=>{
       const current=tradeDay(today()),req=current.order;
       if(!canDeliver(current.date,L.nfoodia.claimed,RPG.countItem(P,req.item),req.q)){ui.toast('Замовлення вже виконано або бракує товарів');nfoodiaGuild();return;}
