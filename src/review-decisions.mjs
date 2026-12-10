@@ -2472,8 +2472,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:595defc6c81e40ddbca435b78e0ae9f7:model": {
     "draftId": "73debd05-09a1-414d-a3e5-7ec57f760f31",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Крагл: точна погоджена архівна модель, мирна істота в локації Покинуті шахти · кам’яне передгір’я; наявні оригінальні анімації, без ретаргетингу людського скелета. CC BY 4.0, автор у титрах. Бойові анімації не наявні, бій не додано. Очікується CI та візуальна перевірка."
   },
   "sketchfab-curated:5ef4210b29434347b9d7e776eb36ff37:model": {
     "draftId": "f16a9d1b-c8cd-440f-ab66-d5e5a3ff5cb5",
@@ -2512,8 +2512,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:7ee71aaf323d426bbbdf28d73d55bbd9:model": {
     "draftId": "96eccce7-a3a5-469c-805f-e2f2e8844603",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Дракон-мисливець: точна погоджена архівна модель, мирна істота в локації Лісова Гавань · околиця; наявні оригінальні анімації, без ретаргетингу людського скелета. CC BY 4.0, автор у титрах. Бойові анімації не наявні, бій не додано. Очікується CI та візуальна перевірка."
   },
   "sketchfab-curated:8b1cedc7cb114d3d8b995121cdf89d34:model": {
     "draftId": "8c1e2a76-fa13-4b92-8421-750c2fa642f1",

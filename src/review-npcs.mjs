@@ -780,6 +780,58 @@ export const REVIEW_NPCS = [
     "origin": "https://grab3d.com/models/characters/queen/",
     "draftId": "68e01a69-876a-434b-9c9c-153aee6f5be9",
     "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2"
+  },
+  {
+    "id": "nm_review_cragle",
+    "modelId": "sketchfab-curated:595defc6c81e40ddbca435b78e0ae9f7:model",
+    "npcId": "r_cragle",
+    "name": "Крагл",
+    "h": 1.6,
+    "fallback": "nm_crow",
+    "place": "Покинуті шахти · кам’яне передгір’я",
+    "bytes": 5982540,
+    "sha256": "19866c27b5112253a5f9311e8f592f00cbf76e49b98a867980137005b2aa7c00",
+    "gitBlobSha": "c77234138c57780af2e439faf90bb9a5cec37725",
+    "author": "chambersu1996",
+    "title": "Cragle",
+    "origin": "https://sketchfab.com/3d-models/cragle-595defc6c81e40ddbca435b78e0ae9f7",
+    "nativeClips": {
+      "Idle": "cragle bone|Cragle Idle_Neck Simple"
+    },
+    "n": "Крагл",
+    "category": "Тварини",
+    "asset": "review_19866c27b5112253a5f9.glb",
+    "sourcePath": "models/19866c27b5112253a5f9.glb",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "draftId": "73debd05-09a1-414d-a3e5-7ec57f760f31",
+    "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525"
+  },
+  {
+    "id": "nm_review_prowler_dragon",
+    "modelId": "sketchfab-curated:7ee71aaf323d426bbbdf28d73d55bbd9:model",
+    "npcId": "r_prowler_dragon",
+    "name": "Дракон-мисливець",
+    "h": 2.4,
+    "fallback": "nm_deer",
+    "place": "Лісова Гавань · околиця",
+    "bytes": 3568120,
+    "sha256": "8f191132217507f4e7f9bc00a4b1b8880c9dd8102787456c6702b901c674da4a",
+    "gitBlobSha": "c1b4a0a4871e27e464feff82b41cd34cbe60cb66",
+    "author": "SuperKapoo913",
+    "title": "Prowler Dragon Variant Rig",
+    "origin": "https://sketchfab.com/3d-models/prowler-dragon-variant-rig-7ee71aaf323d426bbbdf28d73d55bbd9",
+    "nativeClips": {
+      "Idle": "Walk",
+      "Walk": "Walk"
+    },
+    "idleFrame": true,
+    "n": "Дракон-мисливець",
+    "category": "Тварини",
+    "asset": "review_8f191132217507f4e7f9.glb",
+    "sourcePath": "models/8f191132217507f4e7f9.glb",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "draftId": "96eccce7-a3a5-469c-805f-e2f2e8844603",
+    "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525"
   }
 ];
 export const REVIEW_NPC_BY_ID = Object.fromEntries(REVIEW_NPCS.map(n=>[n.npcId,n]));

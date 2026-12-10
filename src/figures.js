@@ -53,6 +53,13 @@ function clipFrom(R, name){
   const { A, g, def } = R;
   let out = null;
   if(def.static){ R.clips[name] = null; return null; }
+  // Non-humanoid ambient animals must never be retargeted to a human skeleton.
+  if(def.nativeClips){
+    const source=def.nativeClips[name],clip=source&&(g.animations||[]).find(c=>c.name===source);
+    if(!clip){R.clips[name]=null;return null;}
+    if(name==='Idle'&&def.idleFrame){const tracks=clip.tracks.map(t=>{const values=Array.from(t.createInterpolant().evaluate(0));const k=t.clone();k.times=new Float32Array([0]);k.values=new Float32Array(values);return k;});R.clips[name]=new THREE.AnimationClip('Idle',1,tracks);return R.clips[name];}
+    R.clips[name]=name==='Walk'?closeLocomotionLoop(inPlaceLocomotion(clip,g.scene,findBone(g.scene,'Hips'))):clip;return R.clips[name];
+  }
   if(def.own && !def.npcNative){ R.clips[name] = ownClip(g.animations || [], name); return R.clips[name]; }
   if(def.npcNative && (name==='Walk'||name==='Run')){const native=(g.animations||[]).find(c=>c.name.toLowerCase()===name.toLowerCase())||null;R.clips[name]=closeLocomotionLoop(inPlaceLocomotion(native,g.scene,findBone(g.scene,'Hips')));return R.clips[name];}
   const direct = (src, cn) => {
