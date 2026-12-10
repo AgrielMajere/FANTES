@@ -15,6 +15,7 @@ import { sfx, extraSfx, setVolumes, volumes, rain as rainSound, setMusic, musicT
 import { get as saveGet, commit as saveCommit } from './save.js';
 import { LIFE_MATS, FISH, NODE_KINDS, NODE_ZONES, RECIPES, FACTIONS, REP_TIERS, SHOPS, ACHIEVEMENTS, DAILY_POOL, DIALOGS } from './life_data.js';
 import { buildInterior, INTERIORS } from './interiors.js';
+import {advancePath,advanceDirection} from './movement.mjs';
 import { REVIEW_EVENTS, DEMON_INVASION } from './review-events.mjs';
 import './newmodels.js';   // registers the downloaded bodies (horse, etc.)
 import { rosterSpawns, STATUES as STATUES0, ROSTER_ON } from './roster.js';
@@ -745,9 +746,12 @@ export function createLife(A){
     if(k.has('KeyW') || k.has('ArrowUp')) kz -= 1; if(k.has('KeyS') || k.has('ArrowDown')) kz += 1; if(k.has('KeyA') || k.has('ArrowLeft')) kx -= 1; if(k.has('KeyD') || k.has('ArrowRight')) kx += 1;
     const h = it.heroState; let moving = false;const oldX=h.x,oldZ=h.z;
     const run=A.locomotion.canRun()&&!k.has('ShiftLeft')&&!k.has('ShiftRight'),speed=run?4.4:1.6;
-    if(kx || kz){ h.target = null;h.route=null; const c = Math.cos(it.camYaw), s = Math.sin(it.camYaw); const wx = kx*c + kz*s, wz = -kx*s + kz*c, l = Math.hypot(wx, wz); h.x += wx/l*speed*dt; h.z += wz/l*speed*dt; h.heading = Math.atan2(wx, wz); moving = true; }
-    else if(h.target){const t=h.route?.length?{x:h.route[0][0],z:h.route[0][1]}:h.target;const dx=t.x-h.x,dz=t.z-h.z,d=Math.hypot(dx,dz);if(d<.15){if(h.route?.length)h.route.shift();else{const cb=h.target.cb;h.target=null;h.route=null;cb&&cb();}}else{const st=Math.min(d,speed*dt);h.x+=dx/d*st;h.z+=dz/d*st;h.heading=Math.atan2(dx,dz);moving=true;}}
-    [h.x, h.z] = it.clamp(h.x, h.z);moving=moving&&Math.hypot(h.x-oldX,h.z-oldZ)>1e-5;
+    if(kx || kz){h.target=null;h.route=null;h.path=[];h.pathTarget=null;h.onArrive=null;const c=Math.cos(it.camYaw),s=Math.sin(it.camYaw);advanceDirection(h,kx*c+kz*s,-kx*s+kz*c,speed*dt,it.clamp);moving=h.moving;}
+    else if(h.target){
+      if(h.pathTarget!==h.target){const target=h.target;h.pathTarget=target;h.path=[...(h.route||[]),[target.x,target.z]];h.onArrive=()=>{h.target=null;h.route=null;h.pathTarget=null;target.cb?.();};}
+      advancePath(h,speed*dt,it.clamp);moving=h.moving;
+    }
+    moving=moving&&Math.hypot(h.x-oldX,h.z-oldZ)>1e-5;
     A.locomotion.update(dt,run&&moving,moving);
     it.heroHolder.position.set(h.x, 0, h.z);
     const hi = it.hero; hi.obj.rotation.y = lerpA(hi.obj.rotation.y, h.heading, Math.min(1, dt*10)); hi.update(dt, moving); hi.tick(dt); if(!hi.busy()) hi.play(moving ? (run?'Run':'Walk') : 'Idle');
@@ -756,7 +760,7 @@ export function createLife(A){
     it.camYaw = Math.PI/4;
     const cam = it.camera; const D = it.camDist;
     const d=Math.max(14,D*2.2)*(A.cam.tDist/30),elev=55*Math.PI/180;cam.position.set(h.x+Math.sin(it.camYaw)*Math.cos(elev)*d,.75+Math.sin(elev)*d,h.z+Math.cos(it.camYaw)*Math.cos(elev)*d);cam.lookAt(h.x,.75,h.z);
-    cam.aspect = root.clientWidth/Math.max(1, root.clientHeight); cam.fov=cam.aspect<1?50:35;cam.updateProjectionMatrix();cam.updateMatrixWorld();
+    cam.aspect = root.clientWidth/Math.max(1, root.clientHeight); cam.fov=cam.aspect<1?50:35;cam.updateProjectionMatrix();cam.updateMatrixWorld();it.updateCut();
     A.renderer.toneMappingExposure = 1;
     A.renderer.render(it.scene, cam);
     setMusic(it.music); musicTick();

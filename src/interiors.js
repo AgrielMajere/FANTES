@@ -7,6 +7,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { softSprite } from './assets.js';
 import { REVIEW_INTERIOR_DECOR } from './review-interior-decor.mjs';
 import {mazePlan,mazeRoute,MAZE_WIDTH} from './labyrinth.mjs';
+import {installTownOcclusion} from './town-occlusion.mjs';
 
 export const INTERIORS = {
   minotaur_labyrinth:{n:'Лабіринт мінотавра',w:MAZE_WIDTH,d:MAZE_WIDTH,music:'dungeon'},
@@ -27,6 +28,7 @@ export function buildInterior(id, opts){
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#0b0806');
   const pm = new THREE.PMREMGenerator(opts.renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .25;
   const camera = new THREE.PerspectiveCamera(50, 1, .1, 200);
+  const viewCut={cam:{value:new THREE.Vector3()},hero:{value:new THREE.Vector3()},active:{value:1}};
   const pickables = [], anim = [], npcs = [];
   const hemi = new THREE.HemisphereLight('#ffe8c8', '#3a2a1a', .55); scene.add(hemi);
   const add = (m, x, y, z) => { m.position.set(x, y, z); scene.add(m); return m; };
@@ -65,6 +67,7 @@ export function buildInterior(id, opts){
   function room(floorTex, wallTex, H, ceil){
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: floorTex, roughness: .8 })); fl.rotation.x = -Math.PI/2; fl.receiveShadow = true; scene.add(fl);
     const wm = new THREE.MeshStandardMaterial({ map: wallTex, roughness: .95, side: THREE.DoubleSide });
+    installTownOcclusion([wm],viewCut);
     [[0, -D/2, W, 0], [-W/2, 0, D, Math.PI/2], [W/2, 0, D, -Math.PI/2]].forEach(([x, z, w, r]) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, H), wm); p.position.set(x, H/2, z); p.rotation.y = r; p.receiveShadow = true; if(x > 0){p.scale.y=.12;p.position.y=H*.06;} scene.add(p); });
     const front = new THREE.Mesh(new THREE.PlaneGeometry(W, H*.35), wm); front.scale.y=.3;front.position.set(0,H*.0525,D/2); front.rotation.y = Math.PI; scene.add(front);
     if(ceil){ const c = new THREE.Mesh(new THREE.PlaneGeometry(W, D), mat(ceil)); c.rotation.x = Math.PI/2; c.position.y = H;c.visible=false;scene.add(c); }
@@ -95,6 +98,7 @@ export function buildInterior(id, opts){
   else if(id==='minotaur_labyrinth'){
     room(canvasTex(512,512,stones('#777064'),[50,50]),canvasTex(512,512,stones('#54534e'),[36,1]),3.1,'#171619');
     maze=mazePlan();hero.x=maze.startPoint[0];hero.z=maze.startPoint[1];const stone=mat('#65615a'),cap=mat('#858174');
+    installTownOcclusion([stone,cap],viewCut);
     // Shared geometry and two instanced draw batches instead of 1152 individual meshes.
     const wallGeo=new THREE.BoxGeometry(1,1,1),walls=new THREE.InstancedMesh(wallGeo,stone,maze.walls.length),caps=new THREE.InstancedMesh(wallGeo,cap,maze.walls.length),dummy=new THREE.Object3D();
     maze.walls.forEach(([x,z,w,d],i)=>{dummy.position.set(x,1.025,z);dummy.scale.set(w,2.05,d);dummy.updateMatrix();walls.setMatrixAt(i,dummy.matrix);dummy.position.y=2.08;dummy.scale.set(w+.06,.16,d+.06);dummy.updateMatrix();caps.setMatrixAt(i,dummy.matrix);solid(x,z,w,d);});
@@ -170,7 +174,7 @@ export function buildInterior(id, opts){
     return [x, z];
   }
   const it = {
-    scene, camera, heroHolder, heroState: hero, pickables, clamp, music, id, mazeInfo:()=>maze?{width:W,depth:D,cells:maze.adj.length,walls:maze.walls.length,distance:maze.distance,goal:maze.goalPoint,start:maze.startPoint,route:mazeRoute(maze,...maze.startPoint,...maze.goalPoint),blocked:maze.walls.every(([x,z])=>Math.hypot(...clamp(x,z).map((v,i)=>v-[x,z][i]))>.1)}:null, routeTo:maze?(x,z)=>mazeRoute(maze,hero.x,hero.z,...clamp(x,z)):null, decorStatus:()=>decorStatus.map(r=>({...r})), camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: id === 'tavern' ? 3.7 : id === 'throne' ? 6.5 : 5.5,
+    scene, camera, heroHolder, heroState: hero, pickables, clamp, updateCut(){viewCut.cam.value.copy(camera.position);viewCut.hero.value.set(hero.x,.75,hero.z);}, music, id, mazeInfo:()=>maze?{width:W,depth:D,cells:maze.adj.length,walls:maze.walls.length,distance:maze.distance,goal:maze.goalPoint,start:maze.startPoint,route:mazeRoute(maze,...maze.startPoint,...maze.goalPoint),blocked:maze.walls.every(([x,z])=>Math.hypot(...clamp(x,z).map((v,i)=>v-[x,z][i]))>.1)}:null, routeTo:maze?(x,z)=>mazeRoute(maze,hero.x,hero.z,...clamp(x,z)):null, decorStatus:()=>decorStatus.map(r=>({...r})), camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: id === 'tavern' ? 3.7 : id === 'throne' ? 6.5 : 5.5,
     update(dt){ anim.forEach(f => f(dt)); npcs.forEach(n => { if(n.inst){ n.inst.update(dt, false); n.inst.tick(dt); } }); },
     dispose(){ disposed=true;const trophy=scene.getObjectByName('interior:dragon-trophy');if(trophy){trophy.removeFromParent();trophy.traverse(o=>{if(o.isMesh){for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose();}});}scene.traverse(o => { if(o.geometry) o.geometry.dispose(); if(o.material && o.material.map && o.material.map.isCanvasTexture) o.material.map.dispose(); });scene.environment?.dispose();pm.dispose(); }
   };

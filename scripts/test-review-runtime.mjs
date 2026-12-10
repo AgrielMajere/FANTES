@@ -31,6 +31,7 @@ try{
  await page.waitForURL('**/world.html?hero=*',{timeout:60000});
  await page.waitForFunction(()=>window.__gm?.isReady(),{},{timeout:240000});
  await page.locator('.gm-load').waitFor({state:'detached',timeout:60000});
+ const locomotion=await page.evaluate(()=>{const g=window.__gm;const bars=document.querySelectorAll('.gm-stamina[role=progressbar]');const entrances=g.town.pickables.filter(p=>p.userData.entranceProxy);return {stamina:g.stamina(),bars:bars.length,entrances:entrances.length,valid:entrances.every(p=>p.geometry.parameters.width<=2.1&&p.geometry.parameters.height<=2.8)};});if(locomotion.stamina.value!==100||locomotion.bars!==1||!locomotion.entrances||!locomotion.valid)throw Error('Locomotion HUD / building entrance proxies '+JSON.stringify(locomotion));console.log('PASS locomotion HUD and precise entrance proxies',JSON.stringify(locomotion));
  const hero=await page.evaluate(()=>{const g=window.__gm,h=g.heroModel();g.pause(true);const clips=['Idle','Walk','Run','Attack1H','Slash','Hit','Death'];const available=clips.map(name=>[name,!!h.reviewPlay('game:'+name)]);h.reviewPlay('game:Idle');let meshes=0;h.obj.traverse(o=>{if(o.isMesh)meshes++;});return {body:h.body,meshes,available};});if(hero.body!=='nm_review_armored_knight'||!hero.meshes||hero.available.some(x=>!x[1]))throw Error('Playable warrior runtime '+JSON.stringify(hero));console.log('PASS selected playable armored knight',JSON.stringify(hero));
 
  await page.evaluate(()=>window.__gm.pause(true));
