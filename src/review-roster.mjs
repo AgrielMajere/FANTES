@@ -1333,7 +1333,7 @@ export const REVIEW_ROSTER={
   },
   "grab3d-characters:astronaut-in-spacesuit:rigged": {
     "role": "npc",
-    "label": "astronaut in spacesuit",
+    "label": "Космонавт Оріон",
     "draftId": "014dbe49-12a3-43e2-a3cd-9f01e51f5a46"
   },
   "grab3d-characters:baby-character:rigged": {
@@ -1587,8 +1587,8 @@ export const REVIEW_ROSTER={
     "draftId": "1b25fc45-2f41-4609-b378-27da2e8173e1"
   },
   "grab3d-characters:space-marine:rigged": {
-    "role": "candidate",
-    "label": "space marine",
+    "role": "npc",
+    "label": "Космонавт Астер",
     "draftId": "28a798f1-155e-45a8-a21b-e02052395c7d"
   },
   "grab3d-characters:steampunk-inventor:rigged": {

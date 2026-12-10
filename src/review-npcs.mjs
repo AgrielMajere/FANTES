@@ -626,6 +626,46 @@ export const REVIEW_NPCS = [
     "draftId": "649103b4-9c1b-439c-aa1e-0178a1fe961e",
     "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2",
     "gitBlobSha": "db8de029f2b97fe569262a2ac77094f8b397b1fd"
+  },
+  {
+    "id": "nm_review_astronaut_in_spacesuit",
+    "npcId": "r_rift_astronaut",
+    "n": "Космонавт",
+    "name": "Космонавт Оріон",
+    "h": 1.85,
+    "fallback": "man",
+    "modelId": "grab3d-characters:astronaut-in-spacesuit:rigged",
+    "place": "Святилище Велеса · лише під час події «Міжсвітовий розлом»",
+    "event": "rift",
+    "asset": "review_9a6eade71e81c8f6b742.glb",
+    "sourcePath": "models/9a6eade71e81c8f6b742.glb",
+    "bytes": 13188920,
+    "sha256": "9a6eade71e81c8f6b742a37e847f031d72e55ccc56bf7ed3269ad161f311326b",
+    "gitBlobSha": "c624aa10c52d693bfb4a940d09f478cba818c612",
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/characters/astronaut-in-spacesuit/",
+    "draftId": "014dbe49-12a3-43e2-a3cd-9f01e51f5a46"
+  },
+  {
+    "id": "nm_review_space_marine",
+    "npcId": "r_rift_marine",
+    "n": "Космонавт у броні",
+    "name": "Космонавт Астер",
+    "h": 1.92,
+    "fallback": "man",
+    "modelId": "grab3d-characters:space-marine:rigged",
+    "place": "Святилище Велеса · лише під час події «Міжсвітовий розлом»",
+    "event": "rift",
+    "asset": "review_1759fb552665110961d1.glb",
+    "sourcePath": "models/1759fb552665110961d1.glb",
+    "bytes": 14109720,
+    "sha256": "1759fb552665110961d1e960dd4b24819962c47a7c0e4a733372d80f3561e023",
+    "gitBlobSha": "1f33938ef60a0244402365b3cbf0921b6410b0d9",
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/characters/space-marine/",
+    "draftId": "28a798f1-155e-45a8-a21b-e02052395c7d"
   }
 ];
 export const REVIEW_NPC_BY_ID = Object.fromEntries(REVIEW_NPCS.map(n=>[n.npcId,n]));

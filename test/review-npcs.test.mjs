@@ -3,5 +3,7 @@ import assert from 'node:assert/strict';
 import {REVIEW_NPCS,REVIEW_NPC_BY_ID,REVIEW_NPC_BODIES} from '../src/review-npcs.mjs';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-test('thirty-three NPCs preserve unique world identities and pinned assets',()=>{assert.equal(REVIEW_NPCS.length,33);assert.equal(REVIEW_NPC_BODIES.size,33);for(const n of REVIEW_NPCS){assert.equal(REVIEW_NPC_BY_ID[n.npcId],n);assert.match(n.sha256,/^[a-f0-9]{64}$/);assert.match(n.sourceCommit,/^[a-f0-9]{40}$/);assert.equal(n.license,'CC0-1.0');}});
+test('thirty-five NPCs preserve unique world identities and pinned assets',()=>{assert.equal(REVIEW_NPCS.length,35);assert.equal(REVIEW_NPC_BODIES.size,35);for(const n of REVIEW_NPCS){assert.equal(REVIEW_NPC_BY_ID[n.npcId],n);assert.match(n.sha256,/^[a-f0-9]{64}$/);assert.match(n.sourceCommit,/^[a-f0-9]{40}$/);assert.equal(n.license,'CC0-1.0');}});
 test('reviewed NPCs have lazy bounded loading and native locomotion',()=>{assert.match(read('src/main.js'),/if\(reviewedNpcLoadBusy\|\|n.inst/);assert.match(read('src/main.js'),/if\(REVIEW_NPC_BODIES.has\(n.def.body\)\)continue/);assert.match(read('src/roster.js'),/REVIEW_NPC_BY_ID\[d.id\]/);assert.match(read('src/figures.js'),/def.npcNative && \(name==='Walk'\|\|name==='Run'\)/);assert.match(read('scripts/sync-review-toys.mjs'),/\.\.\.REVIEW_NPCS/);});
+
+test('rift visitors are event gated and have exact dialogue identities',()=>{assert.equal(REVIEW_NPCS.filter(n=>n.event==='rift').length,2);assert.match(read('src/main.js'),/if\(n.def.event&&!n.eventActive\)/);assert.match(read('src/life.js'),/h < 51 \? 'rift'/);assert.match(read('src/life.js'),/syncRift\(cur==='rift'\)/);});

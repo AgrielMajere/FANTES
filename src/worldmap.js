@@ -52,7 +52,7 @@ export function createNav(o){
   const cv = map.querySelector('canvas'), cx = cv.getContext('2d'), pop = map.querySelector('.nv-pop');
   const npcSelect=map.querySelector('[data-n=npc]');
   for(const n of o.npcs.filter(n=>REVIEW_NPC_BY_ID[n.def.id]).sort((a,b)=>a.def.name.localeCompare(b.def.name,'uk'))){const option=document.createElement('option');option.value=n.def.id;option.textContent=n.def.name+' · '+REVIEW_NPC_BY_ID[n.def.id].place;npcSelect.append(option);}
-  const selectedNPC=()=>o.npcs.find(n=>n.def.id===npcSelect.value&&REVIEW_NPC_BY_ID[n.def.id]);
+  const selectedNPC=()=>o.npcs.find(n=>n.def.id===npcSelect.value&&REVIEW_NPC_BY_ID[n.def.id]&&(!n.def.event||n.eventActive));
   map.querySelector('.nv-mbot').innerHTML = ['🏰 місто', '🏘 поселення', '💠 камінь шляху', '🕳 підземелля', '☠ Катастрофа', '❗ мета квесту', '🔵 друзі', '💛 загони авантюристів'].map(t => '<span>' + t + '</span>').join('');
 
   // ---------- terrain picture for the map (built once, lazily) ----------
@@ -184,6 +184,7 @@ export function createNav(o){
     cx.font = '700 ' + Math.round(13*dpr) + 'px Georgia,serif'; cx.fillStyle = '#ffe2a8'; cx.textAlign = 'center'; cx.fillText('Пн ▲', W - 34*dpr, 74*dpr);
   }
   function openMap(){
+    for(const opt of npcSelect.options){const n=o.npcs.find(n=>n.def.id===opt.value);opt.disabled=!!(n?.def.event&&!n.eventActive);}if(npcSelect.selectedOptions[0]?.disabled)npcSelect.value='';
     if(isDun(agent.x)){ o.toast('У підземеллі карта світу не працює — шукайте сходи нагору'); return; }
     if(!terrainImg) buildTerrain();
     map.classList.add('on'); sizeCanvas(); view.x = agent.x; view.z = agent.z; view.s = Math.min(cv.width, cv.height)/700; hidePop(); drawMap();

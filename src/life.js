@@ -354,19 +354,20 @@ export function createLife(A){
   //  world events (shared by everyone: derived from the clock)
   // =====================================================================
   const EV = { cur: null, slot: -1, start: 0, end: 0, raidIdx: [], raidOn: false, raidWon: false };
-  const EV_N = { moon: '🌕 Кривавий місяць — монстри лютіші, але щедріші (досвід і здобич ×1.5)', raid: '⚔️ Набіг на хутір Вербівка! Гобліни нападають — на допомогу!', fair: '🎪 Ярмарок: знижка 20% у крамницях поселень' };
+  const EV_N = { moon: '🌕 Кривавий місяць — монстри лютіші, але щедріші (досвід і здобич ×1.5)', raid: '⚔️ Набіг на хутір Вербівка! Гобліни нападають — на допомогу!', fair: '🎪 Ярмарок: знижка 20% у крамницях поселень', rift: '🌀 Міжсвітовий розлом — біля Святилища Велеса з’явилися космонавти' };
   const FORCE = {};
-  function evFor(slot){ if(FORCE.event !== undefined) return FORCE.event; const h = hash('ev' + slot) % 100; return h < 22 ? 'moon' : h < 36 ? 'raid' : h < 46 ? 'fair' : null; }
+  function evFor(slot){ if(FORCE.event !== undefined) return FORCE.event; const h = hash('ev' + slot) % 100; return h < 22 ? 'moon' : h < 36 ? 'raid' : h < 46 ? 'fair' : h < 51 ? 'rift' : null; }
   const SLOT = 40*60*1000;
   function evTick(){
     const now = Date.now(), slot = Math.floor(now/SLOT), t0 = slot*SLOT;
-    let cur = evFor(slot); const end = cur === 'raid' ? t0 + 15*60*1000 : t0 + SLOT; if(now > end) cur = null;
+    let cur = evFor(slot); const end = cur === 'raid' ? t0 + 15*60*1000 : cur==='rift' ? (FORCE.event==='rift'?now+12*60*1000:t0+12*60*1000) : t0 + SLOT; if(now > end) cur = null;
     if(slot !== EV.slot || cur !== EV.cur){
       const was = EV.cur; EV.slot = slot; EV.cur = cur; EV.end = end;
       if(cur && cur !== was){ ui.toast(EV_N[cur], 'big'); if(cur === 'raid' || cur === 'moon') extraSfx('horn'); }
       if(was === 'raid' && cur !== 'raid') raidStop();
     }
     if(cur === 'raid') raidRun();
+    syncRift(cur==='rift');
     evEl.style.display = cur ? '' : 'none';
     if(cur){ const left = Math.max(0, Math.round((end - now)/60000)); evEl.textContent = EV_N[cur].split(' — ')[0].split('!')[0] + ' · ще ' + left + ' хв'; }
   }
@@ -590,6 +591,7 @@ export function createLife(A){
   //  dialogues with choices
   // =====================================================================
   function talk(n){
+    if(n.def.event&&!n.eventActive)return false;
     const D = DIALOGS[n.def.id]; if(!D) return false;
     L.talked[n.def.id] = 1; save();
     const show = key => {
@@ -673,6 +675,9 @@ export function createLife(A){
   // =====================================================================
   let interior = null;
   const portals = [];
+  const riftGate=new THREE.Group();const riftRing=new THREE.Mesh(new THREE.TorusGeometry(1.25,.085,12,48),new THREE.MeshBasicMaterial({color:'#74e5ff',transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));riftRing.position.y=1.35;riftGate.add(riftRing);const riftGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:softSprite(),color:'#76a7ff',transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));riftGlow.position.y=1.35;riftGlow.scale.set(3,3,1);riftGate.add(riftGlow);riftGate.name='event:rift';riftGate.visible=false;scene.add(riftGate);
+  function syncRift(active){const visitors=A.npcs.filter(n=>n.def.event==='rift');for(const n of visitors){if(n.eventActive&&!active){n.obj.visible=false;n.a.path=[];}n.eventActive=active;}const n=visitors[0];if(n){riftGate.position.set(n.a.x-2,heightAt(n.a.x-2,n.a.z),n.a.z);riftGate.visible=active;} }
+
   function addPortal(id, x, z, label){
     const g = new THREE.Group(); const arch = new THREE.Mesh(new THREE.TorusGeometry(1.1, .08, 8, 24, Math.PI), new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false }));
     arch.position.y = 1.1; g.add(arch); const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: softSprite(), color: '#ffd27a', transparent: true, opacity: .4, depthWrite: false, blending: THREE.AdditiveBlending })); gl.scale.set(2.4, 2.4, 1); gl.position.y = 1; g.add(gl);
@@ -775,6 +780,7 @@ export function createLife(A){
     catTick(dt); fishTick(dt); nodeTick(dt); weatherTick(dt); arrowsTick(dt); achTick(dt); tutTick(dt); musicPick(dt);
     evT -= dt; if(evT <= 0){ evT = 1; evTick(); }
     portals.forEach(p => { p.arch.material.opacity = .45 + Math.sin(performance.now()*.003)*.2; });
+    if(riftGate.visible){riftRing.rotation.z+=dt*.6;riftGate.rotation.y=Math.atan2(A.camera.position.x-riftGate.position.x,A.camera.position.z-riftGate.position.z);riftGlow.material.opacity=.5+Math.sin(performance.now()*.004)*.15;}
   }
   let evT = 0;
   function resolveHero(){ OPT.hero = true; const [rx, rz] = A.town.resolve(A.agent.x, A.agent.z, .38); OPT.hero = false; A.agent.x = rx; A.agent.z = rz; }
@@ -859,5 +865,5 @@ export function createLife(A){
   }
   drawTut(); dailyList();
   return { update, post, key, tap, cursorHit, nodeReady, noteTap, presence, remote, gone, guard, mods, onKill, partyShare, preSpawns, postCombat, talk, shop, building, heroY, speedMul,
-    swimming: () => M.swim, force: o => Object.assign(FORCE, o), nearWater: () => nearWater(), statueStatus: () => [...statueResults.values()].map(r=>({...r})), state: () => ({ M, W: Object.assign({}, W), EV: { cur: EV.cur }, fishing: fishing && fishing.state, interior: interior && interior.music, horse: horse.on, L }), riding: () => horse.on, camSens: () => SET.cam, inInterior: () => !!interior, interiorFrame, blocking, partySheet, book, settingsSheet };
+    swimming: () => M.swim, force: o => {Object.assign(FORCE,o);if('event' in o)evTick();}, nearWater: () => nearWater(), statueStatus: () => [...statueResults.values()].map(r=>({...r})), state: () => ({ M, W: Object.assign({}, W), EV: { cur: EV.cur }, fishing: fishing && fishing.state, interior: interior && interior.music, horse: horse.on, L }), riding: () => horse.on, camSens: () => SET.cam, inInterior: () => !!interior, interiorFrame, blocking, partySheet, book, settingsSheet };
 }

@@ -277,9 +277,9 @@ export function open(ctx){
     else { const a = Math.random()*6.28; x = Math.cos(a)*6; z = Math.sin(a)*6; }
     [x, z] = town.resolve(x, z, .5);
     o.position.set(x, heightAt(x, z), z); scene.add(o);
-    const npc = { animT:Math.random()/30, shadowOn:false, def: d, obj: o, a: { x, z, path: [], speed: 1.25 + Math.random()*.2, moving: false, heading: d.stat ? Math.PI : d.face != null ? d.face : Math.random()*6.28 }, wait: Math.random()*4, bubbleT: 0, homePos: [x, z], inst: null };
+    const npc = { eventActive:!d.event, animT:Math.random()/30, shadowOn:false, def: d, obj: o, a: { x, z, path: [], speed: 1.25 + Math.random()*.2, moving: false, heading: d.stat ? Math.PI : d.face != null ? d.face : Math.random()*6.28 }, wait: Math.random()*4, bubbleT: 0, homePos: [x, z], inst: null };
     const proxy = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, 2.0, 8), new THREE.MeshBasicMaterial({ visible: false })); proxy.position.y = 1.0; proxy.userData.npc = npc; o.add(proxy);
-    town.pickables.push(proxy);
+    town.pickables.push(proxy); if(d.event)o.visible=false;
     if(d.stat) o.rotation.y = Math.PI; if(d.face != null) o.rotation.y = d.face;
     npcs.push(npc);
   });
@@ -693,7 +693,7 @@ export function open(ctx){
       const n = r.npc; const dx = agent.x - n.a.x, dz = agent.z - n.a.z, d = Math.hypot(dx, dz) || 1;
       const tx = n.a.x + dx/d*1.4, tz = n.a.z + dz/d*1.4;
       n.a.path = []; n.wait = 7;
-      walkTo(tx, tz, () => { agent.heading = Math.atan2(n.a.x - agent.x, n.a.z - agent.z); n.a.heading = Math.atan2(agent.x - n.a.x, agent.z - n.a.z); doInteract(); if(n.inst){ n.inst.play('Cheer', { once: true }); setTimeout(() => { if(n.inst) n.inst.play(n.def.idle || 'Idle'); }, 1800); } const L = n.def.lines; say(n, L[Math.floor(Math.random()*L.length)]); const qn = P.reg && (RPG.QUEST_POOL.some(q => q.giver === n.def.id && !P.done[q.id]) || P.quests.some(a => { const Q = RPG.QUEST_POOL.find(q => q.id === a.id); return Q && ((Q.type === 'talk' && Q.to === n.def.id && !a.prog) || Q.giver === n.def.id); }));
+      walkTo(tx, tz, () => { if(n.def.event&&!n.eventActive)return; agent.heading = Math.atan2(n.a.x - agent.x, n.a.z - agent.z); n.a.heading = Math.atan2(agent.x - n.a.x, agent.z - n.a.z); doInteract(); if(n.inst){ n.inst.play('Cheer', { once: true }); setTimeout(() => { if(n.inst) n.inst.play(n.def.idle || 'Idle'); }, 1800); } const L = n.def.lines; say(n, L[Math.floor(Math.random()*L.length)]); const qn = P.reg && (RPG.QUEST_POOL.some(q => q.giver === n.def.id && !P.done[q.id]) || P.quests.some(a => { const Q = RPG.QUEST_POOL.find(q => q.id === a.id); return Q && ((Q.type === 'talk' && Q.to === n.def.id && !a.prog) || Q.giver === n.def.id); }));
         if(!qn && !n.def.adv && life.talk(n)) return;
         if(n.def.service) setTimeout(() => openService(n.def.service), 900); else if(n.def.adv) setTimeout(() => advSheet(n), 900); else if(P.reg) setTimeout(() => talkTo(n), 900); });
     }
@@ -931,6 +931,7 @@ export function open(ctx){
     npcs.forEach(n => {
       const a = n.a;
       if(n.def.adv) return;
+      if(n.def.event&&!n.eventActive){n.obj.visible=false;return;}
       const dA = Math.hypot(a.x - agent.x, a.z - agent.z);
       if(dA > 75){ n.obj.visible=false; return; }
       if(n.def.stat || n.def.post || n.def.at || n.def.stayPut){ /* stays on post */ }
@@ -995,7 +996,8 @@ export function open(ctx){
     const w = root.clientWidth, h = root.clientHeight;
     labelT-=dt; if(labelT<=0){labelT=1/24;
     labels.forEach(l => {
-      if(l.npc){ v3.set(l.npc.a.x, heightAt(l.npc.a.x, l.npc.a.z) + 2.25, l.npc.a.z); } else v3.copy(l.pos);
+      if(l.npc?.def.event&&!l.npc.eventActive){l.el.style.opacity=0;return;}
+       if(l.npc){ v3.set(l.npc.a.x, heightAt(l.npc.a.x, l.npc.a.z) + 2.25, l.npc.a.z); } else v3.copy(l.pos);
       const dist = camera.position.distanceTo(v3);
       v3.project(camera);
       const vis = v3.z < 1 && dist < (l.max || 30) + cam.dist*.4 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 && !(l.npc && bubbleNpc === l.npc);

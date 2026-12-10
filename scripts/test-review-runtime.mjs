@@ -42,6 +42,7 @@ try{
   if(st.prop){const placement=await page.evaluate(s=>{const g=window.__gm,b=g.town.interactives.find(q=>q.id===s.building),r=g.life.statueStatus().find(x=>x.body===s.id);return {anchor:b?.name,distance:Math.hypot(r.x-b.door.x,r.z-b.door.z),doorFree:!g.town.blocked(b.door.x,b.door.z,.42),solid:r.solid};},st);if(!placement.anchor||placement.distance>15||!placement.doorFree||placement.solid!==!!st.solid)throw Error('Decor placement '+JSON.stringify(placement));console.log('PASS decor actual anchor and collision',st.id,JSON.stringify(placement));}
   console.log('PASS statue in scene',JSON.stringify(result));
  }
+ await page.evaluate(()=>window.__gm.life.force({event:'rift'}));
  for(const n of REVIEW_NPCS){
   await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);if(!n)throw Error('Missing NPC '+id);g.teleport(n.a.x+3,n.a.z+3);},n.npcId);
   await page.waitForFunction(id=>{const n=window.__gm.npcs.find(n=>n.def.id===id);return !!(n?.inst||n?.reviewLoadError);},n.npcId,{timeout:150000});
@@ -49,6 +50,9 @@ try{
   if(result.body!==n.id||result.error||!result.meshes||!result.clips.some(c=>c.toLowerCase()==='walk')||!result.clips.some(c=>c.toLowerCase()==='run'))throw Error('NPC runtime '+n.npcId+': '+JSON.stringify(result));
   console.log('PASS exact NPC model',n.npcId,JSON.stringify(result));
  }
+ const rift=await page.evaluate(()=>{const g=window.__gm,ns=g.npcs.filter(n=>n.def.event==='rift');return {active:ns.every(n=>n.eventActive&&n.inst),count:ns.length,portal:g.scene.getObjectByName('event:rift')?.visible,free:ns.every(n=>!g.town.blocked(n.a.x,n.a.z,.3)),locations:ns.map(n=>[n.a.x,n.a.z])};});if(!rift.active||rift.count!==2||!rift.portal||!rift.free)throw Error('Rift event '+JSON.stringify(rift));console.log('PASS temporary rift visitors and portal',JSON.stringify(rift));
+ for(const id of ['r_rift_astronaut','r_rift_marine']){const open=await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);return g.life.talk(n);},id);if(!open)throw Error('Rift dialogue '+id);await page.locator('.gm-sheet.on').getByRole('button',{name:'Бувай.',exact:true}).click();}
+ const ended=await page.evaluate(()=>{const g=window.__gm;g.life.force({event:null});return g.npcs.filter(n=>n.def.event==='rift').every(n=>!n.eventActive&&!n.obj.visible&&!g.life.talk(n))&&!g.scene.getObjectByName('event:rift').visible;});if(!ended)throw Error('Rift visitors must disappear and refuse interaction');await page.evaluate(()=>window.__gm.life.force({event:undefined}));console.log('PASS rift event closure');
  const academy=await page.evaluate(()=>{const g=window.__gm,b=g.town.interactives.find(x=>x.id==='academy'),n=g.npcs.find(x=>x.def.id==='r_archmage');return {building:!!b,teacher:n?.inst?.body,doorFree:b&&!g.town.blocked(b.door.x,b.door.z,.25)};});
  if(!academy.building||academy.teacher!=='nm_review_wizard'||!academy.doorFree)throw Error('Academy placement '+JSON.stringify(academy));
  console.log('PASS academy building and headmaster');

@@ -3,3 +3,5 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 test('four added professionals have explicit placements and two-stage dialogues',()=>{const r=read('src/roster.js'),l=read('src/life_data.js');for(const id of ["r_chimney_sweep","r_envoy","r_nurse","r_dwarf_worker"]){assert.ok(REVIEW_NPCS.some(n=>n.npcId===id));assert.ok(r.includes('T("'+id+'"'));assert.ok(l.includes('"'+id+'":'));}});
 
 test('four added travelers and fighters have placements and dialogues',()=>{const r=read('src/roster.js'),l=read('src/life_data.js');for(const id of ["r_boxer","r_cyborg_pyke","r_cyborg_beni","r_dragonkin"]){assert.ok(REVIEW_NPCS.some(n=>n.npcId===id));assert.ok(r.includes('T("'+id+'"'));assert.ok(l.includes('"'+id+'":'));}});
+
+test('two cosmonauts have temporary event placements and dialogues',()=>{const r=read('src/roster.js'),l=read('src/life_data.js');for(const id of ['r_rift_astronaut','r_rift_marine']){assert.ok(REVIEW_NPCS.some(n=>n.npcId===id&&n.event==='rift'));assert.ok(r.includes('T("'+id+'"'));assert.ok(l.includes('"'+id+'":'));}});
