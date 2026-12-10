@@ -7,8 +7,8 @@ import * as RPG from './rpg.js';
 import { ZONES, LANDS, PASSES, ROADS, LAKE, SWAMP, CITY2, TOWN_R, WALL_R, heightAt, landDist, zoneAt } from './world.js';
 import { ENTRY, isDun } from './dungeon.js';
 import { REVIEW_NPC_BY_ID } from './review-npcs.mjs';
-import {APPROVED_WORLD_NPCS,APPROVED_SETTLEMENT_NPCS} from './approved-world-npcs.mjs';
-const approvedNpcPlaces=Object.fromEntries([...APPROVED_WORLD_NPCS,...APPROVED_SETTLEMENT_NPCS].map(n=>[n.id,n.location]));
+import {APPROVED_WORLD_NPCS,APPROVED_SETTLEMENT_NPCS,APPROVED_HUMAN_NPCS} from './approved-world-npcs.mjs';
+const approvedNpcPlaces=Object.fromEntries([...APPROVED_WORLD_NPCS,...APPROVED_SETTLEMENT_NPCS,...APPROVED_HUMAN_NPCS].map(n=>[n.id,n.location]));
 
 export const NAV_CSS = `
 .nv-track{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 214px);z-index:3;display:flex;flex-direction:column;gap:5px;max-width:min(240px,46vw);pointer-events:auto}

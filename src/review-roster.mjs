@@ -431,8 +431,8 @@ export const REVIEW_ROSTER={
     "draftId": "921d4dc1-0568-4d5c-8dff-61645145e597"
   },
   "game:nm_mx_ch05": {
-    "role": "npc",
-    "label": "Ветеран",
+    "role": "monster",
+    "label": "Ветеран-розбійник",
     "draftId": "4c138a91-ed64-453b-8b30-5c2c0eb71e90"
   },
   "game:nm_mx_ch09": {

@@ -35,8 +35,9 @@ const NEW = {
   zombie: base({ n: 'Однорукий зомбі', lvl: [14, 16], hp: 380, atk: 30, def: 10, spd: 1.6, xp: 90, undead: true, fig: fig('nm_mx_prisoner', 1.8), drops: [['bone', .5, 1], ['herb', .3, 1]] }),
   zombie_s: base({ n: 'Зомбі-турист', lvl: [14, 16], hp: 400, atk: 28, def: 11, spd: 1.6, xp: 92, undead: true, fig: fig('nm_mx_survivor', 1.8), drops: [['bone', .5, 1], ['badge', .3, 1]] }),
   zombie_g: base({ n: 'Зомбі-утопленниця', lvl: [14, 16], hp: 360, atk: 31, def: 9, spd: 1.7, xp: 90, undead: true, fig: fig('nm_mx_zombiegirl', 1.7), drops: [['bone', .5, 1], ['pearl', .1, 1]] }),
-  ghoul: base({ n: 'Гуль', lvl: [16, 18], hp: 520, atk: 38, def: 12, spd: 3.2, aggro: 14, xp: 130, undead: true, fig: fig('nm_mx_ch30', 2.0), drops: [['nail', .5, 1], ['ecto', .3, 1]], eq: .15 }),
+  ghoul: base({ n: 'Мутант', lvl: [16, 18], hp: 520, atk: 38, def: 12, spd: 3.2, aggro: 14, xp: 130, undead: true, fig: fig('nm_mx_ch30', 2.0), drops: [['nail', .5, 1], ['ecto', .3, 1]], eq: .15 }),
   golem: base({ n: 'Кам\'яний голем', lvl: [28, 30], hp: 2400, atk: 90, def: 40, spd: 1.8, range: 2.6, xp: 600, fig: fig('nm_golem', 2.8), drops: [['ore', .6, 2], ['iron', .8, 3]], eq: .2, eqRar: 2 }),
+  veteran_bandit: base({ n: 'Ветеран-розбійник', lvl: [14,16], hp: 420, atk: 36, def: 14, spd: 2.6, aggro: 12, range: 1.9, xp: 105, gold:[18,35], fig: fig('nm_mx_ch05',1.85), atk_anim:['Attack1H','Slash','Stab'], drops:[['badge',.5,1]], eq:.13,gp:5,respawn:100 }),
   dwarf_bandit: base({ n: 'Гном-розбійник', lvl: [28, 30], hp: 1500, atk: 78, def: 28, spd: 2.5, aggro: 12, range: 1.9, xp: 410, gold: [40, 75], fig: fig('nm_dwarf_adv', 1.35), drops: [['ore', .45, 1]], eq: .12, gp: 8 }),
   review_faun: base({ n: 'Фавн', lvl: [8,10], hp: 180, atk: 21, def: 7, spd: 2.7, aggro: 0, xp: 48, fig: fig('nm_review_krampus',1.85), atk_anim: ['Punch','Kick'], drops: [['hide',.3,1]] }),
   review_mummy: base({ n: 'Мумія', lvl: [14,16], hp: 390, atk: 32, def: 11, spd: 1.6, aggro: 12, xp: 95, undead: true, fig: fig('nm_review_mummy',1.85), atk_anim: ['Punch','Kick'], drops: [['bone',.6,1],['ecto',.2,1]] }),
@@ -72,6 +73,7 @@ export function rosterSpawns(spawns){
   ring('meadow', 'deer_inf', 3, .5, .9); ring('grove', 'deer_inf', 2, .6, .95);
   ring('meadow', 'rabbit', 3, .5, 1, { passive: true }); ring('farm', 'rabbit', 2, .5, .95, { passive: true }); ring('farm', 'fox', 1, .6, .9, { passive: true, wander: 0 }); ring('grove', 'fox', 1, .7, 1, { passive: true, wander: 0 });   // the fox only has a lying/waking-up clip: it rests in place
   ring('ruins', 'crow', 2, .6, 1, { passive: true });
+  at('darkwood', 'veteran_bandit', -23, 17, {wander:4}); at('darkwood', 'veteran_bandit', -17, 23, {wander:4});
   ring('darkwood', 'forest_wolf', 4, .3, .8, { passive: true }); at('darkwood', 'alpha_wolf_f', 18, -10, { passive: true }); ring('darkwood', 'bear', 2, .4, .85, { passive: true });
   ring('heath', 'ghost_wolf', 3, .3, .8); ring('grove', 'hobgoblin', 2, .5, .85);
   ring('swamp', 'zombie', 2, .3, .8); ring('swamp', 'zombie_s', 2, .3, .8); ring('swamp', 'zombie_g', 2, .3, .8); ring('swamp', 'ghoul', 2, .4, .8);
@@ -114,7 +116,6 @@ export function rosterNpcs(){
     T('r_akai', 'nm_mx_akai', 1.75, 'Слідопитка Акай', ['Тіні — мій дім.', 'На Вовчих пагорбах з\'явились примарні вовки. Будь обережний.'], town(26)),
     T('r_arissa', 'nm_mx_arissa', 1.72, 'Найманка Арісса', ['Плати — і я піду з тобою хоч до Мінотавра.', 'Чула, у болоті бачили щось нелюдське.'], town(28)),
     T('r_brute', 'nm_mx_brute', 2.0, 'Здоровань Бойко', ['Хто тут найсильніший? Я!', 'Ведмідь у Темному лісі мене подряпав. Ха!'], town(24)),
-    T('r_ch05', 'nm_mx_ch05', 1.85, 'Ветеран Северин', ['Я бачив Катастрофу на власні очі.', 'Навчися блокувати. Це рятує життя.'], town(22)),
     T('r_dreyar', 'nm_mx_dreyar', 1.85, 'Лицар Дреяр', ['Честь — понад усе. У моїй оселі зберігаються трофеї давніх битв.', 'Генерал Гравок збирає військо в шахтах.'], {post:['dreyar_home',2.1,1.5],stayPut:true,essential:true}),
     T('r_erika', 'nm_mx_erika', 1.72, 'Лучниця Еріка', ['Стріла летить туди, куди дивиться серце.', 'Ельфи продають чудові луки. Але спершу — заслужи їхню повагу.'], town(30)),
     T('r_eve', 'nm_mx_eve', 1.72, 'Мандрівниця Єва', ['Я обійшла пів світу. Наступна — Сонцеград!'], cap(45)),

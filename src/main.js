@@ -115,7 +115,7 @@ function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
 
 import { createLife } from './life.js';
 import { rosterNpcs, patchNpcs } from './roster.js';
-import {APPROVED_SETTLEMENT_IDS} from './approved-world-npcs.mjs';
+import {APPROVED_SETTLEMENT_IDS,APPROVED_HUMAN_IDS} from './approved-world-npcs.mjs';
 import { REVIEW_NPC_BY_ID, REVIEW_NPC_BODIES } from './review-npcs.mjs';
 import { OPT as WOPT } from './world.js';
 export function open(ctx){
@@ -223,7 +223,7 @@ export function open(ctx){
     { id: 'hermit', body: 'man', look: { top: '#5a5248', bottom: '#4a4238', hat: false, hair: '#d8d4cc', beard: true }, gear: { right: { type: 'staff', color: '#ffd27a' } }, name: 'Волхв Велимир', at: [125, -210], face: Math.PI, lines: ['Велес бачить усіх, хто приходить з чистими думками.', 'Гори прокинулися. Земля гуде під шахтами.'] },
     { id: 'stroller1', body: 'man', look: { top: '#4f6a4a', bottom: '#3a3226', hat: false }, name: 'Перехожий Мирон', lines: ['Який чудовий вечір!', 'Чуєте? Фонтан сьогодні співає.'] },
     { id: 'stroller2', body: 'soldier', look: { armor: '#b8b0a8' }, gear: { right: { type: 'sword' } }, name: 'Вартовий Тарас', lines: ['Нічна варта — найтихіша.', 'Чотири брами, чотири дороги — обирайте свою.'] }
-  ].filter((d,i)=>i<Q.npcs||!!REVIEW_NPC_BY_ID[d.id]).concat((() => {
+  ].filter((d,i)=>i<Q.npcs||!!REVIEW_NPC_BY_ID[d.id]||APPROVED_HUMAN_IDS.has(d.id)).concat((() => {
     const C2 = CITY2, ZF = ZONES.find(z => z.id === 'fishing'), ZE = ZONES.find(z => z.id === 'elves'), ZD = ZONES.find(z => z.id === 'dwarves'), ZB = ZONES.find(z => z.id === 'beasts');
     const elf = (top, hair) => ({ skin: '#f0d8c0', top, bottom: '#2a3a2a', hair, hat: false, beard: false });
     const dwarf = (top, hair) => ({ top, bottom: '#3a2a1e', hat: false, beard: true, hair, shoes: '#1a1410' });

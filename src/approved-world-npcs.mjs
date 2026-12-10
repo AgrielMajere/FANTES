@@ -123,3 +123,20 @@ export const APPROVED_SETTLEMENT_NPCS = [
   }
 ];
 export const APPROVED_SETTLEMENT_IDS = new Set(APPROVED_SETTLEMENT_NPCS.map(n=>n.id));
+
+// Existing base human models remain in non-playable service roles.
+export const APPROVED_HUMAN_NPCS = [
+  {
+    "id": "merchant",
+    "body": "man",
+    "name": "Торговець Орест",
+    "location": "Місто Шляху"
+  },
+  {
+    "id": "receptionist",
+    "body": "woman",
+    "name": "Реєстраторка Леся",
+    "location": "Місто Шляху"
+  }
+];
+export const APPROVED_HUMAN_IDS = new Set(APPROVED_HUMAN_NPCS.map(n=>n.id));

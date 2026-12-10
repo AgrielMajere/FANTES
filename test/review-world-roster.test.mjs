@@ -28,3 +28,5 @@ test('review: pirate NPC survives density filtering and zombie names follow revi
  assert.match(main,/d\.statue \|\| d\.essential/);
  for(const name of ['Однорукий зомбі','Зомбі-турист','Мутант-зомбі'])assert.ok(roster.includes("n: '"+name+"'"));
 });
+
+test('review: veteran is hostile in Darkwood and mutant retains quest identity',()=>{assert.match(roster,/veteran_bandit: base\(\{[^\n]*aggro: 12[^\n]*fig\('nm_mx_ch05',1\.85\)/);assert.match(roster,/at\('darkwood', 'veteran_bandit'/);assert.doesNotMatch(roster,/T\('r_ch05'/);assert.match(rpg,/ghoul: \{ n: 'Мутант'/);assert.match(rpg,/id: 'q_dghoul'[^\n]*target: \['ghoul', 'wraith'\]/);});
