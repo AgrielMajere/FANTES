@@ -8,6 +8,7 @@ import { heightAt } from './nature.js';
 import { WALL_R, waterLevel } from './world.js';
 import {mermaidWater,monsterGround,stayInWater} from './aquatic.mjs';
 import { softSprite } from './assets.js';
+import { REVIEW_SUMMONS, PUPPET_ATTACK_INTERVAL } from './review-summons.mjs';
 
 // Combat runtime: monsters, hero attacks & skills, projectiles, effects, loot.
 export function createCombat(o){
@@ -337,16 +338,23 @@ export function createCombat(o){
       case 'dash': { const d = Math.hypot(m.x - p.x, m.z - p.z); const k = d>0?Math.max(0, (d - m.rad - .9)/d):0; const tx = p.x + (m.x - p.x)*k, tz = p.z + (m.z - p.z)*k;
         emit(p.x, p.y + 1, p.z, 30, '#6a5aff', 2, .5, .2); hero.agent.x = tx; hero.agent.z = tz; hero.obj.position.set(tx, heightAt(tx, tz), tz);
         inst.oneShot(sk.anim, Object.assign(done, { hitAt: .3, onHit: () => { if(!m.dead){ slash(m.x, monsterGround(m) + 1.1, m.z, hero.agent.heading, '#a08aff'); hitMonster(m, sk.mult, { crit: true }); } } })); break; }
-      case 'summon': inst.oneShot(sk.anim, Object.assign(done, { hitAt: .6, onHit: () => summon(sk.dur) })); break;
+      case 'summon': inst.oneShot(sk.anim, Object.assign(done, { hitAt: .6, onHit: () => summon(sk) })); break;
     }
     ui.hud();
   }
-  async function summon(dur){
-    allies.forEach(a => { a.t = 0; }); const p = heroPos();
-    const f = await F.make({ body: 'bones', look: { eyes: '#b46aff' }, gear: { right: { type: 'sword' }, left: { type: 'shield' } } });
-    const x = p.x + Math.sin(hero.agent.heading + 1.2)*1.5, z = p.z + Math.cos(hero.agent.heading + 1.2)*1.5;
-    f.obj.position.set(x, heightAt(x, z), z); scene.add(f.obj); emit(x, heightAt(x, z) + .3, z, 60, '#b46aff', 2, 1, .2, 2.4); ring(x, heightAt(x, z), z, '#b46aff', 2, .7);
-    allies.push({ fig: f, x, z, t: dur, atkCd: 0, heading: 0 });
+  let summonSeq=0;
+  async function summon(sk){
+    const seq=++summonSeq,puppet=sk.summon==='puppet',cls=P.cls;
+    let f;try{f=await F.make(puppet?{body:REVIEW_SUMMONS[0].id,height:REVIEW_SUMMONS[0].h}:{body:'bones',look:{eyes:'#b46aff'},gear:{right:{type:'sword'},left:{type:'shield'}}});}
+    catch(e){if(seq===summonSeq&&!H.dead&&P.cls===cls){H.mp=Math.min(D.maxMp,H.mp+sk.mp);H.cd[sk.id]=0;ui.toast('Не вдалося призвати союзника');ui.hud();}console.warn('Summon model unavailable',e);return;}
+    if(seq!==summonSeq||H.dead||P.cls!==cls)return;
+    const p=heroPos(),[x,z]=town.resolve(p.x+Math.sin(hero.agent.heading+1.2)*1.5,p.z+Math.cos(hero.agent.heading+1.2)*1.5,.35);
+    allies.forEach(a=>{a.t=0;});
+    const color=puppet?'#78dfc6':'#b46aff';
+    f.obj.name=puppet?'summon:puppet':'summon:skeleton';f.obj.position.set(x,heightAt(x,z),z);scene.add(f.obj);
+    emit(x,heightAt(x,z)+.3,z,60,color,2,1,.2,2.4);ring(x,heightAt(x,z),z,color,2,.7);
+    allies.push({fig:f,x,z,t:sk.dur,atkCd:0,heading:0,kind:puppet?'puppet':'skeleton',color,mult:puppet?sk.mult:.7,attack:puppet?'Punch':'Attack1H',interval:puppet?PUPPET_ATTACK_INTERVAL:1.3,hits:0,cls});
+    if(puppet)ui.toast('Маріонетка призвана · '+sk.dur+' с');
   }
   function usePotion(kind){
     if(H.potCd > 0 || H.dead) return;
@@ -373,7 +381,7 @@ export function createCombat(o){
     ui.hud();
   }
   function heroDie(src){
-    H.dead = true; setTarget(null); hero.agent.path = []; sfx('death');
+    H.dead = true; summonSeq++; setTarget(null); hero.agent.path = []; sfx('death');
     const inst = hero.inst(); inst && inst.oneShot('Death', { keep: true, fade: .1 });
     P.deaths = (P.deaths || 0) + 1;
     const lost = Math.floor(P.gold*.1); P.gold -= lost;
@@ -496,17 +504,18 @@ export function createCombat(o){
     else if(!host && net) { if(wasHost){ wasHost = false; } }
     if(host && net && !wasHost){ wasHost = true; monsters.forEach(m => { if(m.state === 'attack' || m.state === 'chase') m.state = 'chase'; }); }
 
-    // allies (summoned skeletons)
+    // Temporary summoned allies: local models, damage through the existing authoritative hit path.
     for(let i = allies.length - 1; i >= 0; i--){
       const a = allies[i]; a.t -= dt; const f = a.fig;
-      if(a.t <= 0){ emit(a.x, heightAt(a.x, a.z) + .8, a.z, 40, '#b46aff', 2, .8, .2, 1); scene.remove(f.obj); allies.splice(i, 1); continue; }
-      let tgt = H.target && !H.target.dead ? H.target : nearestMonster(10, { x: a.x, z: a.z });
+      if(a.t <= 0||H.dead||P.cls!==a.cls||(a.x>2500)!==(p.x>2500)){ emit(a.x, heightAt(a.x, a.z) + .8, a.z, 40, a.color, 2, .8, .2, 1); scene.remove(f.obj); allies.splice(i, 1); continue; }
+      const nearOwner=m=>validTarget(m,p,16)&&!inTownSafe(m.x,m.z)&&(!m.def.aquatic||a.kind!=='puppet');
+      let tgt=a.kind==='puppet'?(inTownSafe(p.x,p.z)?null:(nearOwner(H.target)?H.target:nearbyTargets(monsters,{x:a.x,z:a.z},10).find(m=>nearOwner(m)&&!m.passive&&!m.def.passive))):(H.target&&!H.target.dead?H.target:nearestMonster(10,{x:a.x,z:a.z}));
       let moving = false;
-      if(tgt){ const d = Math.hypot(tgt.x - a.x, tgt.z - a.z); if(d > 1.6 + tgt.rad){ a.x += (tgt.x - a.x)/d*3.2*dt; a.z += (tgt.z - a.z)/d*3.2*dt; moving = true; } else { a.atkCd -= dt; if(a.atkCd <= 0 && !f.busy()){ a.atkCd = 1.3; f.oneShot('Attack1H', { onHit: () => { if(!tgt.dead) hitMonster(tgt, .7, { color: '#b46aff' }); } }); } } a.heading = Math.atan2(tgt.x - a.x, tgt.z - a.z); }
+      if(tgt){ const d = Math.hypot(tgt.x - a.x, tgt.z - a.z); if(d > 1.6 + tgt.rad){ a.x += (tgt.x - a.x)/d*3.2*dt; a.z += (tgt.z - a.z)/d*3.2*dt; moving = true; } else { a.atkCd -= dt; if(a.atkCd <= 0 && !f.busy()){ a.atkCd = a.interval; f.oneShot(a.attack, { onHit: () => { if(a.t>0&&!H.dead&&!tgt.dead&&Math.hypot(tgt.x-a.x,tgt.z-a.z)<2.1+tgt.rad&&(a.kind!=='puppet'||nearOwner(tgt))){hitMonster(tgt,a.mult,{color:a.color});a.hits++;} } }); } } a.heading = Math.atan2(tgt.x - a.x, tgt.z - a.z); }
       else { const d = Math.hypot(p.x - a.x, p.z - a.z); if(d > 2.5){ a.x += (p.x - a.x)/d*3.6*dt; a.z += (p.z - a.z)/d*3.6*dt; a.heading = Math.atan2(p.x - a.x, p.z - a.z); moving = true; } }
       const [rx, rz] = town.resolve(a.x, a.z, .35); a.x = rx; a.z = rz;
       f.obj.position.set(a.x, heightAt(a.x, a.z), a.z); f.obj.rotation.y = a.heading;
-      if(!f.busy()) f.play(moving ? 'Run' : 'Idle'); f.update(dt, moving);
+      if(!f.busy()) f.play(moving ? 'Run' : 'Idle'); f.update(dt, moving);f.tick(dt);
     }
 
     // loot bags
@@ -709,7 +718,7 @@ export function createCombat(o){
   }
   if(net) net.listeners.snap.push(applySnap);
   return {
-    update, monsters, pickables, lootBags:()=>bags, setTarget, useSkill, usePotion, consume, H, get D(){ return D; }, recalc(){ D = RPG.derived(P, o.appStats); H.hp = Math.min(H.hp, D.maxHp); H.mp = Math.min(H.mp, D.maxMp); },
+    update, monsters, pickables, summonedAllies:()=>allies.map(a=>({kind:a.kind,body:a.fig.body,obj:a.fig.obj,x:a.x,z:a.z,t:a.t,hits:a.hits})), lootBags:()=>bags, setTarget, useSkill, usePotion, consume, H, get D(){ return D; }, recalc(){ D = RPG.derived(P, o.appStats); H.hp = Math.min(H.hp, D.maxHp); H.mp = Math.min(H.mp, D.maxMp); },
     gainXp, damage: damageMonster, absorbHits, hitOut, isHost, cycleTarget, shake: () => shake, fullHeal(){ H.hp = D.maxHp; H.mp = D.maxMp; ui.hud(); }, nearestMonster, emit, ring, pillar,
     proj(from, m, color, arrow){ spawnProj(from, m, color, arrow ? 30 : 22, arrow, () => {}, false, false); }
   };

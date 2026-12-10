@@ -1597,8 +1597,8 @@ export const REVIEW_ROSTER={
     "draftId": "1cb206c9-e6cd-438a-bd64-df985f2b20ac"
   },
   "grab3d-characters:stylized-mannequin:rigged": {
-    "role": "candidate",
-    "label": "stylized mannequin",
+    "role": "creature",
+    "label": "Бойова маріонетка",
     "draftId": "3a6e4b24-091e-4119-bd63-cbb3bc75318f"
   },
   "grab3d-characters:teacher:rigged": {

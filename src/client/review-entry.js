@@ -5,6 +5,8 @@ import {REVIEW_DECISIONS,excludedReviewModel,decisionFor} from '../review-decisi
 import {BODIES} from '../figures.js';
 import {REVIEW_NPCS} from '../review-npcs.mjs';
 import {REVIEW_HEROES} from '../review-heroes.mjs';
+import {REVIEW_SUMMONS} from '../review-summons.mjs';
+const integratedSummons=new Map(REVIEW_SUMMONS.map(h=>[h.id,h]));
 const integratedHeroes=new Map(REVIEW_HEROES.map(h=>[h.id,h]));
 import {REVIEW_CREATURES} from '../review-creatures.mjs';
 import {REVIEW_EQUIPMENT} from '../review-equipment.mjs';
@@ -30,6 +32,7 @@ for(const [id,m] of Object.entries(MONSTERS)){if(m.slime)current.push({id:'game:
 current=groupGameModels(current.map(m=>{const n=integratedNPCs.get(m.body);return n?{...m,name:n.name,category:'Мешканці',aliases:[...(m.aliases||[]),n.modelId],worldLocation:n.place,integrated:true}:(()=>{const c=integratedCreatures.get(m.body);return c?{...m,name:c.name,category:'Монстри',aliases:[...(m.aliases||[]),c.modelId],worldLocation:c.place||({'grove':'Гоблінський гай','ruins':'Руїни мертвих','mines':'Покинуті шахти','swamp':'Гниле болото','heath':'Вовчі пагорби','darkwood':'Темний ліс'}[c.zone]),integrated:true}:m;})();}));
 for(const x of [...REVIEW_EQUIPMENT,...REVIEW_RELICS])current.push({id:'game:'+x.id,aliases:[x.modelId],name:x.n,kind:'archive',source:'FANTES',category:'Предмети',url:'./models/'+x.asset,animations:[],skins:0,license:x.license,author:x.author,origin:x.origin,worldLocation:x.place||'Місто Шляху · Кузня Назара',integrated:true});
 current=current.map(m=>{const s=integratedDecor.get(m.body);return s?{...m,name:s.n,aliases:[...(m.aliases||[]),s.modelId],category:s.prop?'Оточення':'Статуї',worldLocation:s.place||({temple2:'Сонцеград · храм',guild2:'Сонцеград · Гільдія авантюристів'}[s.building]),integrated:true}:m;});
+current=current.map(m=>{const s=integratedSummons.get(m.body);return s?{...m,name:s.name,aliases:[...(m.aliases||[]),s.modelId],category:'Істоти',worldLocation:s.place,integrated:true}:m;});
 current=current.map(m=>{const h=integratedHeroes.get(m.body);return h?{...m,name:h.name,aliases:[...(m.aliases||[]),h.modelId],category:'Герої',worldLocation:'Створення персонажа · Герої',integrated:true}:m;});
 const savedNotes=new Map(savedReviewBackup.drafts.map(x=>[x.modelId,x]));
 let showExcluded=false,roleFilter='all';

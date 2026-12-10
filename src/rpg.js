@@ -1,5 +1,6 @@
 import { TOY_MATERIALS } from './review-toys.mjs';
 import { RELIC_MATERIALS } from './review-relics.mjs';
+import { PUPPET_SKILL } from './review-summons.mjs';
 import { get as saveGet, commit as saveCommit } from './save.js';
 import { allocations } from './progression.mjs';
 import { PATRONS, RUNES } from './features.js';
@@ -29,7 +30,7 @@ export const CLASSES = {
     atk: ['Cast'], bolt: { color: '#7ad8ff', speed: 22 }, skills: [
       { id: 'fireball', n: 'Вогняна куля', i: '🔥', mp: 12, cd: 4, kind: 'proj', mult: 2.4, aoe: 2.6, color: '#ff7a2a', anim: 'Cast' },
       { id: 'frost', n: 'Крижана стріла', i: '❄️', mp: 10, cd: 6, kind: 'proj', mult: 1.8, slow: .5, color: '#9fe8ff', anim: 'Cast' },
-      { id: 'meteor', n: 'Метеор', i: '☄️', mp: 30, cd: 16, kind: 'meteor', mult: 3.6, radius: 4, anim: 'CastLong' }] },
+      { id: 'meteor', n: 'Метеор', i: '☄️', mp: 30, cd: 16, kind: 'meteor', mult: 3.6, radius: 4, anim: 'CastLong' }, PUPPET_SKILL] },
   archer: { n: 'Лучник', i: '🏹', d: 'Стріляє далеко й точно. Залпи, прицільні постріли й спритність.', type: 'ranged', main: 'agi', range: 16,
     base: { str: 4, agi: 12, int: 3, vit: 6 }, grow: { str: 1, agi: 3, int: 0, vit: 1 }, wpn: 'bow', look: { top: '#2f4a2a', bottom: '#3a3226', cape: '#2f3a22' },
     atk: ['Bow'], bolt: { color: '#e8d8b0', arrow: true, speed: 30 }, skills: [
