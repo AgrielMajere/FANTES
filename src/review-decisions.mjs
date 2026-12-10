@@ -1567,8 +1567,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:santa-claus-workshop:rigged": {
     "draftId": "d24f474b-b98c-4e6f-a82d-a0bc7233710e",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Точна модель Санти у сорочці як змінне вбрання одного NPC. Перемикання через діалог у Залізному Кряжі; святковий костюм можна повернути. Перевірка CI та візуальна перевірка очікуються."
   },
   "grab3d-characters:santa-claus:rigged": {
     "draftId": "b56b5a49-d79f-4a45-9e57-f0a2f64a6c6e",
@@ -2502,8 +2502,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:75d19624c0d04b65975e011a04ae77a0:model": {
     "draftId": "0053d85b-927c-4f7b-a8c7-4baa533609f8",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Точна архівна модель орхідеї CC BY 4.0 розміщена біля штаб-квартири NFoodia як декор без блокування проходу; автор зазначений у титрах. Очікується перевірка фактичного завантаження та розташування."
   },
   "sketchfab-curated:7b6000538d9843a69d9b98fb32e4d62b:model": {
     "draftId": "158cfd33-e432-4438-bfe6-118a7ddf92f3",

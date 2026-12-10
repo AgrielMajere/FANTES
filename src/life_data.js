@@ -275,6 +275,8 @@ export const DIALOGS = {
           "t": "Розкажи про Лапландію.",
           "go": "more"
         },
+        {"t":"Покажи робочу сорочку.","fx":{"santaOutfit":"nm_review_santa_workshop"}},
+        {"t":"Одягни святковий костюм.","fx":{"santaOutfit":"nm_review_santa_claus"}},
         {
           "t": "Бувай.",
           "go": "end"

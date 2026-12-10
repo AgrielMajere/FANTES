@@ -132,5 +132,29 @@ export const REVIEW_STATUES = [
     "title": "Minotaur Statue",
     "draftId": "9247f1a9-3a2b-469e-9f2b-9161d5d46205",
     "place": "Руїни мертвих · Вхід до Лабіринту мінотавра"
+  },
+  {
+    "id": "nm_prop_nfoodia_orchid",
+    "n": "Королівська орхідея",
+    "building": "nfoodia_hall",
+    "side": -1.3,
+    "h": 1.05,
+    "fit": "max",
+    "prop": true,
+    "solid": false,
+    "category": "Оточення",
+    "place": "Сонцеград · Торгова гільдія NFoodia",
+    "modelId": "sketchfab-curated:75d19624c0d04b65975e011a04ae77a0:model",
+    "asset": "review_c91f33e70c5b41d67df2.glb",
+    "sourcePath": "models/c91f33e70c5b41d67df2.glb",
+    "bytes": 44012952,
+    "sha256": "c91f33e70c5b41d67df2e0f39ac4f8f1c0cfd8e9bc5da2a7fdc3fba2958725c7",
+    "gitBlobSha": "7cb6883eabb051455fb4e87ae268e75d714dac2b",
+    "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "author": "thesidekick",
+    "title": "Orchid flower",
+    "origin": "https://sketchfab.com/3d-models/orchid-flower-75d19624c0d04b65975e011a04ae77a0",
+    "draftId": "0053d85b-927c-4f7b-a8c7-4baa533609f8"
   }
 ];

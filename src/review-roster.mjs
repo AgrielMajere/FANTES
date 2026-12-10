@@ -1568,7 +1568,7 @@ export const REVIEW_ROSTER={
   },
   "grab3d-characters:santa-claus-workshop:rigged": {
     "role": "npc",
-    "label": "santa claus workshop",
+    "label": "Санта-Клаус у сорочці",
     "draftId": "d24f474b-b98c-4e6f-a82d-a0bc7233710e"
   },
   "grab3d-characters:santa-claus:rigged": {

@@ -784,3 +784,26 @@ export const REVIEW_NPCS = [
 ];
 export const REVIEW_NPC_BY_ID = Object.fromEntries(REVIEW_NPCS.map(n=>[n.npcId,n]));
 export const REVIEW_NPC_BODIES = new Set(REVIEW_NPCS.map(n=>n.id));
+
+// Alternate outfits are assets, not extra world NPCs.
+export const REVIEW_NPC_OUTFITS = [
+  {
+    "id": "nm_review_santa_workshop",
+    "modelId": "grab3d-characters:santa-claus-workshop:rigged",
+    "npcId": "r_santa_claus",
+    "name": "Санта-Клаус у сорочці",
+    "n": "Санта-Клаус у сорочці",
+    "place": "Залізний Кряж · делегація Лапландії · змінне вбрання",
+    "h": 1.85,
+    "fallback": "man",
+    "asset": "review_7d38203ec09f55922844.glb",
+    "sourcePath": "models/7d38203ec09f55922844.glb",
+    "bytes": 13737384,
+    "sha256": "7d38203ec09f559228440aa194433af244d184616495ffd3f96dc37cef1170f9",
+    "gitBlobSha": "a56c4761076371770f048d8c32da08bd712d7ef3",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/characters/santa-claus-workshop/",
+    "draftId": "d24f474b-b98c-4e6f-a82d-a0bc7233710e",
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2"
+  }
+];

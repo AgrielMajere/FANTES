@@ -637,7 +637,18 @@ export function createLife(A){
     };
     show('s'); return true;
   }
+  async function santaOutfit(n,body){
+    if(n.def.id!=='r_santa_claus'||!['nm_review_santa_claus','nm_review_santa_workshop'].includes(body)||n.outfitBusy)return;
+    if(!n.inst){ui.toast('Модель ще завантажується');return;}
+    if(n.inst.body===body)return;
+    n.outfitBusy=true;
+    try{n.outfits||=new Map();n.outfits.set(n.inst.body,n.inst);let next=n.outfits.get(body);
+      if(!next){next=await F.make({body,height:n.def.height});if(next.body!==body)throw Error('Wrong outfit model');n.outfits.set(body,next);}
+      n.obj.remove(n.inst.obj);n.obj.add(next.obj);n.inst=next;n.shadowOn=undefined;next.play('Idle');ui.toast(body==='nm_review_santa_workshop'?'Санта перевдягнувся у сорочку':'Санта одягнув святковий костюм');
+    }catch(e){console.warn('Santa outfit',e);ui.toast('Не вдалося змінити вбрання');}finally{n.outfitBusy=false;}
+  }
   function effect(fx, n){
+    if(fx.santaOutfit){void santaOutfit(n,fx.santaOutfit);return 'stay';}
     if(fx.nfoodiaGuild){nfoodiaGuild();return 'stay';}
     if(fx.give){ const [id, q] = fx.give; if(have(id) < q){ ui.toast('Не вистачає: ' + RPG.MATERIALS[id].i + ' ' + RPG.MATERIALS[id].n + ' ' + have(id) + '/' + q); return 'stay'; } RPG.takeItem(P, id, q); }
     if(fx.gold){ if(fx.gold < 0 && P.gold < -fx.gold){ ui.toast('Не вистачає золота'); return 'stay'; } P.gold += fx.gold; if(fx.gold > 0) ui.toast('+' + fx.gold + ' 💰'); }
