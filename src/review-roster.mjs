@@ -2197,8 +2197,8 @@ export const REVIEW_ROSTER={
     "draftId": "702e0170-1236-47bf-9856-bf7b9b47bc30"
   },
   "mint-creatures:dragon-head-bust:model": {
-    "role": "statue",
-    "label": "dragon head bust",
+    "role": "decor",
+    "label": "Трофейна голова дракона",
     "draftId": "b2fa456a-b1f1-4079-a833-2f50580cda29"
   },
   "mint-creatures:elf-hat:model": {

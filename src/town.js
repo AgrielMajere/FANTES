@@ -542,7 +542,7 @@ export function buildTown(opts){
   for(let ring = 0; ring < 3; ring++){ const rr = [41, 48.5, 66][ring], nA = [22, 26, 34][ring];
     for(let i = 0; i < nA; i++){ const a = i/nA*Math.PI*2 + ring*.13; const [x, z] = at2(a, rr + (rand() - .5)*1.5); const w = 6 + rand()*2, d = 5.2 + rand()*1.2;
       if(onStreet2(x, z, Math.max(w, d)*.5 + .4)) continue; if(Math.hypot(x - B2.castle.x, z - B2.castle.z) < 26) continue; if(Object.values(B2).some(b => b.x != null && b.d && Math.hypot(b.x - x, b.z - z) < 13)) continue; if(homes2.some(h => Math.hypot(h.x - x, h.z - z) < 7.6)) continue;
-      const p2 = PAL[(i + ring*3) % PAL.length]; homes2.push(house({ x, z, yaw: ring === 1 ? face2(x, z) + Math.PI : face2(x, z), w, d, h: 6.2 + rand()*2.2, wall: p2[0], shutter: p2[1], roofType: rand() < .4 ? 'slate' : rand() < .3 ? 'dark' : null, roofH: 2.8 + rand()*.8, chimney: rand() < .6, flowers: rand() < .6, style: rand() < .3 ? 'brick' : rand() < .2 ? 'stone' : null })); } }
+      const p2 = PAL[(i + ring*3) % PAL.length]; const residence=homes2.length===0?{id:'dreyar_home',name:'Оселя лицаря Дреяра',desc:'Оселя уславленого лицаря, трофеї давніх битв.'}:{}; homes2.push(house({ ...residence,x, z, yaw: ring === 1 ? face2(x, z) + Math.PI : face2(x, z), w, d, h: 6.2 + rand()*2.2, wall: p2[0], shutter: p2[1], roofType: rand() < .4 ? 'slate' : rand() < .3 ? 'dark' : null, roofH: 2.8 + rand()*.8, chimney: rand() < .6, flowers: rand() < .6, style: rand() < .3 ? 'brick' : rand() < .2 ? 'stone' : null })); } }
   // city wall with towers and three gatehouses
   { const WH = 8, WT = 2.8, R2 = C2.R + 1.5, gap = 6/R2, seg = 120;
     for(let i = 0; i < seg; i++){ const a0 = i/seg*Math.PI*2, a1 = (i + 1)/seg*Math.PI*2, am = (a0 + a1)/2;

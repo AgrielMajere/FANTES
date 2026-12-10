@@ -52,7 +52,8 @@ export function createNav(o){
   const cv = map.querySelector('canvas'), cx = cv.getContext('2d'), pop = map.querySelector('.nv-pop');
   const npcSelect=map.querySelector('[data-n=npc]');
   for(const n of o.npcs.filter(n=>REVIEW_NPC_BY_ID[n.def.id]).sort((a,b)=>a.def.name.localeCompare(b.def.name,'uk'))){const option=document.createElement('option');option.value=n.def.id;option.textContent=n.def.name+' · '+REVIEW_NPC_BY_ID[n.def.id].place;npcSelect.append(option);}
-  const selectedNPC=()=>o.npcs.find(n=>n.def.id===npcSelect.value&&REVIEW_NPC_BY_ID[n.def.id]&&(!n.def.event||n.eventActive));
+  const residence=o.town.interactives.find(b=>b.id==='dreyar_home');if(residence){const option=document.createElement('option');option.value='landmark:dreyar_home';option.textContent='Оселя лицаря Дреяра · Сонцеград';npcSelect.append(option);}
+  const selectedNPC=()=>npcSelect.value==='landmark:dreyar_home'&&residence?{def:{id:'landmark:dreyar_home',name:residence.name,place:'Сонцеград · трофейний стенд'},a:{x:residence.door.x,z:residence.door.z}}:o.npcs.find(n=>n.def.id===npcSelect.value&&REVIEW_NPC_BY_ID[n.def.id]&&(!n.def.event||n.eventActive));
   map.querySelector('.nv-mbot').innerHTML = ['🏰 місто', '🏘 поселення', '💠 камінь шляху', '🕳 підземелля', '☠ Катастрофа', '❗ мета квесту', '🔵 друзі', '💛 загони авантюристів'].map(t => '<span>' + t + '</span>').join('');
 
   // ---------- terrain picture for the map (built once, lazily) ----------
@@ -223,12 +224,12 @@ export function createNav(o){
   function tap(sx, sy){
     const dpr = cv.dpr || 1; let best = null, bd = 26*dpr;
     pois().forEach(p => { if(p.way && !P.ways[p.way.id] && view.s < 1.1) return; const [px, py] = w2s(p.x, p.z); const d = Math.hypot(px - sx, py - sy); if(d < bd){ bd = d; best = { ...p, known: p.always || p.way || p.id === 'dun' ? true : known(p.id) }; } });
-    const npc=selectedNPC();if(npc){const [nx,nz]=w2s(npc.a.x,npc.a.z);if(Math.hypot(nx-sx,nz-sy)<26*dpr)return showPop({n:npc.def.name,x:npc.a.x,z:npc.a.z,rank:REVIEW_NPC_BY_ID[npc.def.id].place},nx,nz);}
+    const npc=selectedNPC();if(npc){const [nx,nz]=w2s(npc.a.x,npc.a.z);if(Math.hypot(nx-sx,nz-sy)<26*dpr)return showPop({n:npc.def.name,x:npc.a.x,z:npc.a.z,rank:npc.def.place||REVIEW_NPC_BY_ID[npc.def.id].place},nx,nz);}
     if(best) return showPop(best, sx, sy);
     const [wx, wz] = s2w(sx, sy); if(landDist(wx, wz) < 1 && Math.hypot(wx - CITY2.x, wz - CITY2.z) > CITY2.R + 2 && Math.hypot(wx, wz) > WALL_R + 2) { hidePop(); return; }
     showPop({ n: 'Ця точка', x: wx, z: wz }, sx, sy);
   }
-  npcSelect.onchange=()=>{hidePop();const n=selectedNPC();if(!n){drawMap();return;}view.x=n.a.x;view.z=n.a.z;view.s=Math.min(6,Math.max(2.5,view.s));drawMap();const [sx,sy]=w2s(n.a.x,n.a.z);showPop({n:n.def.name,x:n.a.x,z:n.a.z,rank:REVIEW_NPC_BY_ID[n.def.id].place},sx,sy);};
+  npcSelect.onchange=()=>{hidePop();const n=selectedNPC();if(!n){drawMap();return;}view.x=n.a.x;view.z=n.a.z;view.s=Math.min(6,Math.max(2.5,view.s));drawMap();const [sx,sy]=w2s(n.a.x,n.a.z);showPop({n:n.def.name,x:n.a.x,z:n.a.z,rank:n.def.place||REVIEW_NPC_BY_ID[n.def.id].place},sx,sy);};
   map.querySelector('[data-n=close]').onclick = e => { e.stopPropagation(); closeMap(); };
   map.querySelector('[data-n=me]').onclick = e => { e.stopPropagation(); view.x = agent.x; view.z = agent.z; drawMap(); };
   window.addEventListener('resize', () => { if(map.classList.contains('on')){ sizeCanvas(); drawMap(); } });

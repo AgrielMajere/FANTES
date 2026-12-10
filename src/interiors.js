@@ -5,8 +5,10 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { softSprite } from './assets.js';
+import { REVIEW_INTERIOR_DECOR } from './review-interior-decor.mjs';
 
 export const INTERIORS = {
+  dreyar_home: { n:'Оселя лицаря Дреяра',w:12,d:10,music:'town' },
   tavern: { n: '🍺 Таверна «Лимонний Дракон»', w: 16, d: 11, music: 'tavern' },
   throne: { n: '👑 Тронна зала Сонцеграда', w: 18, d: 26, music: 'town' },
   dwarfhall: { n: '⛏️ Зала Предків під горою', w: 20, d: 20, music: 'dungeon' }
@@ -28,6 +30,7 @@ export function buildInterior(id, opts){
   const add = (m, x, y, z) => { m.position.set(x, y, z); scene.add(m); return m; };
   const box = (w, h, d, m, x, y, z, ry) => { const b = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), x, y, z); if(ry) b.rotation.y = ry; b.castShadow = true; b.receiveShadow = true; return b; };
   const cyl = (r1, r2, h, m, x, y, z, seg) => { const c = add(new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg || 14), m), x, y, z); c.castShadow = true; return c; };
+  let disposed=false;const decorStatus=[];
   const solids = []; // axis-aligned blockers [x0,z0,x1,z1]
   const solid = (x, z, w, d) => solids.push([x - w/2, z - d/2, x + w/2, z + d/2]);
   function fire(x, y, z, s, color){
@@ -87,6 +90,20 @@ export function buildInterior(id, opts){
     npc({ body: 'soldier', look: { armor: '#a8a098' }, height: 1.86 }, -3.8, 4.4, Math.PI, { id: 'tav2', name: 'Найманець Кирило', line: 'Набіги на Вербівку — щокривавого місяця. Ходімо разом, як почуєш ріг.' });
     door(0, D/2 - .1, Math.PI);
   }
+  else if(id==='dreyar_home'){
+    room(canvasTex(512,512,planks('#62452c'),[3,3]),canvasTex(512,512,stones('#8a8071'),[3,1]),4.6,'#2a1c12');
+    const wood=mat('#4d3320'),stone=mat('#514b43'),brass=mat('#b38b48',{metalness:.65,roughness:.4});
+    const displayZ=-D/2+1.25;
+    box(3.15,.18,1.8,brass,0,.83,displayZ);box(2.9,.74,1.55,wood,0,.37,displayZ);box(3.15,.12,1.8,wood,0,.06,displayZ);solid(0,displayZ,3.35,2.0);
+    const stand=new THREE.Group();stand.name='dreyar-trophy-stand';stand.position.set(0,.94,displayZ);scene.add(stand);
+    const record={id:REVIEW_INTERIOR_DECOR[0].id,status:'loading'};decorStatus.push(record);
+    opts.F.make({body:record.id,height:REVIEW_INTERIOR_DECOR[0].h}).then(inst=>{if(disposed)return;inst.obj.name='interior:dragon-trophy';inst.obj.userData.sharedAsset=true;stand.add(inst.obj);stand.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(inst.obj,true),size=bb.getSize(new THREE.Vector3());let meshes=0;inst.obj.traverse(o=>{if(o.isMesh)meshes++;});Object.assign(record,{status:'ready',body:inst.body,meshes,size:[size.x,size.y,size.z],onStand:inst.obj.parent===stand});}).catch(e=>{record.status='error';record.error=String(e.message||e);});
+    const label=canvasTex(512,128,(g,w,h)=>{g.fillStyle='#392719';g.fillRect(0,0,w,h);g.strokeStyle='#c6a66a';g.lineWidth=4;g.strokeRect(5,5,w-10,h-10);g.font='bold 34px Georgia';g.textAlign='center';g.fillStyle='#ffe4aa';g.fillText('ТРОФЕЙ ДРАКОНОБОРЦЯ',w/2,78);});const plaque=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.5),new THREE.MeshStandardMaterial({map:label,roughness:.8}));plaque.position.set(0,.52,displayZ+.79);scene.add(plaque);
+    box(2.3,.75,1.2,wood,-3.65,0.375,-1.3);box(2.35,.13,1.25,wood,-3.65,.8,-1.3);solid(-3.65,-1.3,2.45,1.35);candle(-4.25,.9,-1.3);box(1.2,.65,2.4,wood,4.25,.325,1.7);box(1.15,.2,2.3,mat('#ab9b7d'),4.25,.75,1.7);box(1.1,.13,1.5,mat('#713c33'),4.25,.92,2);solid(4.25,1.7,1.3,2.5);
+    box(1.5,2.2,.7,stone,4.9,1.1,-2.7,Math.PI/2);fire(4.45,.25,-2.7,.9);solid(4.9,-2.7,.9,1.6);
+    const light=new THREE.PointLight('#ffe1a6',10,12,2);light.position.set(0,3.2,-1.5);scene.add(light);
+    door(0,D/2-.1,Math.PI);camDist=6.5;
+  }
   else if(id === 'throne'){
     room(canvasTex(512, 512, stones('#b8ad9a'), [4, 6]), canvasTex(512, 512, stones('#9a8e7c'), [3, 1.5]), 8, '#3a3026');
     const carpet = new THREE.Mesh(new THREE.PlaneGeometry(3, D - 3), mat('#7a1a14')); carpet.rotation.x = -Math.PI/2; carpet.position.set(0, .01, 1); scene.add(carpet);
@@ -139,9 +156,9 @@ export function buildInterior(id, opts){
     return [x, z];
   }
   const it = {
-    scene, camera, heroHolder, heroState: hero, pickables, clamp, music, camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: id === 'tavern' ? 3.7 : id === 'throne' ? 6.5 : 5.5,
+    scene, camera, heroHolder, heroState: hero, pickables, clamp, music, id, decorStatus:()=>decorStatus.map(r=>({...r})), camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: id === 'tavern' ? 3.7 : id === 'throne' ? 6.5 : 5.5,
     update(dt){ anim.forEach(f => f(dt)); npcs.forEach(n => { if(n.inst){ n.inst.update(dt, false); n.inst.tick(dt); } }); },
-    dispose(){ scene.traverse(o => { if(o.geometry) o.geometry.dispose(); if(o.material && o.material.map && o.material.map.isCanvasTexture) o.material.map.dispose(); }); pm.dispose(); }
+    dispose(){ disposed=true;const trophy=scene.getObjectByName('interior:dragon-trophy');if(trophy){trophy.removeFromParent();trophy.traverse(o=>{if(o.isMesh){for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose();}});}scene.traverse(o => { if(o.geometry) o.geometry.dispose(); if(o.material && o.material.map && o.material.map.isCanvasTexture) o.material.map.dispose(); });scene.environment?.dispose();pm.dispose(); }
   };
   return it;
 }

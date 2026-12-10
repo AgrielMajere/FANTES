@@ -829,7 +829,7 @@ export function createLife(A){
   function noteTap(x, z){ lastTap = { x, z, t: performance.now() }; }
   // buildings / pickables routed here by main.openBuilding
   function building(b){
-    if(!b.id || !b.id.startsWith('life:')) { if(b.id === 'tavern' || b.id === 'tavern2'){ enter('tavern'); return true; } return false; }
+    if(!b.id || !b.id.startsWith('life:')) { if(b.id==='dreyar_home'){enter('dreyar_home');return true;} if(b.id === 'tavern' || b.id === 'tavern2'){ enter('tavern'); return true; } return false; }
     if(b.node){ gather(b.node); return true; }
     if(b.id.startsWith('life:enter:')){ enter(b.id.slice(11)); return true; }
     return false;
@@ -878,5 +878,5 @@ export function createLife(A){
   }
   drawTut(); dailyList();
   return { update, post, key, tap, cursorHit, nodeReady, noteTap, presence, remote, gone, guard, mods, onKill, partyShare, preSpawns, postCombat, talk, shop, building, heroY, speedMul,
-    swimming: () => M.swim, force: o => {Object.assign(FORCE,o);if('event' in o)evTick();}, nearWater: () => nearWater(), statueStatus: () => [...statueResults.values()].map(r=>({...r})), state: () => ({ M, W: Object.assign({}, W), EV: { cur: EV.cur }, fishing: fishing && fishing.state, interior: interior && interior.music, horse: horse.on, L }), riding: () => horse.on, camSens: () => SET.cam, inInterior: () => !!interior, interiorFrame, blocking, partySheet, book, settingsSheet };
+    swimming: () => M.swim, force: o => {Object.assign(FORCE,o);if('event' in o)evTick();}, nearWater: () => nearWater(), statueStatus: () => [...statueResults.values()].map(r=>({...r})), state: () => ({ M, W: Object.assign({}, W), EV: { cur: EV.cur }, fishing: fishing && fishing.state, interior: interior && interior.music, horse: horse.on, L }), riding: () => horse.on, camSens: () => SET.cam, inInterior: () => !!interior, interiorDetails:()=>interior?{id:interior.id,decor:interior.decorStatus(),hero:{x:interior.heroState.x,z:interior.heroState.z},standBlocked:Math.hypot(...interior.clamp(0,-3.75).map((x,i)=>x-[0,-3.75][i]))>.1}:null, interiorFrame, blocking, partySheet, book, settingsSheet };
 }

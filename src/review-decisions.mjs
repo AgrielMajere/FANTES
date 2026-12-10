@@ -2197,8 +2197,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:dragon-head-bust:model": {
     "draftId": "b2fa456a-b1f1-4079-a833-2f50580cda29",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано точну статичну GLB CC0 як трофей на стенді у доступній оселі лицаря Дреяра в Сонцеграді; будинок має вхід, окремий інтер’єр, колізії, позначку пошуку на карті. Браузерна перевірка очікується."
   },
   "mint-creatures:elf-hat:model": {
     "draftId": "a1fd1e2f-53d4-4c64-a7d4-bd3ff0201db0",
