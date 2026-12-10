@@ -878,7 +878,7 @@ export function createLife(A){
         let meshes=0;f.obj.traverse(m=>{if(m.isMesh){meshes++;m.castShadow=true;m.receiveShadow=true;}});if(!meshes)throw Error('Empty statue');scene.add(f.obj);f.obj.updateMatrixWorld(true);statues.push(f);
         const size=bounds.getSize(new THREE.Vector3());if(st.solid){const radius=Math.hypot(size.x,size.z)*.5;A.town.addDecorCollider({type:'circle',x,z,r:radius,h:size.y});record.colliderRadius=radius;}
         Object.assign(record,{status:'ready',x,z,meshes,objectName:f.obj.name,prop:!!st.prop,solid:!!st.solid});
-        if(st.body.startsWith('nm_statue_')||st.prop)A.landmark?.(record.name,x,f.obj.position.y+st.h+.35,z);
+        if(st.body.startsWith('nm_statue_')||st.body==='nm_bishop'||st.prop)A.landmark?.(record.name,x,f.obj.position.y+st.h+.35,z);
       }catch(e){record.status='error';record.error=String(e.message||e);console.warn('statue',key,e);}
     }
   })();

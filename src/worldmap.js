@@ -7,6 +7,8 @@ import * as RPG from './rpg.js';
 import { ZONES, LANDS, PASSES, ROADS, LAKE, SWAMP, CITY2, TOWN_R, WALL_R, heightAt, landDist, zoneAt } from './world.js';
 import { ENTRY, isDun } from './dungeon.js';
 import { REVIEW_NPC_BY_ID } from './review-npcs.mjs';
+import {APPROVED_WORLD_NPCS,APPROVED_SETTLEMENT_NPCS} from './approved-world-npcs.mjs';
+const approvedNpcPlaces=Object.fromEntries([...APPROVED_WORLD_NPCS,...APPROVED_SETTLEMENT_NPCS].map(n=>[n.id,n.location]));
 
 export const NAV_CSS = `
 .nv-track{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 214px);z-index:3;display:flex;flex-direction:column;gap:5px;max-width:min(240px,46vw);pointer-events:auto}
@@ -51,11 +53,15 @@ export function createNav(o){
   const fade = document.createElement('div'); fade.className = 'nv-fade'; root.appendChild(fade);
   const cv = map.querySelector('canvas'), cx = cv.getContext('2d'), pop = map.querySelector('.nv-pop');
   const npcSelect=map.querySelector('[data-n=npc]');
-  for(const n of o.npcs.filter(n=>REVIEW_NPC_BY_ID[n.def.id]).sort((a,b)=>a.def.name.localeCompare(b.def.name,'uk'))){const option=document.createElement('option');option.value=n.def.id;option.textContent=n.def.name+' · '+REVIEW_NPC_BY_ID[n.def.id].place;npcSelect.append(option);}
+  const npcPlace=n=>REVIEW_NPC_BY_ID[n.def.id]?.place||approvedNpcPlaces[n.def.id]||n.def.place;
+  const santa=o.npcs.find(n=>n.def.id==='r_santa_claus');
+  const laplandPOI=()=>santa?{id:'landmark:lapland',n:'Делегація Лапландії',x:santa.a.x,z:santa.a.z,ic:'🎄',rank:'Залізний Кряж · східна частина',always:true}:null;
+  if(santa){const option=document.createElement('option');option.value='landmark:lapland';option.textContent='Делегація Лапландії · Залізний Кряж';npcSelect.append(option);}
+  for(const n of o.npcs.filter(n=>npcPlace(n)).sort((a,b)=>a.def.name.localeCompare(b.def.name,'uk'))){const option=document.createElement('option');option.value=n.def.id;option.textContent=n.def.name+' · '+npcPlace(n);npcSelect.append(option);}
   const residence=o.town.interactives.find(b=>b.id==='dreyar_home');if(residence){const option=document.createElement('option');option.value='landmark:dreyar_home';option.textContent='Оселя лицаря Дреяра · Сонцеград';npcSelect.append(option);}
   {const option=document.createElement('option');option.value='landmark:hannya';option.textContent='Маска Хання · Руїни мертвих';npcSelect.append(option);}
   const mazeEntry=o.town.interactives.find(b=>b.id==='minotaur_labyrinth');if(mazeEntry){const option=document.createElement('option');option.value='landmark:minotaur_labyrinth';option.textContent='Лабіринт мінотавра · Руїни мертвих';npcSelect.append(option);}
-  const selectedNPC=()=>npcSelect.value==='landmark:minotaur_labyrinth'&&mazeEntry?{def:{id:'landmark:minotaur_labyrinth',name:mazeEntry.name,place:'Руїни мертвих · вхід до лабіринту'},a:{x:mazeEntry.door.x,z:mazeEntry.door.z}}:npcSelect.value==='landmark:hannya'?{def:{id:'landmark:hannya',name:'Маска Хання',place:'Руїни мертвих · Вісник вторгнення демонів'},a:{x:o.scene.getObjectByName('event:hannya-mask')?.position.x??0,z:o.scene.getObjectByName('event:hannya-mask')?.position.z??239}}:npcSelect.value==='landmark:dreyar_home'&&residence?{def:{id:'landmark:dreyar_home',name:residence.name,place:'Сонцеград · трофейний стенд'},a:{x:residence.door.x,z:residence.door.z}}:o.npcs.find(n=>n.def.id===npcSelect.value&&REVIEW_NPC_BY_ID[n.def.id]&&(!n.def.event||n.eventActive));
+  const selectedNPC=()=>npcSelect.value==='landmark:lapland'&&santa?{def:{id:'landmark:lapland',name:'Делегація Лапландії',place:'Залізний Кряж · східна частина'},a:santa.a}:npcSelect.value==='landmark:minotaur_labyrinth'&&mazeEntry?{def:{id:'landmark:minotaur_labyrinth',name:mazeEntry.name,place:'Руїни мертвих · вхід до лабіринту'},a:{x:mazeEntry.door.x,z:mazeEntry.door.z}}:npcSelect.value==='landmark:hannya'?{def:{id:'landmark:hannya',name:'Маска Хання',place:'Руїни мертвих · Вісник вторгнення демонів'},a:{x:o.scene.getObjectByName('event:hannya-mask')?.position.x??0,z:o.scene.getObjectByName('event:hannya-mask')?.position.z??239}}:npcSelect.value==='landmark:dreyar_home'&&residence?{def:{id:'landmark:dreyar_home',name:residence.name,place:'Сонцеград · трофейний стенд'},a:{x:residence.door.x,z:residence.door.z}}:o.npcs.find(n=>n.def.id===npcSelect.value&&npcPlace(n)&&(!n.def.event||n.eventActive));
   map.querySelector('.nv-mbot').innerHTML = ['🏰 місто', '🏘 поселення', '💠 камінь шляху', '🕳 підземелля', '☠ Катастрофа', '❗ мета квесту', '🔵 друзі', '💛 загони авантюристів'].map(t => '<span>' + t + '</span>').join('');
 
   // ---------- terrain picture for the map (built once, lazily) ----------
@@ -85,6 +91,7 @@ export function createNav(o){
     const out = [{ id: 'town', n: 'Місто Шляху', x: 0, z: 0, ic: '🏰', always: true }, { id: 'dun', n: 'Підземелля Авантюристів', x: ENTRY.x, z: ENTRY.z, ic: '🕳' }];
     ZONES.forEach(Z => { out.push({ id: Z.id, n: Z.n, x: Z.x, z: Z.z, r: Z.r, ic: Z.calamity ? '☠' : SAFE[Z.id] || '⚔', rank: Z.rank, zone: Z }); });
     ways.forEach(w => out.push({ id: 'way:' + w.id, n: 'Камінь шляху · ' + w.n, x: w.x, z: w.z, ic: '💠', way: w }));
+    const delegation=laplandPOI();if(delegation)out.push(delegation);
     return out;
   }
   const known = id => !!P.disc[id];
@@ -226,12 +233,12 @@ export function createNav(o){
   function tap(sx, sy){
     const dpr = cv.dpr || 1; let best = null, bd = 26*dpr;
     pois().forEach(p => { if(p.way && !P.ways[p.way.id] && view.s < 1.1) return; const [px, py] = w2s(p.x, p.z); const d = Math.hypot(px - sx, py - sy); if(d < bd){ bd = d; best = { ...p, known: p.always || p.way || p.id === 'dun' ? true : known(p.id) }; } });
-    const npc=selectedNPC();if(npc){const [nx,nz]=w2s(npc.a.x,npc.a.z);if(Math.hypot(nx-sx,nz-sy)<26*dpr)return showPop({n:npc.def.name,x:npc.a.x,z:npc.a.z,rank:npc.def.place||REVIEW_NPC_BY_ID[npc.def.id].place},nx,nz);}
+    const npc=selectedNPC();if(npc){const [nx,nz]=w2s(npc.a.x,npc.a.z);if(Math.hypot(nx-sx,nz-sy)<26*dpr)return showPop({n:npc.def.name,x:npc.a.x,z:npc.a.z,rank:npc.def.place||npcPlace(npc)},nx,nz);}
     if(best) return showPop(best, sx, sy);
     const [wx, wz] = s2w(sx, sy); if(landDist(wx, wz) < 1 && Math.hypot(wx - CITY2.x, wz - CITY2.z) > CITY2.R + 2 && Math.hypot(wx, wz) > WALL_R + 2) { hidePop(); return; }
     showPop({ n: 'Ця точка', x: wx, z: wz }, sx, sy);
   }
-  npcSelect.onchange=()=>{hidePop();const n=selectedNPC();if(!n){drawMap();return;}view.x=n.a.x;view.z=n.a.z;view.s=Math.min(6,Math.max(2.5,view.s));drawMap();const [sx,sy]=w2s(n.a.x,n.a.z);showPop({n:n.def.name,x:n.a.x,z:n.a.z,rank:n.def.place||REVIEW_NPC_BY_ID[n.def.id].place},sx,sy);};
+  npcSelect.onchange=()=>{hidePop();const n=selectedNPC();if(!n){drawMap();return;}view.x=n.a.x;view.z=n.a.z;view.s=Math.min(6,Math.max(2.5,view.s));drawMap();const [sx,sy]=w2s(n.a.x,n.a.z);showPop({n:n.def.name,x:n.a.x,z:n.a.z,rank:n.def.place||npcPlace(n)},sx,sy);};
   map.querySelector('[data-n=close]').onclick = e => { e.stopPropagation(); closeMap(); };
   map.querySelector('[data-n=me]').onclick = e => { e.stopPropagation(); view.x = agent.x; view.z = agent.z; drawMap(); };
   window.addEventListener('resize', () => { if(map.classList.contains('on')){ sizeCanvas(); drawMap(); } });
