@@ -168,7 +168,7 @@ export const REVIEW_BUILDINGS = [
     "category": "Будівлі",
     "building": "drunk_troll",
     "removeNodes": ["ground"],
-    "place": "Сонцеград · південно-східна сторона центральної площі",
+    "place": "Сонцеград · південно-східний квартал, зовнішня кільцева дорога",
     "h": 10,
     "fit": "max",
     "asset": "review_893ef927670f3068a431.glb",

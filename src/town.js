@@ -524,8 +524,6 @@ export function buildTown(opts){
   // guild hall, shops, tavern around the plaza
   [['guild2', 'Гільдія авантюристів · Сонцеград', 215, 12, 8.5, 8, '#e2dccd', 'slate', 'ГІЛЬДІЯ', 'stone'], ['shop2', 'Королівський базар', 315, 10, 7, 6.2, '#efe2c8', null, 'БАЗАР', null], ['forge2', 'Кузня «Сонячний молот»', 160, 9, 6.5, 5.8, '#cfc6b8', 'slate', 'КУЗНЯ', 'stone'], ['tavern2', 'Корчма «Золотий Грифон»', 115, 11, 8, 6.8, '#e0c9a6', null, 'КОРЧМА', 'brick']].forEach(([id, name, ang, w, d, h, wall, roof, sign, style]) => {
     const [x, z] = at2(ang*deg, 23.5); B2[id] = house({ id, name, x, z, yaw: face2(x, z), w, d, h, wall, roofType: roof, roofH: 3.2, sign, style, chimney: true, light: true, flowers: true, shutter: '#2f4a6a', awning: id === 'shop2' ? ['#1e3a8a', '#efe6d0'] : null, doubleDoor: id === 'guild2', labelUp: 1 }); });
-  // Reserve a distinct plot and entrance before procedural houses and collision grid.
-  {const [x,z]=at2(35*deg,24.5);const b=B2.drunk_troll=house({id:'drunk_troll',name:'Таверна «П’яний троль»',desc:'Корчма для мандрівників і найманців. Торкніться входу.',x,z,yaw:face2(x,z),w:11,d:8,h:7.3,wall:'#b68c59',roofType:'dark',roofH:3.1,style:'stone',shutter:'#633b28',doubleDoor:true,sign:'П’ЯНИЙ ТРОЛЬ',signFg:'#ffe4b0',signBg:'#55311f',light:true,chimney:true,labelUp:1});b.g.userData.keepGroup=true;}
   // grand monument: a column with the golden sun
   { const g = new THREE.Group(); g.position.set(C2.x, 0, C2.z); g.add(mesh(uvCyl(new THREE.CylinderGeometry(4.5, 5, 1.0, 32), 5), M.marble, 0, .5, 0)); g.add(mesh(uvCyl(new THREE.CylinderGeometry(3.6, 3.9, .9, 32), 3.8), M.marble, 0, 1.4, 0));
     g.add(mesh(uvCyl(new THREE.CylinderGeometry(.75, .9, 12, 20), .9), M.marble, 0, 7.8, 0)); g.add(boxM(2.2, .7, 2.2, M.marble, 0, 14.1, 0));
@@ -541,11 +539,13 @@ export function buildTown(opts){
   {const [x,z]=at2(52*deg,43); B2.academy=house({id:'academy',name:'Академія магів',desc:'Академія магів Сонцеграда. Архімаг зустрічає відвідувачів біля входу.',x,z,yaw:face2(x,z),w:10,d:8,h:9,wall:'#dad7df',roofType:'slate',roofH:4.4,style:'stone',shutter:'#4d3872',doubleDoor:true,sign:'АКАДЕМІЯ',labelUp:1});}
   // NFoodia headquarters: distinct commercial plot near the royal bazaar, reserved before homes.
   {const [x,z]=at2(330*deg,43);B2.nfoodia=house({id:'nfoodia_hall',name:'Торгова гільдія NFoodia',desc:'Штаб-квартира торгової гільдії Аурелії Вельмонт. Торгові замовлення, постачання та репутація.',x,z,yaw:face2(x,z),w:11,d:8,h:8.2,wall:'#e3d5b7',roofType:'dark',roofH:3.5,style:'stone',shutter:'#376447',doubleDoor:true,sign:'NFoodia',signFg:'#f6e4af',signBg:'#244b3a',awning:['#244b3a','#e8ce8d'],light:true,labelUp:1});}
+  // Full-size southeast tavern between the outer ring road and city wall.
+  {const [x,z]=at2(35*deg,67.5);const b=B2.drunk_troll=house({id:'drunk_troll',name:'Таверна «П’яний троль»',desc:'Корчма для мандрівників і найманців. Торкніться входу.',x,z,yaw:face2(x,z),w:20,d:15.5,h:12,wall:'#b68c59',roofType:'dark',roofH:4.5,style:'stone',shutter:'#633b28',doubleDoor:true,sign:'П’ЯНИЙ ТРОЛЬ',signFg:'#ffe4b0',signBg:'#55311f',light:true,chimney:true,labelUp:1});b.g.userData.keepGroup=true;}
   // residential quarters: tall town houses
   const homes2 = [];
   for(let ring = 0; ring < 3; ring++){ const rr = [41, 48.5, 66][ring], nA = [22, 26, 34][ring];
     for(let i = 0; i < nA; i++){ const a = i/nA*Math.PI*2 + ring*.13; const [x, z] = at2(a, rr + (rand() - .5)*1.5); const w = 6 + rand()*2, d = 5.2 + rand()*1.2;
-      if(onStreet2(x, z, Math.max(w, d)*.5 + .4)) continue; if(Math.hypot(x - B2.castle.x, z - B2.castle.z) < 26) continue; if(Object.values(B2).some(b => b.x != null && b.d && Math.hypot(b.x - x, b.z - z) < 13)) continue; if(homes2.some(h => Math.hypot(h.x - x, h.z - z) < 7.6)) continue;
+      if(onStreet2(x, z, Math.max(w, d)*.5 + .4)) continue; if(Math.hypot(x - B2.castle.x, z - B2.castle.z) < 26) continue; if(Object.values(B2).some(b => b.x != null && b.d && Math.hypot(b.x - x, b.z - z) < (b===B2.drunk_troll?19:13))) continue; if(homes2.some(h => Math.hypot(h.x - x, h.z - z) < 7.6)) continue;
       const p2 = PAL[(i + ring*3) % PAL.length]; const residence=homes2.length===0?{id:'dreyar_home',name:'Оселя лицаря Дреяра',desc:'Оселя уславленого лицаря, трофеї давніх битв.'}:{}; homes2.push(house({ ...residence,x, z, yaw: ring === 1 ? face2(x, z) + Math.PI : face2(x, z), w, d, h: 6.2 + rand()*2.2, wall: p2[0], shutter: p2[1], roofType: rand() < .4 ? 'slate' : rand() < .3 ? 'dark' : null, roofH: 2.8 + rand()*.8, chimney: rand() < .6, flowers: rand() < .6, style: rand() < .3 ? 'brick' : rand() < .2 ? 'stone' : null })); } }
   // city wall with towers and three gatehouses
   { const WH = 8, WT = 2.8, R2 = C2.R + 1.5, gap = 6/R2, seg = 120;
