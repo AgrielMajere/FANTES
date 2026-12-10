@@ -37,7 +37,9 @@ try{
  await page.locator('#review-search').fill('');
  for(const [id,name] of [['nm_review_astronaut_in_spacesuit','Космонавт Оріон'],['nm_review_space_marine','Космонавт Астер']]){await page.locator('#review-search').fill(name);const card=page.locator('#current-row [data-model-id="game:'+id+'"]');if(await card.count()!==1||!(await card.locator('.model-meta').innerText()).includes('Міжсвітовий розлом')||await card.getAttribute('data-review-state')!=='partial')throw Error('Rift gallery '+id);}
  await page.locator('#review-search').fill('');
- console.log('PASS integrated NPC, monster, item and decor gallery names, locations and review states');
+ for(const [id,name] of [['nm_review_armored_knight','Воїн'],['nm_review_female_knight','Воїтелька']]){await page.locator('#review-search').fill(name);const card=page.locator('#current-row [data-model-id="game:'+id+'"]');if(await card.count()!==1||!(await card.locator('.model-meta').innerText()).includes('Створення персонажа')||await card.getAttribute('data-review-state')!=='partial')throw Error('Integrated hero gallery '+id);await card.locator('.open-preview').click();await card.locator('.clip option[value="game:Attack1H"]').waitFor({state:'attached',timeout:180000});await card.locator('.clip').selectOption('game:Attack1H');if(!(await card.locator('.clip-status').innerText()).includes('Attack1H'))throw Error('Hero attack preview '+id);}
+ await page.locator('#review-search').fill('');
+ console.log('PASS integrated NPC, monster, item, hero and decor gallery names, locations and review states');
  if(await page.locator('[data-model-id="sketchfab-curated:e662a834e5fb4b65ad4f8194f8af515b:model"]').count())throw Error('Unused railway module should be excluded');
  const first=page.locator('[data-model-id="game:man"]');
  await first.locator('.note.backup').waitFor({state:'attached'});

@@ -1328,7 +1328,7 @@ export const REVIEW_ROSTER={
   },
   "grab3d-characters:armored-knight:rigged": {
     "role": "hero",
-    "label": "armored knight",
+    "label": "Воїн",
     "draftId": "539ece85-76a0-4b8b-8144-e0af256f565c"
   },
   "grab3d-characters:astronaut-in-spacesuit:rigged": {
@@ -1422,8 +1422,8 @@ export const REVIEW_ROSTER={
     "draftId": "65427032-b049-40cd-8dc5-92ee9e52fb21"
   },
   "grab3d-characters:female-knight:rigged": {
-    "role": "candidate",
-    "label": "female knight",
+    "role": "hero",
+    "label": "Воїтелька",
     "draftId": "23b0cf37-053a-4445-b586-26e157d1f3cc"
   },
   "grab3d-characters:female-mechanic:rigged": {

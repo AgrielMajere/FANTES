@@ -6,6 +6,7 @@ import {APPROVED_WORLD_NPCS} from '../src/approved-world-npcs.mjs';
 import {REVIEW_CREATURES} from '../src/review-creatures.mjs';
 import {REVIEW_EQUIPMENT} from '../src/review-equipment.mjs';
 import {REVIEW_RELICS} from '../src/review-relics.mjs';
+import {REVIEW_HEROES} from '../src/review-heroes.mjs';
 import {createServer} from 'node:http';
 import {createReadStream,statSync} from 'node:fs';
 import {resolve,extname,sep} from 'node:path';
@@ -20,11 +21,14 @@ try{
  await page.addInitScript(()=>localStorage.setItem('fantes-game-quality-v2','low'));
  await page.goto('http://127.0.0.1:'+server.address().port+'/');
  await page.locator('[data-action=play]').click({timeout:60000});
+ for(const h of REVIEW_HEROES)if(await page.locator('[data-action=model][data-model="'+h.id+'"]').count()!==1)throw Error('New hero missing from creation catalog '+h.id);
+ await page.locator('[data-action=model][data-model="nm_review_armored_knight"]').click({timeout:60000});
  await page.locator('#hero-name').fill('Combat test');
  await page.locator('#create-submit').click();
  await page.waitForURL('**/world.html?hero=*',{timeout:60000});
  await page.waitForFunction(()=>window.__gm?.isReady(),{},{timeout:240000});
  await page.locator('.gm-load').waitFor({state:'detached',timeout:60000});
+ const hero=await page.evaluate(()=>{const g=window.__gm,h=g.heroModel();g.pause(true);const clips=['Idle','Walk','Run','Attack1H','Slash','Hit','Death'];const available=clips.map(name=>[name,!!h.reviewPlay('game:'+name)]);h.reviewPlay('game:Idle');let meshes=0;h.obj.traverse(o=>{if(o.isMesh)meshes++;});return {body:h.body,meshes,available};});if(hero.body!=='nm_review_armored_knight'||!hero.meshes||hero.available.some(x=>!x[1]))throw Error('Playable warrior runtime '+JSON.stringify(hero));console.log('PASS selected playable armored knight',JSON.stringify(hero));
 
  await page.evaluate(()=>window.__gm.pause(true));
  await page.keyboard.press('m');
@@ -46,7 +50,7 @@ try{
   if(n.event==='rift')await page.evaluate(()=>window.__gm.life.force({event:'rift'}));
   console.log('CHECK exact NPC model',n.npcId);
   await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);if(!n)throw Error('Missing NPC '+id);g.pause(true);g.teleport(n.a.x+3,n.a.z+3);g.sim(2,1/30);},n.npcId);
-  await page.waitForFunction(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);if(n?.inst||n?.reviewLoadError)return true;g.sim(1,1/30);return false;},n.npcId,{timeout:180000,polling:250});
+  {const deadline=Date.now()+180000;let loaded=false;while(Date.now()<deadline){loaded=await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);if(n?.inst||n?.reviewLoadError)return true;g.sim(1,1/30);return false;},n.npcId);if(loaded)break;await new Promise(r=>setTimeout(r,250));}if(!loaded)throw Error('NPC loading timeout '+n.npcId);}
   const result=await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id),inst=n.inst;let meshes=0;inst?.obj.traverse(o=>{if(o.isMesh)meshes++;});return {body:inst?.body,clips:inst?.reviewAnimations().map(c=>c.name)||[],meshes,error:n.reviewLoadError};},n.npcId);
   if(result.body!==n.id||result.error||!result.meshes||!result.clips.some(c=>c.toLowerCase()==='walk')||!result.clips.some(c=>c.toLowerCase()==='run'))throw Error('NPC runtime '+n.npcId+': '+JSON.stringify(result));
   console.log('PASS exact NPC model',n.npcId,JSON.stringify(result));
@@ -146,5 +150,5 @@ try{
  const earlier=await page.evaluate(()=>{const g=window.__gm,ms=g.combat().monsters;return {monsters:['nm_lich','nm_dwarf_adv','nm_mx_uriel','nm_priest','nm_mx_prisoner','nm_mx_survivor','nm_mx_skelzombie'].map(id=>[id,ms.some(m=>m.def?.fig?.body===id)]),pirate:!!g.npcs.find(n=>n.def.id==='r_pirate'),fenrir:ms.some(m=>m.def?.fig?.body==='nm_alpha_wolf'&&m.def?.calamity)};});
  if(!earlier.pirate||!earlier.fenrir||earlier.monsters.some(m=>!m[1]))throw Error('Earlier roster missing '+JSON.stringify(earlier));console.log('PASS earlier roster presence',JSON.stringify(earlier));
  if(errors.length)throw Error('Game errors: '+errors.join('; '));
- console.log('PASS actual game reviewed models '+(TOYS.length+REVIEW_STATUES.length+REVIEW_NPCS.length+REVIEW_CREATURES.length+REVIEW_EQUIPMENT.length+REVIEW_RELICS.length));
+ console.log('PASS actual game reviewed models '+(TOYS.length+REVIEW_STATUES.length+REVIEW_NPCS.length+REVIEW_CREATURES.length+REVIEW_EQUIPMENT.length+REVIEW_RELICS.length+REVIEW_HEROES.length));
 }catch(e){console.error('FAIL',String(e));console.log('DIAGNOSTICS',await page.evaluate(()=>({ready:window.__gm?.isReady(),event:window.__gm?.life.state().EV,npcs:window.__gm?.npcs.filter(n=>n.reviewLoadAttempted||n.def.event).map(n=>({id:n.def.id,loaded:!!n.inst,eventActive:n.eventActive,error:n.reviewLoadError})),statues:window.__gm?.life.statueStatus(),error:document.querySelector('#error')?.textContent})).catch(()=>null));throw e;}finally{await browser.close();server.close();}

@@ -1,3 +1,4 @@
+import {REVIEW_HEROES} from './review-heroes.mjs';
 export const MODELS=[
   {
     "id": "man",
@@ -203,6 +204,7 @@ export const MODELS=[
     "id": "nm_mx_prisoner",
     "name": "В'язень",
     "group": "Мешканці"
-  }
+  },
+  ...REVIEW_HEROES.map(h=>({id:h.id,name:h.name,group:'Герої'}))
 ];
 export const OLD_WARDROBE=["man","woman","soldier","nm_catfig","nm_mx_akai","nm_mx_erika","nm_mx_arissa","nm_mx_kachujin","nm_mx_maria","nm_mx_maria_w","nm_mx_eve","nm_mx_medea","nm_mx_brute","nm_mx_ch05","nm_mx_dreyar","nm_mx_ganfaul","nm_mx_heraklios","nm_mx_paladin","nm_mx_uriel","nm_mx_peasant_m","nm_mx_peasant_f"];

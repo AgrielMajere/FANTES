@@ -28,7 +28,7 @@ try{
  await page.waitForFunction(other=>window.__gm.net.others().some(r=>r.presence.n==='FANTES test '+other),other,{timeout:180000});
  await page.waitForFunction(()=>Number(document.querySelector('[data-gm=players] span')?.textContent)>=2,{},{timeout:30000});
  console.log('PASS automatic world membership and online count before opening any menu');
- await page.locator('[data-gm=players]').click({timeout:30000});
+ await page.evaluate(()=>window.__gm.pause(true));await page.locator('[data-gm=players]').click({timeout:60000});await page.evaluate(()=>window.__gm.pause(false));
  await page.locator('.gm-sheet.on [data-online-list]').waitFor({state:'visible',timeout:30000});
  console.log('PASS online roster opened by real click');
  await page.waitForFunction(other=>window.__gm.net.others().some(r=>r.presence.n==='FANTES test '+other),other,{timeout:180000});

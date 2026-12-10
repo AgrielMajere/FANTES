@@ -347,7 +347,7 @@ export async function make(spec){
     obj: wrap, inner, body, mixer, play, oneShot, attached, height: H,
     reviewAnimations(){
       const list=[];
-      if(def.npcNative){for(const name of ['Idle','Walk','Run','Nod','Shake',...(def.combatNative?['Punch','Kick','Attack1H','Attack2H','Slash','Hit','Death']:[])])if(clipFrom(R,name))list.push({id:'game:'+name,name,source:'Ігрова'});}
+      if(def.npcNative){for(const name of ['Idle','Walk','Run','Nod','Shake',...(def.heroNative?Object.keys(K):def.combatNative?['Punch','Kick','Attack1H','Attack2H','Slash','Hit','Death']:[])])if(clipFrom(R,name))list.push({id:'game:'+name,name,source:'Ігрова'});}
       if(!def.static&&!def.own){const names=['Idle','Walk','Run','Nod','Shake','Sad','Sneak',...Object.keys(K)];for(const name of names)list.push({id:'game:'+name,name,source:'Ігрова'});}
       for(const [i,c] of (R.g.animations||[]).entries())list.push({id:'raw:'+i,name:c.name||'Animation '+(i+1),source:'Оригінальна'});
       return list;

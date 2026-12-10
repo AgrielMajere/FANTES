@@ -1327,8 +1327,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:armored-knight:rigged": {
     "draftId": "539ece85-76a0-4b8b-8144-e0af256f565c",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано Воїн до створення ігрових героїв, точна GLB CC0, власні Walk/Run, ігрова бойова система та вибір класу. Потрібні браузерна перевірка бойових кліпів і візуальна оцінка (зокрема кріплення зброї)."
   },
   "grab3d-characters:astronaut-in-spacesuit:rigged": {
     "draftId": "014dbe49-12a3-43e2-a3cd-9f01e51f5a46",
@@ -1422,8 +1422,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-characters:female-knight:rigged": {
     "draftId": "23b0cf37-053a-4445-b586-26e157d1f3cc",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано Воїтелька до створення ігрових героїв, точна GLB CC0, власні Walk/Run, ігрова бойова система та вибір класу. Потрібні браузерна перевірка бойових кліпів і візуальна оцінка (зокрема кріплення зброї)."
   },
   "grab3d-characters:female-mechanic:rigged": {
     "draftId": "af0e1850-8f8b-480b-a50d-c2cbdbcfcaa4",
