@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {interactionProxyBounds} from '../src/town-occlusion.mjs';
+test('large buildings have small entrance proxies instead of entire invisible bounding boxes',()=>{assert.deepEqual(interactionProxyBounds({x:20,y:16,z:12},{x:3,y:8,z:4},{x:7,z:12},0),{size:[2.1,2.8,1.7],center:[7,1.4,12],entrance:true});});
+test('small interactables and dungeon callers retain original proxy bounds',()=>{const s={x:2,y:3,z:2},c={x:1,y:2,z:3};assert.equal(interactionProxyBounds(s,c,{x:1,z:2},0).entrance,false);assert.equal(interactionProxyBounds({x:20,y:16,z:12},c,null,0).entrance,false);});

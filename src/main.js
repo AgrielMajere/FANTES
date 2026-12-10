@@ -8,6 +8,8 @@ import {EXCLUDED_NEW_HERO_BODIES} from './review-decisions.mjs';
 import {NON_PLAYER_BODIES} from './review-roster.mjs';
 import { frameDelta, fpsFromWindow, nextQuality, pixelRatio } from './performance.mjs';
 import { advancePath, advanceDirection, smoothFactor } from './movement.mjs';
+import { createStamina,canRun,tickStamina,STAMINA_MAX } from './stamina.mjs';
+import { installTownOcclusion } from './town-occlusion.mjs';
 import {advanceVisibleAnimation} from './animation-motion.mjs';
 import { AZIMUTH,ELEVATION,DEFAULT_DISTANCE,clampZoom,cameraOffset,cameraFov,screenMovement } from './arpg-camera.mjs';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -45,6 +47,7 @@ const CSS = `
 .gm-hero b{display:block;font-size:14px}.gm-hero span{font-size:11.5px;opacity:.8}
 .gm-title{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 64px);text-align:center;pointer-events:none;font-size:12px;letter-spacing:.24em;text-transform:uppercase;opacity:.8;text-shadow:0 2px 10px rgba(0,0,0,.7);font-family:Georgia,"Times New Roman",serif}
 .gm-bottom{position:absolute;left:0;right:0;bottom:0;padding:0 12px calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;z-index:2}
+.gm-stamina{position:relative;width:91%;height:12px;border:1px solid #8b7950;border-radius:4px;background:#171710e8;overflow:hidden;margin:0 0 3px;box-shadow:0 1px 3px #0009}.gm-stamina i{position:absolute;inset:0 auto 0 0;width:var(--stamina,100%);background:linear-gradient(180deg,#c9d891,#688b45);transition:width .12s linear}.gm-stamina.exhausted i{background:linear-gradient(180deg,#d1ad6a,#88683c)}.gm-stamina span{position:absolute;inset:0;text-align:center;font:700 9px/10px Georgia,serif;color:#fff4d5;text-shadow:0 1px 2px #000}
 .gm-hint{font-size:12.5px;opacity:.9;background:rgba(14,14,18,.5);padding:6px 12px;border-radius:999px;transition:opacity .6s;text-align:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);max-width:92vw}
 .gm-bar{display:flex;gap:8px;pointer-events:auto;flex-wrap:wrap;justify-content:center}
 .gm-bar .gm-btn{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:16px;padding:8px 12px;min-width:68px}
@@ -125,7 +128,7 @@ export function open(ctx){
     '' +
     '<div class="gm-chatlog"></div><form class="gm-chatin" hidden><input id="gm-chat-input" maxlength="120" autocomplete="off" placeholder="Повідомлення для всіх поруч… (Enter)"></form>' +
     '<div class="gm-weather" role="img" aria-label="Погода">☀️</div><div class="gm-side"><button class="gm-btn gm-online" data-gm="players" title="Гравці онлайн" aria-label="Гравці онлайн">👥 <span>1</span><i></i></button><button class="gm-btn" data-gm="chat" title="Чат" aria-label="Чат">💬</button><button class="gm-btn" data-gm="settings" title="Налаштування" aria-label="Налаштування">⚙️</button></div>' +
-    '<div class="gm-bottom"><div class="gm-hint">Торкніться землі — іти, монстра — атакувати · колесо — масштаб · WASD · R перекат · F блок · пробіл стрибок · Tab ціль · 1–3</div>' +
+    '<div class="gm-bottom"><div class="gm-hint">Торкніться землі — бігти, Shift — ходьба, монстра — атакувати · колесо — масштаб · WASD · R перекат · F блок · пробіл стрибок · Tab ціль · 1–3</div>' +
     '</div>' +
     '<div class="gm-sheet"><div class="gm-soon">СКОРО</div><h3></h3><div class="gm-body"></div><div class="gm-btns"></div></div>' +
     '<div class="gm-fps"></div>' +
@@ -166,6 +169,8 @@ export function open(ctx){
   console.time('heights'); initHeights(); console.timeEnd('heights');
   console.time('town'); const town = buildTown({}); console.timeEnd('town');
   scene.add(town.group);
+  const townCut={cam:{value:new THREE.Vector3()},hero:{value:new THREE.Vector3()},active:{value:0}};
+  installTownOcclusion(town.occlusionMaterials,townCut);
   const dun = town.dungeon; scene.add(dun.group); dun.group.visible = false;
   const surface = new Set(); const surf = o => { surface.add(o); return o; };
   const terrain = createTerrain(groundMaterial(town.mask, town.wmask, town.mask2));
@@ -190,6 +195,10 @@ export function open(ctx){
   const heroRing = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), ringMat); heroRing.rotation.x = -Math.PI/2; heroRing.position.y = .04; heroRing.renderOrder = 20; heroObj.add(heroRing);
   heroObj.position.set(0, 0, 6.2);
   const agent = { x: 0, z: 6.2, path: [], speed: 1.6, moving: false, run: false, heading: Math.PI, onArrive: null };
+  const stamina=createStamina();
+  const staminaEl=document.createElement('div');staminaEl.className='gm-stamina';staminaEl.setAttribute('role','progressbar');staminaEl.setAttribute('aria-label','Витривалість');staminaEl.setAttribute('aria-valuemin','0');staminaEl.setAttribute('aria-valuemax',String(STAMINA_MAX));staminaEl.innerHTML='<i></i><span></span>';root.querySelector('.gm-bottom').append(staminaEl);
+  const refreshStamina=()=>{const value=Math.round(stamina.value);staminaEl.style.setProperty('--stamina',stamina.value+'%');staminaEl.classList.toggle('exhausted',stamina.exhausted);staminaEl.setAttribute('aria-valuenow',String(value));staminaEl.lastElementChild.textContent='Витривалість '+value+' / '+STAMINA_MAX;};refreshStamina();
+  const locomotion={canRun:()=>canRun(stamina),update:(dt,running,moving)=>{tickStamina(stamina,dt,{running,moving});refreshStamina();}};
   const cp=S0.checkpoint;if(cp&&Number.isFinite(cp.x)&&Number.isFinite(cp.z)&&Math.abs(cp.x)<2500&&Math.abs(cp.z)<2500){agent.x=cp.x;agent.z=cp.z;agent.heading=Number.isFinite(cp.heading)?cp.heading:Math.PI;heroObj.position.set(agent.x,heightAt(agent.x,agent.z),agent.z);}
 
   // ---------- NPCs ----------
@@ -466,7 +475,7 @@ export function open(ctx){
   const remotes = new Map();
   const remotePlayers = () => { const out = []; remotes.forEach((r, peer) => { if(r.x != null) out.push({ peer, x: r.x, z: r.z, dead: r.dead, name: r.name }); }); return out; };
   let advs = null, myFol = null;
-  const life = createLife({ root, scene, camera, renderer, P, ui, landmark:(name,x,y,z)=>{const el=document.createElement('div');el.className='gm-label';el.textContent=name;labelsEl.appendChild(el);labels.push({el,pos:new THREE.Vector3(x,y,z),max:18});}, sheet: sheetOpts, hide: hideSheet, combat: () => combat, agent, heroObj, heroInst: () => heroInst, town, npcs, say: (n, t) => say(n, t), sky, net, get cam(){ return cam; }, keys: kset,
+  const life = createLife({ root, scene, camera, renderer, P, ui, landmark:(name,x,y,z)=>{const el=document.createElement('div');el.className='gm-label';el.textContent=name;labelsEl.appendChild(el);labels.push({el,pos:new THREE.Vector3(x,y,z),max:18});}, sheet: sheetOpts, hide: hideSheet, combat: () => combat, agent, heroObj, heroInst: () => heroInst, town, npcs, say: (n, t) => say(n, t), sky, net, get cam(){ return cam; }, keys: kset, locomotion,
     openService: s2 => openService(s2), quality: () => qualitySheet(), resetCamera:()=>{cam.tDist=DEFAULT_DISTANCE;}, soundOn, setSound, under: () => under, travelFade: cb => { hideSheet(); fadeEl.style.opacity = 1; setTimeout(() => { cb(); setTimeout(() => { fadeEl.style.opacity = 0; }, 160); }, 380); } });
   life.preSpawns(town.wild.spawns);
   combat = createCombat({ guard: () => life.guard(), mods: () => life.mods(), onKill: m => life.onKill(m), partyShare: m => life.partyShare(m), scene, town, ui, P, appStats: hero.stats, net, players: remotePlayers, extra: () => advs ? advs.targets() : [], hitNpc: (i, d) => advs && advs.hit(i, d),
@@ -669,8 +678,8 @@ export function open(ctx){
     agent.chasing = false;
     agent.path = route(x, z);
     agent.onArrive = onArrive || null;
-    let L = 0, px = agent.x, pz = agent.z; agent.path.forEach(([a, b]) => { L += Math.hypot(a - px, b - pz); px = a; pz = b; });
-    agent.run = L > 7;
+      // Click-to-move always requests running; speed is resolved every frame.
+    agent.run = canRun(stamina);
     if(!agent.path.length && onArrive){ onArrive(); agent.onArrive = null; }
   }
   function doInteract(){ if(!heroInst) return; heroBusy = true; heroInst.play('Interact', { once: true, fade: .2 }); setTimeout(() => { heroBusy = false; }, 1400); }
@@ -905,12 +914,12 @@ export function open(ctx){
     if(keys.has('KeyA') || keys.has('ArrowLeft')) kx -= 1; if(keys.has('KeyD') || keys.has('ArrowRight')) kx += 1;
     if(combat && combat.H.dead){ kx = 0; kz = 0; agent.path = []; }
     agent.manualMove=!!(kx||kz);
-    if(kx || kz){ if(combat) combat.H.queued=null; agent.chasing=false;
-      const run = !(keys.has('ShiftLeft') || keys.has('ShiftRight'));
-      const sp = (run ? 4.4 : 1.6)*(combat ? combat.D.mods.spd : 1)*life.speedMul(), c = Math.cos(cam.yaw), s = Math.sin(cam.yaw);
-      const [wx,wz] = screenMovement(kx,kz), l = Math.hypot(wx,wz);
-      advanceDirection(agent,wx,wz,sp*dt,(x,z)=>resolveAgent(agent,x,z)); agent.run=run;
-    } else stepAgent(agent, dt, (agent.run ? 4.4 : 1.6)*(combat ? combat.D.mods.spd : 1)*life.speedMul());
+    const mounted=life.riding(), swimming=life.swimming(), manualWalk=keys.has('ShiftLeft')||keys.has('ShiftRight');
+    const run=!manualWalk&&(mounted||swimming||canRun(stamina));
+    const sp=(run?4.4:1.6)*(combat?combat.D.mods.spd:1)*life.speedMul();
+    if(kx || kz){if(combat)combat.H.queued=null;agent.chasing=false;const [wx,wz]=screenMovement(kx,kz);advanceDirection(agent,wx,wz,sp*dt,(x,z)=>resolveAgent(agent,x,z));}
+    else stepAgent(agent,dt,sp);
+    agent.run=run&&agent.moving;locomotion.update(dt,agent.run&&!mounted&&!swimming,agent.moving&&!mounted&&!swimming);
     heroObj.position.set(agent.x, life.heroY(heightAt(agent.x, agent.z)), agent.z);
     dungeonTick(dt);
     if(heroInst){ heroInst.obj.rotation.y = lerpAngle(heroInst.obj.rotation.y, agent.heading, smoothFactor(dt,14)); if(!heroBusy && !heroInst.busy() && !(combat && combat.H.dead) && !life.blocking() && !life.riding()) heroInst.play(agent.moving ? (agent.run ? 'Run' : 'Walk') : 'Idle');advanceVisibleAnimation(heroInst,dt,agent.moving,true); }
@@ -984,6 +993,7 @@ export function open(ctx){
     const tx=heroObj.position.x,tz=heroObj.position.z,lookY=heroObj.position.y+.75;
     focus.set(tx,lookY,tz);if(!camSmooth.lengthSq()||camSmooth.distanceTo(focus)>20)camSmooth.copy(focus);else{camSmooth.x=tx;camSmooth.z=tz;camSmooth.y+=(lookY-camSmooth.y)*smoothFactor(dt,12);}
     const [ox,oy,oz]=cameraOffset(cam.dist);camera.position.set(camSmooth.x+ox,camSmooth.y+oy,camSmooth.z+oz);camera.lookAt(camSmooth);
+    townCut.active.value=under?0:1;townCut.cam.value.copy(camera.position);townCut.hero.value.set(tx,lookY,tz);
     if(under){DCUT.hero.value.set(tx,lookY,tz);DCUT.cam.value.copy(camera.position);lantern.position.set(tx,heroObj.position.y+3.4,tz);}
     camera.updateMatrixWorld();
     focus.set(tx, 0, tz);
@@ -1020,7 +1030,7 @@ export function open(ctx){
   state = { T3: THREE, life, nav: () => nav, goTo, pause(v){ if(paused===v)return; paused=v; if(v)cancelAnimationFrame(raf); else{clock.getDelta();frame();} }, step(n, d){ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); }, sim(n, d){ skipRender = true; try{ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); } finally { skipRender = false; } }, setTime(h){ sky.setTime(h, true); }, root, renderer, raf: () => raf, resize, scene, town, agent, npcs, cam, camera, heroObj, sky, setQuality, kd, ku, isReady: () => ready, combat: () => combat, ui, P, spawnHero: () => spawnHero(), teleport: (x, z) => { agent.x = x; agent.z = z; agent.path = []; camSmooth.set(0, 0, 0); }, enterFloor, toSurface, dun, dungeonSheet, under: () => under };
   const networkTimer=setInterval(()=>{presenceOut(performance.now());refreshOnlineUI(true);},1000);
   const onPageShow=e=>{if(e.persisted)location.reload();};window.addEventListener('pageshow',onPageShow);
-  state.heroModel=()=>heroInst;state.persist=persist;state.cursor=gameCursor;state.cursorAt=cursorAt;state.forestStats=()=>forest?.stats();state.pickTarget=(x,y)=>pick(x,y)?.mon||null;state.net=net;state.remotePlayers=()=>[...remotes.values()].map(r=>({peer:r.peer,name:r.name,x:r.x,z:r.z,modelReady:!!r.inst,visible:r.obj.visible}));state.disconnect=()=>{clearInterval(networkTimer);net.close();};state.pageShow=onPageShow;window.addEventListener('pagehide',state.disconnect);window.__gm = state;
+  state.stamina=()=>({...stamina});state.heroModel=()=>heroInst;state.persist=persist;state.cursor=gameCursor;state.cursorAt=cursorAt;state.forestStats=()=>forest?.stats();state.pickTarget=(x,y)=>pick(x,y)?.mon||null;state.net=net;state.remotePlayers=()=>[...remotes.values()].map(r=>({peer:r.peer,name:r.name,x:r.x,z:r.z,modelReady:!!r.inst,visible:r.obj.visible}));state.disconnect=()=>{clearInterval(networkTimer);net.close();};state.pageShow=onPageShow;window.addEventListener('pagehide',state.disconnect);window.__gm = state;
 }
 
 function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; }; }

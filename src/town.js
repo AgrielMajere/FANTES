@@ -745,7 +745,7 @@ export function buildTown(opts){
   function cull(x, z, R){ if(R===cullR&&Math.hypot(x-cullX,z-cullZ)<6)return;cullX=x;cullZ=z;cullR=R; for(const it of cullList){ const d = Math.hypot(it.c.x - x, it.c.z - z) - it.r; it.o.visible = d < R; } }
   dungeon.interactives.forEach(i => interactives.push(i)); dungeon.pickables.forEach(p => pickables.push(p));
 
-  return { group: world, colliders, addDecorCollider, pickables, interactives, anim, lights, glows, fires, blocked, resolve, findPath, findPathWild, randomFree, walkable, where, nearestGate, wild, dungeon, buildings: B, homes, treeSpots, rimRocks, mask: { canvas: cv, size: MASK, at: maskAt }, wmask: { canvas: wcv, size: WMS }, mask2: { canvas: cv2, size: M2S, x: C2.x, z: C2.z }, city2: B2, cull, waystones, M };
+  return { group: world, occlusionMaterials:merged.map(m=>m.material), colliders, addDecorCollider, pickables, interactives, anim, lights, glows, fires, blocked, resolve, findPath, findPathWild, randomFree, walkable, where, nearestGate, wild, dungeon, buildings: B, homes, treeSpots, rimRocks, mask: { canvas: cv, size: MASK, at: maskAt }, wmask: { canvas: wcv, size: WMS }, mask2: { canvas: cv2, size: M2S, x: C2.x, z: C2.z }, city2: B2, cull, waystones, M };
 }
 
 

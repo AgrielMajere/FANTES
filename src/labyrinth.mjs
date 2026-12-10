@@ -1,5 +1,5 @@
-// Deterministic perfect maze, with a single route between any two of 49 cells.
-export const MAZE_SIZE=7, MAZE_CELL=4, MAZE_WIDTH=MAZE_SIZE*MAZE_CELL, MAZE_START=45;
+// Deterministic perfect maze, 25 x 25 cells over an exact 200 x 200 m footprint.
+export const MAZE_SIZE=25, MAZE_CELL=8, MAZE_WIDTH=MAZE_SIZE*MAZE_CELL, MAZE_START=(MAZE_SIZE-1)*MAZE_SIZE+Math.floor(MAZE_SIZE/2);
 const point=i=>[(i%MAZE_SIZE+.5)*MAZE_CELL-MAZE_WIDTH/2,(Math.floor(i/MAZE_SIZE)+.5)*MAZE_CELL-MAZE_WIDTH/2];
 export function mazePlan(seed=47291){
   const n=MAZE_SIZE,count=n*n,adj=Array.from({length:count},()=>[]),seen=new Set([MAZE_START]),stack=[MAZE_START];let s=seed>>>0;
@@ -9,5 +9,6 @@ export function mazePlan(seed=47291){
   const q=[MAZE_START],dist=new Map([[MAZE_START,0]]);for(let k=0;k<q.length;k++)for(const j of adj[q[k]])if(!dist.has(j)){dist.set(j,dist.get(q[k])+1);q.push(j);}
   const goal=q.at(-1);return {adj,walls,goal,goalPoint:point(goal),startPoint:point(MAZE_START),distance:dist.get(goal)};
 }
-const cell=(x,z)=>Math.max(0,Math.min(6,Math.floor((z+14)/4)))*7+Math.max(0,Math.min(6,Math.floor((x+14)/4)));
+const index=v=>Math.max(0,Math.min(MAZE_SIZE-1,Math.floor((v+MAZE_WIDTH/2)/MAZE_CELL)));
+const cell=(x,z)=>index(z)*MAZE_SIZE+index(x);
 export function mazeRoute(plan,x,z,tx,tz){const a=cell(x,z),b=cell(tx,tz),prev=new Map([[a,-1]]),q=[a];for(let k=0;k<q.length&&!prev.has(b);k++)for(const j of plan.adj[q[k]])if(!prev.has(j)){prev.set(j,q[k]);q.push(j);}if(!prev.has(b))return [];const path=[];for(let j=b;j!==-1;j=prev.get(j))path.push(point(j));return path.reverse();}

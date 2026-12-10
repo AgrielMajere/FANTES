@@ -744,11 +744,13 @@ export function createLife(A){
     let kx = 0, kz = 0;
     if(k.has('KeyW') || k.has('ArrowUp')) kz -= 1; if(k.has('KeyS') || k.has('ArrowDown')) kz += 1; if(k.has('KeyA') || k.has('ArrowLeft')) kx -= 1; if(k.has('KeyD') || k.has('ArrowRight')) kx += 1;
     const h = it.heroState; let moving = false;const oldX=h.x,oldZ=h.z;
-    if(kx || kz){ h.target = null;h.route=null; const c = Math.cos(it.camYaw), s = Math.sin(it.camYaw); const wx = kx*c + kz*s, wz = -kx*s + kz*c, l = Math.hypot(wx, wz); h.x += wx/l*2.6*dt; h.z += wz/l*2.6*dt; h.heading = Math.atan2(wx, wz); moving = true; }
-    else if(h.target){const t=h.route?.length?{x:h.route[0][0],z:h.route[0][1]}:h.target;const dx=t.x-h.x,dz=t.z-h.z,d=Math.hypot(dx,dz);if(d<.15){if(h.route?.length)h.route.shift();else{const cb=h.target.cb;h.target=null;h.route=null;cb&&cb();}}else{const st=Math.min(d,2.6*dt);h.x+=dx/d*st;h.z+=dz/d*st;h.heading=Math.atan2(dx,dz);moving=true;}}
+    const run=A.locomotion.canRun()&&!k.has('ShiftLeft')&&!k.has('ShiftRight'),speed=run?4.4:1.6;
+    if(kx || kz){ h.target = null;h.route=null; const c = Math.cos(it.camYaw), s = Math.sin(it.camYaw); const wx = kx*c + kz*s, wz = -kx*s + kz*c, l = Math.hypot(wx, wz); h.x += wx/l*speed*dt; h.z += wz/l*speed*dt; h.heading = Math.atan2(wx, wz); moving = true; }
+    else if(h.target){const t=h.route?.length?{x:h.route[0][0],z:h.route[0][1]}:h.target;const dx=t.x-h.x,dz=t.z-h.z,d=Math.hypot(dx,dz);if(d<.15){if(h.route?.length)h.route.shift();else{const cb=h.target.cb;h.target=null;h.route=null;cb&&cb();}}else{const st=Math.min(d,speed*dt);h.x+=dx/d*st;h.z+=dz/d*st;h.heading=Math.atan2(dx,dz);moving=true;}}
     [h.x, h.z] = it.clamp(h.x, h.z);moving=moving&&Math.hypot(h.x-oldX,h.z-oldZ)>1e-5;
+    A.locomotion.update(dt,run&&moving,moving);
     it.heroHolder.position.set(h.x, 0, h.z);
-    const hi = it.hero; hi.obj.rotation.y = lerpA(hi.obj.rotation.y, h.heading, Math.min(1, dt*10)); hi.update(dt, moving); hi.tick(dt); if(!hi.busy()) hi.play(moving ? 'Walk' : 'Idle');
+    const hi = it.hero; hi.obj.rotation.y = lerpA(hi.obj.rotation.y, h.heading, Math.min(1, dt*10)); hi.update(dt, moving); hi.tick(dt); if(!hi.busy()) hi.play(moving ? (run?'Run':'Walk') : 'Idle');
     it.update(dt);
     // camera: fixed tilt following the hero
     it.camYaw = Math.PI/4;

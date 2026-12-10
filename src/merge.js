@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { interactionProxyBounds } from './town-occlusion.mjs';
 
 // Bakes static meshes of `root` into one mesh per material (fewer draw calls).
 // Meshes with userData.keep, transparent/array/basic materials and anything under a
@@ -11,8 +12,9 @@ export function mergeStatic(root, interactives, pickables, cell){
   interactives.forEach(info => {
     const b = new THREE.Box3().setFromObject(info.group), c = new THREE.Vector3(), s = new THREE.Vector3();
     b.getCenter(c); b.getSize(s);
-    const p = new THREE.Mesh(new THREE.BoxGeometry(s.x, s.y, s.z), new THREE.MeshBasicMaterial({ visible: false }));
-    p.position.copy(c); p.userData.interact = info; p.userData.proxy = true; root.add(p); pickables.push(p);
+    const bounds=interactionProxyBounds(s,c,cell?info.door:null,b.min.y);
+    const p = new THREE.Mesh(new THREE.BoxGeometry(...bounds.size), new THREE.MeshBasicMaterial({ visible: false }));
+    p.position.set(...bounds.center); p.userData.interact = info; p.userData.proxy = true; p.userData.entranceProxy=bounds.entrance; root.add(p); pickables.push(p);
   });
   root.updateMatrixWorld(true);
   const buckets = new Map(), remove = [];

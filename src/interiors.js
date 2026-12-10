@@ -93,9 +93,12 @@ export function buildInterior(id, opts){
     door(0, D/2 - .1, Math.PI);
   }
   else if(id==='minotaur_labyrinth'){
-    room(canvasTex(512,512,stones('#777064'),[7,7]),canvasTex(512,512,stones('#54534e'),[5,1]),3.1,'#171619');
+    room(canvasTex(512,512,stones('#777064'),[50,50]),canvasTex(512,512,stones('#54534e'),[36,1]),3.1,'#171619');
     maze=mazePlan();hero.x=maze.startPoint[0];hero.z=maze.startPoint[1];const stone=mat('#65615a'),cap=mat('#858174');
-    for(const [x,z,w,d] of maze.walls){box(w,2.05,d,stone,x,1.025,z);box(w+.06,.16,d+.06,cap,x,2.08,z);solid(x,z,w,d);}
+    // Shared geometry and two instanced draw batches instead of 1152 individual meshes.
+    const wallGeo=new THREE.BoxGeometry(1,1,1),walls=new THREE.InstancedMesh(wallGeo,stone,maze.walls.length),caps=new THREE.InstancedMesh(wallGeo,cap,maze.walls.length),dummy=new THREE.Object3D();
+    maze.walls.forEach(([x,z,w,d],i)=>{dummy.position.set(x,1.025,z);dummy.scale.set(w,2.05,d);dummy.updateMatrix();walls.setMatrixAt(i,dummy.matrix);dummy.position.y=2.08;dummy.scale.set(w+.06,.16,d+.06);dummy.updateMatrix();caps.setMatrixAt(i,dummy.matrix);solid(x,z,w,d);});
+    for(const batch of [walls,caps]){batch.instanceMatrix.needsUpdate=true;batch.castShadow=true;batch.receiveShadow=true;batch.computeBoundingSphere();scene.add(batch);}
     const [gx,gz]=maze.goalPoint,altar=box(1.35,.16,1.35,mat('#716c60'),gx,.08,gz);altar.name='maze-sanctuary';
     const light=new THREE.PointLight('#9ec4ff',4,8,2);light.position.set(gx,1.4,gz);scene.add(light);
     const glyph=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,8,28),new THREE.MeshBasicMaterial({color:'#9ed9ff'}));glyph.rotation.x=-Math.PI/2;glyph.position.set(gx,.19,gz);scene.add(glyph);anim.push(()=>{glyph.rotation.z=performance.now()*.001;});
@@ -167,7 +170,7 @@ export function buildInterior(id, opts){
     return [x, z];
   }
   const it = {
-    scene, camera, heroHolder, heroState: hero, pickables, clamp, music, id, mazeInfo:()=>maze?{walls:maze.walls.length,distance:maze.distance,goal:maze.goalPoint,start:maze.startPoint,route:mazeRoute(maze,...maze.startPoint,...maze.goalPoint),blocked:maze.walls.every(([x,z])=>Math.hypot(...clamp(x,z).map((v,i)=>v-[x,z][i]))>.1)}:null, routeTo:maze?(x,z)=>mazeRoute(maze,hero.x,hero.z,...clamp(x,z)):null, decorStatus:()=>decorStatus.map(r=>({...r})), camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: id === 'tavern' ? 3.7 : id === 'throne' ? 6.5 : 5.5,
+    scene, camera, heroHolder, heroState: hero, pickables, clamp, music, id, mazeInfo:()=>maze?{width:W,depth:D,cells:maze.adj.length,walls:maze.walls.length,distance:maze.distance,goal:maze.goalPoint,start:maze.startPoint,route:mazeRoute(maze,...maze.startPoint,...maze.goalPoint),blocked:maze.walls.every(([x,z])=>Math.hypot(...clamp(x,z).map((v,i)=>v-[x,z][i]))>.1)}:null, routeTo:maze?(x,z)=>mazeRoute(maze,hero.x,hero.z,...clamp(x,z)):null, decorStatus:()=>decorStatus.map(r=>({...r})), camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: id === 'tavern' ? 3.7 : id === 'throne' ? 6.5 : 5.5,
     update(dt){ anim.forEach(f => f(dt)); npcs.forEach(n => { if(n.inst){ n.inst.update(dt, false); n.inst.tick(dt); } }); },
     dispose(){ disposed=true;const trophy=scene.getObjectByName('interior:dragon-trophy');if(trophy){trophy.removeFromParent();trophy.traverse(o=>{if(o.isMesh){for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose();}});}scene.traverse(o => { if(o.geometry) o.geometry.dispose(); if(o.material && o.material.map && o.material.map.isCanvasTexture) o.material.map.dispose(); });scene.environment?.dispose();pm.dispose(); }
   };
