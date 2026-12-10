@@ -2492,8 +2492,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:6cdc0bdee2df457ebf9ac06a3a9910b8:model": {
     "draftId": "aaec21e3-518a-4e7f-a41b-d1a6533588d3",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Оригінальна архівна модель The Drunk Troll Tavern у зарезервованому торговому кварталі Сонцеграда, окремий вхід, колізія, інтерактивна таверна з чотирма NPC, пошук на карті. Резервний фасад при помилці завантаження. Авторство CC BY 4.0 збережено. Очікується перевірка фактичного фасаду та входу."
   },
   "sketchfab-curated:6f1e3be806074833a31cf34aa18b4d73:model": {
     "draftId": "b23a6c8d-0be5-4049-b598-44e30ebdf88a",

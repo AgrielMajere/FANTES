@@ -6,6 +6,7 @@
 //  main.js calls a handful of hooks; everything else lives here.
 // =====================================================================================
 import CREDITS from './credits.json';
+import {REVIEW_BUILDINGS} from './review-statues.mjs';
 import * as THREE from 'three';
 import * as RPG from './rpg.js';
 import * as F from './figures.js';
@@ -881,12 +882,27 @@ export function createLife(A){
   function noteTap(x, z){ lastTap = { x, z, t: performance.now() }; }
   // buildings / pickables routed here by main.openBuilding
   function building(b){
-    if(!b.id || !b.id.startsWith('life:')) { if(b.id==='nfoodia_hall'){nfoodiaGuild();return true;} if(b.id==='minotaur_labyrinth'){enter('minotaur_labyrinth');return true;} if(b.id==='dreyar_home'){enter('dreyar_home');return true;} if(b.id === 'tavern' || b.id === 'tavern2'){ enter('tavern'); return true; } return false; }
+    if(!b.id || !b.id.startsWith('life:')) { if(b.id==='drunk_troll'){enter('drunk_troll');return true;} if(b.id==='nfoodia_hall'){nfoodiaGuild();return true;} if(b.id==='minotaur_labyrinth'){enter('minotaur_labyrinth');return true;} if(b.id==='dreyar_home'){enter('dreyar_home');return true;} if(b.id === 'tavern' || b.id === 'tavern2'){ enter('tavern'); return true; } return false; }
     if(b.node){ gather(b.node); return true; }
     if(b.id.startsWith('life:enter:')){ enter(b.id.slice(11)); return true; }
     return false;
   }
   // ---------- statues ----------
+  // Keep the procedural shell until the exact licensed exterior has loaded and fits the plot.
+  const buildingResults=new Map();
+  for(const asset of REVIEW_BUILDINGS){
+    const b=A.town.city2[asset.building],record={id:asset.building,body:asset.id,status:'loading'};buildingResults.set(asset.building,record);
+    (async()=>{try{if(!b)throw Error('Missing architecture plot');const f=await F.make({body:asset.id,height:asset.h});if(f.body!==asset.id)throw Error('Incorrect exterior asset');
+      const holder=new THREE.Group();holder.add(f.obj);holder.updateMatrixWorld(true);
+      const bb=new THREE.Box3().setFromObject(holder,true),size=bb.getSize(new THREE.Vector3()),center=bb.getCenter(new THREE.Vector3());
+      if(bb.isEmpty()||![size.x,size.y,size.z].every(v=>Number.isFinite(v)&&v>.01))throw Error('Invalid exterior bounds');
+      const scale=Math.min((b.w-.6)/size.x,(b.d-.6)/size.z,(b.h+b.roofH)/size.y);
+      holder.scale.setScalar(scale);holder.position.set(-center.x*scale,-bb.min.y*scale,-center.z*scale);
+      holder.name='building:'+asset.building;let meshes=0;holder.traverse(o=>{if(o.isMesh){meshes++;o.castShadow=true;o.receiveShadow=true;}});if(!meshes)throw Error('Empty exterior');
+      const fallback=[...b.g.children];b.g.add(holder);for(const child of fallback)child.visible=false;
+      Object.assign(record,{status:'ready',meshes,size:[size.x*scale,size.y*scale,size.z*scale],name:holder.name});
+    }catch(e){record.status='fallback';record.error=String(e.message||e);console.warn('Reviewed building',asset.id,e);}})();
+  }
   const statues = [], statueResults = new Map();
   (async () => {
     for(const st of STATUES){
@@ -930,5 +946,5 @@ export function createLife(A){
   }
   drawTut(); dailyList();
   return { update, post, key, tap, cursorHit, nodeReady, noteTap, presence, remote, gone, guard, mods, onKill, partyShare, preSpawns, postCombat, talk, shop, building, heroY, speedMul,
-    swimming: () => M.swim, force: o => {Object.assign(FORCE,o);if('event' in o)evTick();}, nearWater: () => nearWater(), statueStatus: () => [...statueResults.values()].map(r=>({...r})), demonStatus:()=>({status:demonMaskStatus,meshes:demonMaskMeshes,marker:[maskX,maskZ],active:demonSlot!==null,won:demonWon,glowing:omen.visible,monsters:C()?.monsters.filter(m=>m.eventId==='demon').map(m=>({i:m.i,dead:m.dead,dormant:m.dormant,x:m.x,z:m.z,body:m.def.fig.body,hp:m.hp}))||[]}), state: () => ({ M, W: Object.assign({}, W), EV: { cur: EV.cur }, fishing: fishing && fishing.state, interior: interior && interior.music, horse: horse.on, L }), riding: () => horse.on, camSens: () => SET.cam, inInterior: () => !!interior, interiorDetails:()=>interior?{id:interior.id,decor:interior.decorStatus(),maze:interior.mazeInfo(),hero:{x:interior.heroState.x,z:interior.heroState.z},standBlocked:Math.hypot(...interior.clamp(0,-3.75).map((x,i)=>x-[0,-3.75][i]))>.1}:null, interiorFrame, blocking, partySheet, book, settingsSheet };
+    swimming: () => M.swim, force: o => {Object.assign(FORCE,o);if('event' in o)evTick();}, nearWater: () => nearWater(), statueStatus: () => [...statueResults.values()].map(r=>({...r})), buildingStatus:()=>[...buildingResults.values()].map(r=>({...r})), demonStatus:()=>({status:demonMaskStatus,meshes:demonMaskMeshes,marker:[maskX,maskZ],active:demonSlot!==null,won:demonWon,glowing:omen.visible,monsters:C()?.monsters.filter(m=>m.eventId==='demon').map(m=>({i:m.i,dead:m.dead,dormant:m.dormant,x:m.x,z:m.z,body:m.def.fig.body,hp:m.hp}))||[]}), state: () => ({ M, W: Object.assign({}, W), EV: { cur: EV.cur }, fishing: fishing && fishing.state, interior: interior && interior.music, horse: horse.on, L }), riding: () => horse.on, camSens: () => SET.cam, inInterior: () => !!interior, interiorDetails:()=>interior?{id:interior.id,decor:interior.decorStatus(),maze:interior.mazeInfo(),hero:{x:interior.heroState.x,z:interior.heroState.z},standBlocked:Math.hypot(...interior.clamp(0,-3.75).map((x,i)=>x-[0,-3.75][i]))>.1}:null, interiorFrame, blocking, partySheet, book, settingsSheet };
 }

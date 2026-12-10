@@ -158,3 +158,28 @@ export const REVIEW_STATUES = [
     "draftId": "0053d85b-927c-4f7b-a8c7-4baa533609f8"
   }
 ];
+
+// Exterior architecture has separate loading and collision from decorative props.
+export const REVIEW_BUILDINGS = [
+  {
+    "id": "nm_building_drunk_troll",
+    "modelId": "sketchfab-curated:6cdc0bdee2df457ebf9ac06a3a9910b8:model",
+    "n": "Таверна «П’яний троль»",
+    "category": "Будівлі",
+    "building": "drunk_troll",
+    "place": "Сонцеград · південно-східна сторона центральної площі",
+    "h": 10,
+    "fit": "max",
+    "asset": "review_893ef927670f3068a431.glb",
+    "sourcePath": "models/893ef927670f3068a431.glb",
+    "bytes": 3471508,
+    "sha256": "893ef927670f3068a43173ba6c890b9724fed65cf2f1d4ed936e8845b520a228",
+    "gitBlobSha": "0af7d5ddfb739f38691dcbd515e2065d7fdd4de9",
+    "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "author": "mrrobot",
+    "title": "The Drunk Troll Tavern",
+    "origin": "https://sketchfab.com/3d-models/the-drunk-troll-tavern-6cdc0bdee2df457ebf9ac06a3a9910b8",
+    "draftId": "aaec21e3-518a-4e7f-a41b-d1a6533588d3"
+  }
+];

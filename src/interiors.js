@@ -13,6 +13,7 @@ export const INTERIORS = {
   minotaur_labyrinth:{n:'Лабіринт мінотавра',w:MAZE_WIDTH,d:MAZE_WIDTH,music:'dungeon'},
   dreyar_home: { n:'Оселя лицаря Дреяра',w:12,d:10,music:'town' },
   tavern: { n: '🍺 Таверна «Лимонний Дракон»', w: 16, d: 11, music: 'tavern' },
+  drunk_troll:{n:'Таверна «П’яний троль»',w:16,d:11,music:'tavern'},
   throne: { n: '👑 Тронна зала Сонцеграда', w: 18, d: 26, music: 'town' },
   dwarfhall: { n: '⛏️ Зала Предків під горою', w: 20, d: 20, music: 'dungeon' }
 };
@@ -75,7 +76,8 @@ export function buildInterior(id, opts){
   const hero = { x: 0, z: D/2 - 4.2, heading: Math.PI, target: null };
   let music = I.music, camDist = 6.5, maze=null;
 
-  if(id === 'tavern'){
+  if(id === 'tavern'||id==='drunk_troll'){
+    const troll=id==='drunk_troll';
     room(canvasTex(512, 512, planks('#6a4428'), [4, 3]), canvasTex(512, 512, stones('#8a7a66'), [3, 1]), 4.2, '#2a1c12');
     const beam = mat('#3a2614'); for(let x = -W/2 + 2; x < W/2; x += 3) box(.3, .3, D, beam, x, 4.0, 0);
     // bar
@@ -89,10 +91,10 @@ export function buildInterior(id, opts){
       [0, 1.6, 3.2, 4.7].forEach(a => cyl(.22, .22, .45, mat('#5a3a20'), x + Math.cos(a)*1.1, .23, z + Math.sin(a)*1.1, 10)); candle(x, .84, z);
       cyl(.05, .045, .14, mat('#c8a050', { metalness: .8, roughness: .3 }), x + .3, .91, z + .1, 8); });
     const ch = new THREE.PointLight('#ffb070', 6, 12, 2); ch.position.set(-1, 3.4, 1); scene.add(ch);
-    npc({ body: 'man', look: { top: '#6a4a2a', bottom: '#2a2018', hat: false, beard: true }, height: 1.78 }, -3, -D/2 + 1.3, 0, { id: 'barkeep', name: 'Шинкар Гордій', line: 'Медовуха, пиво, гаряча юшка! Сідайте!', service: 'tavern' });
-    npc({ body: 'man', look: { top: '#5a2a6a', bottom: '#2a2030', hat: '#5a2a6a' }, height: 1.76 }, 3.8, -1.6, -2.2, { id: 'bard', name: 'Бард Ярема', line: 'Заспівати баладу?', idle: 'Cheer' });
-    npc({ body: 'woman', look: { top: '#2a5a4a', bottom: '#3a2a20' }, height: 1.66 }, 1.5, -2.3, .3, { id: 'tav1', name: 'Мандрівниця Віра', line: 'Кажуть, у Покинутих шахтах світиться місячний камінь…' });
-    npc({ body: 'soldier', look: { armor: '#a8a098' }, height: 1.86 }, -3.8, 4.4, Math.PI, { id: 'tav2', name: 'Найманець Кирило', line: 'Набіги на Вербівку — щокривавого місяця. Ходімо разом, як почуєш ріг.' });
+    npc({ body: 'man', look: { top: '#6a4a2a', bottom: '#2a2018', hat: false, beard: true }, height: 1.78 }, -3, -D/2 + 1.3, 0, { id: 'barkeep', name: troll?'Шинкар Бронн':'Шинкар Гордій', line: troll?'Ласкаво прошу до П’яного троля! Гаряча вечеря й місце біля вогню.':'Медовуха, пиво, гаряча юшка! Сідайте!', ...(troll?{}:{service:'tavern'}) });
+    npc({ body: 'man', look: { top: '#5a2a6a', bottom: '#2a2030', hat: '#5a2a6a' }, height: 1.76 }, 3.8, -1.6, -2.2, { id: 'bard', name: troll?'Бард Рунар':'Бард Ярема', line: troll?'Знаю пісні про стародавні руїни.':'Заспівати баладу?', idle: 'Cheer' });
+    npc({ body: 'woman', look: { top: '#2a5a4a', bottom: '#3a2a20' }, height: 1.66 }, 1.5, -2.3, .3, { id: 'tav1', name: troll?'Мандрівниця Лея':'Мандрівниця Віра', line: troll?'На східних дорогах вистачає пригод.':'Кажуть, у Покинутих шахтах світиться місячний камінь…' });
+    npc({ body: 'soldier', look: { armor: '#a8a098' }, height: 1.86 }, -3.8, 4.4, Math.PI, { id: 'tav2', name: troll?'Найманець Торвен':'Найманець Кирило', line: troll?'Мандрівник має знати, коли битися, а коли відступити.':'Набіги на Вербівку — щокривавого місяця. Ходімо разом, як почуєш ріг.' });
     door(0, D/2 - .1, Math.PI);
   }
   else if(id==='minotaur_labyrinth'){
@@ -174,7 +176,7 @@ export function buildInterior(id, opts){
     return [x, z];
   }
   const it = {
-    scene, camera, heroHolder, heroState: hero, pickables, clamp, updateCut(){viewCut.cam.value.copy(camera.position);viewCut.hero.value.set(hero.x,.75,hero.z);}, music, id, mazeInfo:()=>maze?{width:W,depth:D,cells:maze.adj.length,walls:maze.walls.length,distance:maze.distance,goal:maze.goalPoint,start:maze.startPoint,route:mazeRoute(maze,...maze.startPoint,...maze.goalPoint),blocked:maze.walls.every(([x,z])=>Math.hypot(...clamp(x,z).map((v,i)=>v-[x,z][i]))>.1)}:null, routeTo:maze?(x,z)=>mazeRoute(maze,hero.x,hero.z,...clamp(x,z)):null, decorStatus:()=>decorStatus.map(r=>({...r})), camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: id === 'tavern' ? 3.7 : id === 'throne' ? 6.5 : 5.5,
+    scene, camera, heroHolder, heroState: hero, pickables, clamp, updateCut(){viewCut.cam.value.copy(camera.position);viewCut.hero.value.set(hero.x,.75,hero.z);}, music, id, mazeInfo:()=>maze?{width:W,depth:D,cells:maze.adj.length,walls:maze.walls.length,distance:maze.distance,goal:maze.goalPoint,start:maze.startPoint,route:mazeRoute(maze,...maze.startPoint,...maze.goalPoint),blocked:maze.walls.every(([x,z])=>Math.hypot(...clamp(x,z).map((v,i)=>v-[x,z][i]))>.1)}:null, routeTo:maze?(x,z)=>mazeRoute(maze,hero.x,hero.z,...clamp(x,z)):null, decorStatus:()=>decorStatus.map(r=>({...r})), camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: (id === 'tavern'||id==='drunk_troll') ? 3.7 : id === 'throne' ? 6.5 : 5.5,
     update(dt){ anim.forEach(f => f(dt)); npcs.forEach(n => { if(n.inst){ n.inst.update(dt, false); n.inst.tick(dt); } }); },
     dispose(){ disposed=true;const trophy=scene.getObjectByName('interior:dragon-trophy');if(trophy){trophy.removeFromParent();trophy.traverse(o=>{if(o.isMesh){for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose();}});}scene.traverse(o => { if(o.geometry) o.geometry.dispose(); if(o.material && o.material.map && o.material.map.isCanvasTexture) o.material.map.dispose(); });scene.environment?.dispose();pm.dispose(); }
   };
