@@ -40,6 +40,7 @@ try{
  await page.keyboard.press('m');
  await page.locator('.nv-map.on').waitFor({state:'visible'});
  for(const id of ['r_boxer','r_cyborg_pyke','r_cyborg_beni','r_dragonkin','r_chimney_sweep','r_envoy','r_nurse','r_dwarf_worker','r_lapland_elf_girl','r_lapland_elf','r_mrs_claus','r_santa_claus','beast3','dwarfking','merchant','receptionist']){await page.locator('[data-n=npc]').selectOption(id);const name=await page.evaluate(id=>window.__gm.npcs.find(n=>n.def.id===id).def.name,id);if(!(await page.locator('.nv-pop.on').innerText()).includes(name))throw Error('NPC map search '+id);}
+ await page.locator('[data-n=npc]').selectOption('landmark:nfoodia');if(!(await page.locator('.nv-pop.on').innerText()).includes('Торгова гільдія NFoodia'))throw Error('NFoodia map landmark');
  await page.locator('[data-n=npc]').selectOption('landmark:lapland');if(!(await page.locator('.nv-pop.on').innerText()).includes('Делегація Лапландії'))throw Error('Lapland map landmark');
  await page.locator('[data-n=npc]').selectOption('');await page.locator('.nv-map.on [data-n=close]').click({timeout:60000});await page.locator('.nv-map').waitFor({state:'hidden'});await page.evaluate(()=>window.__gm.pause(false));
  const boxer=await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='r_boxer'),gate=g.town.interactives.find(b=>b.id==='arena');return {name:gate?.name,distance:Math.hypot(n.a.x-gate.door.x,n.a.z-gate.door.z),x:n.a.x,z:n.a.z,blocked:g.town.blocked(n.a.x,n.a.z,.3)};});
@@ -94,6 +95,7 @@ try{
  if(afterN!==beforeN+3)throw Error('NFoodia sale failed');
  await page.getByRole('button',{name:'Закрити',exact:true}).click();
  console.log('PASS NFoodia purchase');
+ const hall=await page.evaluate(()=>{const g=window.__gm,b=g.town.interactives.find(x=>x.id==='nfoodia_hall'),n=g.npcs.find(n=>n.def.id==='r_jason_huyang');return {name:n.def.name,body:n.inst?.body,building:b?.name,distance:b&&Math.hypot(n.a.x-b.door.x,n.a.z-b.door.z),doorFree:b&&!g.town.blocked(b.door.x,b.door.z,.35),npcFree:!g.town.blocked(n.a.x,n.a.z,.35),interactive:b&&g.life.building(b)};});if(hall.name!=='Аурелія Вельмонт'||hall.body!=='nm_review_female_pilot'||hall.building!=='Торгова гільдія NFoodia'||hall.distance>6||!hall.doorFree||!hall.npcFree||!hall.interactive)throw Error('NFoodia headquarters '+JSON.stringify(hall));await page.getByRole('button',{name:'Закрити',exact:true}).click();console.log('PASS NFoodia headquarters and owner',JSON.stringify(hall));
  const day=tradeDay(new Date().toISOString().slice(0,10));
  const guildBefore=await page.evaluate(({order})=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='r_jason_huyang'),L=g.life.state().L;g.P.inv.push({k:'mat',id:order.item,q:order.q});return {rep:L.rep.nfoodia,gold:g.P.gold,deliveries:L.nfoodia.deliveries,charisma:n.def.charisma,luck:n.def.luck,talk:g.life.talk(n)};},day);
  if(!guildBefore.talk||guildBefore.charisma!==95||guildBefore.luck!==98||guildBefore.rep<=0)throw Error('NFoodia guild stats '+JSON.stringify(guildBefore));

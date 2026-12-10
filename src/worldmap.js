@@ -58,10 +58,13 @@ export function createNav(o){
   const laplandPOI=()=>santa?{id:'landmark:lapland',n:'Делегація Лапландії',x:santa.a.x,z:santa.a.z,ic:'🎄',rank:'Залізний Кряж · східна частина',always:true}:null;
   if(santa){const option=document.createElement('option');option.value='landmark:lapland';option.textContent='Делегація Лапландії · Залізний Кряж';npcSelect.append(option);}
   for(const n of o.npcs.filter(n=>npcPlace(n)).sort((a,b)=>a.def.name.localeCompare(b.def.name,'uk'))){const option=document.createElement('option');option.value=n.def.id;option.textContent=n.def.name+' · '+npcPlace(n);npcSelect.append(option);}
+  const tradeHall=o.town.interactives.find(b=>b.id==='nfoodia_hall');
+  const tradePOI=()=>tradeHall?{id:'landmark:nfoodia',n:tradeHall.name,x:tradeHall.door.x,z:tradeHall.door.z,ic:'⚖',rank:'Сонцеград · торговий квартал',always:true}:null;
+  if(tradeHall){const option=document.createElement('option');option.value='landmark:nfoodia';option.textContent='Торгова гільдія NFoodia · Сонцеград';npcSelect.append(option);}
   const residence=o.town.interactives.find(b=>b.id==='dreyar_home');if(residence){const option=document.createElement('option');option.value='landmark:dreyar_home';option.textContent='Оселя лицаря Дреяра · Сонцеград';npcSelect.append(option);}
   {const option=document.createElement('option');option.value='landmark:hannya';option.textContent='Маска Хання · Руїни мертвих';npcSelect.append(option);}
   const mazeEntry=o.town.interactives.find(b=>b.id==='minotaur_labyrinth');if(mazeEntry){const option=document.createElement('option');option.value='landmark:minotaur_labyrinth';option.textContent='Лабіринт мінотавра · Руїни мертвих';npcSelect.append(option);}
-  const selectedNPC=()=>npcSelect.value==='landmark:lapland'&&santa?{def:{id:'landmark:lapland',name:'Делегація Лапландії',place:'Залізний Кряж · східна частина'},a:santa.a}:npcSelect.value==='landmark:minotaur_labyrinth'&&mazeEntry?{def:{id:'landmark:minotaur_labyrinth',name:mazeEntry.name,place:'Руїни мертвих · вхід до лабіринту'},a:{x:mazeEntry.door.x,z:mazeEntry.door.z}}:npcSelect.value==='landmark:hannya'?{def:{id:'landmark:hannya',name:'Маска Хання',place:'Руїни мертвих · Вісник вторгнення демонів'},a:{x:o.scene.getObjectByName('event:hannya-mask')?.position.x??0,z:o.scene.getObjectByName('event:hannya-mask')?.position.z??239}}:npcSelect.value==='landmark:dreyar_home'&&residence?{def:{id:'landmark:dreyar_home',name:residence.name,place:'Сонцеград · трофейний стенд'},a:{x:residence.door.x,z:residence.door.z}}:o.npcs.find(n=>n.def.id===npcSelect.value&&npcPlace(n)&&(!n.def.event||n.eventActive));
+  const selectedNPC=()=>npcSelect.value==='landmark:nfoodia'&&tradeHall?{def:{id:'landmark:nfoodia',name:tradeHall.name,place:'Сонцеград · торговий квартал'},a:{x:tradeHall.door.x,z:tradeHall.door.z}}:npcSelect.value==='landmark:lapland'&&santa?{def:{id:'landmark:lapland',name:'Делегація Лапландії',place:'Залізний Кряж · східна частина'},a:santa.a}:npcSelect.value==='landmark:minotaur_labyrinth'&&mazeEntry?{def:{id:'landmark:minotaur_labyrinth',name:mazeEntry.name,place:'Руїни мертвих · вхід до лабіринту'},a:{x:mazeEntry.door.x,z:mazeEntry.door.z}}:npcSelect.value==='landmark:hannya'?{def:{id:'landmark:hannya',name:'Маска Хання',place:'Руїни мертвих · Вісник вторгнення демонів'},a:{x:o.scene.getObjectByName('event:hannya-mask')?.position.x??0,z:o.scene.getObjectByName('event:hannya-mask')?.position.z??239}}:npcSelect.value==='landmark:dreyar_home'&&residence?{def:{id:'landmark:dreyar_home',name:residence.name,place:'Сонцеград · трофейний стенд'},a:{x:residence.door.x,z:residence.door.z}}:o.npcs.find(n=>n.def.id===npcSelect.value&&npcPlace(n)&&(!n.def.event||n.eventActive));
   map.querySelector('.nv-mbot').innerHTML = ['🏰 місто', '🏘 поселення', '💠 камінь шляху', '🕳 підземелля', '☠ Катастрофа', '❗ мета квесту', '🔵 друзі', '💛 загони авантюристів'].map(t => '<span>' + t + '</span>').join('');
 
   // ---------- terrain picture for the map (built once, lazily) ----------
@@ -91,7 +94,7 @@ export function createNav(o){
     const out = [{ id: 'town', n: 'Місто Шляху', x: 0, z: 0, ic: '🏰', always: true }, { id: 'dun', n: 'Підземелля Авантюристів', x: ENTRY.x, z: ENTRY.z, ic: '🕳' }];
     ZONES.forEach(Z => { out.push({ id: Z.id, n: Z.n, x: Z.x, z: Z.z, r: Z.r, ic: Z.calamity ? '☠' : SAFE[Z.id] || '⚔', rank: Z.rank, zone: Z }); });
     ways.forEach(w => out.push({ id: 'way:' + w.id, n: 'Камінь шляху · ' + w.n, x: w.x, z: w.z, ic: '💠', way: w }));
-    const delegation=laplandPOI();if(delegation)out.push(delegation);
+    const delegation=laplandPOI();if(delegation)out.push(delegation);const trade=tradePOI();if(trade)out.push(trade);
     return out;
   }
   const known = id => !!P.disc[id];

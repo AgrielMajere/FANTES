@@ -1433,7 +1433,7 @@ export const REVIEW_ROSTER={
   },
   "grab3d-characters:female-pilot:rigged": {
     "role": "npc",
-    "label": "female pilot",
+    "label": "Аурелія Вельмонт",
     "draftId": "503d04c5-dfce-457d-b932-a5219a011cd3"
   },
   "grab3d-characters:female-soldier:rigged": {

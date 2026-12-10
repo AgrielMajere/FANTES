@@ -355,7 +355,7 @@ export function createLife(A){
   function nfoodiaGuild(){
     const day=tradeDay(today()),o=day.order,mat=RPG.MATERIALS[o.item],rep=L.rep.nfoodia,tier=tierOf(rep);
     const available=RPG.countItem(P,o.item),completed=L.nfoodia.claimed===day.date;
-    const h='<p>Власник: Джейсон Хуянг · благословення Фалоса</p><p>Харизма '+NFOODIA_PROFILE.charisma+'/100 · Удача '+NFOODIA_PROFILE.luck+'/100</p><p>Репутація: '+rep+' · «'+REP_TIERS[tier][1]+'» · виконано замовлень: '+L.nfoodia.deliveries+'</p><hr><b>Торгове замовлення дня</b><p>'+esc(mat.n)+' '+Math.min(available,o.q)+'/'+o.q+' · '+o.gold+' 💰 · +'+tradeRep(o.rep)+' репутації</p><p>'+(completed?'Замовлення виконано. Наступне — завтра.':available>=o.q?'Готово до здачі.':'Потрібно зібрати товари.')+'</p>';
+    const h='<p>Власниця: Аурелія Вельмонт · благословення Фалоса</p><p>Харизма '+NFOODIA_PROFILE.charisma+'/100 · Удача '+NFOODIA_PROFILE.luck+'/100</p><p>Репутація: '+rep+' · «'+REP_TIERS[tier][1]+'» · виконано замовлень: '+L.nfoodia.deliveries+'</p><hr><b>Торгове замовлення дня</b><p>'+esc(mat.n)+' '+Math.min(available,o.q)+'/'+o.q+' · '+o.gold+' 💰 · +'+tradeRep(o.rep)+' репутації</p><p>'+(completed?'Замовлення виконано. Наступне — завтра.':available>=o.q?'Готово до здачі.':'Потрібно зібрати товари.')+'</p>';
     A.sheet({title:'Торгова гільдія NFoodia',html:h,buttons:[{label:'Здати замовлення',fn:()=>{
       const current=tradeDay(today()),req=current.order;
       if(!canDeliver(current.date,L.nfoodia.claimed,RPG.countItem(P,req.item),req.q)){ui.toast('Замовлення вже виконано або бракує товарів');nfoodiaGuild();return;}
@@ -870,7 +870,7 @@ export function createLife(A){
   function noteTap(x, z){ lastTap = { x, z, t: performance.now() }; }
   // buildings / pickables routed here by main.openBuilding
   function building(b){
-    if(!b.id || !b.id.startsWith('life:')) { if(b.id==='minotaur_labyrinth'){enter('minotaur_labyrinth');return true;} if(b.id==='dreyar_home'){enter('dreyar_home');return true;} if(b.id === 'tavern' || b.id === 'tavern2'){ enter('tavern'); return true; } return false; }
+    if(!b.id || !b.id.startsWith('life:')) { if(b.id==='nfoodia_hall'){nfoodiaGuild();return true;} if(b.id==='minotaur_labyrinth'){enter('minotaur_labyrinth');return true;} if(b.id==='dreyar_home'){enter('dreyar_home');return true;} if(b.id === 'tavern' || b.id === 'tavern2'){ enter('tavern'); return true; } return false; }
     if(b.node){ gather(b.node); return true; }
     if(b.id.startsWith('life:enter:')){ enter(b.id.slice(11)); return true; }
     return false;

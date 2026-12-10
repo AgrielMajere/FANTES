@@ -537,6 +537,8 @@ export function buildTown(opts){
   for(let i = 0; i < 8; i++){ const a = (i*45 + 22.5)*deg; const [x, z] = at2(a, 9.2); bench(x, z, face2(x, z)); }
   // Academy outpost: reserve footprint before procedural residential construction.
   {const [x,z]=at2(52*deg,43); B2.academy=house({id:'academy',name:'Академія магів',desc:'Академія магів Сонцеграда. Архімаг зустрічає відвідувачів біля входу.',x,z,yaw:face2(x,z),w:10,d:8,h:9,wall:'#dad7df',roofType:'slate',roofH:4.4,style:'stone',shutter:'#4d3872',doubleDoor:true,sign:'АКАДЕМІЯ',labelUp:1});}
+  // NFoodia headquarters: distinct commercial plot near the royal bazaar, reserved before homes.
+  {const [x,z]=at2(330*deg,43);B2.nfoodia=house({id:'nfoodia_hall',name:'Торгова гільдія NFoodia',desc:'Штаб-квартира торгової гільдії Аурелії Вельмонт. Торгові замовлення, постачання та репутація.',x,z,yaw:face2(x,z),w:11,d:8,h:8.2,wall:'#e3d5b7',roofType:'dark',roofH:3.5,style:'stone',shutter:'#376447',doubleDoor:true,sign:'NFoodia',signFg:'#f6e4af',signBg:'#244b3a',awning:['#244b3a','#e8ce8d'],light:true,labelUp:1});}
   // residential quarters: tall town houses
   const homes2 = [];
   for(let ring = 0; ring < 3; ring++){ const rr = [41, 48.5, 66][ring], nA = [22, 26, 34][ring];

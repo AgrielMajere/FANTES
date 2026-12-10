@@ -62,7 +62,7 @@ export const REP_TIERS = [[0, 'Чужинець', 0], [100, 'Знайомий', 
 // unique goods; rep: tier index needed. eq goods carry fixed bonuses
 export const SHOPS = {
   reviewed_armory: { n: 'Коваль Назар · Нове спорядження', goods: REVIEW_EQUIPMENT_GOODS },
-  nfoodia: { n: 'NFoodia · Джейсон Хуянг', faction:'nfoodia', profile:NFOODIA_PROFILE, goods: [{mat:'roach',q:3,price:18},{mat:'mushroom',q:5,price:40},{use:'hp1',price:15},{use:'mp1',price:15}] },
+  nfoodia: { n: 'NFoodia · Аурелія Вельмонт', faction:'nfoodia', profile:NFOODIA_PROFILE, goods: [{mat:'roach',q:3,price:18},{mat:'mushroom',q:5,price:40},{use:'hp1',price:15},{use:'mp1',price:15}] },
   potions: { n: 'Зілляр Теодор · Лавка зілля', goods: [{use:'hp1',price:15},{use:'hp2',price:45},{use:'hp3',price:120},{use:'mp1',price:15},{use:'mp2',price:45}] },
   elves: { n: 'Лавка Аеліона · Лісова Гавань', faction: 'elves', goods: [
     { n: 'Ельфійський лук Світанку', i: '🏹', kind: 'bow', tier: 2, rar: 2, bonus: { agi: 8, crit: 4 }, price: 520, rep: 1 },
@@ -637,7 +637,7 @@ export const DIALOGS = {
   },
   "r_jason_huyang": {
     "s": {
-      "t": "Я Джейсон Хуянг, благословенний богом Фалосом герой і власник торгової гільдії NFoodia.",
+      "t": "Я Аурелія Вельмонт, благословенна богом Фалосом героїня і власниця торгової гільдії NFoodia.",
       "a": [
         {
           "t": "Розкажи про NFoodia.",
