@@ -825,16 +825,17 @@ export function createLife(A){
         let x,z,yaw=st.yaw||0;
         if(st.building){const b=A.town.interactives.find(q=>q.id===st.building);if(!b)throw Error('Missing anchor '+st.building);
           const ux=b.door.x-b.pos.x,uz=b.door.z-b.pos.z,L=Math.hypot(ux,uz)||1; yaw=Math.atan2(ux,uz);
-          const candidates=[];for(const forward of [2,4,6])for(const shift of [0,1.2,-1.2,2.4,-2.4]){const side=3.6*st.side+shift;candidates.push([b.door.x-uz/L*side+ux/L*forward,b.door.z+ux/L*side+uz/L*forward]);}
-          const free=candidates.find(([px,pz])=>!A.town.blocked(px,pz,Math.min(1.15,st.h*.38)));if(!free)throw Error('No free statue placement '+st.building);[x,z]=free;
+          const candidates=[];for(const forward of (st.prop?[2.8,4,6,8]:[2,4,6]))for(const shift of (st.prop?[0,1.2,-1.2,2.4,-2.4,3.6,-3.6]:[0,1.2,-1.2,2.4,-2.4])){const side=3.6*st.side+shift;candidates.push([b.door.x-uz/L*side+ux/L*forward,b.door.z+ux/L*side+uz/L*forward]);}
+          const free=candidates.find(([px,pz])=>!A.town.blocked(px,pz,st.prop?st.h*.7+.35:Math.min(1.15,st.h*.38))&&(!st.prop||(!A.town.interactives.some(q=>Math.hypot(q.door.x-px,q.door.z-pz)<st.h*.7+1.5)&&![...statueResults.values()].some(q=>q.status==='ready'&&Math.hypot(q.x-px,q.z-pz)<st.h*.7+1.2)&&!A.npcs.some(q=>Math.hypot(q.a.x-px,q.a.z-pz)<st.h*.7+.6))));if(!free)throw Error('No free statue placement '+st.building);[x,z]=free;
         }else{const zone=ZONES.find(q=>q.id===st.place);if(!zone)throw Error('Missing zone '+st.place);x=zone.x+st.dx;z=zone.z+st.dz;}
         const f=await F.make({body:st.body,height:st.h});f.obj.updateMatrixWorld(true);
         const bounds=new THREE.Box3().setFromObject(f.obj,true),mid=bounds.getCenter(new THREE.Vector3());if(bounds.isEmpty()||!Number.isFinite(mid.length()))throw Error('Invalid statue geometry');
         f.inner.position.x-=mid.x;f.inner.position.z-=mid.z;f.inner.position.y-=bounds.min.y;
         const wl=waterLevel(x,z);f.obj.position.set(x,Math.max(heightAt(x,z),wl>-50?wl-.3:-99),z);f.obj.rotation.y=yaw;f.obj.name='statue:'+key;f.obj.userData.statue=record.name;
         let meshes=0;f.obj.traverse(m=>{if(m.isMesh){meshes++;m.castShadow=true;m.receiveShadow=true;}});if(!meshes)throw Error('Empty statue');scene.add(f.obj);f.obj.updateMatrixWorld(true);statues.push(f);
-        Object.assign(record,{status:'ready',x,z,meshes,objectName:f.obj.name});
-        if(st.body.startsWith('nm_statue_'))A.landmark?.(record.name,x,f.obj.position.y+st.h+.35,z);
+        const size=bounds.getSize(new THREE.Vector3());if(st.solid){const radius=Math.hypot(size.x,size.z)*.5;A.town.addDecorCollider({type:'circle',x,z,r:radius,h:size.y});record.colliderRadius=radius;}
+        Object.assign(record,{status:'ready',x,z,meshes,objectName:f.obj.name,prop:!!st.prop,solid:!!st.solid});
+        if(st.body.startsWith('nm_statue_')||st.prop)A.landmark?.(record.name,x,f.obj.position.y+st.h+.35,z);
       }catch(e){record.status='error';record.error=String(e.message||e);console.warn('statue',key,e);}
     }
   })();

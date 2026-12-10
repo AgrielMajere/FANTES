@@ -94,7 +94,7 @@ export function rosterSpawns(spawns){
 
 // ---------- statues & static figures ----------
 export const STATUES = [
-  ...REVIEW_STATUES.map(s=>({body:s.id,h:s.h,building:s.building,side:s.side,name:s.n})),
+  ...REVIEW_STATUES.map(s=>({body:s.id,h:s.h,building:s.building,side:s.side,name:s.n,prop:!!s.prop,solid:!!s.solid})),
   { body: 'nm_bishop', h: 2.6, building: 'temple', side: -1.5, yaw: 0, name: 'Бог Люмінас' },
   { body: 'nm_bishop', h: 2.6, building: 'temple2', side: -1.5, yaw: 0, name: 'Бог Люмінас' },
   { body: 'nm_lich_king', h: 2.8, building: 'temple', side: -1, yaw: 0 },

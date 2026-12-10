@@ -619,6 +619,7 @@ export function buildTown(opts){
   const CELL = 1, N = Math.ceil(R*2/CELL), OFF = R;
   const grid = new Uint8Array(N*N);
   for(let j = 0; j < N; j++) for(let i = 0; i < N; i++){ const x = i*CELL - OFF + CELL/2, z = j*CELL - OFF + CELL/2; grid[j*N + i] = (!inTownR(x, z, .5) && !gateOf(x, z, .5)) || blocked(x, z, .5) ? 1 : 0; }
+  function addDecorCollider(c){colliders.push(c);const r=c.r+.6;for(let j=Math.max(0,Math.floor((c.z-r+OFF)/CELL));j<=Math.min(N-1,Math.floor((c.z+r+OFF)/CELL));j++)for(let i=Math.max(0,Math.floor((c.x-r+OFF)/CELL));i<=Math.min(N-1,Math.floor((c.x+r+OFF)/CELL));i++){const x=i*CELL-OFF+CELL/2,z=j*CELL-OFF+CELL/2;if(blocked(x,z,.5))grid[j*N+i]=1;}}
   const toCell = v => Math.max(0, Math.min(N - 1, Math.floor((v + OFF)/CELL)));
   function nearestFree(ci, cj){ if(!grid[cj*N + ci]) return [ci, cj]; for(let rr = 1; rr < 8; rr++) for(let dj = -rr; dj <= rr; dj++) for(let di = -rr; di <= rr; di++){ const i = ci + di, j = cj + dj; if(i >= 0 && j >= 0 && i < N && j < N && !grid[j*N + i]) return [i, j]; } return [ci, cj]; }
   function lineClear(ax, az, bx, bz){ const d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d/.35); for(let k = 1; k < n; k++){ const t = k/n; if(blocked(ax + (bx - ax)*t, az + (bz - az)*t, .42)) return false; } return true; }
@@ -734,7 +735,7 @@ export function buildTown(opts){
   function cull(x, z, R){ if(R===cullR&&Math.hypot(x-cullX,z-cullZ)<6)return;cullX=x;cullZ=z;cullR=R; for(const it of cullList){ const d = Math.hypot(it.c.x - x, it.c.z - z) - it.r; it.o.visible = d < R; } }
   dungeon.interactives.forEach(i => interactives.push(i)); dungeon.pickables.forEach(p => pickables.push(p));
 
-  return { group: world, colliders, pickables, interactives, anim, lights, glows, fires, blocked, resolve, findPath, findPathWild, randomFree, walkable, where, nearestGate, wild, dungeon, buildings: B, homes, treeSpots, rimRocks, mask: { canvas: cv, size: MASK, at: maskAt }, wmask: { canvas: wcv, size: WMS }, mask2: { canvas: cv2, size: M2S, x: C2.x, z: C2.z }, city2: B2, cull, waystones, M };
+  return { group: world, colliders, addDecorCollider, pickables, interactives, anim, lights, glows, fires, blocked, resolve, findPath, findPathWild, randomFree, walkable, where, nearestGate, wild, dungeon, buildings: B, homes, treeSpots, rimRocks, mask: { canvas: cv, size: MASK, at: maskAt }, wmask: { canvas: wcv, size: WMS }, mask2: { canvas: cv2, size: M2S, x: C2.x, z: C2.z }, city2: B2, cull, waystones, M };
 }
 
 

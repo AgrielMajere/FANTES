@@ -31,9 +31,11 @@ try{
  await page.locator('#review-search').fill('');
  for(const [id,name,place] of [['nm_review_skeleton_warrior','Скелет-воїн','Руїни мертвих'],['nm_review_forest_troll','Лісовий троль','Темний ліс']]){await page.locator('#review-search').fill(name);const card=page.locator('#current-row [data-model-id="game:'+id+'"]');if(await card.count()!==1||!(await card.locator('.model-meta').innerText()).includes(place)||await card.getAttribute('data-review-state')!=='applied')throw Error('Integrated creature gallery '+id);}
  await page.locator('#review-search').fill('');
- for(const [id,name,place] of [['review_spartan_helmet','Спартанський шолом','Кузня Назара'],['relic_flural_dragon_egg','Яйце квіткового дракона','міняйло Фіра']]){await page.locator('#review-search').fill(name);const card=page.locator('#current-row [data-model-id="game:'+id+'"]');if(await card.count()!==1||!(await card.locator('.model-meta').innerText()).includes(place)||await card.getAttribute('data-review-state')!=='partial')throw Error('Integrated item gallery '+id);}
+ for(const [id,name,place] of [['review_spartan_helmet','Спартанський шолом','Кузня Назара'],['relic_flural_dragon_egg','Яйце квіткового дракона','міняйло Фіра']]){await page.locator('#review-search').fill(name);const card=page.locator('#current-row [data-model-id="game:'+id+'"]');if(await card.count()!==1||!(await card.locator('.model-meta').innerText()).includes(place)||await card.getAttribute('data-review-state')!==(id==='relic_flural_dragon_egg'?'applied':'partial'))throw Error('Integrated item gallery '+id);}
  await page.locator('#review-search').fill('');
- console.log('PASS integrated NPC, monster and item gallery names, locations and review states');
+ for(const [id,name,place] of [['nm_prop_shop_trolley','Торговий візок','Крамниця Ореста'],['nm_prop_forge_trolley','Вантажний візок','Сонячний молот'],['nm_prop_orchid','Орхідея','Ательє Миросі']]){await page.locator('#review-search').fill(name);const card=page.locator('#current-row [data-model-id="game:'+id+'"]');if(await card.count()!==1||!(await card.locator('.model-meta').innerText()).includes(place)||await card.getAttribute('data-review-state')!=='partial')throw Error('Integrated decor gallery '+id);}
+ await page.locator('#review-search').fill('');
+ console.log('PASS integrated NPC, monster, item and decor gallery names, locations and review states');
  const first=page.locator('[data-model-id="game:man"]');
  await first.locator('.note.backup').waitFor({state:'attached'});
  await first.locator('.open-preview').click();await page.waitForFunction(()=>document.querySelector('[data-model-id="game:man"] .clip option')!==null,{},{timeout:180000});

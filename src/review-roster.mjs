@@ -2508,8 +2508,8 @@ export const REVIEW_ROSTER={
     "draftId": "aaec21e3-518a-4e7f-a41b-d1a6533588d3"
   },
   "sketchfab-curated:6f1e3be806074833a31cf34aa18b4d73:model": {
-    "role": "candidate",
-    "label": "Simple Platform Trolley",
+    "role": "decor",
+    "label": "Торговий візок",
     "draftId": "b23a6c8d-0be5-4049-b598-44e30ebdf88a"
   },
   "sketchfab-curated:75d19624c0d04b65975e011a04ae77a0:model": {
@@ -2647,8 +2647,8 @@ export const REVIEW_ROSTER={
     "draftId": "643196ab-6d13-47db-b8f5-bfb944f5d94f"
   },
   "sketchfab-curated:ed453cd6b12f4dfa8d4f3dcf68c97cf1:model": {
-    "role": "candidate",
-    "label": "Orchid",
+    "role": "decor",
+    "label": "Орхідея",
     "draftId": "013255cb-7c57-4a4d-9f99-a2cc059bc3b4"
   },
   "sketchfab-curated:f3ec64abe2684145a328dbb13bf15434:model": {
@@ -2663,8 +2663,8 @@ export const REVIEW_ROSTER={
     "conditional": true
   },
   "sketchfab-curated:fcedc57affa34dba9870cefd9668e8fe:model": {
-    "role": "candidate",
-    "label": "Platform Trolley",
+    "role": "decor",
+    "label": "Вантажний візок",
     "draftId": "e24b1b0d-d260-4c24-a65b-3aad6c90bce8"
   },
   "sketchfab-curated:fdb47e3496ef4cf5901313ea76ca23dd:model": {
@@ -2696,6 +2696,6 @@ export const REVIEW_ROSTER={
   }
 };
 export const NON_PLAYER_BODIES=new Set(["man","nm_bishop","nm_bunnygirl","nm_chiya","nm_dwarf_adv","nm_foxgirl","nm_kobold","nm_kobold2","nm_lich","nm_mx_arissa","nm_mx_brute","nm_mx_ch05","nm_mx_ch30","nm_mx_eve","nm_mx_ganfaul","nm_mx_goblin","nm_mx_heraklios","nm_mx_kachujin","nm_mx_maria","nm_mx_medea","nm_mx_nightshade","nm_mx_paladin","nm_mx_parasite","nm_mx_pirate","nm_mx_prisoner","nm_mx_skelzombie","nm_mx_survivor","nm_mx_uriel","nm_oldwizard","nm_priest","nm_rabbitman","nm_wolfgirl","woman","nm_dwarf"]);
-export const ROLE_LABELS={hero:'Герої',npc:'NPC',monster:'Монстри',boss:'Боси',animal:'Тварини',creature:'Істоти',item:'Предмети',statue:'Статуї',replacement:'Потрібна заміна',rights:'Перевірка прав',excluded:'Відхилено',candidate:'Кандидати',keep:'Залишаємо',review:'Потребує уточнення'};
+export const ROLE_LABELS={hero:'Герої',npc:'NPC',monster:'Монстри',boss:'Боси',animal:'Тварини',creature:'Істоти',item:'Предмети',decor:'Оточення',statue:'Статуї',replacement:'Потрібна заміна',rights:'Перевірка прав',excluded:'Відхилено',candidate:'Кандидати',keep:'Залишаємо',review:'Потребує уточнення'};
 export function reviewRole(model){return [model.id,...(model.aliases||[])].map(id=>REVIEW_ROSTER[id]).find(Boolean);}
 export function reviewedName(model){const r=reviewRole(model);return model.name==='[object Object]'?(r?.label||model.id.split(':')[1]?.replace(/-/g,' ')||model.id):model.name;}

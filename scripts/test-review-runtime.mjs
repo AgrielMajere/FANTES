@@ -38,7 +38,8 @@ try{
  for(const st of REVIEW_STATUES){
   await page.waitForFunction(id=>window.__gm.life.statueStatus().some(s=>s.body===id&&s.status!=='loading'),st.id,{timeout:180000});
   const result=await page.evaluate(id=>{const g=window.__gm,s=g.life.statueStatus().find(s=>s.body===id);if(s.status!=='ready')return s;const o=g.scene.getObjectByName(s.objectName);if(!o)return {...s,status:'not-in-scene'};const box=new g.T3.Box3().setFromObject(o,true),size=box.getSize(new g.T3.Vector3()),center=box.getCenter(new g.T3.Vector3());return {...s,size:[size.x,size.y,size.z],center:[center.x,center.z],blocked:g.town.blocked(s.x,s.z,.3),visible:o.visible};},st.id);
-  if(result.status!=='ready'||!result.visible||result.blocked||result.meshes<1||!result.size.every(Number.isFinite)||Math.max(...result.size)<.5||Math.hypot(result.center[0]-result.x,result.center[1]-result.z)>.4)throw Error('Statue runtime '+JSON.stringify(result));
+  if(result.status!=='ready'||!result.visible||result.blocked!==!!st.solid||result.meshes<1||!result.size.every(Number.isFinite)||Math.max(...result.size)<.5||Math.hypot(result.center[0]-result.x,result.center[1]-result.z)>.4)throw Error('Statue runtime '+JSON.stringify(result));
+  if(st.prop){const placement=await page.evaluate(s=>{const g=window.__gm,b=g.town.interactives.find(q=>q.id===s.building),r=g.life.statueStatus().find(x=>x.body===s.id);return {anchor:b?.name,distance:Math.hypot(r.x-b.door.x,r.z-b.door.z),doorFree:!g.town.blocked(b.door.x,b.door.z,.42),solid:r.solid};},st);if(!placement.anchor||placement.distance>15||!placement.doorFree||placement.solid!==!!st.solid)throw Error('Decor placement '+JSON.stringify(placement));console.log('PASS decor actual anchor and collision',st.id,JSON.stringify(placement));}
   console.log('PASS statue in scene',JSON.stringify(result));
  }
  for(const n of REVIEW_NPCS){

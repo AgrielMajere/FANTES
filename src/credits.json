@@ -348,5 +348,26 @@
     "a": "Shoshkaboom",
     "l": "CC-BY-4.0",
     "u": "https://sketchfab.com/3d-models/flural-dragon-egg-2caf82bd829f483a8bab5bb8913fd285"
+  },
+  {
+    "id": "nm_prop_shop_trolley",
+    "t": "Simple Platform Trolley",
+    "a": "temp0.crazy",
+    "l": "CC-BY-4.0",
+    "u": "https://sketchfab.com/3d-models/simple-platform-trolley-6f1e3be806074833a31cf34aa18b4d73"
+  },
+  {
+    "id": "nm_prop_forge_trolley",
+    "t": "Platform Trolley",
+    "a": "louir-muir",
+    "l": "CC-BY-4.0",
+    "u": "https://sketchfab.com/3d-models/platform-trolley-fcedc57affa34dba9870cefd9668e8fe"
+  },
+  {
+    "id": "nm_prop_orchid",
+    "t": "Orchid",
+    "a": "rigsters",
+    "l": "CC-BY-4.0",
+    "u": "https://sketchfab.com/3d-models/orchid-ed453cd6b12f4dfa8d4f3dcf68c97cf1"
   }
 ]
