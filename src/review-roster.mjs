@@ -1343,7 +1343,7 @@ export const REVIEW_ROSTER={
   },
   "grab3d-characters:barbarian:rigged": {
     "role": "hero",
-    "label": "barbarian",
+    "label": "Житель пагорбів",
     "draftId": "4b6117e4-a462-42ed-adc7-02b0d7bd5c33"
   },
   "grab3d-characters:beekeeper:rigged": {
@@ -1503,7 +1503,7 @@ export const REVIEW_ROSTER={
   },
   "grab3d-characters:leather-armor-warrior:rigged": {
     "role": "hero",
-    "label": "leather armor warrior",
+    "label": "Горець",
     "draftId": "db4642a4-efce-4a49-815d-7d52d96d022b"
   },
   "grab3d-characters:man-base-character:rigged": {
@@ -1543,7 +1543,7 @@ export const REVIEW_ROSTER={
   },
   "grab3d-characters:orc:rigged": {
     "role": "hero",
-    "label": "orc",
+    "label": "Воїн-орк",
     "draftId": "15a6f75d-0203-44cc-807c-221ab265961a"
   },
   "grab3d-characters:pirate:rigged": {
@@ -1623,7 +1623,7 @@ export const REVIEW_ROSTER={
   },
   "grab3d-characters:viking:rigged": {
     "role": "hero",
-    "label": "viking",
+    "label": "Рудобородий вікінг",
     "draftId": "8b28e91d-76a3-4e24-96fa-759cb1149943"
   },
   "grab3d-characters:witch:rigged": {
