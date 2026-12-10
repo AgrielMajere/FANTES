@@ -832,6 +832,62 @@ export const REVIEW_NPCS = [
     "license": "http://creativecommons.org/licenses/by/4.0/",
     "draftId": "96eccce7-a3a5-469c-805f-e2f2e8844603",
     "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525"
+  },
+  {
+    "id": "nm_review_water_elemental",
+    "modelId": "sketchfab-curated:63bb209abd70430dad8c2bab5caee9a3:model",
+    "npcId": "r_water_elemental",
+    "name": "Елементаль води",
+    "n": "Елементаль води",
+    "category": "Істоти",
+    "h": 2.15,
+    "fallback": "nm_crow",
+    "place": "Рибальське Поріччя · берег",
+    "nativeClips": {
+      "Idle": "Hover"
+    },
+    "isolateNode": "Skull",
+    "removeSibling": "Skull001",
+    "hoverHeight": 0.45,
+    "asset": "review_f067857dce04d41ecaee.glb",
+    "sourcePath": "models/f067857dce04d41ecaee.glb",
+    "bytes": 1323140,
+    "sha256": "f067857dce04d41ecaee5051a261efe9ad56da086241b1c2b2488c51c1203d00",
+    "gitBlobSha": "9f0fde4c47a4a5d43a1302ec2a9a373bb0c5a108",
+    "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "author": "MatthiasDegroote",
+    "title": "Fire and Ice Elemental",
+    "origin": "https://sketchfab.com/3d-models/fire-and-ice-elemental-63bb209abd70430dad8c2bab5caee9a3",
+    "draftId": "cf14a9b8-c97f-45aa-9468-70518f94aa5b"
+  },
+  {
+    "id": "nm_review_fire_elemental",
+    "modelId": "sketchfab-curated:63bb209abd70430dad8c2bab5caee9a3:model",
+    "npcId": "r_fire_elemental",
+    "name": "Елементаль вогню",
+    "n": "Елементаль вогню",
+    "category": "Істоти",
+    "h": 2.15,
+    "fallback": "nm_crow",
+    "place": "Покинуті шахти · кам’яне передгір’я",
+    "nativeClips": {
+      "Idle": "Hover"
+    },
+    "isolateNode": "Skull001",
+    "removeSibling": "Skull",
+    "hoverHeight": 0.45,
+    "asset": "review_f067857dce04d41ecaee.glb",
+    "sourcePath": "models/f067857dce04d41ecaee.glb",
+    "bytes": 1323140,
+    "sha256": "f067857dce04d41ecaee5051a261efe9ad56da086241b1c2b2488c51c1203d00",
+    "gitBlobSha": "9f0fde4c47a4a5d43a1302ec2a9a373bb0c5a108",
+    "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "author": "MatthiasDegroote",
+    "title": "Fire and Ice Elemental",
+    "origin": "https://sketchfab.com/3d-models/fire-and-ice-elemental-63bb209abd70430dad8c2bab5caee9a3",
+    "draftId": "cf14a9b8-c97f-45aa-9468-70518f94aa5b"
   }
 ];
 export const REVIEW_NPC_BY_ID = Object.fromEntries(REVIEW_NPCS.map(n=>[n.npcId,n]));

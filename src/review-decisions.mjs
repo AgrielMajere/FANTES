@@ -2487,8 +2487,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:63bb209abd70430dad8c2bab5caee9a3:model": {
     "draftId": "cf14a9b8-c97f-45aa-9468-70518f94aa5b",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Дві незалежні істоти з одного точного архівного GLB: синя водно-крижана (Skull, Material_83) біля Рибальського Поріччя та вогняна (Skull001, 01_-_Default) у передгір’ї Покинутих шахт. Окремі клоновані сцени, лише власні треки Hover, центроване розташування, авторство CC BY 4.0. Поки мирні; бойові анімації відсутні. Очікується CI та візуальна перевірка."
   },
   "sketchfab-curated:6cdc0bdee2df457ebf9ac06a3a9910b8:model": {
     "draftId": "aaec21e3-518a-4e7f-a41b-d1a6533588d3",

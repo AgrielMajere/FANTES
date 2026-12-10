@@ -5,6 +5,7 @@ import { bakeRetarget, snapshotRest, findBone } from './retarget.js';
 import {prepareMinotaur} from './minotaur-rig.mjs';
 import {fitDruidGloves,updateDruidGloves} from './druid-hands.mjs';
 import {inPlaceLocomotion,closeLocomotionLoop} from './animation-motion.mjs';
+import {isolateElemental} from './elemental-variants.mjs';
 import { buildWeapon, buildCape, buildWizardHat, buildHood, buildCrown } from './weapons.js';
 
 // Figures: realistic humans, armoured soldiers, procedural skeletons and slimes,
@@ -37,7 +38,8 @@ async function rig(body){
   const p = (async () => {
     const def = BODIES[body];
     const A = await sources();
-    const g = body === 'bones' ? { scene: A.x.scene.clone(true) } : await loadModel(def.file);
+    let g = body === 'bones' ? { scene: A.x.scene.clone(true) } : await loadModel(def.file);
+    if(def.isolateNode)g=isolateElemental(g,def.isolateNode,def.removeSibling);
     if(def.minotaurRig){prepareMinotaur(g.scene);}
     g.scene.updateMatrixWorld(true);
     let top = 0, head = 0, y0 = 0; g.scene.traverse(o => { if(/HeadTop_End$/.test(o.name)) top = o.getWorldPosition(new THREE.Vector3()).y; if(/Head$/.test(o.name) && !/Top/.test(o.name)) head = o.getWorldPosition(new THREE.Vector3()).y; });
@@ -188,6 +190,7 @@ export async function make(spec){
   const inner = new THREE.Group(); inner.add(obj); inner.scale.set(scale*(spec.width || 1), scale, scale*(spec.width || 1)); inner.rotation.y = def.yaw; if(R.y0) inner.position.y = -R.y0*scale;
   const wrap = new THREE.Group(); wrap.add(inner);
   wrap.updateMatrixWorld(true);
+  if(def.isolateNode){const bb=new THREE.Box3().setFromObject(wrap,true),center=bb.getCenter(new THREE.Vector3());inner.position.x-=center.x;inner.position.z-=center.z;inner.position.y+=(def.hoverHeight||0)-bb.min.y;wrap.updateMatrixWorld(true);}
   // body build: proportions on top of the overall height/width (bone scaling; clips only key rotations + hips position)
   const BLD = spec.build;
   if(BLD && body !== 'bones'){

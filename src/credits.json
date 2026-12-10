@@ -418,5 +418,19 @@
     "a": "mrrobot",
     "l": "CC-BY-4.0",
     "u": "https://sketchfab.com/3d-models/the-drunk-troll-tavern-6cdc0bdee2df457ebf9ac06a3a9910b8"
+  },
+  {
+    "id": "nm_review_water_elemental",
+    "t": "Fire and Ice Elemental (separated ice/water variant)",
+    "a": "MatthiasDegroote",
+    "l": "CC-BY-4.0",
+    "u": "https://sketchfab.com/3d-models/fire-and-ice-elemental-63bb209abd70430dad8c2bab5caee9a3"
+  },
+  {
+    "id": "nm_review_fire_elemental",
+    "t": "Fire and Ice Elemental (separated fire variant)",
+    "a": "MatthiasDegroote",
+    "l": "CC-BY-4.0",
+    "u": "https://sketchfab.com/3d-models/fire-and-ice-elemental-63bb209abd70430dad8c2bab5caee9a3"
   }
 ]

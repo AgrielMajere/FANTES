@@ -170,6 +170,8 @@ export function rosterNpcs(){
     T("r_desert_queen", REVIEW_NPC_BY_ID.r_desert_queen.id, 1.76, "Цариця пустелі Нефіра", ["Я Нефіра, цариця пустельних земель. Відвідую Сонцеград із дипломатичною місією.","У пустелі кожна крапля води й кожна обіцянка мають ціну. Шукаю справедливих торгових партнерів."], {post:['pantheon',6,1.2],essential:true,stayPut:true}),
     T("r_cragle", REVIEW_NPC_BY_ID.r_cragle.id, 1.6, "Крагл", ["Крагл насторожено повертає голову, спостерігаючи за мандрівником."], {at:[Z('mines').x+22,Z('mines').z+18],stayPut:true,essential:true}),
     T("r_prowler_dragon", REVIEW_NPC_BY_ID.r_prowler_dragon.id, 2.4, "Дракон-мисливець", ["Дракон-мисливець спокійно обходить свою територію. Він не нападає на подорожніх."], {area:[ZE.x+23,ZE.z+17,8],essential:true}),
+    T("r_water_elemental", REVIEW_NPC_BY_ID.r_water_elemental.id, 2.15, "Елементаль води", ["Холодні потоки кружляють навколо духа води. Він спостерігає за берегом."], {at:[ZF.x+16,ZF.z+12],essential:true,stayPut:true}),
+    T("r_fire_elemental", REVIEW_NPC_BY_ID.r_fire_elemental.id, 2.15, "Елементаль вогню", ["Вогняний дух зависає над камінням. Його полум’я не згасає."], {at:[Z('mines').x-22,Z('mines').z+14],essential:true,stayPut:true}),
     T('r_cursed', 'nm_dark_wraith', 3.2, 'Проклятий мечник', ['…Я не ворог тобі. Прокляття тримає мене тут.', 'Колись мене зрадив той, кому я вірив найбільше.', 'Може, колись ти допоможеш мені звільнитися.'], { at: [ZS.x - 14, ZS.z - 8], face: .6, stat: false, statue: true })
   ];
 }
