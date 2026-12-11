@@ -39,6 +39,7 @@ export function buildWild(ctx){
     for(let i = 0; i < 8; i++){ const a = rand()*6.28, d = 8 + rand()*14; rockSpots.push({ x: Z.x + Math.cos(a)*d, z: Z.z + Math.sin(a)*d, s: .6 + rand()*1.1, r: rand()*6, sy: .6, v: i }); }
     for(let i = 0; i < 9; i++){ const a = i/9*6.28 + rand(), d = 4 + rand()*13; spawns.push({ type: i < 7 ? 'slime' : 'slime_b', x: Z.x + Math.cos(a)*d, z: Z.z + Math.sin(a)*d, wander: 6 }); }
     spawns.push({ type: 'king_slime', x: Z.x - 10, z: Z.z + 14, wander: 4 });
+    for(const a of [.8,2.7,4.8]){const x=Z.x+Math.cos(a)*15,z=Z.z+Math.sin(a)*15;if(inWild(x,z,1))spawns.push({type:'review_fertilizer_slime',x,z,wander:3});}
   }
 
   // ---------- goblin grove: huts, totems, campfire, dense trees ----------
@@ -156,7 +157,8 @@ export function buildWild(ctx){
     { const ix = ISLAND.x, iz = ISLAND.z; const g2 = new THREE.Group(); for(let i = 0; i < 6; i++){ const a = i/6*6.28; const st = boxM(.6, 1.4 + rand()*1.2, .5, M.stoneDark, Math.cos(a)*5, .5, Math.sin(a)*5); st.rotation.set((rand() - .5)*.3, a, (rand() - .5)*.3); g2.add(st); } place(g2, ix, iz);
       const L = nightLight('#5affe0', 6, 14, ix, Y(ix, iz) + 2, iz); L.userData.always = .7; glowSprite('#5affe0', 3.2, ix, Y(ix, iz) + 1.2, iz, null, .7); }
     for(let i = 0; i < 40; i++){ const a = rand()*6.28, d = LAKE.r*(.55 + rand()*.4); const x = LAKE.x + Math.cos(a)*d, z = LAKE.z + Math.sin(a)*d; if(Math.hypot(x - ISLAND.x, z - ISLAND.z) < 12) continue; const lp = mesh(new THREE.CircleGeometry(.35 + rand()*.3, 10, .3, 5.6), new THREE.MeshStandardMaterial({ color: '#3a6a2a', roughness: .6, side: THREE.DoubleSide }), x, LAKE.level + .02, z, false); lp.rotation.x = -Math.PI/2; lp.rotation.z = rand()*6; world.add(lp); }
-    for(let i = 0; i < 18; i++){ const a = rand()*6.28, d = LAKE.r*(1.0 + rand()*.25); const x = LAKE.x + Math.cos(a)*d, z = LAKE.z + Math.sin(a)*d; if(i%3===2){const [sx,sz]=mermaidSpawn((i-2)/3);spawns.push({type:'rusalka',x:sx,z:sz,wander:5});}else if(inWild(x,z,1))spawns.push({type:'drowner',x,z,wander:6}); }
+    for(const i of [1,4]){const [x,z]=mermaidSpawn(i);spawns.push({type:'review_jellyfish',x,z,wander:2,passive:true});}
+     for(let i = 0; i < 18; i++){ const a = rand()*6.28, d = LAKE.r*(1.0 + rand()*.25); const x = LAKE.x + Math.cos(a)*d, z = LAKE.z + Math.sin(a)*d; if(i%3===2){const [sx,sz]=mermaidSpawn((i-2)/3);spawns.push({type:'rusalka',x:sx,z:sz,wander:5});}else if(inWild(x,z,1))spawns.push({type:'drowner',x,z,wander:6}); }
     spawns.push({ type: 'vodyanyk', x: ISLAND.x + 1, z: ISLAND.z + 1, wander: 2 });
     spawns.push({ type: 'drowner', x: ISLAND.x - 3, z: ISLAND.z + 3, wander: 0, dormant: true }, { type: 'drowner', x: ISLAND.x + 3, z: ISLAND.z - 3, wander: 0, dormant: true });
   }

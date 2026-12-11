@@ -147,6 +147,8 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_fertilizer_slime:{n:'Добривний слайм',lvl:[2,4],hp:36,atk:6,def:2,spd:1.4,aggro:5,range:1.5,xp:12,gold:[2,5],fig:{body:'nm_review_fertilizer_slime',height:.8},atk_anim:['Attack1H'],drops:[['jelly',.8,1]],eq:.04,gp:1},
+  review_jellyfish:{n:'Медуза',lvl:[3,5],hp:40,atk:6,def:1,spd:.75,aggro:0,range:1.2,xp:8,gold:[0,2],aquatic:true,fig:{body:'nm_review_jellyfish',height:.9},atk_anim:['Attack1H'],drops:[['jelly',.5,1]],eq:0,gp:0},
   slime: { n: 'Слиз', lvl: [1, 3], hp: 26, atk: 5, def: 1, spd: 1.5, aggro: 7, range: 1.3, xp: 9, gold: [1, 4], slime: { color: '#5ad06a', size: .7 }, drops: [['jelly', .65, 1], ['core', .06, 1]], eq: .05, gp: 1 },
   slime_b: { n: 'Синій слиз', lvl: [3, 5], hp: 48, atk: 8, def: 2, spd: 1.6, aggro: 8, range: 1.4, xp: 16, gold: [2, 7], slime: { color: '#4a9aff', size: .9 }, drops: [['jelly', .7, 2], ['core', .15, 1]], eq: .07, gp: 1 },
   king_slime: { n: 'Король слизів', boss: true, lvl: [7, 7], hp: 1050, atk: 23, def: 6, spd: 1.4, aggro: 11, range: 2.4, xp: 180, gold: [60, 90], slime: { color: '#3a7aff', size: 2.6, crown: '#e2b552' }, drops: [['crown', 1, 1], ['core', 1, 4]], eq: 1, eqRar: 2, gp: 25, respawn: 120 },

@@ -137,5 +137,43 @@ export const REVIEW_CREATURES = [
     "origin": "https://grab3d.com/models/characters/troll/",
     "draftId": "e07e7834-535f-4365-b846-b19b3513b1db",
     "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2"
+  },
+  {
+    "id": "nm_review_fertilizer_slime",
+    "modelId": "grab3d-creatures:slime:original",
+    "name": "Добривний слайм",
+    "type": "review_fertilizer_slime",
+    "zone": "meadow",
+    "place": "Луки початківців",
+    "height": 0.8,
+    "procedural": "slime",
+    "asset": "review_4f35ee85b088d430a0e9.glb",
+    "sourcePath": "models/4f35ee85b088d430a0e9.glb",
+    "bytes": 3749460,
+    "sha256": "4f35ee85b088d430a0e9d69a7a52fbcec597dd865f6c0d43f1f73ac5807c5509",
+    "gitBlobSha": "7f8b6606ada52d59d37e2c44f45de255a4cf910f",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/creatures/slime/",
+    "draftId": "0c0b33df-d9cc-4b17-8e8e-6da9d9c7d2eb",
+    "sourceCommit": "1229ca4e47dffe77088f035bf9e2ec504d409247"
+  },
+  {
+    "id": "nm_review_jellyfish",
+    "modelId": "grab3d-animals-1:jellyfish:original",
+    "name": "Медуза",
+    "type": "review_jellyfish",
+    "zone": "lake",
+    "place": "Тихе озеро",
+    "height": 0.9,
+    "procedural": "jellyfish",
+    "asset": "review_1aff1fc50a7ab787d416.glb",
+    "sourcePath": "models/1aff1fc50a7ab787d416.glb",
+    "bytes": 24201532,
+    "sha256": "1aff1fc50a7ab787d416fef5a10e28906abe926b17072cb1d1df873251de42bc",
+    "gitBlobSha": "2cbd34388786dd46767b06bab74111023d0daf48",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/jellyfish/",
+    "draftId": "30566f80-b86c-4748-9147-6bc6c9fb5577",
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
   }
 ];

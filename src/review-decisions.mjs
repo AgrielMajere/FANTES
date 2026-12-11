@@ -762,8 +762,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-1:jellyfish:original": {
     "draftId": "30566f80-b86c-4748-9147-6bc6c9fb5577",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано точну CC0-модель Медуза, окремий тип істоти, появу в локації Тихе озеро, процедурну анімацію м’якого тіла без підміни моделлю людини. Очікується CI та візуальна перевірка."
   },
   "grab3d-animals-1:lion:original": {
     "draftId": "393621f1-daf0-485a-9b7c-9e216dcabdcf",
@@ -1792,8 +1792,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:slime:original": {
     "draftId": "0c0b33df-d9cc-4b17-8e8e-6da9d9c7d2eb",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано точну CC0-модель Добривний слайм, окремий тип істоти, появу в локації Луки початківців, процедурну анімацію м’якого тіла без підміни моделлю людини. Очікується CI та візуальна перевірка."
   },
   "grab3d-creatures:spinosaurus:original": {
     "draftId": "03a37191-1fa2-4b38-b430-6c331e31ddfb",
