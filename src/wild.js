@@ -62,6 +62,7 @@ export function buildWild(ctx){
     for(let i = 0; i < 26; i++){ const a = rand()*6.28, d = 10 + rand()*16; const x = Z.x + Math.cos(a)*d, z = Z.z + Math.sin(a)*d; if(!inWild(x, z, 4)) continue; treeSpots.push({ x, z, s: .8 + rand()*.4, r: rand()*6, type: [0, 1, 3, 4, 5][i % 5] }); circ(x, z, .55); }
     for(let i = 0; i < 8; i++){ const a = i/8*6.28 + rand()*.4, d = 5 + rand()*12; spawns.push({ type: i % 4 === 3 ? 'goblin_sh' : 'goblin', x: Z.x + Math.cos(a)*d, z: Z.z + Math.sin(a)*d, wander: 6 }); }
     spawns.push({ type: 'goblin_chief', x: Z.x - 12, z: Z.z + 12, wander: 3 });
+    for(const a of [.5,2.6,4.6]){const x=Z.x+Math.cos(a)*21,z=Z.z+Math.sin(a)*21;if(inWild(x,z,3)&&!deepWater(x,z))spawns.push({type:'review_red_squirrel',x,z,wander:2,passive:true});}
   }
 
   // ---------- orc camp: palisade, tents, banners, fire ----------
@@ -196,6 +197,7 @@ export function buildWild(ctx){
     anim.push(t => lights2.forEach(l => { l.sp.position.set(l.x + Math.sin(t*.5 + l.p)*1.4, l.y0 + Math.sin(t*1.3 + l.p)*.4, l.z + Math.cos(t*.4 + l.p)*1.4); }));
     const mist2 = []; for(let i = 0; i < 26; i++){ const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: softSprite(), color: '#a8b898', transparent: true, opacity: .16, depthWrite: false })); const [x, z] = inZ(Zn, 1.1); sp.position.set(x, SWAMP.level + .7, z); sp.scale.set(9, 2.4, 1); world.add(sp); mist2.push({ sp, p: rand()*6, x0: x }); }
     anim.push(t => mist2.forEach(m => { m.sp.position.x = m.x0 + Math.sin(t*.12 + m.p)*2.5; m.sp.material.opacity = .1 + Math.sin(t*.3 + m.p)*.06; }));
+    for(const a of [.3,1.9,3.5,5.1]){for(const r of [1.08,1.16,1.24,1.32]){const x=SWAMP.x+Math.cos(a)*SWAMP.r*r,z=SWAMP.z+Math.sin(a)*SWAMP.r*r;if(inWild(x,z,3)&&[[-2,0],[2,0],[0,-2],[0,2],[0,0]].every(([dx,dz])=>!deepWater(x+dx,z+dz))){spawns.push({type:'review_blue_frog',x,z,wander:1.5,passive:true});break;}}}
     spawnIn(Zn, 'lizard', 9, .95, 7); spawnIn(Zn, 'bogslime', 6, .9, 5);
     spawns.push({ type: 'witch', x: hx + 2, z: hz + 6, wander: 2 }, { type: 'bogslime', x: hx - 3, z: hz + 8, wander: 0, dormant: true }, { type: 'bogslime', x: hx + 6, z: hz + 9, wander: 0, dormant: true });
   }

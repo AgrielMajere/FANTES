@@ -213,5 +213,43 @@ export const REVIEW_CREATURES = [
     "origin": "https://grab3d.com/models/animals/swan/",
     "draftId": "2c53cf9e-38ee-4bae-a9d8-be2a37de732c",
     "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+  },
+  {
+    "id": "nm_review_red_squirrel",
+    "modelId": "grab3d-animals-1:squirrel:original",
+    "name": "Руда білка",
+    "type": "review_red_squirrel",
+    "zone": "grove",
+    "place": "Гай гоблінів · лісова околиця",
+    "height": 0.27,
+    "procedural": "squirrel",
+    "asset": "review_e5565905c9aaebdc972b.glb",
+    "sourcePath": "models/e5565905c9aaebdc972b.glb",
+    "bytes": 28873420,
+    "sha256": "e5565905c9aaebdc972bdcf5c5086578f8db81a5ba74b1dd079b531d366b5666",
+    "gitBlobSha": "14d088a66eeafbbbeae9b41d4b9617219de633d8",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/squirrel/",
+    "draftId": "6417a205-1a95-464c-9ffa-c50b16d73dbc",
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
+  },
+  {
+    "id": "nm_review_blue_frog",
+    "modelId": "grab3d-animals-2:frog:original",
+    "name": "Блакитний дереволаз",
+    "type": "review_blue_frog",
+    "zone": "swamp",
+    "place": "Гниле болото · сухі береги",
+    "height": 0.12,
+    "procedural": "frog",
+    "asset": "review_4df9a7a607c89735e83f.glb",
+    "sourcePath": "models/4df9a7a607c89735e83f.glb",
+    "bytes": 14855892,
+    "sha256": "4df9a7a607c89735e83fc9174c69baf8c6d1e83c4f5aee46cd1761ff8c47a7d3",
+    "gitBlobSha": "6cef8ddb25ca9ada48db80f2d400da6c5efe9b3e",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/frog/",
+    "draftId": "4339e805-0aa7-4964-b12f-5e4b7fb838ad",
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
   }
 ];

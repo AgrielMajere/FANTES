@@ -147,6 +147,8 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_red_squirrel:{n:'Руда білка',lvl:[1,1],hp:8,atk:1,def:0,spd:2.2,aggro:0,range:.35,xp:1,gold:[0,0],fig:{body:'nm_review_red_squirrel',height:.27},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_blue_frog:{n:'Блакитний дереволаз',lvl:[1,1],hp:6,atk:1,def:0,spd:.6,aggro:0,range:.25,xp:1,gold:[0,0],fig:{body:'nm_review_blue_frog',height:.12},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_mallard:{n:'Крижень',lvl:[1,1],hp:18,atk:1,def:1,spd:.85,aggro:0,range:.65,xp:2,gold:[0,0],aquatic:true,waterDraft:.21,fig:{body:'nm_review_mallard',height:.55},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_mute_swan:{n:'Лебідь-шипун',lvl:[1,2],hp:36,atk:3,def:1,spd:.9,aggro:0,range:.9,xp:3,gold:[0,0],aquatic:true,waterDraft:.40,fig:{body:'nm_review_mute_swan',height:1.12},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_fertilizer_slime:{n:'Добривний слайм',lvl:[2,4],hp:36,atk:6,def:2,spd:1.4,aggro:5,range:1.5,xp:12,gold:[2,5],fig:{body:'nm_review_fertilizer_slime',height:.8},atk_anim:['Attack1H'],drops:[['jelly',.8,1]],eq:.04,gp:1},

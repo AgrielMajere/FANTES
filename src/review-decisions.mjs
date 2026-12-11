@@ -857,8 +857,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-1:squirrel:original": {
     "draftId": "6417a205-1a95-464c-9ffa-c50b16d73dbc",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Оригінальна CC0-модель, окрема мирна тварина, Гай гоблінів · лісова околиця, природний масштаб та процедурний рух стрибками. Скелета у джерелі немає; потрібні браузерна і візуальна перевірки."
   },
   "grab3d-animals-1:white-tiger:original": {
     "draftId": "357d376b-69ea-4f92-8f09-d81b5729f38c",
@@ -972,8 +972,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-2:frog:original": {
     "draftId": "4339e805-0aa7-4964-b12f-5e4b7fb838ad",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Оригінальна CC0-модель, окрема мирна тварина, Гниле болото · сухі береги, природний масштаб та процедурний рух стрибками. Скелета у джерелі немає; потрібні браузерна і візуальна перевірки."
   },
   "grab3d-animals-2:goat:original": {
     "draftId": "c4d89746-e3b6-4723-a0a7-0fed2973df39",
