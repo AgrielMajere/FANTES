@@ -68,6 +68,7 @@ export function buildWild(ctx){
     for(const a of [.5,2.6,4.6]){const x=Z.x+Math.cos(a)*21,z=Z.z+Math.sin(a)*21;if(inWild(x,z,3)&&!deepWater(x,z))spawns.push({type:'review_red_squirrel',x,z,wander:2,passive:true});}
     for(const a of [1.2,3.3,5.4]){const x=Z.x+Math.cos(a)*25,z=Z.z+Math.sin(a)*25;if(inWild(x,z,3)&&!deepWater(x,z))spawns.push({type:'review_hedgehog',x,z,wander:1.4,passive:true});}
     for(const a of [.2,2.2,4.2]){const x=Z.x+Math.cos(a)*28,z=Z.z+Math.sin(a)*28;if(inWild(x,z,3)&&!deepWater(x,z))spawns.push({type:'review_robin',x,z,wander:2,passive:true});}
+    for(const [type,r,angles,wander] of [['review_red_fox',29,[1.4,4.7],4],['review_white_tailed_deer',34,[.75,2.85,5.2],6]])for(const a of angles){const x=Z.x+Math.cos(a)*r,z=Z.z+Math.sin(a)*r;if(inWild(x,z,4)&&!deepWater(x,z))spawns.push({type,x,z,wander,passive:true});}
   }
 
   // ---------- orc camp: palisade, tents, banners, fire ----------
@@ -166,6 +167,7 @@ export function buildWild(ctx){
     for(const i of [1,4]){const [x,z]=mermaidSpawn(i);spawns.push({type:'review_jellyfish',x,z,wander:2,passive:true});}
      for(const [type,indices] of [['review_mallard',[.35,.65,2.35]],['review_mute_swan',[3.35,5.35]]])for(const i of indices){const [x,z]=mermaidSpawn(i);spawns.push({type,x,z,wander:3,passive:true});}
      for(const a of [.6,2.2,3.8,5.3])for(const r of [1.04,1.10,1.16,1.22,1.28]){const x=LAKE.x+Math.cos(a)*LAKE.r*r,z=LAKE.z+Math.sin(a)*LAKE.r*r;if(inWild(x,z,3)&&[[-2,0],[2,0],[0,-2],[0,2],[0,0]].every(([dx,dz])=>!deepWater(x+dx,z+dz))){spawns.push({type:'review_crab',x,z,wander:1.4,passive:true});break;}}
+     for(const a of [1.2,3.1,5.8])for(const r of [1.23,1.32,1.42]){const x=LAKE.x+Math.cos(a)*LAKE.r*r,z=LAKE.z+Math.sin(a)*LAKE.r*r;if(inWild(x,z,4)&&[[-5,0],[5,0],[0,-5],[0,5],[0,0]].every(([dx,dz])=>!deepWater(x+dx,z+dz))){spawns.push({type:'review_raccoon',x,z,wander:3,passive:true});break;}}
      for(let i = 0; i < 18; i++){ const a = rand()*6.28, d = LAKE.r*(1.0 + rand()*.25); const x = LAKE.x + Math.cos(a)*d, z = LAKE.z + Math.sin(a)*d; if(i%3===2){const [sx,sz]=mermaidSpawn((i-2)/3);spawns.push({type:'rusalka',x:sx,z:sz,wander:5});}else if(inWild(x,z,1))spawns.push({type:'drowner',x,z,wander:6}); }
     spawns.push({ type: 'vodyanyk', x: ISLAND.x + 1, z: ISLAND.z + 1, wander: 2 });
     spawns.push({ type: 'drowner', x: ISLAND.x - 3, z: ISLAND.z + 3, wander: 0, dormant: true }, { type: 'drowner', x: ISLAND.x + 3, z: ISLAND.z - 3, wander: 0, dormant: true });
@@ -191,6 +193,7 @@ export function buildWild(ctx){
     spawns.push({ type: 'raven', x: cx + 1, z: cz - 2, wander: 2 }, { type: 'bandit', x: cx - 3, z: cz + 2, wander: 0, dormant: true }, { type: 'bandit', x: cx + 3, z: cz + 2, wander: 0, dormant: true });
   }
   {const R=zone('ruins');for(const a of [.5,2,3.5,5]){for(const r of [.72,.85,1]){const x=R.x+Math.cos(a)*R.r*r,z=R.z+Math.sin(a)*R.r*r;if(inWild(x,z,3)&&!deepWater(x,z)){spawns.push({type:'review_rat',x,z,wander:1.7,passive:true});break;}}}}
+  {const R=zone('ruins');for(const a of [.9,2.9,4.9]){const x=R.x+Math.cos(a)*R.r*.92,z=R.z+Math.sin(a)*R.r*.92;if(inWild(x,z,3)&&!deepWater(x,z))spawns.push({type:'review_raven_bird',x,z,wander:2,passive:true});}}
   // Гниле болото: the witch's stilt hut, cauldron, marsh lights
   { const Zn = zone('swamp'); const hx = Zn.x + 4, hz = Zn.z - 6;
     const g = new THREE.Group(); [[-1.4, -1.2], [1.4, -1.2], [-1.4, 1.2], [1.4, 1.2]].forEach(([a, b2]) => g.add(cylM(.12, .15, 3.4, 6, M.beam, a, 1.2, b2)));

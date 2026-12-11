@@ -7,7 +7,8 @@ import { sfx } from './audio.js';
 import * as F from './figures.js';
 import * as RPG from './rpg.js';
 import { heightAt } from './nature.js';
-import { WALL_R, waterLevel } from './world.js';
+import { WALL_R, waterLevel, deepWater } from './world.js';
+import {wildlifeFlee} from './wildlife-motion.mjs';
 import {mermaidWater,monsterGround,stayInWater} from './aquatic.mjs';
 import { softSprite } from './assets.js';
 import { REVIEW_SUMMONS, PUPPET_ATTACK_INTERVAL } from './review-summons.mjs';
@@ -473,7 +474,9 @@ export function createCombat(o){
       let moving = false;
       const oldX=m.x,oldZ=m.z;
       m.atkCd -= dt;
-      if(m.state === 'idle' || m.state === 'wander'){
+      const escape=wildlifeFlee(m,tg,dt,(x,z)=>!deepWater(x,z)&&!inTownSafe(x,z)&&!town.blocked(x,z,Math.max(.3,m.rad*.8)));
+      if(escape){m.x=escape.x;m.z=escape.z;m.heading=escape.heading;m.state='idle';m.t=1;moving=escape.moving?'run':false;}
+      else if(m.state === 'idle' || m.state === 'wander'){
         if(heroOk && dh < (m.provoked ? 90 : m.def.aggro) && (!m.passive || m.provoked)){ m.state = 'chase'; m.tgtKey = tg.me ? 'me' : tg.peer; }
         else { m.t -= dt; if(m.t <= 0){ if(m.state === 'idle'){ m.state = 'wander'; const a = Math.random()*6.28, r = Math.random()*m.wander; m.wx = m.sx + Math.cos(a)*r; m.wz = m.sz + Math.sin(a)*r; m.t = 6; } else { m.state = 'idle'; m.t = 2 + Math.random()*5; } }
           if(m.state === 'wander'){ const dx = m.wx - m.x, dz = m.wz - m.z, dd = Math.hypot(dx, dz); if(dd > .3){ m.x += dx/dd*spd*.45*dt; m.z += dz/dd*spd*.45*dt; m.heading = Math.atan2(dx, dz); moving = 'walk'; } else { m.state = 'idle'; m.t = 2 + Math.random()*4; } } }

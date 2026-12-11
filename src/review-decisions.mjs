@@ -677,8 +677,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-1:crow:original": {
     "draftId": "170d3c0f-2705-4afb-9525-479ee4cebcfa",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Крук: точна оригінальна CC0-модель, Руїни мертвих · околиця, окремий мирний вид із природним масштабом, наземні стрибки. Скелет і незалежні рухи кінцівок відсутні; очікується браузерна перевірка."
   },
   "grab3d-animals-1:cute-bee:original": {
     "draftId": "09ae9e57-95f9-468f-a447-9149721c8083",
@@ -742,8 +742,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-1:fox:original": {
     "draftId": "090084b3-e9da-4d06-b70b-093fb5c0d0a7",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Руда лисиця: точна оригінальна CC0-модель, Гай гоблінів · лісова околиця, окремий мирний вид із природним масштабом, обережна поведінка, відступ від гравця та процедурне погойдування під час руху. Скелет і незалежні рухи кінцівок відсутні; очікується браузерна перевірка."
   },
   "grab3d-animals-1:giraffe:original": {
     "draftId": "b6af973d-2a89-4a9b-9161-9d8820ea3f64",
@@ -837,8 +837,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-1:raccoon:original": {
     "draftId": "eb742b14-ea5e-45e9-807e-4b1c6186efff",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Єнот-полоскун: точна оригінальна CC0-модель, Тихе озеро · сухі береги, окремий мирний вид із природним масштабом, обережна поведінка, відступ від гравця та процедурне погойдування під час руху. Скелет і незалежні рухи кінцівок відсутні; очікується браузерна перевірка."
   },
   "grab3d-animals-1:reindeer:original": {
     "draftId": "9fe6254c-b817-4e16-b7ce-e5e21c85c22e",
@@ -1187,8 +1187,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-3:deer:original": {
     "draftId": "4d343dc6-c1e2-4d61-af4d-2ac0f2af8873",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Білохвостий олень: точна оригінальна CC0-модель, Гай гоблінів · лісова околиця, окремий мирний вид із природним масштабом, обережна поведінка, відступ від гравця та процедурне погойдування під час руху. Скелет і незалежні рухи кінцівок відсутні; очікується браузерна перевірка."
   },
   "grab3d-animals-3:donkey:original": {
     "draftId": "ebdcb84a-9ab6-455e-a11a-06c496a0706e",

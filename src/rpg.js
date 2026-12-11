@@ -147,6 +147,10 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_red_fox:{n:'Руда лисиця',lvl:[2,3],hp:24,atk:3,def:1,spd:2.8,aggro:0,range:.6,skittish:4.5,xp:3,gold:[0,0],fig:{body:'nm_review_red_fox',height:.45},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_raccoon:{n:'Єнот-полоскун',lvl:[1,2],hp:18,atk:2,def:1,spd:1.8,aggro:0,range:.4,skittish:3.2,xp:2,gold:[0,0],fig:{body:'nm_review_raccoon',height:.38},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_white_tailed_deer:{n:'Білохвостий олень',lvl:[2,4],hp:45,atk:3,def:2,spd:3.8,aggro:0,range:1,skittish:6,xp:4,gold:[0,0],fig:{body:'nm_review_white_tailed_deer',height:1.65},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_raven_bird:{n:'Крук',lvl:[1,2],hp:8,atk:1,def:0,spd:1.2,aggro:0,range:.3,xp:1,gold:[0,0],fig:{body:'nm_review_raven_bird',height:.42},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_honeybee:{n:'Медоносна бджола',lvl:[1,1],hp:3,atk:1,def:0,spd:1.2,aggro:0,range:.18,flightHeight:.78,xp:1,gold:[0,0],fig:{body:'nm_review_honeybee',height:.065},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_blue_morpho:{n:'Блакитний морфо',lvl:[1,1],hp:3,atk:1,def:0,spd:.8,aggro:0,range:.2,flightHeight:1.05,xp:1,gold:[0,0],fig:{body:'nm_review_blue_morpho',height:.12},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_robin:{n:'Вільшанка',lvl:[1,1],hp:6,atk:1,def:0,spd:1.3,aggro:0,range:.25,xp:1,gold:[0,0],fig:{body:'nm_review_robin',height:.14},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
