@@ -16,16 +16,6 @@ export const MODELS=[
     "group": "Основні"
   },
   {
-    "id": "gen_berserker",
-    "name": "Берсерк",
-    "group": "Основні"
-  },
-  {
-    "id": "gen_berserker2",
-    "name": "Берсерк II",
-    "group": "Основні"
-  },
-  {
     "id": "nm_mx_akai",
     "name": "Акай (воїн у масці)",
     "group": "Герої"
@@ -136,16 +126,6 @@ export const MODELS=[
     "group": "Герої"
   },
   {
-    "id": "nm_catfig",
-    "name": "Фігурка в котячій шапці",
-    "group": "Герої"
-  },
-  {
-    "id": "nm_anime_girl",
-    "name": "Аніме-дівчина",
-    "group": "Раси"
-  },
-  {
     "id": "nm_dwarf_adv",
     "name": "Гном-шукач пригод",
     "group": "Раси"
@@ -158,11 +138,6 @@ export const MODELS=[
   {
     "id": "nm_bunnygirl",
     "name": "Дівчина-кролиця",
-    "group": "Раси"
-  },
-  {
-    "id": "nm_catboy",
-    "name": "Котолюд",
     "group": "Раси"
   },
   {
@@ -184,11 +159,6 @@ export const MODELS=[
     "id": "nm_wolfgirl",
     "name": "Вовчиця-дівчина",
     "group": "Раси"
-  },
-  {
-    "id": "nm_mx_ch09",
-    "name": "Персонаж Ch09",
-    "group": "Мешканці"
   },
   {
     "id": "nm_mx_peasant_f",
