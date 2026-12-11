@@ -471,7 +471,7 @@ export function open(ctx){
     onAttack: () => { if(life.mazeAttack())return;if(!combat || !P.reg) return; if(!combat.H.target || combat.H.target.dead){ const n = combat.nearestMonster(16); if(n) combat.setTarget(n); else ui.toast('Немає цілі поруч'); } },
     onSkill: i => {if(!life.mazeSkill(i))combat?.useSkill(i);}, onPotion: k => combat && combat.usePotion(k),
     onGear: () => { combat && combat.recalc(); spawnHero(); ui.hud(); }, onClass: () => { combat && combat.recalc(); combat && combat.fullHeal(); spawnHero(); },
-    goWild: () => walkTo(0, 80), goGuild: () => goTo('guild'), onRank: () => {}, onMap: () => { if(!life.mazeMapToggle())nav && nav.openMap(); }, miniOverlay: (mc, W, sc) => nav && nav.miniArrows(mc, W, sc) });
+    goWild: () => walkTo(0, 80), goGuild: () => goTo('guild'), onRank: () => {}, onMap: () => { if(!life.mazeMapToggle())nav && nav.openMap(); },onMazeWalk:(x,z)=>life.mazeMapWalk(x,z), miniOverlay: (mc, W, sc) => nav && nav.miniArrows(mc, W, sc) });
   const net = ctx.net || createNet();
   const networkReady = ctx.networkReady || net.start();
   const remotes = new Map();
