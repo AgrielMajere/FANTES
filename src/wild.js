@@ -233,8 +233,19 @@ export function buildWild(ctx){
       const g = new THREE.Group(); for(let r2 = 0; r2 < 8; r2++) for(let i = 0; i < 16; i++){ const st = mesh(new THREE.ConeGeometry(.12, .7 + rand()*.3, 4), cm, -6.5 + i*.87, .4, -4 + r2*1.15, false); g.add(st); } place(g, fx, fz, ry); res(fx, fz, 9);
       // fence
       const fg = new THREE.Group(); for(let i = 0; i <= 16; i++){ [-5.6, 5.6].forEach(zz => fg.add(boxM(.08, 1, .08, M.wood, -7.6 + i*.95, .5, zz))); } [-5.6, 5.6].forEach(zz => { fg.add(boxM(15.2, .08, .05, M.wood, 0, .8, zz)); fg.add(boxM(15.2, .08, .05, M.wood, 0, .45, zz)); }); place(fg, fx, fz, ry); });
+    // Livestock paddock: open south gate, separated from crop plots and houses.
+    {const px=Zn.x,pz=Zn.z-22,pen=new THREE.Group();
+      const rail=(x,z,w,d)=>{for(const y of [.47,.83])pen.add(boxM(w,.12,d,M.wood,x,y,z));};
+      for(let x=-9;x<=9;x+=1.5){pen.add(boxM(.16,1.12,.16,M.wood,x,.56,-4));if(Math.abs(x)>=1.5)pen.add(boxM(.16,1.12,.16,M.wood,x,.56,4));}
+      for(const x of [-9,9]){for(let z=-2.5;z<=2.5;z+=1.25)pen.add(boxM(.16,1.12,.16,M.wood,x,.56,z));rail(x,0,.11,8);colliders.push({type:'rect',x:px+x,z:pz,hw:.12,hd:4,ang:0,wild:true});}
+      rail(0,-4,18,.11);rail(-5.25,4,7.5,.11);rail(5.25,4,7.5,.11);
+      colliders.push({type:'rect',x:px,z:pz-4,hw:9,hd:.12,ang:0,wild:true},{type:'rect',x:px-5.25,z:pz+4,hw:3.75,hd:.12,ang:0,wild:true},{type:'rect',x:px+5.25,z:pz+4,hw:3.75,hd:.12,ang:0,wild:true});
+      // Feed troughs along the back fence; the central aisle and gate stay clear.
+      for(const x of [-6,-2,2,6]){pen.add(boxM(1.5,.28,.55,M.wood,x,.24,-2.9),boxM(1.3,.06,.43,M.planks,x,.4,-2.9));}
+      place(pen,px,pz,0);res(px,pz,11);
+    }
     // haystacks
-    for(let i = 0; i < 4; i++){ const [x, z] = inZ(Zn, .7); const hs = mesh(new THREE.SphereGeometry(1.2, 14, 10, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({ color: '#c8a85a', roughness: 1, map: tex2('grass2.jpg', { srgb: true, repeat: 1 }) }), x, Y(x, z) - .1, z); hs.scale.y = 1.3; world.add(hs); circ(x, z, 1.2); res(x, z, 2); }
+    for(let i = 0; i < 4; i++){ let [x,z]=inZ(Zn,.7);if(Math.abs(x-Zn.x)<11&&z<Zn.z-16){x=Zn.x-5+i*3;z=Zn.z+5;} const hs = mesh(new THREE.SphereGeometry(1.2, 14, 10, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({ color: '#c8a85a', roughness: 1, map: tex2('grass2.jpg', { srgb: true, repeat: 1 }) }), x, Y(x, z) - .1, z); hs.scale.y = 1.3; world.add(hs); circ(x, z, 1.2); res(x, z, 2); }
     lanternPost(Zn.x - 2, Zn.z + 1); lanternPost(Zn.x + 5, Zn.z - 3);
   }
   // Святилище Велеса: menhir ring, carved idol, eternal fire

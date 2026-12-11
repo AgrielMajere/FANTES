@@ -275,7 +275,7 @@ export function open(ctx){
   async function loadReviewedNpc(n){
     if(reviewedNpcLoadBusy||n.inst||n.reviewLoadAttempted)return;
     n.reviewLoadAttempted=true; reviewedNpcLoadBusy=true;
-    try{let inst;try{inst=await F.make({body:n.def.body,height:n.def.height,look:n.def.look,gear:n.def.gear,width:n.def.width});}catch(e){n.reviewLoadError=String(e.message||e);console.warn('reviewed NPC model unavailable',n.def.id,e);inst=await F.make({body:n.def.fallbackBody||'man',height:n.def.height});}n.obj.add(inst.obj);n.inst=inst;n.shadowOn=true;}catch(e){console.warn('NPC load failed',n.def.id,e);}finally{reviewedNpcLoadBusy=false;}
+    try{let inst;try{inst=await F.make({body:n.def.body,height:n.def.height,look:n.def.look,gear:n.def.gear,width:n.def.width});}catch(e){n.reviewLoadError=String(e.message||e);console.warn('reviewed NPC model unavailable',n.def.id,e);if(n.def.exactAssetOnly)throw e;inst=await F.make({body:n.def.fallbackBody||'man',height:n.def.height});}n.obj.add(inst.obj);n.inst=inst;n.shadowOn=true;}catch(e){console.warn('NPC load failed',n.def.id,e);}finally{reviewedNpcLoadBusy=false;}
   }
   npcDefs.forEach((d, i) => {
     const o = new THREE.Group();

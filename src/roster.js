@@ -180,6 +180,10 @@ export function rosterNpcs(){
     T("r_pharaoh", REVIEW_NPC_BY_ID.r_pharaoh.id, 1.87, "Фараон Аменхет", ["Я Аменхет, фараон південних земель. Прибув домовитися про безпечний шлях для наших караванів."], {post:['temple2',-5,4],essential:true,stayPut:true}),
     T("r_veteran_king", REVIEW_NPC_BY_ID.r_veteran_king.id, 1.85, "Король Марк Валерій", ["Я Марк Валерій. Колись був авантюристом S-рангу, тепер відповідаю за своє місто."], {post:['guild2',4,3.5],essential:true,stayPut:true}),
     T("r_dwarf_king_visitor", REVIEW_NPC_BY_ID.r_dwarf_king_visitor.id, 1.45, "Король гномів Торгрим", ["Я Торгрим, король іншого гномського королівства. З Бруні ми обговорюємо спільні торгові шляхи."], {at:[ZD.x+18,ZD.z-12],essential:true,stayPut:true}),
+    T("r_farm_chicken", REVIEW_NPC_BY_ID.r_farm_chicken.id, 0.46, "Руда курка", ["Курка біля годівниці. Фермери збирають її яйця."], {at:[ZFarm.x-6,ZFarm.z-22],face:0,essential:true,stayPut:true,exactAssetOnly:true}),
+    T("r_farm_cow", REVIEW_NPC_BY_ID.r_farm_cow.id, 1.48, "Голштинська корова", ["Голштинська корова. Її молоко використовують у господарстві Вербівки."], {at:[ZFarm.x-2,ZFarm.z-22],face:0,essential:true,stayPut:true,exactAssetOnly:true}),
+    T("r_farm_pig", REVIEW_NPC_BY_ID.r_farm_pig.id, 0.83, "Свиня", ["Свійська свиня. Загін належить фермеру."], {at:[ZFarm.x+2,ZFarm.z-22],face:0,essential:true,stayPut:true,exactAssetOnly:true}),
+    T("r_farm_sheep", REVIEW_NPC_BY_ID.r_farm_sheep.id, 0.85, "Вівця суффолькська", ["Суффолькська вівця. Її шерсть іде на виготовлення тканин."], {at:[ZFarm.x+6,ZFarm.z-22],face:0,essential:true,stayPut:true,exactAssetOnly:true}),
     T('r_cursed', 'nm_dark_wraith', 3.2, 'Проклятий мечник', ['…Я не ворог тобі. Прокляття тримає мене тут.', 'Колись мене зрадив той, кому я вірив найбільше.', 'Може, колись ти допоможеш мені звільнитися.'], { at: [ZS.x - 14, ZS.z - 8], face: .6, stat: false, statue: true })
   ];
 }
