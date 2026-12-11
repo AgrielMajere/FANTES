@@ -29,7 +29,7 @@ export function buildInterior(id, opts){
   const I = INTERIORS[id], W = I.w, D = I.d;
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#0b0806');
   const pm = new THREE.PMREMGenerator(opts.renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .25;
-  const camera = new THREE.PerspectiveCamera(50, 1, .1, 200);
+  const camera = new THREE.PerspectiveCamera(50, 1, .1, 500);
   const viewCut={cam:{value:new THREE.Vector3()},hero:{value:new THREE.Vector3()},active:{value:1}};
   const pickables = [], anim = [], npcs = [];
   const hemi = new THREE.HemisphereLight('#ffe8c8', '#3a2a1a', .55); scene.add(hemi);
@@ -109,7 +109,7 @@ export function buildInterior(id, opts){
     const [gx,gz]=maze.goalPoint,altar=box(1.35,.16,1.35,mat('#716c60'),gx,.08,gz);altar.name='maze-sanctuary';
     const light=new THREE.PointLight('#9ec4ff',4,8,2);light.position.set(gx,1.4,gz);scene.add(light);
     const glyph=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,8,28),new THREE.MeshBasicMaterial({color:'#9ed9ff'}));glyph.rotation.x=-Math.PI/2;glyph.position.set(gx,.19,gz);scene.add(glyph);anim.push(()=>{glyph.rotation.z=performance.now()*.001;});
-    const entrance=new THREE.PointLight('#ffc17a',4,8,2);entrance.position.set(0,2,D/2-2);scene.add(entrance);door(0,D/2-.1,Math.PI);camDist=7.2;
+    const entrance=new THREE.PointLight('#ffc17a',4,8,2);entrance.position.set(0,2,D/2-2);scene.add(entrance);door(0,D/2-.1,Math.PI);camDist=12;
   }
   else if(id==='medusa_palace'){
     room(canvasTex(512,512,stones('#78796b'),[7,6]),canvasTex(512,512,stones('#494b42'),[5,2]),8,'#262b25');

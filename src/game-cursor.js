@@ -10,16 +10,16 @@ export const CURSOR_CSS=`
 `;
 export function createGameCursor(root,canvas,resolve){
  const el=document.createElement('div');el.className='fantes-cursor';el.setAttribute('aria-hidden','true');root.append(el);
- let x=0,y=0,inside=false,loaded=false,disposed=false,kind='default',timer=null;
+ let x=0,y=0,inside=false,loaded=false,disposed=false,kind='default',timer=null,queued=0,lastResolve=0;
  function hide(){el.classList.remove('on');canvas.classList.remove('fantes-cursor-active');}
  function set(next){kind=CURSOR_KINDS.includes(next)?next:'default';const i=CURSOR_KINDS.indexOf(kind);el.dataset.kind=kind;el.style.backgroundPosition=(-SIZE*(i%6))+'px '+(-SIZE*Math.floor(i/6))+'px';move();}
  function move(){const [hx,hy]=HOT[kind];el.style.transform='translate3d('+(x-hx*SCALE)+'px,'+(y-hy*SCALE)+'px,0)';}
- function refresh(){if(disposed||!loaded||!inside||document.hidden||document.elementFromPoint(x,y)!==canvas){hide();return;}let next='default';try{next=resolve(x,y)||'default';}catch{}if(next!==kind)set(next);else move();el.classList.add('on');canvas.classList.add('fantes-cursor-active');}
- function enter(e){if(e.pointerType==='touch'){inside=false;hide();return;}x=e.clientX;y=e.clientY;inside=true;move();if(loaded&&!el.classList.contains('on'))refresh();}
+ function refresh(){if(disposed||!loaded||!inside||document.hidden||document.elementFromPoint(x,y)!==canvas){hide();return;}lastResolve=performance.now();let next='default';try{next=resolve(x,y)||'default';}catch{}if(next!==kind)set(next);else move();el.classList.add('on');canvas.classList.add('fantes-cursor-active');}
+ function enter(e){if(e.pointerType==='touch'){inside=false;hide();return;}x=e.clientX;y=e.clientY;inside=true;move();if(loaded&&!el.classList.contains('on'))refresh();else if(loaded&&!queued&&performance.now()-lastResolve>=16){queued=requestAnimationFrame(()=>{queued=0;refresh();});}}
  function leave(){inside=false;hide();}
  const asset=new Image();asset.onload=()=>{if(disposed)return;loaded=true;refresh();};asset.onerror=hide;asset.src='./cursors/fantes-sprite.webp';
  canvas.addEventListener('pointerenter',enter);canvas.addEventListener('pointermove',enter);canvas.addEventListener('pointerleave',leave);canvas.addEventListener('pointercancel',leave);window.addEventListener('blur',leave);
- // Raycast at most 14 times/sec, while cursor motion itself is immediate.
- timer=setInterval(()=>{if(inside)refresh();},72);set('default');
- return {element:el,refresh,dispose(){disposed=true;clearInterval(timer);canvas.removeEventListener('pointerenter',enter);canvas.removeEventListener('pointermove',enter);canvas.removeEventListener('pointerleave',leave);canvas.removeEventListener('pointercancel',leave);window.removeEventListener('blur',leave);hide();el.remove();}};
+ // Pointer motion remains immediate; semantic hit tests are coalesced to frame cadence.
+ timer=setInterval(()=>{if(inside&&!queued)refresh();},32);set('default');
+ return {element:el,refresh,dispose(){disposed=true;clearInterval(timer);if(queued)cancelAnimationFrame(queued);canvas.removeEventListener('pointerenter',enter);canvas.removeEventListener('pointermove',enter);canvas.removeEventListener('pointerleave',leave);canvas.removeEventListener('pointercancel',leave);window.removeEventListener('blur',leave);hide();el.remove();}};
 }

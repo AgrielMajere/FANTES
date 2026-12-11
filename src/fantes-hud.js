@@ -13,7 +13,7 @@ export const FANTES_HUD_CSS = `
 .fantes-hud .fh-xp .fh-track{top:34.92%;height:33.33%}
 .fantes-hud .fh-fill{position:absolute;inset:0;background-image:var(--texture);background-size:100% 100%;clip-path:inset(0 calc(100% - var(--fill)) 0 0);transition:clip-path .24s ease-out}
 .fantes-hud .fh-value{position:absolute;left:7%;width:88%;top:50%;transform:translateY(-50%);text-align:center;font-size:2.55cqw;font-weight:700;line-height:1;color:#fff5de;text-shadow:0 1px 2px #000,1px 0 2px #000,-1px 0 2px #000;font-variant-numeric:tabular-nums;white-space:nowrap}
-.fantes-hud .fh-xp .fh-value{font-size:1.85cqw;display:none}
+.fantes-hud .fh-xp .fh-value{font-size:2.1cqw;display:block}
 .fantes-hud[data-show-xp] .fh-xp .fh-value{display:block}
 .fantes-hud .fh-divider{position:absolute;top:58.16%;left:7.18%;width:87.16%;height:9.86%;background:url('./hud/divider.png') center/100% 100% no-repeat;pointer-events:none}
 .fantes-hud .fh-menu{position:absolute;left:0;right:0;top:69.73%;height:29.93%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.72%;pointer-events:auto}
@@ -29,7 +29,7 @@ export const FANTES_HUD_CSS = `
 @media(max-width:650px){.gm-root .gm-bottom{width:min(calc(340px * var(--uiz,1)),calc(100vw - 156px));left:calc((100vw - 145px)/2)}}
 @media(prefers-reduced-motion:reduce){.fantes-hud .fh-fill,.fantes-hud .fh-button{transition:none}}
 `;
-const names={hp:'Здоров’я',mp:'Мана',xp:'Досвід'};
+const names={hp:'Здоров’я',mp:'Мана',xp:'Витривалість'};
 const buttons=[['hero','Герой'],['bag','Рюкзак'],['quests','Квести'],['card','Картка']];
 export function mountFantesHUD(host){
  const root=document.createElement('div');root.className='fantes-hud';const nodes={};
@@ -44,7 +44,7 @@ export function mountFantesHUD(host){
   current=Number(current);max=Number(max);if(!Number.isFinite(max)||max<0)max=0;if(!Number.isFinite(current))current=0;
   current=Math.max(0,Math.min(max,current));const el=nodes[key],fill=(max?current/max*100:0)+'%',value=Math.round(current)+' / '+Math.round(max);
   if(el.style.getPropertyValue('--fill')!==fill)el.style.setProperty('--fill',fill);
-  const label=el.querySelector('.fh-value');if(label.textContent!==value)label.textContent=value;
+  const label=el.querySelector('.fh-value'),display=key==='xp'?'Витривалість '+value:value;if(label.textContent!==display)label.textContent=display;
   el.setAttribute('aria-valuemax',String(max));el.setAttribute('aria-valuenow',String(current));el.setAttribute('aria-valuetext',value);
  }
  return {element:root,set};

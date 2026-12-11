@@ -755,10 +755,11 @@ export function buildTown(opts){
     const pediment=new THREE.Mesh(new THREE.ConeGeometry(5.8,2.8,4),trim);pediment.rotation.y=Math.PI/4;pediment.scale.z=.35;pediment.position.set(0,10.7,-5.5);g.add(pediment);
     for(const xx of [-7.5,7.5]){g.add(boxM(1.9,.5,1.9,trim,xx,.65,-7),boxM(1.15,1.1,1.15,stone,xx,1.4,-7));}
     for(let i=0;i<3;i++)g.add(boxM(5.2,.18,1.15,trim,0,.09+i*.18,-7.85+i*.65));
-    world.add(g);colliders.push({type:'rect',x,z:z+.6,hw:9.2,hd:6.8,ang:0,h:11});
+    g.name='medusa-palace-exterior';g.userData.keepGroup=true;world.add(g);colliders.push({type:'rect',x,z:z+.6,hw:9.2,hd:6.8,ang:0,h:11});
     interactives.push({id:'medusa_palace',name:'Палац Медузи-Горгони',desc:'Стародавня зала скам’янілих. Торкніться входу.',group:g,pos:new THREE.Vector3(x,y,z),door:new THREE.Vector3(x,0,z-9),labelY:y+12.5});
   }
   const merged = mergeStatic(world, interactives, pickables, 40);
+  {const b=interactives.find(q=>q.id==='medusa_palace');if(b){const p=new THREE.Mesh(new THREE.BoxGeometry(18,11,14),new THREE.MeshBasicMaterial({visible:false}));p.position.set(b.pos.x,b.pos.y+5.5,b.pos.z);p.userData.interact=b;world.add(p);pickables.push(p);}}
   // distance culling for baked props and small lights/sprites far from the viewer (big draw-call saver on a 1 km map)
   const cullList = merged.map(m => ({ o: m, c: m.geometry.boundingSphere.center.clone(), r: m.geometry.boundingSphere.radius }));
   world.children.forEach(o => { if(merged.includes(o) || o.isLight) return; const b = new THREE.Box3().setFromObject(o); if(b.isEmpty()) return; const sp = b.getBoundingSphere(new THREE.Sphere()); if(sp.radius > 60) return; cullList.push({ o, c: sp.center, r: sp.radius }); });

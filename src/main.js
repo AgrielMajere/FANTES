@@ -197,8 +197,8 @@ export function open(ctx){
   heroObj.position.set(0, 0, 6.2);
   const agent = { x: 0, z: 6.2, path: [], speed: 1.6, moving: false, run: false, heading: Math.PI, onArrive: null };
   const stamina=createStamina();
-  const staminaEl=document.createElement('div');staminaEl.className='gm-stamina';staminaEl.setAttribute('role','progressbar');staminaEl.setAttribute('aria-label','Витривалість');staminaEl.setAttribute('aria-valuemin','0');staminaEl.setAttribute('aria-valuemax',String(STAMINA_MAX));staminaEl.innerHTML='<i></i><span></span>';root.querySelector('.gm-bottom').append(staminaEl);
-  const refreshStamina=()=>{const value=Math.round(stamina.value);staminaEl.style.setProperty('--stamina',stamina.value+'%');staminaEl.classList.toggle('exhausted',stamina.exhausted);staminaEl.setAttribute('aria-valuenow',String(value));staminaEl.lastElementChild.textContent='Витривалість '+value+' / '+STAMINA_MAX;};refreshStamina();
+  let staminaHud=null;
+  const refreshStamina=()=>staminaHud?.(stamina.value,STAMINA_MAX);
   const locomotion={canRun:()=>canRun(stamina),update:(dt,running,moving)=>{tickStamina(stamina,dt,{running,moving});refreshStamina();}};
   const cp=S0.checkpoint;if(cp&&Number.isFinite(cp.x)&&Number.isFinite(cp.z)&&Math.abs(cp.x)<2500&&Math.abs(cp.z)<2500){agent.x=cp.x;agent.z=cp.z;agent.heading=Number.isFinite(cp.heading)?cp.heading:Math.PI;heroObj.position.set(agent.x,heightAt(agent.x,agent.z),agent.z);}
 
@@ -477,6 +477,7 @@ export function open(ctx){
   const remotes = new Map();
   const remotePlayers = () => { const out = []; remotes.forEach((r, peer) => { if(r.x != null) out.push({ peer, x: r.x, z: r.z, dead: r.dead, name: r.name }); }); return out; };
   let advs = null, myFol = null;
+  staminaHud=ui.stamina;refreshStamina();
   const life = createLife({ root, scene, camera, renderer, P, ui, landmark:(name,x,y,z)=>{const el=document.createElement('div');el.className='gm-label';el.textContent=name;labelsEl.appendChild(el);labels.push({el,pos:new THREE.Vector3(x,y,z),max:18});}, sheet: sheetOpts, hide: hideSheet, combat: () => combat, agent, heroObj, heroInst: () => heroInst, town, npcs, say: (n, t) => say(n, t), sky, net, get cam(){ return cam; }, keys: kset, locomotion,
     openService: s2 => openService(s2), quality: () => qualitySheet(), resetCamera:()=>{cam.tDist=DEFAULT_DISTANCE;}, soundOn, setSound, under: () => under, travelFade: cb => { hideSheet(); fadeEl.style.opacity = 1; setTimeout(() => { cb(); setTimeout(() => { fadeEl.style.opacity = 0; }, 160); }, 380); } });
   life.preSpawns(town.wild.spawns);
@@ -828,10 +829,10 @@ export function open(ctx){
   const gameCursor=createGameCursor(root,dom,cursorAt);
   dom.addEventListener('contextmenu',e=>e.preventDefault());
   dom.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;dom.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===1){moved=0;multi=false;lastWalk=0;}if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);multi=true;}});
-  dom.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;moved+=Math.abs(e.clientX-p.x)+Math.abs(e.clientY-p.y);p.x=e.clientX;p.y=e.clientY;if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(d>0&&pinch>0)cam.tDist=clampZoom(cam.tDist*pinch/d);pinch=d;return;}if(multi||moved<8||life.inInterior()||(combat&&combat.H.dead)||performance.now()-lastWalk<150)return;lastWalk=performance.now();const r=pick(p.x,p.y);if(r&&r.point){if(combat)combat.setTarget(null);walkTo(r.point.x,r.point.z);hint.style.opacity=0;}});
+  dom.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;moved+=Math.abs(e.clientX-p.x)+Math.abs(e.clientY-p.y);p.x=e.clientX;p.y=e.clientY;if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(d>0&&pinch>0&&!life.zoomInterior(pinch/d))cam.tDist=clampZoom(cam.tDist*pinch/d);pinch=d;return;}if(multi||moved<8||life.inInterior()||(combat&&combat.H.dead)||performance.now()-lastWalk<150)return;lastWalk=performance.now();const r=pick(p.x,p.y);if(r&&r.point){if(combat)combat.setTarget(null);walkTo(r.point.x,r.point.z);hint.style.opacity=0;}});
   const up=e=>{const had=ptrs.delete(e.pointerId);if(had&&!multi&&ptrs.size===0&&moved<=8&&e.type==='pointerup')onTap(e.clientX,e.clientY);};
   dom.addEventListener('pointerup',up);dom.addEventListener('pointercancel',up);dom.addEventListener('lostpointercapture',up);
-  dom.addEventListener('wheel',e=>{e.preventDefault();cam.tDist=clampZoom(cam.tDist*Math.exp(e.deltaY*.001));},{passive:false});
+  dom.addEventListener('wheel',e=>{e.preventDefault();const factor=Math.exp(e.deltaY*.0015);if(!life.zoomInterior(factor))cam.tDist=clampZoom(cam.tDist*factor);},{passive:false});
   const keys = kset;
   const kd = e => { if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; if(e.code === 'Tab') e.preventDefault(); if(life.key(e)) return; if(e.code === 'Enter'){ e.preventDefault(); openChat(); return; } if(e.code === 'KeyM' && nav){ nav.isOpen() ? nav.closeMap() : nav.openMap(); return; } if(e.code === 'Escape' && nav && nav.isOpen()){ nav.closeMap(); return; } keys.add(e.code); if(combat && P.reg){ if(e.code === 'Tab'&&!e.repeat){ e.preventDefault(); combat.cycleTarget(); } if(e.code === 'Digit1') combat.useSkill(0); if(e.code === 'Digit2') combat.useSkill(1); if(e.code === 'Digit3') combat.useSkill(2); if(e.code === 'Digit4') combat.useSkill(3); if(e.code === 'KeyQ') combat.usePotion('hp'); if(e.code === 'KeyE') combat.usePotion('mp'); if(e.code === 'KeyI') ui.inventory(); } if(/Key[WASD]|Arrow/.test(e.code)){ agent.path = []; agent.onArrive = null; hint.style.opacity = 0; } };
   const ku = e => { keys.delete(e.code); life.key(e, false); };
@@ -1023,7 +1024,7 @@ export function open(ctx){
     if(ready&&hero.id){checkpointT+=dt;if(checkpointT>=8){checkpointT=0;persist();}}
     if(combat){ uiT+=dt; if(uiT>=1/30){ui.frame(uiT, agent, agent.heading, combat.monsters, npcs);uiT=0;} hudT -= dt; if(hudT <= 0){ hudT = .25; ui.hud(); } }
     if(skipRender) return;
-    shadowT-=dt;if(shadowT<=0){shadowT=1/Q.shadowHz;renderer.shadowMap.needsUpdate=true;}
+    shadowT-=dt;if(shadowT<=0||agent.moving){shadowT=1/Q.shadowHz;renderer.shadowMap.needsUpdate=true;}
     if(composer) composer.render(dt); else renderer.render(scene, camera);
   }
   frame();

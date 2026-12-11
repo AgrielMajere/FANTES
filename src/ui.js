@@ -138,7 +138,7 @@ export function createUI(o){
   function updHud(){
     const cb=o.combat();
     if(cb){const D=cb.D,H=cb.H;
-      hud.set('hp',H.hp,D.maxHp);hud.set('mp',H.mp,D.maxMp);hud.set('xp',P.xp,RPG.xpNeed(P.lvl));
+      hud.set('hp',H.hp,D.maxHp);hud.set('mp',H.mp,D.maxMp);// XP remains in character statistics. The gold resource bar now shows stamina.
       const nextBuffs=H.buffs.map(b=>'<span title="'+esc(b.n)+'">'+b.i+(b.t>86400?'':' '+Math.ceil(b.t))+'</span>').join('');if(buffs.innerHTML!==nextBuffs)buffs.innerHTML=nextBuffs;
     }
     const S = saveGet();
@@ -456,5 +456,5 @@ export function createUI(o){
     sheet({ title: 'Ви знепритомніли', html: '<p>' + esc(src || 'Монстр') + ' виявився сильнішим. Вартові принесли вас до Гільдії, а цілителі поставили на ноги.</p><p class="gm-note">Втрачено ' + lost + ' 💰. Порада: беріть більше зілля в Крамниці й заточуйте спорядження в Кузні.</p>', buttons: [{ label: 'Повернутися до справ', primary: true, fn: () => { hide(); done(); } }] });
   }
 
-  return { npcQuests, hud: updHud, target: setTarget, float, toast, hurt, frame, inventory, shop, forge, guild, questBoard, showCard, character, tavern, gate, death, register, buildActions, zoneBanner };
+  return { npcQuests, hud: updHud, stamina:(value,max)=>hud.set('xp',value,max), target: setTarget, float, toast, hurt, frame, inventory, shop, forge, guild, questBoard, showCard, character, tavern, gate, death, register, buildActions, zoneBanner };
 }

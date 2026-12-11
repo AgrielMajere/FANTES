@@ -758,7 +758,7 @@ export function createLife(A){
     const hi = A.heroInst(); if(!hi) return;
     A.travelFade(() => {
       interior = buildInterior(id, { renderer: A.renderer, F, npcSay: A.say });
-      interior.back = back || { x: A.agent.x, z: A.agent.z, h: A.agent.heading };
+      interior.back = back || { x: A.agent.x, z: A.agent.z, h: A.agent.heading };interior.zoom=1;interior.zoomTarget=1;
       interior.hero = hi; A.heroObj.remove(hi.obj); interior.heroHolder.add(hi.obj); hi.obj.rotation.y = Math.PI;
       L.visited[id] = 1; save(); extraSfx('door');
       ui.toast(INTERIORS[id].n + ' · торкніться дверей, щоб вийти');
@@ -791,7 +791,7 @@ export function createLife(A){
     // camera: fixed tilt following the hero
     it.camYaw = Math.PI/4;
     const cam = it.camera; const D = it.camDist;
-    const d=Math.max(14,D*2.2)*(A.cam.tDist/30),elev=55*Math.PI/180;cam.position.set(h.x+Math.sin(it.camYaw)*Math.cos(elev)*d,.75+Math.sin(elev)*d,h.z+Math.cos(it.camYaw)*Math.cos(elev)*d);cam.lookAt(h.x,.75,h.z);
+    it.zoom+=(it.zoomTarget-it.zoom)*(1-Math.exp(-dt*12));const d=Math.max(14,D*2.2)*it.zoom,elev=55*Math.PI/180;cam.position.set(h.x+Math.sin(it.camYaw)*Math.cos(elev)*d,.75+Math.sin(elev)*d,h.z+Math.cos(it.camYaw)*Math.cos(elev)*d);cam.lookAt(h.x,.75,h.z);
     cam.aspect = root.clientWidth/Math.max(1, root.clientHeight); cam.fov=cam.aspect<1?50:35;cam.updateProjectionMatrix();cam.updateMatrixWorld();it.updateCut();
     A.renderer.toneMappingExposure = 1;
     A.renderer.render(it.scene, cam);
@@ -916,7 +916,7 @@ export function createLife(A){
           const candidates=[];for(const forward of (st.prop?[2.8,4,6,8]:[2,4,6]))for(const shift of (st.prop?[0,1.2,-1.2,2.4,-2.4,3.6,-3.6]:[0,1.2,-1.2,2.4,-2.4])){const side=3.6*st.side+shift;candidates.push([b.door.x-uz/L*side+ux/L*forward,b.door.z+ux/L*side+uz/L*forward]);}
           const free=candidates.find(([px,pz])=>!A.town.blocked(px,pz,st.prop?st.h*.7+.35:Math.min(1.15,st.h*.38))&&(!st.prop||(!A.town.interactives.some(q=>Math.hypot(q.door.x-px,q.door.z-pz)<st.h*.7+1.5)&&![...statueResults.values()].some(q=>q.status==='ready'&&Math.hypot(q.x-px,q.z-pz)<st.h*.7+1.2)&&!A.npcs.some(q=>Math.hypot(q.a.x-px,q.a.z-pz)<st.h*.7+.6))));if(!free)throw Error('No free statue placement '+st.building);[x,z]=free;
         }else{const zone=ZONES.find(q=>q.id===st.place);if(!zone)throw Error('Missing zone '+st.place);x=zone.x+st.dx;z=zone.z+st.dz;}
-        const f=await F.make({body:st.body,height:st.h});f.obj.updateMatrixWorld(true);
+        const f=await F.make({body:st.body==='nm_statue_labyrinth_minotaur'?'nm_review_minotaur_warrior':st.body,height:st.h});if(st.body==='nm_statue_labyrinth_minotaur'){f.play('Idle');f.update(0,false);f.obj.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshStandardMaterial({color:'#8d897c',roughness:.94});});}f.obj.updateMatrixWorld(true);
         const bounds=new THREE.Box3().setFromObject(f.obj,true),mid=bounds.getCenter(new THREE.Vector3());if(bounds.isEmpty()||!Number.isFinite(mid.length()))throw Error('Invalid statue geometry');
         f.inner.position.x-=mid.x;f.inner.position.z-=mid.z;f.inner.position.y-=bounds.min.y;
         const wl=waterLevel(x,z);f.obj.position.set(x,Math.max(heightAt(x,z),wl>-50?wl-.3:-99),z);f.obj.rotation.y=yaw;f.obj.name='statue:'+key;f.obj.userData.statue=record.name;
@@ -946,6 +946,6 @@ export function createLife(A){
     cat.inst.play(moving ? 'Walk' : 'Idle'); cat.inst.update(dt, moving); cat.inst.tick(dt);
   }
   drawTut(); dailyList();
-  return { update, post, key, tap, cursorHit, nodeReady, noteTap, presence, remote, gone, guard, mods, onKill, partyShare, preSpawns, postCombat, talk, shop, building, heroY, speedMul,
+  return { update, post, key, tap, cursorHit, zoomInterior(factor){if(!interior)return false;interior.zoomTarget=Math.max(.65,Math.min(interior.id==='minotaur_labyrinth'?3.2:1.8,interior.zoomTarget*factor));return true;}, nodeReady, noteTap, presence, remote, gone, guard, mods, onKill, partyShare, preSpawns, postCombat, talk, shop, building, heroY, speedMul,
     swimming: () => M.swim, force: o => {Object.assign(FORCE,o);if('event' in o)evTick();}, nearWater: () => nearWater(), statueStatus: () => [...statueResults.values()].map(r=>({...r})), buildingStatus:()=>[...buildingResults.values()].map(r=>({...r})), demonStatus:()=>({status:demonMaskStatus,meshes:demonMaskMeshes,marker:[maskX,maskZ],active:demonSlot!==null,won:demonWon,glowing:omen.visible,monsters:C()?.monsters.filter(m=>m.eventId==='demon').map(m=>({i:m.i,dead:m.dead,dormant:m.dormant,x:m.x,z:m.z,body:m.def.fig.body,hp:m.hp}))||[]}), state: () => ({ M, W: Object.assign({}, W), EV: { cur: EV.cur }, fishing: fishing && fishing.state, interior: interior && interior.music, horse: horse.on, L }), riding: () => horse.on, camSens: () => SET.cam, inInterior: () => !!interior, interiorDetails:()=>interior?{id:interior.id,decor:interior.decorStatus(),maze:interior.mazeInfo(),hero:{x:interior.heroState.x,z:interior.heroState.z},standBlocked:Math.hypot(...interior.clamp(0,-3.75).map((x,i)=>x-[0,-3.75][i]))>.1}:null, interiorFrame, blocking, partySheet, book, settingsSheet };
 }
