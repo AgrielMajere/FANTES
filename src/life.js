@@ -19,6 +19,7 @@ import { get as saveGet, commit as saveCommit } from './save.js';
 import { LIFE_MATS, FISH, NODE_KINDS, NODE_ZONES, RECIPES, FACTIONS, REP_TIERS, SHOPS, ACHIEVEMENTS, DAILY_POOL, DIALOGS } from './life_data.js';
 import { buildInterior, INTERIORS } from './interiors.js';
 import {advancePath,advanceDirection} from './movement.mjs';
+import {effectiveSkill} from './progression.mjs';
 import { REVIEW_EVENTS, DEMON_INVASION } from './review-events.mjs';
 import {NFOODIA_PROFILE,tradeDay,tradeRep,canDeliver} from './nfoodia.mjs';
 import './newmodels.js';   // registers the downloaded bodies (horse, etc.)
@@ -758,14 +759,14 @@ export function createLife(A){
     const hi = A.heroInst(); if(!hi) return;
     A.travelFade(() => {
       interior = buildInterior(id, { renderer: A.renderer, F, npcSay: A.say });
-      interior.back = back || { x: A.agent.x, z: A.agent.z, h: A.agent.heading };interior.zoom=1;interior.zoomTarget=1;
+      interior.back = back || { x: A.agent.x, z: A.agent.z, h: A.agent.heading };interior.zoom=1;interior.zoomTarget=1;interior.attackCd=0;C()?.setTarget(null);if(id==='minotaur_labyrinth'){const saved=L.mazeLoot||{};for(const t of interior.treasures)if(saved[t.id]){t.opened=true;t.lid.rotation.x=-1.1;}}
       interior.hero = hi; A.heroObj.remove(hi.obj); interior.heroHolder.add(hi.obj); hi.obj.rotation.y = Math.PI;
       L.visited[id] = 1; save(); extraSfx('door');
       ui.toast(INTERIORS[id].n + ' · торкніться дверей, щоб вийти');
     });
   }
   function leave(){
-    if(!interior) return; const it = interior;
+    if(!interior||interior.leaving) return; const it = interior;it.leaving=true;ui.target(null);
     A.travelFade(() => {
       const hi = it.hero; it.heroHolder.remove(hi.obj); A.heroObj.add(hi.obj); hi.obj.position.set(0, 0, 0);
       it.dispose(); interior = null; extraSfx('door');
@@ -776,7 +777,7 @@ export function createLife(A){
     const it = interior; const k = A.keys;
     let kx = 0, kz = 0;
     if(k.has('KeyW') || k.has('ArrowUp')) kz -= 1; if(k.has('KeyS') || k.has('ArrowDown')) kz += 1; if(k.has('KeyA') || k.has('ArrowLeft')) kx -= 1; if(k.has('KeyD') || k.has('ArrowRight')) kx += 1;
-    const h = it.heroState; let moving = false;const oldX=h.x,oldZ=h.z;
+    const h = it.heroState; let moving = false;if(it.leaving)return;const oldX=h.x,oldZ=h.z;
     const run=A.locomotion.canRun()&&!k.has('ShiftLeft')&&!k.has('ShiftRight'),speed=run?4.4:1.6;
     if(kx || kz){h.target=null;h.route=null;h.path=[];h.pathTarget=null;h.onArrive=null;const c=Math.cos(it.camYaw),s=Math.sin(it.camYaw);advanceDirection(h,kx*c+kz*s,-kx*s+kz*c,speed*dt,it.clamp);moving=h.moving;}
     else if(h.target){
@@ -786,8 +787,8 @@ export function createLife(A){
     moving=moving&&Math.hypot(h.x-oldX,h.z-oldZ)>1e-5;
     A.locomotion.update(dt,run&&moving,moving);
     it.heroHolder.position.set(h.x, 0, h.z);
-    const hi = it.hero; hi.obj.rotation.y = lerpA(hi.obj.rotation.y, h.heading, Math.min(1, dt*10)); hi.update(dt, moving); hi.tick(dt); if(!hi.busy()) hi.play(moving ? (run?'Run':'Walk') : 'Idle');
-    it.update(dt);
+    if(it.id==='minotaur_labyrinth')mazeFight(it,dt);const hi = it.hero; hi.obj.rotation.y = lerpA(hi.obj.rotation.y, h.heading, Math.min(1, dt*10)); hi.update(dt, moving); hi.tick(dt); if(!hi.busy()) hi.play(moving ? (run?'Run':'Walk') : 'Idle');
+    it.update(dt);if(it.id==='minotaur_labyrinth'){it.miniT=(it.miniT||0)-dt;if(it.miniT<=0){it.miniT=.12;ui.mazeMini(it.mazeMap());ui.mazeTarget(it.targetEnemy);ui.hud();}}
     // camera: fixed tilt following the hero
     it.camYaw = Math.PI/4;
     const cam = it.camera; const D = it.camDist;
@@ -797,19 +798,31 @@ export function createLife(A){
     A.renderer.render(it.scene, cam);
     setMusic(it.music); musicTick();
   }
+  // Local maze fights share the real character stats, equipment, resources and saved rewards.
+  function mazeClearLine(it,x,z,tx,tz){const steps=Math.max(1,Math.ceil(Math.hypot(tx-x,tz-z)/.4));for(let i=1;i<=steps;i++){const k=i/steps,px=x+(tx-x)*k,pz=z+(tz-z)*k,[cx,cz]=it.clamp(px,pz);if(Math.hypot(cx-px,cz-pz)>.06)return false;}return true;}
+  function mazeHit(it,m,mult=1){const c=C();if(!c||interior!==it||it.leaving||m.dead)return;const bonus=c.H.buffs.reduce((n,b)=>n+(b.buff?.atk||0),0);const crit=Math.random()*100<c.D.crit;const amount=RPG.dmgCalc(c.D.atk*(1+bonus),m.def.def,mult*(crit?1.8:1));m.hp=Math.max(0,m.hp-amount);m.inst?.flash('#ff7040');if(m.hp>0)return;m.dead=true;m.hit.visible=false;m.obj.visible=false;if(it.targetEnemy===m)it.targetEnemy=null;const saved=L.mazeLoot||(L.mazeLoot={});if(!saved[m.id]){saved[m.id]=true;const gold=m.def.gold?Math.round((m.def.gold[0]+m.def.gold[1])/2):24;P.gold+=gold;P.gp+=m.def.gp||0;c.gainXp(m.def.xp);save();ui.toast(m.def.n+' переможений · +'+gold+' золота');}else ui.toast(m.def.n+' переможений');ui.hud();}
+  function mazeSelect(it,m){if(!m||m.dead||!m.inst)return;it.targetEnemy=m;ui.mazeTarget(m);}
+  function mazeSkill(idx){const it=interior;if(!it)return false;if(it.id!=='minotaur_labyrinth')return true;const c=C(),h=it.heroState,cl=RPG.CLASSES[P.cls]||RPG.CLASSES.warrior,raw=cl.skills[idx];if(!c||!raw||!P.reg||it.leaving)return true;const sk=effectiveSkill(P,raw);if(c.H.cd[sk.id]>0||c.H.mp<sk.mp||it.hero.busy())return true;if(sk.kind==='summon'){ui.toast('Призов у лабіринті поки недоступний');return true;}const range=sk.kind==='melee'||sk.kind==='dash'?3.3:Math.min(cl.range||5,12),visible=it.encounters.filter(m=>!m.dead&&m.inst&&Math.hypot(m.x-h.x,m.z-h.z)<range&&mazeClearLine(it,h.x,h.z,m.x,m.z));let m=it.targetEnemy;if(!visible.includes(m))m=visible.sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0];if(!m&&!['heal','buff','aoe','meteor'].includes(sk.kind)){ui.toast('Немає доступної цілі');return true;}c.H.mp-=sk.mp;c.H.cd[sk.id]=sk.cd;if(m)h.heading=Math.atan2(m.x-h.x,m.z-h.z);it.hero.oneShot(sk.anim||cl.atk[0],{onHit:()=>{if(interior!==it||it.leaving)return;if(sk.kind==='heal')c.H.hp=Math.min(c.D.maxHp,c.H.hp+c.D.maxHp*sk.heal);else if(sk.kind==='buff')c.H.buffs.push({n:sk.n,i:sk.i,buff:sk.buff||{},t:sk.dur||8});else if(['aoe','meteor'].includes(sk.kind)){const p=sk.kind==='meteor'&&m?m:h;for(const target of it.encounters)if(!target.dead&&target.inst&&Math.hypot(target.x-p.x,target.z-p.z)<(sk.radius||4)&&mazeClearLine(it,p.x,p.z,target.x,target.z))mazeHit(it,target,sk.mult||1);}else if(m&&!m.dead&&Math.hypot(m.x-h.x,m.z-h.z)<=range+.5&&mazeClearLine(it,h.x,h.z,m.x,m.z))mazeHit(it,m,sk.mult||1);P.hp=Math.round(c.H.hp);P.mp=Math.round(c.H.mp);save();ui.hud();}});return true;}
+  function mazeFight(it,dt){const c=C(),h=it.heroState;if(!c||it.leaving)return;it.attackCd=Math.max(0,it.attackCd-dt);for(const k in c.H.cd)c.H.cd[k]=Math.max(0,c.H.cd[k]-dt);c.H.potCd=Math.max(0,c.H.potCd-dt);c.H.buffs.forEach(b=>b.t-=dt);c.H.buffs=c.H.buffs.filter(b=>b.t>0);const cl=RPG.CLASSES[P.cls]||RPG.CLASSES.warrior,range=cl.type==='melee'?2.9:Math.min(cl.range||12,12);let target=it.targetEnemy;
+    for(const m of it.encounters){m.moving=false;if(m.dead||!m.inst||Math.hypot(m.x-h.x,m.z-h.z)>20)continue;const d=Math.hypot(m.x-h.x,m.z-h.z),r=m.def.boss?3.3:2.1;const see=mazeClearLine(it,m.x,m.z,h.x,h.z);m.cd=Math.max(0,m.cd-dt);if(see&&d<Math.min(10,m.def.aggro||10)&&d>r&&!m.inst.busy()&&Math.hypot(m.x-m.sx,m.z-m.sz)<12){const step=Math.min(d-r,(m.def.spd||2)*dt),nx=m.x+(h.x-m.x)/d*step,nz=m.z+(h.z-m.z)/d*step;[m.x,m.z]=it.clamp(nx,nz);m.moving=true;m.obj.position.set(m.x,0,m.z);m.obj.rotation.y=Math.atan2(h.x-m.x,h.z-m.z);}else if(see&&d<=r+.3&&m.cd<=0&&!m.inst.busy()){m.cd=m.def.boss?1.7:2.0;m.obj.rotation.y=Math.atan2(h.x-m.x,h.z-m.z);m.inst.oneShot(m.def.atk_anim?.[0]||'Attack1H',{onHit:()=>{if(interior!==it||it.leaving||m.dead||Math.hypot(h.x-m.x,h.z-m.z)>r+.6||!mazeClearLine(it,m.x,m.z,h.x,h.z))return;const reduction=Math.min(.8,c.H.buffs.reduce((n,b)=>n+(b.buff?.dr||0),0)),damage=Math.max(1,Math.round(RPG.dmgCalc(m.def.atk,c.D.def,1)*(1-reduction)));c.H.hp=Math.max(0,c.H.hp-damage);P.hp=Math.round(c.H.hp);ui.hurt();ui.hud();if(c.H.hp<=0){c.H.hp=1;P.hp=1;P.deaths=(P.deaths||0)+1;P.gold-=Math.floor(P.gold*.1);save();ui.toast('Вас переможено. Повернення до входу.');leave();}}});}if(!m.inst.busy())m.inst.play(m.moving?'Walk':'Idle');}
+    if(!target||target.dead||!target.inst||!P.reg||it.attackCd>0||it.hero.busy()||h.moving||Math.hypot(h.x-target.x,h.z-target.z)>range+.4||!mazeClearLine(it,h.x,h.z,target.x,target.z))return;it.attackCd=.85;h.heading=Math.atan2(target.x-h.x,target.z-h.z);it.hero.oneShot(cl.atk[0],{onHit:()=>{if(interior===it&&!target.dead&&Math.hypot(h.x-target.x,h.z-target.z)<=range+.7&&mazeClearLine(it,h.x,h.z,target.x,target.z))mazeHit(it,target);}});
+  }
   const lerpA = (a, b, t) => { let d = b - a; while(d > Math.PI) d -= Math.PI*2; while(d < -Math.PI) d += Math.PI*2; return a + d*t; };
   function interiorTap(cx, cy){
     const it = interior; const rc = A.renderer.domElement.getBoundingClientRect();
     const nd = new THREE.Vector2(((cx - rc.left)/rc.width)*2 - 1, -((cy - rc.top)/rc.height)*2 + 1);
     const ray = new THREE.Raycaster(); ray.setFromCamera(nd, it.camera);
-    const hits = ray.intersectObjects(it.pickables, false);
+    const hits = ray.intersectObjects(it.pickables.filter(p=>p.visible&&p.parent?.visible!==false&&(!p.userData.mazeEnemy||p.userData.mazeEnemy.inst)), false);
     if(hits.length){ const u = hits[0].object.userData;
       const go = (x, z, cb) => {const [tx,tz]=it.clamp(x,z);it.heroState.target={x:tx,z:tz,cb};it.heroState.route=it.routeTo?.(tx,tz)||null;};
+      if(u.mazeEnemy){const m=u.mazeEnemy;if(!P.reg){ui.toast('Спершу зареєструйтеся в Гільдії');return true;}mazeSelect(it,m);if(!m.dead&&m.inst){const cl=RPG.CLASSES[P.cls]||RPG.CLASSES.warrior,range=cl.type==='melee'?2.5:Math.min(cl.range||12,11);const d=Math.hypot(it.heroState.x-m.x,it.heroState.z-m.z);if(d>range||!mazeClearLine(it,it.heroState.x,it.heroState.z,m.x,m.z))go(m.x,m.z,()=>{});}return true;}
+      if(u.mazeChest){const t=u.mazeChest;if(t.opened){ui.toast('Скриня вже відкрита');return true;}go(t.x,t.z,()=>{const saved=L.mazeLoot||(L.mazeLoot={});if(t.opened||saved[t.id])return;t.opened=true;saved[t.id]=true;t.lid.rotation.x=-1.1;P.gold+=t.gold;C()?.gainXp(40);save();ui.hud();ui.toast('Скарб: +'+t.gold+' золота');});return true;}
+      it.targetEnemy=null;ui.mazeTarget(null);
       if(u.exit){ go(u.x, u.z, () => leave()); return true; }
       if(u.npc){ go(u.x, u.z, () => { it.heroState.heading = Math.atan2(u.npc.x - it.heroState.x, u.npc.z - it.heroState.z); const nn = { def: { id: u.npc.id, name: u.npc.name, lines: [u.npc.line] }, inst: u.npc.inst, a: { x: 0, z: 0 } };
         if(u.npc.service) { A.say(nn, u.npc.line); setTimeout(() => A.openService(u.npc.service), 600); } else if(!talk(nn)) A.sheet({ title: u.npc.name, html: '<p>' + esc(u.npc.line) + '</p>' }); }); return true; }
     }
-    const p = new THREE.Vector3(); if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),p)){const [x,z]=it.clamp(p.x,p.z);it.heroState.target={x,z};it.heroState.route=it.routeTo?.(x,z)||null;}
+    it.targetEnemy=null;ui.mazeTarget(null);const p = new THREE.Vector3(); if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),p)){const [x,z]=it.clamp(p.x,p.z);it.heroState.target={x,z};it.heroState.route=it.routeTo?.(x,z)||null;}
     return true;
   }
 
@@ -862,7 +875,7 @@ export function createLife(A){
   function key(e, down){
     if(down === false){ if(e.code === 'KeyF') blockHeld.key = false; return false; }
     if(e.repeat) return ['Space', 'KeyF', 'KeyR'].includes(e.code);
-    if(interior && e.code === 'Escape'){ leave(); return true; }
+    if(interior && e.code === 'Escape'){ leave(); return true; }if(interior&&/^Digit[1-4]$/.test(e.code))return mazeSkill(Number(e.code.slice(-1))-1);if(interior&&e.code==='Tab'){const it=interior,h=it.heroState,m=it.encounters?.filter(m=>m.inst&&!m.dead&&Math.hypot(m.x-h.x,m.z-h.z)<16&&mazeClearLine(it,h.x,h.z,m.x,m.z)).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0];if(m)mazeSelect(it,m);return true;}
     switch(e.code){
       case 'KeyR': roll(); return true;
       case 'KeyF': blockHeld.key = true; return true;
@@ -881,7 +894,7 @@ export function createLife(A){
     return false;
   }
   // Pure hover query: never starts a conversation, gathering, or movement.
-  function cursorHit(cx,cy){if(fishing)return {interact:true};if(!interior)return undefined;const it=interior,rc=A.renderer.domElement.getBoundingClientRect(),nd=new THREE.Vector2(((cx-rc.left)/rc.width)*2-1,-((cy-rc.top)/rc.height)*2+1),ray=new THREE.Raycaster();ray.setFromCamera(nd,it.camera);const hits=ray.intersectObjects(it.pickables,false);if(!hits.length)return null;const u=hits[0].object.userData;return u.exit?{exit:true}:u.npc?{npc:u.npc}:{interact:true};}
+  function cursorHit(cx,cy){if(fishing)return {interact:true};if(!interior)return undefined;const it=interior,rc=A.renderer.domElement.getBoundingClientRect(),nd=new THREE.Vector2(((cx-rc.left)/rc.width)*2-1,-((cy-rc.top)/rc.height)*2+1),ray=new THREE.Raycaster();ray.setFromCamera(nd,it.camera);const hits=ray.intersectObjects(it.pickables.filter(p=>p.visible&&p.parent?.visible!==false&&(!p.userData.mazeEnemy||p.userData.mazeEnemy.inst)),false);if(!hits.length)return null;const u=hits[0].object.userData;return u.mazeEnemy?{mon:u.mazeEnemy}:u.mazeChest?{loot:u.mazeChest}:u.exit?{exit:true}:u.npc?{npc:u.npc}:{interact:true};}
   function noteTap(x, z){ lastTap = { x, z, t: performance.now() }; }
   // buildings / pickables routed here by main.openBuilding
   function building(b){
@@ -946,6 +959,6 @@ export function createLife(A){
     cat.inst.play(moving ? 'Walk' : 'Idle'); cat.inst.update(dt, moving); cat.inst.tick(dt);
   }
   drawTut(); dailyList();
-  return { update, post, key, tap, cursorHit, zoomInterior(factor){if(!interior)return false;interior.zoomTarget=Math.max(.65,Math.min(interior.id==='minotaur_labyrinth'?3.2:1.8,interior.zoomTarget*factor));return true;}, nodeReady, noteTap, presence, remote, gone, guard, mods, onKill, partyShare, preSpawns, postCombat, talk, shop, building, heroY, speedMul,
-    swimming: () => M.swim, force: o => {Object.assign(FORCE,o);if('event' in o)evTick();}, nearWater: () => nearWater(), statueStatus: () => [...statueResults.values()].map(r=>({...r})), buildingStatus:()=>[...buildingResults.values()].map(r=>({...r})), demonStatus:()=>({status:demonMaskStatus,meshes:demonMaskMeshes,marker:[maskX,maskZ],active:demonSlot!==null,won:demonWon,glowing:omen.visible,monsters:C()?.monsters.filter(m=>m.eventId==='demon').map(m=>({i:m.i,dead:m.dead,dormant:m.dormant,x:m.x,z:m.z,body:m.def.fig.body,hp:m.hp}))||[]}), state: () => ({ M, W: Object.assign({}, W), EV: { cur: EV.cur }, fishing: fishing && fishing.state, interior: interior && interior.music, horse: horse.on, L }), riding: () => horse.on, camSens: () => SET.cam, inInterior: () => !!interior, interiorDetails:()=>interior?{id:interior.id,decor:interior.decorStatus(),maze:interior.mazeInfo(),hero:{x:interior.heroState.x,z:interior.heroState.z},standBlocked:Math.hypot(...interior.clamp(0,-3.75).map((x,i)=>x-[0,-3.75][i]))>.1}:null, interiorFrame, blocking, partySheet, book, settingsSheet };
+  return { update, post, key, tap, cursorHit, mazeSkill, mazeAttack(){if(!interior)return false;if(interior.id==='minotaur_labyrinth'&&!interior.targetEnemy){const it=interior,h=it.heroState,m=it.encounters.filter(m=>m.inst&&!m.dead&&Math.hypot(m.x-h.x,m.z-h.z)<8&&mazeClearLine(it,h.x,h.z,m.x,m.z)).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0];if(m)mazeSelect(it,m);}return true;}, zoomInterior(factor){if(!interior)return false;interior.zoomTarget=Math.max(.65,Math.min(interior.id==='minotaur_labyrinth'?3.2:1.8,interior.zoomTarget*factor));return true;}, nodeReady, noteTap, presence, remote, gone, guard, mods, onKill, partyShare, preSpawns, postCombat, talk, shop, building, heroY, speedMul,
+    swimming: () => M.swim, force: o => {Object.assign(FORCE,o);if('event' in o)evTick();}, nearWater: () => nearWater(), statueStatus: () => [...statueResults.values()].map(r=>({...r})), buildingStatus:()=>[...buildingResults.values()].map(r=>({...r})), demonStatus:()=>({status:demonMaskStatus,meshes:demonMaskMeshes,marker:[maskX,maskZ],active:demonSlot!==null,won:demonWon,glowing:omen.visible,monsters:C()?.monsters.filter(m=>m.eventId==='demon').map(m=>({i:m.i,dead:m.dead,dormant:m.dormant,x:m.x,z:m.z,body:m.def.fig.body,hp:m.hp}))||[]}), state: () => ({ M, W: Object.assign({}, W), EV: { cur: EV.cur }, fishing: fishing && fishing.state, interior: interior && interior.music, horse: horse.on, L }), riding: () => horse.on, camSens: () => SET.cam, inInterior: () => !!interior, interiorDetails:()=>interior?{id:interior.id,decor:interior.decorStatus(),maze:interior.mazeInfo(),zoom:interior.zoom,zoomTarget:interior.zoomTarget,encounters:interior.encounters?.map(m=>({id:m.id,type:m.type,hp:m.hp,maxHp:m.maxHp,loaded:!!m.inst,error:m.error,dead:m.dead})),treasures:interior.treasures?.map(t=>({id:t.id,opened:t.opened})),hero:{x:interior.heroState.x,z:interior.heroState.z},standBlocked:Math.hypot(...interior.clamp(0,-3.75).map((x,i)=>x-[0,-3.75][i]))>.1}:null, interiorFrame, blocking, partySheet, book, settingsSheet };
 }

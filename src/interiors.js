@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { softSprite } from './assets.js';
 import { REVIEW_INTERIOR_DECOR } from './review-interior-decor.mjs';
-import {mazePlan,mazeRoute,MAZE_WIDTH} from './labyrinth.mjs';
+import {mazePlan,mazeRoute,mazeContent,MAZE_WIDTH} from './labyrinth.mjs';
+import * as RPG from './rpg.js';
 import {installTownOcclusion} from './town-occlusion.mjs';
 
 export const INTERIORS = {
@@ -36,7 +37,7 @@ export function buildInterior(id, opts){
   const add = (m, x, y, z) => { m.position.set(x, y, z); scene.add(m); return m; };
   const box = (w, h, d, m, x, y, z, ry) => { const b = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), x, y, z); if(ry) b.rotation.y = ry; b.castShadow = true; b.receiveShadow = true; return b; };
   const cyl = (r1, r2, h, m, x, y, z, seg) => { const c = add(new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg || 14), m), x, y, z); c.castShadow = true; return c; };
-  let disposed=false;const decorStatus=[];
+  let disposed=false;const decorStatus=[],encounters=[],treasures=[];let loadingEnemy=false;
   const solids = []; // axis-aligned blockers [x0,z0,x1,z1]
   const solid = (x, z, w, d) => solids.push([x - w/2, z - d/2, x + w/2, z + d/2]);
   function fire(x, y, z, s, color){
@@ -106,6 +107,9 @@ export function buildInterior(id, opts){
     const wallGeo=new THREE.BoxGeometry(1,1,1),walls=new THREE.InstancedMesh(wallGeo,stone,maze.walls.length),caps=new THREE.InstancedMesh(wallGeo,cap,maze.walls.length),dummy=new THREE.Object3D();
     maze.walls.forEach(([x,z,w,d],i)=>{dummy.position.set(x,1.025,z);dummy.scale.set(w,2.05,d);dummy.updateMatrix();walls.setMatrixAt(i,dummy.matrix);dummy.position.y=2.08;dummy.scale.set(w+.06,.16,d+.06);dummy.updateMatrix();caps.setMatrixAt(i,dummy.matrix);solid(x,z,w,d);});
     for(const batch of [walls,caps]){batch.instanceMatrix.needsUpdate=true;batch.castShadow=true;batch.receiveShadow=true;batch.computeBoundingSphere();scene.add(batch);}
+    const content=mazeContent(maze);
+    for(const e of content.enemies){const [x,z]=e.point,def=RPG.MONSTERS[e.type],o=new THREE.Group();o.position.set(x,0,z);o.visible=false;scene.add(o);const hit=new THREE.Mesh(new THREE.CylinderGeometry(def.fig.height*.48,def.fig.height*.48,def.fig.height,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=def.fig.height/2;o.add(hit);const m={...e,def,lvl:def.lvl[1],maxHp:def.hp,hp:def.hp,x,z,sx:x,sz:z,obj:o,hit,inst:null,cd:0,dead:false,loading:false};hit.userData={mazeEnemy:m};pickables.push(hit);encounters.push(m);}
+    for(const t of content.chests){const [x,z]=t.point,g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const body=new THREE.Mesh(new THREE.BoxGeometry(1.15,.65,.75),mat('#62401e'));body.position.y=.35;g.add(body);const hinge=new THREE.Group();hinge.position.set(0,.675,-.36);g.add(hinge);const lid=new THREE.Mesh(new THREE.BoxGeometry(1.18,.2,.8),mat('#ad8548'));lid.position.set(0,.1,.36);hinge.add(lid);const lock=new THREE.Mesh(new THREE.BoxGeometry(.18,.22,.08),mat('#f0c46d',{metalness:.7}));lock.position.set(0,.59,.41);g.add(lock);for(const xx of [-.45,.45]){const strap=new THREE.Mesh(new THREE.BoxGeometry(.07,.69,.77),mat('#594a35',{metalness:.6}));strap.position.set(xx,.36,0);g.add(strap);}const c={...t,x,z,obj:g,lid:hinge,opened:false};body.userData={mazeChest:c};lid.userData={mazeChest:c};pickables.push(body,lid);treasures.push(c);}
     const [gx,gz]=maze.goalPoint,altar=box(1.35,.16,1.35,mat('#716c60'),gx,.08,gz);altar.name='maze-sanctuary';
     const light=new THREE.PointLight('#9ec4ff',4,8,2);light.position.set(gx,1.4,gz);scene.add(light);
     const glyph=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,8,28),new THREE.MeshBasicMaterial({color:'#9ed9ff'}));glyph.rotation.x=-Math.PI/2;glyph.position.set(gx,.19,gz);scene.add(glyph);anim.push(()=>{glyph.rotation.z=performance.now()*.001;});
@@ -197,8 +201,8 @@ export function buildInterior(id, opts){
     return [x, z];
   }
   const it = {
-    scene, camera, heroHolder, heroState: hero, pickables, clamp, updateCut(){viewCut.cam.value.copy(camera.position);viewCut.hero.value.set(hero.x,.75,hero.z);}, music, id, mazeInfo:()=>maze?{width:W,depth:D,cells:maze.adj.length,walls:maze.walls.length,distance:maze.distance,goal:maze.goalPoint,start:maze.startPoint,route:mazeRoute(maze,...maze.startPoint,...maze.goalPoint),blocked:maze.walls.every(([x,z])=>Math.hypot(...clamp(x,z).map((v,i)=>v-[x,z][i]))>.1)}:null, routeTo:maze?(x,z)=>mazeRoute(maze,hero.x,hero.z,...clamp(x,z)):null, decorStatus:()=>decorStatus.map(r=>({...r})), camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: (id === 'tavern'||id==='drunk_troll') ? 3.7 : id === 'throne' ? 6.5 : 5.5,
-    update(dt){ anim.forEach(f => f(dt)); npcs.forEach(n => { if(n.inst){ n.inst.update(dt, false); n.inst.tick(dt); } }); },
+    scene, camera, heroHolder, heroState: hero, pickables, clamp, encounters,treasures,mazeMap:()=>maze?{walls:maze.walls,start:maze.startPoint,goal:maze.goalPoint,hero:{x:hero.x,z:hero.z,heading:hero.heading},enemies:encounters.filter(m=>!m.dead).map(m=>({x:m.x,z:m.z,boss:!!m.def.boss})),chests:treasures.filter(t=>!t.opened).map(t=>({x:t.x,z:t.z}))}:null, updateCut(){viewCut.cam.value.copy(camera.position);viewCut.hero.value.set(hero.x,.75,hero.z);}, music, id, mazeInfo:()=>maze?{width:W,depth:D,cells:maze.adj.length,walls:maze.walls.length,distance:maze.distance,goal:maze.goalPoint,start:maze.startPoint,route:mazeRoute(maze,...maze.startPoint,...maze.goalPoint),blocked:maze.walls.every(([x,z])=>Math.hypot(...clamp(x,z).map((v,i)=>v-[x,z][i]))>.1)}:null, routeTo:maze?(x,z)=>mazeRoute(maze,hero.x,hero.z,...clamp(x,z)):null, decorStatus:()=>decorStatus.map(r=>({...r})), camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: (id === 'tavern'||id==='drunk_troll') ? 3.7 : id === 'throne' ? 6.5 : 5.5,
+    update(dt){if(maze){const nearby=encounters.filter(m=>!m.dead&&Math.hypot(m.x-hero.x,m.z-hero.z)<32).sort((a,b)=>Math.hypot(a.x-hero.x,a.z-hero.z)-Math.hypot(b.x-hero.x,b.z-hero.z));const next=nearby.find(m=>!m.inst&&!m.loading&&!m.error);if(next&&!loadingEnemy){loadingEnemy=true;next.loading=true;opts.F.make(next.def.fig).then(inst=>{if(disposed)return;next.inst=inst;inst.obj.userData.sharedAsset=true;next.obj.add(inst.obj);inst.play('Idle');}).catch(e=>{next.error=String(e.message||e);}).finally(()=>{loadingEnemy=false;});}for(const m of encounters){const near=!m.dead&&Math.hypot(m.x-hero.x,m.z-hero.z)<38;m.obj.visible=near&&!!m.inst;if(m.inst&&near){m.inst.update(dt,!!m.moving);m.inst.tick(dt);}}}anim.forEach(f => f(dt)); npcs.forEach(n => { if(n.inst){ n.inst.update(dt, false); n.inst.tick(dt); } }); },
     dispose(){ disposed=true;const shared=[];scene.traverse(o=>{if(o.userData.sharedAsset)shared.push(o);});for(const asset of shared){asset.removeFromParent();asset.traverse(o=>{if(o.isMesh){for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose();}});}scene.traverse(o => { if(o.geometry) o.geometry.dispose(); if(o.material && o.material.map && o.material.map.isCanvasTexture) o.material.map.dispose(); });scene.environment?.dispose();pm.dispose(); }
   };
   return it;

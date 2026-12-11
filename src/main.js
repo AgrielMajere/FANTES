@@ -469,7 +469,7 @@ export function open(ctx){
   let combat = null;
   const ui = createUI({ root, camera, P, dungeon: () => town.dungeon, others: () => remotePlayers(), sheet: sheetOpts, hide: hideSheet, combat: () => combat, heroName: () => saveGet().heroName || hero.name || 'Мандрівник',
     onAttack: () => { if(!combat || !P.reg) return; if(!combat.H.target || combat.H.target.dead){ const n = combat.nearestMonster(16); if(n) combat.setTarget(n); else ui.toast('Немає цілі поруч'); } },
-    onSkill: i => combat && combat.useSkill(i), onPotion: k => combat && combat.usePotion(k),
+    onSkill: i => {if(!life.mazeSkill(i))combat?.useSkill(i);}, onPotion: k => combat && combat.usePotion(k),
     onGear: () => { combat && combat.recalc(); spawnHero(); ui.hud(); }, onClass: () => { combat && combat.recalc(); combat && combat.fullHeal(); spawnHero(); },
     goWild: () => walkTo(0, 80), goGuild: () => goTo('guild'), onRank: () => {}, onMap: () => { nav && nav.openMap(); }, miniOverlay: (mc, W, sc) => nav && nav.miniArrows(mc, W, sc) });
   const net = ctx.net || createNet();
