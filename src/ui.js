@@ -152,7 +152,7 @@ export function createUI(o){
   // minimap
   const mc = mini.getContext('2d');
   let bigMap = false;
-  mini.addEventListener('click', e => { e.stopPropagation(); o.onMap && o.onMap(); });
+  mini.addEventListener('click', e => { e.stopPropagation();if(mini.classList.contains('maze-expanded')&&o.onMazeWalk){const r=mini.getBoundingClientRect(),x=((e.clientX-r.left)/r.width-.5)*205,z=((e.clientY-r.top)/r.height-.5)*205;if(o.onMazeWalk(x,z))return;}o.onMap && o.onMap(); });
   function drawMini(hx, hz, heading, monsters, npcs){
     const W = mini.width, sc = bigMap ? 1 : 1.25; // px per meter
     mc.save(); mc.clearRect(0, 0, W, W);
