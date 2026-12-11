@@ -42,6 +42,7 @@ export function buildWild(ctx){
     for(const a of [.8,2.7,4.8]){const x=Z.x+Math.cos(a)*15,z=Z.z+Math.sin(a)*15;if(inWild(x,z,1))spawns.push({type:'review_fertilizer_slime',x,z,wander:3});}
     for(const a of [.4,1.3,2.2,3.4,4.5,5.6]){const x=Z.x+Math.cos(a)*19,z=Z.z+Math.sin(a)*19;if(inWild(x,z,2)&&!deepWater(x,z))spawns.push({type:'review_red_ant',x,z,wander:.9,passive:true});}
     for(const a of [.9,2.5,4.1,5.7]){const x=Z.x+Math.cos(a)*24,z=Z.z+Math.sin(a)*24;if(inWild(x,z,3)&&!deepWater(x,z))spawns.push({type:'review_rabbit',x,z,wander:3,passive:true});}
+    for(const [type,r,angles,wander] of [['review_honeybee',13,[.2,1.7,3.1,4.6],1.6],['review_blue_morpho',17,[1,2.5,4,5.5],2.1]])for(const a of angles){const x=Z.x+Math.cos(a)*r,z=Z.z+Math.sin(a)*r;if(inWild(x,z,2)&&!deepWater(x,z))spawns.push({type,x,z,wander,passive:true});}
   }
 
   // ---------- goblin grove: huts, totems, campfire, dense trees ----------
@@ -66,6 +67,7 @@ export function buildWild(ctx){
     spawns.push({ type: 'goblin_chief', x: Z.x - 12, z: Z.z + 12, wander: 3 });
     for(const a of [.5,2.6,4.6]){const x=Z.x+Math.cos(a)*21,z=Z.z+Math.sin(a)*21;if(inWild(x,z,3)&&!deepWater(x,z))spawns.push({type:'review_red_squirrel',x,z,wander:2,passive:true});}
     for(const a of [1.2,3.3,5.4]){const x=Z.x+Math.cos(a)*25,z=Z.z+Math.sin(a)*25;if(inWild(x,z,3)&&!deepWater(x,z))spawns.push({type:'review_hedgehog',x,z,wander:1.4,passive:true});}
+    for(const a of [.2,2.2,4.2]){const x=Z.x+Math.cos(a)*28,z=Z.z+Math.sin(a)*28;if(inWild(x,z,3)&&!deepWater(x,z))spawns.push({type:'review_robin',x,z,wander:2,passive:true});}
   }
 
   // ---------- orc camp: palisade, tents, banners, fire ----------
