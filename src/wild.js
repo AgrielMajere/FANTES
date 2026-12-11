@@ -158,6 +158,7 @@ export function buildWild(ctx){
       const L = nightLight('#5affe0', 6, 14, ix, Y(ix, iz) + 2, iz); L.userData.always = .7; glowSprite('#5affe0', 3.2, ix, Y(ix, iz) + 1.2, iz, null, .7); }
     for(let i = 0; i < 40; i++){ const a = rand()*6.28, d = LAKE.r*(.55 + rand()*.4); const x = LAKE.x + Math.cos(a)*d, z = LAKE.z + Math.sin(a)*d; if(Math.hypot(x - ISLAND.x, z - ISLAND.z) < 12) continue; const lp = mesh(new THREE.CircleGeometry(.35 + rand()*.3, 10, .3, 5.6), new THREE.MeshStandardMaterial({ color: '#3a6a2a', roughness: .6, side: THREE.DoubleSide }), x, LAKE.level + .02, z, false); lp.rotation.x = -Math.PI/2; lp.rotation.z = rand()*6; world.add(lp); }
     for(const i of [1,4]){const [x,z]=mermaidSpawn(i);spawns.push({type:'review_jellyfish',x,z,wander:2,passive:true});}
+     for(const [type,indices] of [['review_mallard',[.35,.65,2.35]],['review_mute_swan',[3.35,5.35]]])for(const i of indices){const [x,z]=mermaidSpawn(i);spawns.push({type,x,z,wander:3,passive:true});}
      for(let i = 0; i < 18; i++){ const a = rand()*6.28, d = LAKE.r*(1.0 + rand()*.25); const x = LAKE.x + Math.cos(a)*d, z = LAKE.z + Math.sin(a)*d; if(i%3===2){const [sx,sz]=mermaidSpawn((i-2)/3);spawns.push({type:'rusalka',x:sx,z:sz,wander:5});}else if(inWild(x,z,1))spawns.push({type:'drowner',x,z,wander:6}); }
     spawns.push({ type: 'vodyanyk', x: ISLAND.x + 1, z: ISLAND.z + 1, wander: 2 });
     spawns.push({ type: 'drowner', x: ISLAND.x - 3, z: ISLAND.z + 3, wander: 0, dormant: true }, { type: 'drowner', x: ISLAND.x + 3, z: ISLAND.z - 3, wander: 0, dormant: true });

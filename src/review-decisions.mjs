@@ -737,8 +737,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-1:duck:original": {
     "draftId": "b70569a2-80a7-4eb1-af57-18f8bf4b8991",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано точну CC0-модель Крижень як мирну водоплавну істоту Тихого озера, плавання на поверхні з власною осадкою, природне погойдування, без використання людського скелета. Потрібне підтвердження збірки та візуальне положення на воді."
   },
   "grab3d-animals-1:fox:original": {
     "draftId": "090084b3-e9da-4d06-b70b-093fb5c0d0a7",
@@ -1087,8 +1087,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-2:swan:original": {
     "draftId": "2c53cf9e-38ee-4bae-a9d8-be2a37de732c",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Інтегровано точну CC0-модель Лебідь-шипун як мирну водоплавну істоту Тихого озера, плавання на поверхні з власною осадкою, природне погойдування, без використання людського скелета. Потрібне підтвердження збірки та візуальне положення на воді."
   },
   "grab3d-animals-2:wolf:original": {
     "draftId": "2a2a0ceb-2746-4673-b17f-01bdf7a87adb",

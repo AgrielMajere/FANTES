@@ -175,5 +175,43 @@ export const REVIEW_CREATURES = [
     "origin": "https://grab3d.com/models/animals/jellyfish/",
     "draftId": "30566f80-b86c-4748-9147-6bc6c9fb5577",
     "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
+  },
+  {
+    "id": "nm_review_mallard",
+    "modelId": "grab3d-animals-1:duck:original",
+    "name": "Крижень",
+    "type": "review_mallard",
+    "zone": "lake",
+    "place": "Тихе озеро",
+    "height": 0.55,
+    "procedural": "waterfowl",
+    "asset": "review_dfeb1db5f3d17996d1ce.glb",
+    "sourcePath": "models/dfeb1db5f3d17996d1ce.glb",
+    "bytes": 18329388,
+    "sha256": "dfeb1db5f3d17996d1ce499db3ee032575b3746e511118cd31e85fdd9169ecfb",
+    "gitBlobSha": "fa6e460749fa0fa735bdc9bdad456b7220156b85",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/duck/",
+    "draftId": "b70569a2-80a7-4eb1-af57-18f8bf4b8991",
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
+  },
+  {
+    "id": "nm_review_mute_swan",
+    "modelId": "grab3d-animals-2:swan:original",
+    "name": "Лебідь-шипун",
+    "type": "review_mute_swan",
+    "zone": "lake",
+    "place": "Тихе озеро",
+    "height": 1.12,
+    "procedural": "waterfowl",
+    "asset": "review_73cd91cce0a56889dfbf.glb",
+    "sourcePath": "models/73cd91cce0a56889dfbf.glb",
+    "bytes": 25943108,
+    "sha256": "73cd91cce0a56889dfbfabc8187c16cb2f70a817dcc82dee7306492a541930bf",
+    "gitBlobSha": "87d67a651cbbf0ef8fad9d9ee93dc2e0a05bda19",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/swan/",
+    "draftId": "2c53cf9e-38ee-4bae-a9d8-be2a37de732c",
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
   }
 ];
