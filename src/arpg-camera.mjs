@@ -1,4 +1,4 @@
-export const AZIMUTH=Math.PI/4,ELEVATION=55*Math.PI/180,DEFAULT_DISTANCE=30,MIN_DISTANCE=19,MAX_DISTANCE=47;
+export const AZIMUTH=Math.PI/4,ELEVATION=55*Math.PI/180,DEFAULT_DISTANCE=30,MIN_DISTANCE=16,MAX_DISTANCE=58;
 export const clampZoom=d=>Math.max(MIN_DISTANCE,Math.min(MAX_DISTANCE,Number.isFinite(d)?d:DEFAULT_DISTANCE));
 export function cameraOffset(d){d=clampZoom(d);return [Math.sin(AZIMUTH)*Math.cos(ELEVATION)*d,Math.sin(ELEVATION)*d,Math.cos(AZIMUTH)*Math.cos(ELEVATION)*d];}
 export function screenMovement(x,z){const c=Math.cos(AZIMUTH),s=Math.sin(AZIMUTH);return [x*c+z*s,-x*s+z*c];}
