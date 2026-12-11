@@ -194,8 +194,8 @@ export function rosterNpcs(){
     T("r_fishing_shepherd", REVIEW_NPC_BY_ID.r_fishing_shepherd.id, 0.72, "Німецька вівчарка", ["Вівчарка пильнує рибальське поселення."], {at:[ZF.x-3,ZF.z+3],face:1.2,essential:true,stayPut:true,exactAssetOnly:true}),
     T("r_dwarf_husky", REVIEW_NPC_BY_ID.r_dwarf_husky.id, 0.65, "Сибірський хаскі", ["Хаскі прибув разом із мандрівниками з північних земель."], {at:[ZD.x+25,ZD.z-8],face:0,essential:true,stayPut:true,exactAssetOnly:true}),
     T("r_fishing_kitten", REVIEW_NPC_BY_ID.r_fishing_kitten.id, 0.22, "Кіт", ["Молодий кіт відпочиває біля рибалок."], {at:[ZF.x+3,ZF.z+3],face:1.2,essential:true,stayPut:true,exactAssetOnly:true}),
-    T("r_elf_bicolor_sphynx", REVIEW_NPC_BY_ID.r_elf_bicolor_sphynx.id, 0.28, "Кіт-сфінкс (двоколірний)", ["Двоколірний сфінкс спокійно спостерігає за перехожими."], {at:[ZE.x-4,ZE.z+4],face:0,essential:true,stayPut:true,exactAssetOnly:true}),
-    T("r_elf_sphynx", REVIEW_NPC_BY_ID.r_elf_sphynx.id, 0.29, "Кіт-сфінкс", ["Сфінкс — домашній улюбленець мешканців гавані."], {at:[ZE.x+4,ZE.z+4],face:1.2,essential:true,stayPut:true,exactAssetOnly:true}),
+    T("r_elf_bicolor_sphynx", REVIEW_NPC_BY_ID.r_elf_bicolor_sphynx.id, 0.28, "Кіт-сфінкс (двоколірний)", ["Двоколірний сфінкс спокійно спостерігає за перехожими."], {at:[ZE.x-3,ZE.z+12],face:0,essential:true,stayPut:true,exactAssetOnly:true}),
+    T("r_elf_sphynx", REVIEW_NPC_BY_ID.r_elf_sphynx.id, 0.29, "Кіт-сфінкс", ["Сфінкс — домашній улюбленець мешканців гавані."], {at:[ZE.x+3,ZE.z+12],face:1.2,essential:true,stayPut:true,exactAssetOnly:true}),
     T('r_cursed', 'nm_dark_wraith', 3.2, 'Проклятий мечник', ['…Я не ворог тобі. Прокляття тримає мене тут.', 'Колись мене зрадив той, кому я вірив найбільше.', 'Може, колись ти допоможеш мені звільнитися.'], { at: [ZS.x - 14, ZS.z - 8], face: .6, stat: false, statue: true })
   ];
 }

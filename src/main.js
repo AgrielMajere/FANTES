@@ -289,7 +289,8 @@ export function open(ctx){
     [x, z] = town.resolve(x, z, .5);
     o.position.set(x, heightAt(x, z), z); scene.add(o);
     const npc = { eventActive:!d.event, animT:Math.random()/30, shadowOn:false, def: d, obj: o, a: { x, z, path: [], speed: 1.25 + Math.random()*.2, moving: false, heading: d.stat ? Math.PI : d.face != null ? d.face : Math.random()*6.28 }, wait: Math.random()*4, bubbleT: 0, homePos: [x, z], inst: null };
-    const proxy = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, 2.0, 8), new THREE.MeshBasicMaterial({ visible: false })); proxy.position.y = 1.0; proxy.userData.npc = npc; o.add(proxy);
+    const smallAnimal=REVIEW_NPC_BY_ID[d.id]?.category==='Тварини'&&d.height<.8;const proxyH=smallAnimal?Math.max(.35,d.height+.14):2.0,proxyR=smallAnimal?Math.max(.2,d.height*.65):.6;
+    const proxy = new THREE.Mesh(new THREE.CylinderGeometry(proxyR,proxyR,proxyH,8), new THREE.MeshBasicMaterial({ visible: false })); proxy.position.y=proxyH/2;proxy.userData.npc=npc;o.add(proxy);
     town.pickables.push(proxy); if(d.event)o.visible=false;
     if(d.stat) o.rotation.y = Math.PI; if(d.face != null) o.rotation.y = d.face;
     npcs.push(npc);
@@ -1012,7 +1013,7 @@ export function open(ctx){
     labelT-=dt; if(labelT<=0){labelT=1/24;
     labels.forEach(l => {
       if(l.npc?.def.event&&!l.npc.eventActive){l.el.style.opacity=0;return;}
-       if(l.npc){ v3.set(l.npc.a.x, heightAt(l.npc.a.x, l.npc.a.z) + 2.25, l.npc.a.z); } else v3.copy(l.pos);
+       if(l.npc){ const animal=REVIEW_NPC_BY_ID[l.npc.def.id]?.category==='Тварини';const labelHeight=animal?(l.npc.def.height||.5)+.28:2.25;v3.set(l.npc.a.x,heightAt(l.npc.a.x,l.npc.a.z)+labelHeight,l.npc.a.z); } else v3.copy(l.pos);
       const dist = camera.position.distanceTo(v3);
       v3.project(camera);
       const vis = v3.z < 1 && dist < (l.max || 30) + cam.dist*.4 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 && !(l.npc && bubbleNpc === l.npc);

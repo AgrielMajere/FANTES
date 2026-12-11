@@ -368,6 +368,8 @@ export function buildWild(ctx){
       for(let k = 0; k < cols; k += 2){ const a = (k + .5)/cols*6.28; const s = mesh(new THREE.SphereGeometry(.18, 10, 8), glowM, Math.cos(a)*r*.92, 4.2, Math.sin(a)*r*.92); g.add(s); }
       place(g, x, z); for(let k = 0; k < cols; k++){ const a = k/cols*6.28; circ(x + Math.cos(a)*r, z + Math.sin(a)*r, .35); } res(x, z, r + 4); };
     pavilion(Zn.x, Zn.z, 5.5, 10); pavilion(Zn.x + 14, Zn.z - 9, 3.6, 8);
+    // Keep the two small domestic cats outside the raised pavilion and free of generated vegetation.
+    res(Zn.x-3,Zn.z+12,2.2);res(Zn.x+3,Zn.z+12,2.2);
     // the moonwell
     { const x = Zn.x - 12, z = Zn.z + 8; const g = new THREE.Group(); g.add(mesh(new THREE.TorusGeometry(2.4, .35, 10, 36), elfWhite, 0, .35, 0).rotateX(Math.PI/2)); const w = new THREE.Mesh(new THREE.CircleGeometry(2.3, 32), new THREE.MeshStandardMaterial({ color: '#2a6a7a', emissive: '#4ad8d0', emissiveIntensity: .55, roughness: .05, metalness: .3 })); w.rotation.x = -Math.PI/2; w.position.y = .45; g.add(w);
       for(let k = 0; k < 4; k++){ const a = k/4*6.28 + .4; g.add(cylM(.12, .15, 3.2, 8, elfWhite, Math.cos(a)*3.2, 1.6, Math.sin(a)*3.2)); g.add(mesh(new THREE.SphereGeometry(.2, 10, 8), glowM, Math.cos(a)*3.2, 3.35, Math.sin(a)*3.2)); }
