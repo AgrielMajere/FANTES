@@ -642,8 +642,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-1:bear:original": {
     "draftId": "c14f8763-405d-4e01-8bd8-0cbffef42eae",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Бурий ведмідь: точна CC0-модель, Темний ліс · віддалена околиця, природний масштаб, нейтральний звір з реакцією на напад. Процедурні рухи без скелета та незалежного руху кінцівок; очікується браузерна перевірка."
   },
   "grab3d-animals-1:bird:original": {
     "draftId": "f3ff0fcb-ddfd-4d8f-a8fa-100b2774a50e",
@@ -1047,13 +1047,13 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-2:moose:original": {
     "draftId": "f4b7bf4d-71bf-4e92-a781-54258455c73d",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Лось: точна CC0-модель, Темний ліс · північна околиця, природний масштаб, мирний звір, який відступає від гравця. Процедурні рухи без скелета та незалежного руху кінцівок; очікується браузерна перевірка."
   },
   "grab3d-animals-2:owl:original": {
     "draftId": "92987112-2af6-470c-9751-5515071f0256",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Пугач: точна CC0-модель, Темний ліс · околиця, природний масштаб, мирний птах із наземною поведінкою. Процедурні рухи без скелета та незалежного руху кінцівок; очікується браузерна перевірка."
   },
   "grab3d-animals-2:penguin:original": {
     "draftId": "76e9988d-5fb8-4f72-80b6-3ad93f5e9dc4",
@@ -1092,8 +1092,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-2:wolf:original": {
     "draftId": "2a2a0ceb-2746-4673-b17f-01bdf7a87adb",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Сірий вовк: точна CC0-модель, Вовчі пагорби · околиця, природний масштаб, хижак з агро та бойовою реакцією. Процедурні рухи без скелета та незалежного руху кінцівок; очікується браузерна перевірка."
   },
   "grab3d-animals-3:axolotl:original": {
     "draftId": "a17cc4e9-a761-44b3-8735-634de18b040f",

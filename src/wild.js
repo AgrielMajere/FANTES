@@ -178,7 +178,10 @@ export function buildWild(ctx){
     res(Zn.x, Zn.z, 12);
     for(let i = 0; i < 14; i++){ const [x, z] = inZ(Zn, .8); const b = mesh(new THREE.CapsuleGeometry(.035, .5, 3, 6), new THREE.MeshStandardMaterial({ color: '#d8ccb0', roughness: .7 }), x, Y(x, z) + .05, z); b.rotation.set(Math.PI/2, rand()*6, 0); world.add(b); }
     spawnIn(Zn, 'wolfling', 11, .85, 8); spawns.push({ type: 'wolf_alpha', x: Zn.x + 2, z: Zn.z, wander: 3 });
+    for(const a of [.4,2.5,4.6]){const x=Zn.x+Math.cos(a)*36,z=Zn.z+Math.sin(a)*36;if(inWild(x,z,4)&&!deepWater(x,z))spawns.push({type:'review_gray_wolf',x,z,wander:4});}
   }
+  // Forest fauna beyond the bandit camp: distinct encounters, no replacement of existing quest monsters.
+  {const Z=zone('darkwood');for(const [type,r,angles,wander] of [['review_brown_bear',44,[.6,3.1],4],['review_moose',51,[3.8,5.3],5],['review_eagle_owl',35,[1.8,3.5,5.6],1.2]])for(const a of angles){const x=Z.x+Math.cos(a)*r,z=Z.z+Math.sin(a)*r;if(inWild(x,z,4)&&!deepWater(x,z))spawns.push({type,x,z,wander,passive:true});}}
   // Темний ліс: the bandits' camp
   { const Zn = zone('darkwood'); const cx = Zn.x - 6, cz = Zn.z + 4;
     const hm = hideM2('#3a3428');
