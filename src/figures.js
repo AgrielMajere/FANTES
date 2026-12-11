@@ -156,7 +156,7 @@ export async function make(spec){
   if(body === 'bones') buildBones(obj, look);
   obj.traverse(m => {
     if(!m.isMesh) return;
-    m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
+    m.castShadow = true; m.receiveShadow = !m.isSkinnedMesh; m.frustumCulled = false;
     if(body === 'bones') return;
     const mats = Array.isArray(m.material) ? m.material : [m.material];
     const nm = mats.map(src => {
@@ -218,7 +218,7 @@ export async function make(spec){
     if(a === cur && !o.restart){ if(o.speed) a.setEffectiveTimeScale(o.speed); return a; }
     a.reset(); a.enabled = true; a.setEffectiveWeight(1); a.setEffectiveTimeScale(o.speed || 1);
     a.setLoop(o.once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = !!o.once;
-    if(cur && cur !== a){for(const old of mixer._actions||[])if(old!==cur&&old!==a&&old.isRunning())old.stop();a.crossFadeFrom(cur, o.fade == null ? .16 : o.fade, false);}
+    if(cur && cur !== a){for(const old of Object.values(actions))if(old!==cur&&old!==a&&old.isRunning())old.stop();a.crossFadeFrom(cur, o.fade == null ? .16 : o.fade, false);}
     a.play(); cur = a; curName = name;
     return a;
   }

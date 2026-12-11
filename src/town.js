@@ -748,14 +748,14 @@ export function buildTown(opts){
     if(!site){for(let z=185;z<=280&&!site;z+=5)for(let x=-110;x<=-40&&!site;x+=5)if(!blocked(x,z,10)&&!blocked(x,z-9,.8)&&!blocked(x,z-12,.8))site=[x,z];}
     if(!site)throw Error('No safe Gorgon palace site');
     const [x,z]=site,y=heightAt(x,z),g=new THREE.Group();g.position.set(x,y,z);
-    const stone=M.stoneDark,trim=M.stone;
+    const stone=M.stoneDark.clone(),trim=M.stone.clone();
     g.add(boxM(18,.55,13,stone,0,.275,0),boxM(15,8,10,stone,0,4.5,1),boxM(16,.6,11,trim,0,8.7,1),boxM(17,.5,12,stone,0,9.25,1));
     for(const xx of [-7,-4.6,4.6,7]){g.add(cylM(.46,.62,6.6,12,trim,xx,3.8,-5.8),boxM(1.35,.5,1.35,stone,xx,.65,-5.8),boxM(1.5,.48,1.5,trim,xx,7.2,-5.8));}
     g.add(boxM(17,.7,2.2,trim,0,7.9,-5.8),boxM(17,.55,2.4,stone,0,8.55,-5.8),boxM(3.8,4.8,.22,M.wood,0,2.95,-4.16));
     const pediment=new THREE.Mesh(new THREE.ConeGeometry(5.8,2.8,4),trim);pediment.rotation.y=Math.PI/4;pediment.scale.z=.35;pediment.position.set(0,10.7,-5.5);g.add(pediment);
     for(const xx of [-7.5,7.5]){g.add(boxM(1.9,.5,1.9,trim,xx,.65,-7),boxM(1.15,1.1,1.15,stone,xx,1.4,-7));}
     for(let i=0;i<3;i++)g.add(boxM(5.2,.18,1.15,trim,0,.09+i*.18,-7.85+i*.65));
-    g.name='medusa-palace-exterior';g.userData.keepGroup=true;world.add(g);colliders.push({type:'rect',x,z:z+.6,hw:9.2,hd:6.8,ang:0,h:11});
+    const signTex=canvasTexture(1024,128,(c,w,h)=>{c.fillStyle='#25392e';c.fillRect(0,0,w,h);c.strokeStyle='#bba46a';c.lineWidth=7;c.strokeRect(8,8,w-16,h-16);c.fillStyle='#ffe3a3';c.font='bold 53px Georgia';c.textAlign='center';c.textBaseline='middle';c.fillText('ПАЛАЦ МЕДУЗИ-ГОРГОНИ',w/2,h/2);});const sign=new THREE.Mesh(new THREE.PlaneGeometry(10.8,1.1),new THREE.MeshStandardMaterial({map:signTex,roughness:.82,emissive:'#7a6938',emissiveIntensity:.12}));sign.rotation.y=Math.PI;sign.position.set(0,8.3,-7.15);g.add(sign);for(let i=0;i<7;i++){const pz=z-9-i*.8;for(let j=-1;j<=1;j++){const px=x+j*.85;const tile=boxM(.8,.1,.75,trim,px,heightAt(px,pz)+.04,pz);world.add(tile);}}g.name='medusa-palace-exterior';g.userData.keepGroup=true;world.add(g);colliders.push({type:'rect',x,z:z+.6,hw:9.2,hd:6.8,ang:0,h:11});
     interactives.push({id:'medusa_palace',name:'Палац Медузи-Горгони',desc:'Стародавня зала скам’янілих. Торкніться входу.',group:g,pos:new THREE.Vector3(x,y,z),door:new THREE.Vector3(x,0,z-9),labelY:y+12.5});
   }
   const merged = mergeStatic(world, interactives, pickables, 40);

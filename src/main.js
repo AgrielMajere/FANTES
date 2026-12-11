@@ -468,10 +468,10 @@ export function open(ctx){
   if(hero.id&&!P.reg){const cls=RPG.CLASSES[hero.engineClass]?hero.engineClass:'warrior',C=RPG.CLASSES[cls];P.reg=true;P.cls=cls;P.eq={weapon:RPG.makeEquip(C.wpn,0,0),armor:RPG.makeEquip('armor',0,0)};if(C.off)P.eq.shield=RPG.makeEquip('shield',0,0);RPG.addItem(P,{k:'use',id:'hp1',q:4});RPG.addItem(P,{k:'use',id:'mp1',q:3});RPG.saveNow();}
   let combat = null;
   const ui = createUI({ root, camera, P, dungeon: () => town.dungeon, others: () => remotePlayers(), sheet: sheetOpts, hide: hideSheet, combat: () => combat, heroName: () => saveGet().heroName || hero.name || 'Мандрівник',
-    onAttack: () => { if(!combat || !P.reg) return; if(!combat.H.target || combat.H.target.dead){ const n = combat.nearestMonster(16); if(n) combat.setTarget(n); else ui.toast('Немає цілі поруч'); } },
+    onAttack: () => { if(life.mazeAttack())return;if(!combat || !P.reg) return; if(!combat.H.target || combat.H.target.dead){ const n = combat.nearestMonster(16); if(n) combat.setTarget(n); else ui.toast('Немає цілі поруч'); } },
     onSkill: i => {if(!life.mazeSkill(i))combat?.useSkill(i);}, onPotion: k => combat && combat.usePotion(k),
     onGear: () => { combat && combat.recalc(); spawnHero(); ui.hud(); }, onClass: () => { combat && combat.recalc(); combat && combat.fullHeal(); spawnHero(); },
-    goWild: () => walkTo(0, 80), goGuild: () => goTo('guild'), onRank: () => {}, onMap: () => { nav && nav.openMap(); }, miniOverlay: (mc, W, sc) => nav && nav.miniArrows(mc, W, sc) });
+    goWild: () => walkTo(0, 80), goGuild: () => goTo('guild'), onRank: () => {}, onMap: () => { if(!life.mazeMapToggle())nav && nav.openMap(); }, miniOverlay: (mc, W, sc) => nav && nav.miniArrows(mc, W, sc) });
   const net = ctx.net || createNet();
   const networkReady = ctx.networkReady || net.start();
   const remotes = new Map();
@@ -493,7 +493,7 @@ export function open(ctx){
     onFollow: (k, key) => { if(!key && myFol && myFol[0] === k) myFol = null; } });
   let nav = null, stepT = 0, ambT = 0;
   nav = createNav({ root, P, town, agent, scene, npcs, combat: () => combat, advs: () => advs, others: () => remotePlayers(), camYaw: () => cam.yaw,
-    toast: (t, k) => ui.toast(t, k), gainXp: n => combat && combat.gainXp(n), walkTo: (x, z) => walkTo(x, z),
+    toast: (t, k) => ui.toast(t, k), gainXp: n => combat && combat.gainXp(n), walkTo: (x, z) => walkTo(x, z), enterBuilding:id=>goTo(id),
     teleport: (x, z) => { if(under) return; sfx('tele'); agent.x = x; agent.z = z; agent.path = []; agent.onArrive = null; heroObj.position.set(x, heightAt(x, z), z); camSmooth.set(0, 0, 0); if(combat) combat.setTarget(null); } });
   function advSheet(n){
     const k = n.def.party, Pt = PARTIES[k], pt = advs.party(k), mine = advs.followsMe(k), busy = pt && pt.follow && !mine;
@@ -904,7 +904,7 @@ export function open(ctx){
   function frame(fixedDt){
     if(!paused&&fixedDt==null) raf=requestAnimationFrame(()=>frame());
     const elapsed = fixedDt || clock.getDelta(); const dt=frameDelta(elapsed); T+=dt;
-    if(life.inInterior()){ syncRemotes(dt); presenceOut(performance.now()); shadowT-=dt;if(shadowT<=0){shadowT=1/Q.shadowHz;renderer.shadowMap.needsUpdate=true;} life.interiorFrame(dt); return; }
+    if(life.inInterior()){ syncRemotes(dt); presenceOut(performance.now()); shadowT-=dt;if(shadowT<=0){shadowT=1/Q.shadowHz;renderer.shadowMap.needsUpdate=true;} life.interiorFrame(dt,skipRender); return; }
     fpsAcc += elapsed; fpsN++; frameTimes.push(elapsed*1000);
     if(fpsAcc > 1){
       const fps = fpsFromWindow(fpsN,fpsAcc); fpsEl.textContent = Math.round(fps) + ' fps · ' + qName + ' · ' + renderer.info.render.calls + ' calls · ' + Math.round(renderer.info.render.triangles/1000) + 'k tris · p95 ' + Math.round(frameTimes.sort((a,b)=>a-b)[Math.min(frameTimes.length-1,Math.ceil(frameTimes.length*.95)-1)]) + 'ms'; fpsAcc=0;fpsN=0;frameTimes=[];

@@ -45,7 +45,7 @@ export function mountFantesHUD(host){
   current=Math.max(0,Math.min(max,current));const el=nodes[key],fill=(max?current/max*100:0)+'%',value=Math.round(current)+' / '+Math.round(max);
   if(el.style.getPropertyValue('--fill')!==fill)el.style.setProperty('--fill',fill);
   const label=el.querySelector('.fh-value'),display=key==='xp'?'Витривалість '+value:value;if(label.textContent!==display)label.textContent=display;
-  el.setAttribute('aria-valuemax',String(max));el.setAttribute('aria-valuenow',String(current));el.setAttribute('aria-valuetext',value);
+  const vals=[['aria-valuemax',String(max)],['aria-valuenow',String(Math.round(current))],['aria-valuetext',value]];for(const [k,v] of vals)if(el.getAttribute(k)!==v)el.setAttribute(k,v);
  }
  return {element:root,set};
 }

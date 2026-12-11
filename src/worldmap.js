@@ -211,12 +211,12 @@ export function createNav(o){
   function showPop(p, sx, sy){
     selected = p; const dpr = cv.dpr || 1; const d = Math.hypot(p.x - agent.x, p.z - agent.z);
     let h = '<b>' + esc(p.known === false ? '???' : p.n) + '</b>' + (p.rank ? '<div style="opacity:.75">' + esc(p.rank) + '</div>' : '') + '<div style="opacity:.75">' + fmtD(d) + ' від вас</div>';
-    const btns = [];
+    const btns = [];const entrance=o.town.interactives.find(b=>['medusa_palace','minotaur_labyrinth'].includes(b.id)&&Math.hypot(b.door.x-p.x,b.door.z-p.z)<.5);if(entrance)btns.push('<button data-p="enter">Увійти до споруди</button>');
     if(p.way){ if(P.ways[p.way.id]) btns.push('<button data-p="tp">💠 Перенестися</button>'); else h += '<div style="margin-top:4px;opacity:.8">Підійдіть до каменя, щоб його пробудити.</div>'; }
     btns.push('<button data-p="go"' + (p.way && P.ways[p.way.id] ? ' class="g"' : '') + '>🚶 Йти сюди</button>');
     h += '<div class="nv-pb">' + btns.join('') + '<button class="g" data-p="x">✕</button></div>';
     pop.innerHTML = h; pop.style.left = (sx/dpr) + 'px'; pop.style.top = (sy/dpr) + 'px'; pop.classList.add('on');
-    pop.querySelectorAll('[data-p]').forEach(b => b.onclick = e => { e.stopPropagation(); const k = b.dataset.p; if(k === 'x') return hidePop(); if(k === 'go'){ closeMap(); o.walkTo(p.x, p.z); } if(k === 'tp') travel(p.way); });
+    pop.querySelectorAll('[data-p]').forEach(b => b.onclick = e => { e.stopPropagation(); const k = b.dataset.p; if(k === 'x') return hidePop(); if(k === 'enter'&&entrance){closeMap();o.enterBuilding?.(entrance.id);} if(k === 'go'){ closeMap(); o.walkTo(p.x, p.z); } if(k === 'tp') travel(p.way); });
   }
   function travel(w){
     const C = o.combat();
