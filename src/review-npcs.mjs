@@ -934,6 +934,30 @@ export const REVIEW_NPCS = [
     "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525",
     "license": "http://creativecommons.org/licenses/by/4.0/",
     "draftId": "8b85ca4d-dec5-48b4-b6d8-1b6df293f27d"
+  },
+  {
+    "id": "nm_review_orc_spear_guard",
+    "modelId": "sketchfab-selected:orc-warrior:model",
+    "npcId": "r_orc_spear_guard",
+    "n": "Орк-списник Гаррук",
+    "name": "Орк-списник Гаррук",
+    "category": "Мешканці",
+    "h": 2.12,
+    "fallback": "nm_orc_warrior",
+    "place": "Пухнасті Пагорби · південний дозор",
+    "nativeClips": {
+      "Idle": "Take 001"
+    },
+    "asset": "review_b8ee8d95695aa74dc868.glb",
+    "sourcePath": "models/b8ee8d95695aa74dc868.glb",
+    "bytes": 3264736,
+    "sha256": "b8ee8d95695aa74dc868cf7ab41fc487aa82590b65ea238c0da41bb906627b2b",
+    "gitBlobSha": "40ee06870669fbb75922d829b2eac20cfc1ae105",
+    "sourceCommit": "024ffb5475a68793bd91ebbc6f32658269628f38",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "author": "cmcentee72",
+    "origin": "https://sketchfab.com/3d-models/21eaa407bf164cdea21135a1d1b2b8f3",
+    "draftId": "c277cb5c-74a9-4521-978a-f704b368043f"
   }
 ];
 export const REVIEW_NPC_BY_ID = Object.fromEntries(REVIEW_NPCS.map(n=>[n.npcId,n]));
