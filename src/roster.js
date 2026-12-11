@@ -184,6 +184,12 @@ export function rosterNpcs(){
     T("r_farm_cow", REVIEW_NPC_BY_ID.r_farm_cow.id, 1.48, "Голштинська корова", ["Голштинська корова. Її молоко використовують у господарстві Вербівки."], {at:[ZFarm.x-2,ZFarm.z-22],face:0,essential:true,stayPut:true,exactAssetOnly:true}),
     T("r_farm_pig", REVIEW_NPC_BY_ID.r_farm_pig.id, 0.83, "Свиня", ["Свійська свиня. Загін належить фермеру."], {at:[ZFarm.x+2,ZFarm.z-22],face:0,essential:true,stayPut:true,exactAssetOnly:true}),
     T("r_farm_sheep", REVIEW_NPC_BY_ID.r_farm_sheep.id, 0.85, "Вівця суффолькська", ["Суффолькська вівця. Її шерсть іде на виготовлення тканин."], {at:[ZFarm.x+6,ZFarm.z-22],face:0,essential:true,stayPut:true,exactAssetOnly:true}),
+    T("r_farm_bull", REVIEW_NPC_BY_ID.r_farm_bull.id, 1.55, "Чорний бик", ["Бик спокійно стоїть у загоні. Фермери доглядають його."], {at:[ZFarm.x+13,ZFarm.z-19],face:0,essential:true,stayPut:true,exactAssetOnly:true}),
+    T("r_farm_bay_horse", REVIEW_NPC_BY_ID.r_farm_bay_horse.id, 1.75, "Гнідий кінь", ["Гнідий кінь відпочиває біля годівниці. Він належить фермерові."], {at:[ZFarm.x+19,ZFarm.z-19],face:1.2,essential:true,stayPut:true,exactAssetOnly:true}),
+    T("r_farm_goat", REVIEW_NPC_BY_ID.r_farm_goat.id, 0.92, "Коза валлійська чорношия", ["Коза стоїть біля сіна. Її молоко використовують у господарстві."], {at:[ZFarm.x+16,ZFarm.z-21],face:0,essential:true,stayPut:true,exactAssetOnly:true}),
+    T("r_farm_dog", REVIEW_NPC_BY_ID.r_farm_dog.id, 0.67, "Собака", ["Сільський собака охороняє господарський двір."], {at:[ZFarm.x-2,ZFarm.z-10],face:1.2,essential:true,stayPut:true,exactAssetOnly:true}),
+    T("r_farm_bernese", REVIEW_NPC_BY_ID.r_farm_bernese.id, 0.43, "Пес Бернський зенненхунд", ["Молодий бернський зенненхунд відпочиває у дворі."], {at:[ZFarm.x+2,ZFarm.z-10],face:0,essential:true,stayPut:true,exactAssetOnly:true}),
+    T("r_farm_shorthair", REVIEW_NPC_BY_ID.r_farm_shorthair.id, 0.29, "Короткошерстий кіт", ["Кіт відпочиває біля оселі. Він ловить мишей у господарстві."], {at:[ZFarm.x-3,ZFarm.z+1],face:1.2,essential:true,stayPut:true,exactAssetOnly:true}),
     T('r_cursed', 'nm_dark_wraith', 3.2, 'Проклятий мечник', ['…Я не ворог тобі. Прокляття тримає мене тут.', 'Колись мене зрадив той, кому я вірив найбільше.', 'Може, колись ти допоможеш мені звільнитися.'], { at: [ZS.x - 14, ZS.z - 8], face: .6, stat: false, statue: true })
   ];
 }

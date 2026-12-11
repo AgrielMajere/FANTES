@@ -652,8 +652,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-1:bull:original": {
     "draftId": "b51e5a33-c3a3-4f48-bb05-f6ed4280cf12",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Чорний бик: точна оригінальна CC0-модель, Хутір Вербівка · східний загін, окремий мирний NPC із природним масштабом, власною взаємодією та пошуком на карті. Вихідна модель без скелета, тому поки нерухома. Очікується браузерна перевірка."
   },
   "grab3d-animals-1:cartoon-bat:original": {
     "draftId": "996cfa92-2903-410c-89d2-c0764aeead4b",
@@ -732,8 +732,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-1:dog:original": {
     "draftId": "fdf83ab7-8efb-4fba-a0cb-e0559e409b62",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Собака: точна оригінальна CC0-модель, Хутір Вербівка · двір, окремий мирний NPC із природним масштабом, власною взаємодією та пошуком на карті. Вихідна модель без скелета, тому поки нерухома. Очікується браузерна перевірка."
   },
   "grab3d-animals-1:duck:original": {
     "draftId": "b70569a2-80a7-4eb1-af57-18f8bf4b8991",
@@ -757,8 +757,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-1:horse:original": {
     "draftId": "9296e0ae-f923-4751-84a7-e459f79d8720",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Гнідий кінь: точна оригінальна CC0-модель, Хутір Вербівка · східний загін, окремий мирний NPC із природним масштабом, власною взаємодією та пошуком на карті. Вихідна модель без скелета, тому поки нерухома. Очікується браузерна перевірка."
   },
   "grab3d-animals-1:jellyfish:original": {
     "draftId": "30566f80-b86c-4748-9147-6bc6c9fb5577",
@@ -892,8 +892,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-2:cat:original": {
     "draftId": "15b1db61-7c76-498b-8517-03eb172ecd81",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Короткошерстий кіт: точна оригінальна CC0-модель, Хутір Вербівка · житловий двір, окремий мирний NPC із природним масштабом, власною взаємодією та пошуком на карті. Вихідна модель без скелета, тому поки нерухома. Очікується браузерна перевірка."
   },
   "grab3d-animals-2:clownfish:original": {
     "draftId": "fc77b1ae-8566-448b-a651-7f55ddaf40c9",
@@ -977,8 +977,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-2:goat:original": {
     "draftId": "c4d89746-e3b6-4723-a0a7-0fed2973df39",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Коза валлійська чорношия: точна оригінальна CC0-модель, Хутір Вербівка · східний загін, окремий мирний NPC із природним масштабом, власною взаємодією та пошуком на карті. Вихідна модель без скелета, тому поки нерухома. Очікується браузерна перевірка."
   },
   "grab3d-animals-2:hedgehog:original": {
     "draftId": "1e9ea29c-4fbc-40d5-9972-d7f7b9f67127",
@@ -1062,8 +1062,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-2:puppy:original": {
     "draftId": "c909edb3-9135-4aef-97dc-57e57bccca7e",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Пес Бернський зенненхунд: точна оригінальна CC0-модель, Хутір Вербівка · двір, окремий мирний NPC із природним масштабом, власною взаємодією та пошуком на карті. Вихідна модель без скелета, тому поки нерухома. Очікується браузерна перевірка."
   },
   "grab3d-animals-2:rat:original": {
     "draftId": "f0baa943-9b74-4bab-a633-1e454ba01b24",
