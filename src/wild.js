@@ -40,6 +40,7 @@ export function buildWild(ctx){
     for(let i = 0; i < 9; i++){ const a = i/9*6.28 + rand(), d = 4 + rand()*13; spawns.push({ type: i < 7 ? 'slime' : 'slime_b', x: Z.x + Math.cos(a)*d, z: Z.z + Math.sin(a)*d, wander: 6 }); }
     spawns.push({ type: 'king_slime', x: Z.x - 10, z: Z.z + 14, wander: 4 });
     for(const a of [.8,2.7,4.8]){const x=Z.x+Math.cos(a)*15,z=Z.z+Math.sin(a)*15;if(inWild(x,z,1))spawns.push({type:'review_fertilizer_slime',x,z,wander:3});}
+    for(const a of [.4,1.3,2.2,3.4,4.5,5.6]){const x=Z.x+Math.cos(a)*19,z=Z.z+Math.sin(a)*19;if(inWild(x,z,2)&&!deepWater(x,z))spawns.push({type:'review_red_ant',x,z,wander:.9,passive:true});}
   }
 
   // ---------- goblin grove: huts, totems, campfire, dense trees ----------
@@ -160,6 +161,7 @@ export function buildWild(ctx){
     for(let i = 0; i < 40; i++){ const a = rand()*6.28, d = LAKE.r*(.55 + rand()*.4); const x = LAKE.x + Math.cos(a)*d, z = LAKE.z + Math.sin(a)*d; if(Math.hypot(x - ISLAND.x, z - ISLAND.z) < 12) continue; const lp = mesh(new THREE.CircleGeometry(.35 + rand()*.3, 10, .3, 5.6), new THREE.MeshStandardMaterial({ color: '#3a6a2a', roughness: .6, side: THREE.DoubleSide }), x, LAKE.level + .02, z, false); lp.rotation.x = -Math.PI/2; lp.rotation.z = rand()*6; world.add(lp); }
     for(const i of [1,4]){const [x,z]=mermaidSpawn(i);spawns.push({type:'review_jellyfish',x,z,wander:2,passive:true});}
      for(const [type,indices] of [['review_mallard',[.35,.65,2.35]],['review_mute_swan',[3.35,5.35]]])for(const i of indices){const [x,z]=mermaidSpawn(i);spawns.push({type,x,z,wander:3,passive:true});}
+     for(const a of [.6,2.2,3.8,5.3])for(const r of [1.04,1.10,1.16,1.22,1.28]){const x=LAKE.x+Math.cos(a)*LAKE.r*r,z=LAKE.z+Math.sin(a)*LAKE.r*r;if(inWild(x,z,3)&&[[-2,0],[2,0],[0,-2],[0,2],[0,0]].every(([dx,dz])=>!deepWater(x+dx,z+dz))){spawns.push({type:'review_crab',x,z,wander:1.4,passive:true});break;}}
      for(let i = 0; i < 18; i++){ const a = rand()*6.28, d = LAKE.r*(1.0 + rand()*.25); const x = LAKE.x + Math.cos(a)*d, z = LAKE.z + Math.sin(a)*d; if(i%3===2){const [sx,sz]=mermaidSpawn((i-2)/3);spawns.push({type:'rusalka',x:sx,z:sz,wander:5});}else if(inWild(x,z,1))spawns.push({type:'drowner',x,z,wander:6}); }
     spawns.push({ type: 'vodyanyk', x: ISLAND.x + 1, z: ISLAND.z + 1, wander: 2 });
     spawns.push({ type: 'drowner', x: ISLAND.x - 3, z: ISLAND.z + 3, wander: 0, dormant: true }, { type: 'drowner', x: ISLAND.x + 3, z: ISLAND.z - 3, wander: 0, dormant: true });

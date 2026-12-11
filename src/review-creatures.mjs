@@ -251,5 +251,43 @@ export const REVIEW_CREATURES = [
     "origin": "https://grab3d.com/models/animals/frog/",
     "draftId": "4339e805-0aa7-4964-b12f-5e4b7fb838ad",
     "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+  },
+  {
+    "id": "nm_review_red_ant",
+    "modelId": "grab3d-animals-1:ant:original",
+    "name": "Червона мураха",
+    "type": "review_red_ant",
+    "zone": "meadow",
+    "place": "Луки початківців · мурашина галявина",
+    "height": 0.13,
+    "procedural": "ant",
+    "asset": "review_b05c36cb6dace5ce10cc.glb",
+    "sourcePath": "models/b05c36cb6dace5ce10cc.glb",
+    "bytes": 14480332,
+    "sha256": "b05c36cb6dace5ce10cc859e084c30918865968761b6dd435f37a688642a8a55",
+    "gitBlobSha": "8e246f81891489a73494a422061457538a2ad110",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/ant/",
+    "draftId": "6fa46b75-106a-43d8-83f4-0055bdb0ab9e",
+    "sourceCommit": "7b4cc704ad57f708694daa6afe815c437b641655"
+  },
+  {
+    "id": "nm_review_crab",
+    "modelId": "grab3d-animals-2:crab:original",
+    "name": "Краб",
+    "type": "review_crab",
+    "zone": "lake",
+    "place": "Тихе озеро · берегова смуга",
+    "height": 0.26,
+    "procedural": "crab",
+    "asset": "review_6aebb245bc9faf7934dd.glb",
+    "sourcePath": "models/6aebb245bc9faf7934dd.glb",
+    "bytes": 23802668,
+    "sha256": "6aebb245bc9faf7934dd44af26b2303d0021692ff2f680cd4105c6001cb7a77f",
+    "gitBlobSha": "e697afbb6188dc435fc3cbbc98f69fd485ef672d",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/crab/",
+    "draftId": "abb0e054-8ec2-4011-995a-9e526db18343",
+    "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
   }
 ];

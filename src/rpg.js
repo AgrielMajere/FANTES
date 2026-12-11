@@ -147,6 +147,8 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_red_ant:{n:'Червона мураха',lvl:[1,1],hp:5,atk:1,def:0,spd:.65,aggro:0,range:.18,xp:1,gold:[0,0],fig:{body:'nm_review_red_ant',height:.13},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_crab:{n:'Краб',lvl:[1,2],hp:20,atk:2,def:3,spd:.75,aggro:0,range:.35,xp:2,gold:[0,0],fig:{body:'nm_review_crab',height:.26},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_red_squirrel:{n:'Руда білка',lvl:[1,1],hp:8,atk:1,def:0,spd:2.2,aggro:0,range:.35,xp:1,gold:[0,0],fig:{body:'nm_review_red_squirrel',height:.27},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_blue_frog:{n:'Блакитний дереволаз',lvl:[1,1],hp:6,atk:1,def:0,spd:.6,aggro:0,range:.25,xp:1,gold:[0,0],fig:{body:'nm_review_blue_frog',height:.12},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_mallard:{n:'Крижень',lvl:[1,1],hp:18,atk:1,def:1,spd:.85,aggro:0,range:.65,xp:2,gold:[0,0],aquatic:true,waterDraft:.21,fig:{body:'nm_review_mallard',height:.55},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
