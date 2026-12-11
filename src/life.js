@@ -899,6 +899,8 @@ export function createLife(A){
       const fitted=fitBuildingExterior(f.obj,asset,b),{holder,removed,meshes,size,baseY}=fitted;
       holder.name='building:'+asset.building;
       const fallback=[...b.g.children];b.g.add(holder);for(const child of fallback)child.visible=false;
+      // The original entrance proxy remains usable; the visible archive facade is also clickable.
+      const hitbox=new THREE.Mesh(new THREE.BoxGeometry(...size),new THREE.MeshBasicMaterial({visible:false}));hitbox.position.set(0,size[1]/2,0);hitbox.userData.interact=b.info;hitbox.userData.proxy=true;b.g.add(hitbox);A.town.pickables.push(hitbox);
       Object.assign(record,{status:'ready',meshes,size,removed,baseY,name:holder.name});
     }catch(e){record.status='fallback';record.error=String(e.message||e);console.warn('Reviewed building',asset.id,e);}})();
   }

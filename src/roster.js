@@ -175,6 +175,8 @@ export function rosterNpcs(){
     T("r_ancient_sentinel", REVIEW_NPC_BY_ID.r_ancient_sentinel.id, 3.2, "Голем давньої цивілізації", ["Стародавній вартовий завмер. На його корпусі видніються сліди невідомої цивілізації."], {at:[Z('ruins').x-19,Z('ruins').z+20],essential:true,stayPut:true}),
     T("r_rock_sentinel", REVIEW_NPC_BY_ID.r_rock_sentinel.id, 2.7, "Кам’яний вартовий", ["Зібрані в людиноподібну постать уламки скель нерухомо стоять біля шахт."], {at:[Z('mines').x+18,Z('mines').z-20],essential:true,stayPut:true}),
     T("r_orc_spear_guard", REVIEW_NPC_BY_ID.r_orc_spear_guard.id, 2.12, "Орк-списник Гаррук", ["Я Гаррук, тримаю південний дозор. Мирним подорожнім тут нічого боятися."], {at:[ZB.x+15,ZB.z+32],essential:true,stayPut:true}),
+    T("r_roman_envoy", REVIEW_NPC_BY_ID.r_roman_envoy.id, 1.69, "Посланниця Лівія Марцелла", ["Я Лівія Марцелла. Привезла листи й торгові пропозиції з далеких земель."], {post:['shop2',-3,3],essential:true,stayPut:true}),
+    T("r_baby_dragon", REVIEW_NPC_BY_ID.r_baby_dragon.id, .85, "Маленький дракончик", ["Дракончик тихенько фиркає. Він поки не становить загрози."], {at:[ZE.x+35,ZE.z-12],essential:true,stayPut:true}),
     T('r_cursed', 'nm_dark_wraith', 3.2, 'Проклятий мечник', ['…Я не ворог тобі. Прокляття тримає мене тут.', 'Колись мене зрадив той, кому я вірив найбільше.', 'Може, колись ти допоможеш мені звільнитися.'], { at: [ZS.x - 14, ZS.z - 8], face: .6, stat: false, statue: true })
   ];
 }

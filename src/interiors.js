@@ -13,7 +13,7 @@ export const INTERIORS = {
   minotaur_labyrinth:{n:'Лабіринт мінотавра',w:MAZE_WIDTH,d:MAZE_WIDTH,music:'dungeon'},
   dreyar_home: { n:'Оселя лицаря Дреяра',w:12,d:10,music:'town' },
   tavern: { n: '🍺 Таверна «Лимонний Дракон»', w: 16, d: 11, music: 'tavern' },
-  drunk_troll:{n:'Таверна «П’яний троль»',w:19,d:13,music:'tavern'},
+  drunk_troll:{n:'Таверна «П’яний троль»',w:21,d:14.3,music:'tavern'},
   throne: { n: '👑 Тронна зала Сонцеграда', w: 18, d: 26, music: 'town' },
   dwarfhall: { n: '⛏️ Зала Предків під горою', w: 20, d: 20, music: 'dungeon' }
 };

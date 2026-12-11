@@ -958,6 +958,48 @@ export const REVIEW_NPCS = [
     "author": "cmcentee72",
     "origin": "https://sketchfab.com/3d-models/21eaa407bf164cdea21135a1d1b2b8f3",
     "draftId": "c277cb5c-74a9-4521-978a-f704b368043f"
+  },
+  {
+    "id": "nm_review_roman_envoy",
+    "modelId": "mint-creatures:ancient-roman-woman:model",
+    "npcId": "r_roman_envoy",
+    "n": "Посланниця Лівія Марцелла",
+    "name": "Посланниця Лівія Марцелла",
+    "category": "Мешканці",
+    "h": 1.69,
+    "fallback": "woman",
+    "place": "Сонцеград · Королівський базар",
+    "static": true,
+    "asset": "review_c7fbeccf326c18707a2b.glb",
+    "sourcePath": "models/c7fbeccf326c18707a2b.glb",
+    "bytes": 1643428,
+    "sha256": "c7fbeccf326c18707a2b0b5a75ac2561b7c2323b5db7e9444d38256cde37bcb2",
+    "gitBlobSha": "62a3e382495111bc6d688cbff02e393ca1dc74fe",
+    "sourceCommit": "dac4da177af913f416a13122d591fcabdcd12da1",
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/ancient-roman-woman",
+    "draftId": "b564f4b9-f19a-4a28-96f0-d2eea7fbf85d"
+  },
+  {
+    "id": "nm_review_baby_dragon",
+    "modelId": "grab3d-creatures:baby-dragon:original",
+    "npcId": "r_baby_dragon",
+    "n": "Маленький дракончик",
+    "name": "Маленький дракончик",
+    "category": "Істоти",
+    "h": 0.85,
+    "fallback": "nm_golem",
+    "place": "Лісова Гавань ельфів · східна галявина",
+    "static": true,
+    "asset": "review_f3e33ebd78c1881ae4ba.glb",
+    "sourcePath": "models/f3e33ebd78c1881ae4ba.glb",
+    "bytes": 24017588,
+    "sha256": "f3e33ebd78c1881ae4badacf6d7a94a8764e5e979e6d76699fc62c4fb1c00a72",
+    "gitBlobSha": "6795d05498c5b719c170ab58772c429fbc4973b4",
+    "sourceCommit": "1229ca4e47dffe77088f035bf9e2ec504d409247",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/creatures/baby-dragon/",
+    "draftId": "9808df06-9635-48cb-977c-8dea3b35919d"
   }
 ];
 export const REVIEW_NPC_BY_ID = Object.fromEntries(REVIEW_NPCS.map(n=>[n.npcId,n]));
