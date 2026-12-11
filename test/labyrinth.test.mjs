@@ -1,4 +1,12 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {mazePlan,mazeRoute,mazeContent,MAZE_START,MAZE_WIDTH,MAZE_SIZE,MAZE_CELL} from '../src/labyrinth.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {mazePlan,mazeRoute,mazeContent,mazeWalkable,mazeClearSegment,mazeWalkTarget,mazeWalkRoute,mazeMove,MAZE_START,MAZE_WIDTH,MAZE_SIZE,MAZE_CELL} from '../src/labyrinth.mjs';
 test('200 x 200 m maze connects all 625 cells with exactly 624 passages and reachable sanctuary',()=>{const p=mazePlan();assert.deepEqual(p,mazePlan());assert.equal(MAZE_WIDTH,200);assert.equal(MAZE_SIZE,25);assert.equal(MAZE_CELL,8);assert.equal(p.adj.length,625);assert.equal(p.adj.reduce((n,x)=>n+x.length,0),1248);assert.equal(p.walls.length,576);assert.ok(p.adj.some(x=>x.length>=3));const route=mazeRoute(p,...p.startPoint,...p.goalPoint);assert.equal(route.length,p.distance+1);assert.ok(p.distance>=10);assert.deepEqual(route[0],p.startPoint);assert.deepEqual(route.at(-1),p.goalPoint);assert.deepEqual(p.startPoint,[0,96]);for(let i=1;i<route.length;i++)assert.equal(Math.abs(route[i][0]-route[i-1][0])+Math.abs(route[i][1]-route[i-1][1]),MAZE_CELL);const seen=new Set([MAZE_START]),q=[MAZE_START];for(let i=0;i<q.length;i++)for(const j of p.adj[q[i]])if(!seen.has(j)){seen.add(j);q.push(j);}assert.equal(seen.size,625);assert.ok(mazeRoute(p,-99,-99,99,99).length>1);});
 
 test('maze has 48 guards, a powerful boss at the end, and 12 separate reachable treasures',()=>{const p=mazePlan(),c=mazeContent(p);assert.equal(c.enemies.length,49);assert.equal(c.enemies.at(-1).type,'minotaur');assert.equal(c.enemies.at(-1).cell,p.goal);assert.equal(c.chests.length,12);const cells=[...c.enemies,...c.chests].map(x=>x.cell);assert.equal(new Set(cells).size,cells.length);assert.ok(!cells.includes(MAZE_START));for(const x of [...c.enemies,...c.chests])assert.ok(mazeRoute(p,...p.startPoint,...x.point).length>1);});
+
+test('walking keeps direct clicks direct and routes around physical walls',()=>{
+ const p=mazePlan(),[x,z]=p.startPoint;assert.deepEqual(mazeWalkRoute(p,x,z,x+1,z-1),[[x+1,z-1]]);
+ const route=mazeWalkRoute(p,x,z,...p.goalPoint);assert.ok(route.length>1);assert.deepEqual(route.at(-1),p.goalPoint);
+ let from=[x,z];for(const next of route){assert.ok(mazeClearSegment(p,...from,...next));from=next;}
+ const [wx,wz]=p.walls[0],target=mazeWalkTarget(p,wx,wz,x,z);assert.ok(mazeWalkable(p,...target));assert.ok(Math.hypot(target[0]-wx,target[1]-wz)<2);
+ const wall=p.walls.find(w=>w[2]<w[3]),[a,b]=wall;assert.equal(mazeClearSegment(p,a-2,b,a+2,b),false);assert.deepEqual(mazeMove(p,a-2,b,a+2,b),[a-2,b]);
+});
