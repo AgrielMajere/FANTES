@@ -29,7 +29,7 @@ const ALIAS = { Walking_A: 'Walk', Running_A: 'Run', '2H_Melee_Idle': 'Idle', Ta
 
 let SRC = null;
 function sources(){
-  if(!SRC) SRC = Promise.all([loadModel('anims_x'), loadModel('anims_s'), loadModel('anims_k')]).then(([x, s, k]) => ({ x, s, k, rest: { x: snapshotRest(x.scene), s: snapshotRest(s.scene), k: snapshotRest(k.scene) } }));
+  if(!SRC) SRC = Promise.all([loadModel('anims_x'), loadModel('anims_s'), loadModel('anims_k')]).then(([x, s, k]) => ({ x, s, k, rest: { x: snapshotRest(x.scene), s: snapshotRest(s.scene), k: snapshotRest(k.scene) } })).catch(e=>{SRC=null;throw e;});
   return SRC;
 }
 const rigs = new Map();
@@ -47,7 +47,7 @@ async function rig(body){
     const R = { g, A, clips: {}, h: top || head*1.09 || 1.8, y0, def, body };
     return R;
   })();
-  rigs.set(body, p);
+  rigs.set(body,p);p.catch(()=>{if(rigs.get(body)===p)rigs.delete(body);});
   return p;
 }
 function clipFrom(R, name){

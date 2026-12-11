@@ -5,11 +5,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency:
-  group: fantes-world-preview
-  cancel-in-progress: false
 jobs:
   build:
+    concurrency:
+      group: fantes-preview-publish
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,6 +30,9 @@ jobs:
       - name: Publish static preview branch
         run: |
           set -euo pipefail
+          # A queued historical build must never overwrite a newer preview.
+          latest=$(git ls-remote origin refs/heads/development/isometric-world | cut -f1)
+          if [ "$latest" != "$GITHUB_SHA" ]; then echo 'Newer source commit exists; skipping obsolete publish'; exit 0; fi
           dest="$RUNNER_TEMP/fantes-preview"
           if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
             git fetch origin refs/heads/gh-pages:refs/remotes/origin/gh-pages

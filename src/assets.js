@@ -19,7 +19,7 @@ export function loadModel(name){
         const bin = atob(j.glb); const buf = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
         gltf.parse(buf.buffer, '', res, rej); }))
     : new Promise((res, rej) => gltf.load(url, res, undefined, rej)));
-  return cache.get(url);
+  const pending=cache.get(url);pending.catch(()=>{if(cache.get(url)===pending)cache.delete(url);});return pending;
 }
 
 let maxAniso = 8;

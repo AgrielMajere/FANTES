@@ -273,9 +273,9 @@ export function open(ctx){
   const npcs = [];
   let reviewedNpcLoadBusy=false;
   async function loadReviewedNpc(n){
-    if(reviewedNpcLoadBusy||n.inst||n.reviewLoadAttempted)return;
-    n.reviewLoadAttempted=true; reviewedNpcLoadBusy=true;
-    try{let inst;try{inst=await F.make({body:n.def.body,height:n.def.height,look:n.def.look,gear:n.def.gear,width:n.def.width});}catch(e){n.reviewLoadError=String(e.message||e);console.warn('reviewed NPC model unavailable',n.def.id,e);if(n.def.exactAssetOnly)throw e;inst=await F.make({body:n.def.fallbackBody||'man',height:n.def.height});}n.obj.add(inst.obj);n.inst=inst;n.shadowOn=true;}catch(e){console.warn('NPC load failed',n.def.id,e);}finally{reviewedNpcLoadBusy=false;}
+    if(reviewedNpcLoadBusy||n.inst||n.reviewLoading||(n.reviewRetryAt||0)>Date.now())return;
+    n.reviewLoadAttempted=true;n.reviewLoading=true;n.reviewLoadError=null;reviewedNpcLoadBusy=true;
+    try{let inst;try{inst=await F.make({body:n.def.body,height:n.def.height,look:n.def.look,gear:n.def.gear,width:n.def.width});}catch(e){n.reviewLoadError=String(e.message||e);console.warn('reviewed NPC model unavailable',n.def.id,e);if(n.def.exactAssetOnly)throw e;inst=await F.make({body:n.def.fallbackBody||'man',height:n.def.height});}n.obj.add(inst.obj);n.inst=inst;n.shadowOn=true;n.reviewRetryAt=0;n.reviewLoadError=null;}catch(e){n.reviewLoadError=String(e.message||e);n.reviewRetryAt=Date.now()+5000;console.warn('NPC load failed; retry scheduled',n.def.id,e);}finally{n.reviewLoading=false;reviewedNpcLoadBusy=false;}
   }
   npcDefs.forEach((d, i) => {
     const o = new THREE.Group();
@@ -941,6 +941,8 @@ export function open(ctx){
     const inCity=!under&&(town.where(agent.x,agent.z)==='town'||Math.hypot(agent.x-CITY2.x,agent.z-CITY2.z)<CITY2.R);
     cityScanT-=dt;if(cityScanT<=0){cityScanT=.25;cityNPCs=new Set(npcs.filter(n=>!n.def.adv&&Math.hypot(n.a.x-agent.x,n.a.z-agent.z)<48).sort((a,b)=>Math.hypot(a.a.x-agent.x,a.a.z-agent.z)-Math.hypot(b.a.x-agent.x,b.a.z-agent.z)).slice(0,qName==='low'?8:qName==='medium'?14:24));}
     let npcRouteBudget=1;
+    // Load the closest eligible NPC first rather than the earliest catalog entry.
+    if(!under&&!reviewedNpcLoadBusy){const nearest=npcs.filter(n=>!n.def.adv&&(!n.def.event||n.eventActive)&&!n.inst&&!n.reviewLoading&&(n.reviewRetryAt||0)<=Date.now()&&(REVIEW_NPC_BODIES.has(n.def.body)||n.def.reviewLazy)&&Math.hypot(n.a.x-agent.x,n.a.z-agent.z)<60).sort((a,b)=>Math.hypot(a.a.x-agent.x,a.a.z-agent.z)-Math.hypot(b.a.x-agent.x,b.a.z-agent.z))[0];if(nearest)void loadReviewedNpc(nearest);}
     npcs.forEach(n => {
       const a = n.a;
       if(n.def.adv) return;
@@ -956,7 +958,6 @@ export function open(ctx){
           const [x, z] = town.randomFree(home[0], home[1], rad); a.path = town.where(home[0], home[1]) === 'town' ? town.findPath(a.x, a.z, x, z) : town.findPathWild(a.x, a.z, x, z); n.wait = 3 + Math.random()*7; }
       }
       const far = dA > 46; n.obj.visible = !far;
-      if(!n.inst && dA < 60 && (REVIEW_NPC_BODIES.has(n.def.body)||n.def.reviewLazy))void loadReviewedNpc(n);
       if(far && !a.path.length) return;
       stepAgent(a, dt);
       n.obj.position.set(a.x, heightAt(a.x, a.z), a.z);
