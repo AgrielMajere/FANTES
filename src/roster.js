@@ -177,6 +177,9 @@ export function rosterNpcs(){
     T("r_orc_spear_guard", REVIEW_NPC_BY_ID.r_orc_spear_guard.id, 2.12, "Орк-списник Гаррук", ["Я Гаррук, тримаю південний дозор. Мирним подорожнім тут нічого боятися."], {at:[ZB.x+15,ZB.z+32],essential:true,stayPut:true}),
     T("r_roman_envoy", REVIEW_NPC_BY_ID.r_roman_envoy.id, 1.69, "Посланниця Лівія Марцелла", ["Я Лівія Марцелла. Привезла листи й торгові пропозиції з далеких земель."], {post:['shop2',-3,3],essential:true,stayPut:true}),
     T("r_baby_dragon", REVIEW_NPC_BY_ID.r_baby_dragon.id, .85, "Маленький дракончик", ["Дракончик тихенько фиркає. Він поки не становить загрози."], {at:[ZE.x+35,ZE.z-12],essential:true,stayPut:true}),
+    T("r_pharaoh", REVIEW_NPC_BY_ID.r_pharaoh.id, 1.87, "Фараон Аменхет", ["Я Аменхет, фараон південних земель. Прибув домовитися про безпечний шлях для наших караванів."], {post:['temple2',-5,4],essential:true,stayPut:true}),
+    T("r_veteran_king", REVIEW_NPC_BY_ID.r_veteran_king.id, 1.85, "Король Марк Валерій", ["Я Марк Валерій. Колись був авантюристом S-рангу, тепер відповідаю за своє місто."], {post:['guild2',4,3.5],essential:true,stayPut:true}),
+    T("r_dwarf_king_visitor", REVIEW_NPC_BY_ID.r_dwarf_king_visitor.id, 1.45, "Король гномів Торгрим", ["Я Торгрим, король іншого гномського королівства. З Бруні ми обговорюємо спільні торгові шляхи."], {at:[ZD.x+18,ZD.z-12],essential:true,stayPut:true}),
     T('r_cursed', 'nm_dark_wraith', 3.2, 'Проклятий мечник', ['…Я не ворог тобі. Прокляття тримає мене тут.', 'Колись мене зрадив той, кому я вірив найбільше.', 'Може, колись ти допоможеш мені звільнитися.'], { at: [ZS.x - 14, ZS.z - 8], face: .6, stat: false, statue: true })
   ];
 }
