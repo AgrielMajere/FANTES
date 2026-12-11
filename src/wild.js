@@ -41,6 +41,7 @@ export function buildWild(ctx){
     spawns.push({ type: 'king_slime', x: Z.x - 10, z: Z.z + 14, wander: 4 });
     for(const a of [.8,2.7,4.8]){const x=Z.x+Math.cos(a)*15,z=Z.z+Math.sin(a)*15;if(inWild(x,z,1))spawns.push({type:'review_fertilizer_slime',x,z,wander:3});}
     for(const a of [.4,1.3,2.2,3.4,4.5,5.6]){const x=Z.x+Math.cos(a)*19,z=Z.z+Math.sin(a)*19;if(inWild(x,z,2)&&!deepWater(x,z))spawns.push({type:'review_red_ant',x,z,wander:.9,passive:true});}
+    for(const a of [.9,2.5,4.1,5.7]){const x=Z.x+Math.cos(a)*24,z=Z.z+Math.sin(a)*24;if(inWild(x,z,3)&&!deepWater(x,z))spawns.push({type:'review_rabbit',x,z,wander:3,passive:true});}
   }
 
   // ---------- goblin grove: huts, totems, campfire, dense trees ----------
@@ -64,6 +65,7 @@ export function buildWild(ctx){
     for(let i = 0; i < 8; i++){ const a = i/8*6.28 + rand()*.4, d = 5 + rand()*12; spawns.push({ type: i % 4 === 3 ? 'goblin_sh' : 'goblin', x: Z.x + Math.cos(a)*d, z: Z.z + Math.sin(a)*d, wander: 6 }); }
     spawns.push({ type: 'goblin_chief', x: Z.x - 12, z: Z.z + 12, wander: 3 });
     for(const a of [.5,2.6,4.6]){const x=Z.x+Math.cos(a)*21,z=Z.z+Math.sin(a)*21;if(inWild(x,z,3)&&!deepWater(x,z))spawns.push({type:'review_red_squirrel',x,z,wander:2,passive:true});}
+    for(const a of [1.2,3.3,5.4]){const x=Z.x+Math.cos(a)*25,z=Z.z+Math.sin(a)*25;if(inWild(x,z,3)&&!deepWater(x,z))spawns.push({type:'review_hedgehog',x,z,wander:1.4,passive:true});}
   }
 
   // ---------- orc camp: palisade, tents, banners, fire ----------
@@ -186,6 +188,7 @@ export function buildWild(ctx){
     spawnIn({ x: cx, z: cz, r: 26 }, 'bandit', 8, 1, 7); spawnIn({ x: cx, z: cz, r: 22 }, 'bandit_ar', 4, 1, 5);
     spawns.push({ type: 'raven', x: cx + 1, z: cz - 2, wander: 2 }, { type: 'bandit', x: cx - 3, z: cz + 2, wander: 0, dormant: true }, { type: 'bandit', x: cx + 3, z: cz + 2, wander: 0, dormant: true });
   }
+  {const R=zone('ruins');for(const a of [.5,2,3.5,5]){for(const r of [.72,.85,1]){const x=R.x+Math.cos(a)*R.r*r,z=R.z+Math.sin(a)*R.r*r;if(inWild(x,z,3)&&!deepWater(x,z)){spawns.push({type:'review_rat',x,z,wander:1.7,passive:true});break;}}}}
   // Гниле болото: the witch's stilt hut, cauldron, marsh lights
   { const Zn = zone('swamp'); const hx = Zn.x + 4, hz = Zn.z - 6;
     const g = new THREE.Group(); [[-1.4, -1.2], [1.4, -1.2], [-1.4, 1.2], [1.4, 1.2]].forEach(([a, b2]) => g.add(cylM(.12, .15, 3.4, 6, M.beam, a, 1.2, b2)));
