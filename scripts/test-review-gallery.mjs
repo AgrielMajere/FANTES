@@ -62,7 +62,7 @@ try{
  await first.locator('.open-preview').click();await page.waitForFunction(()=>document.querySelector('[data-model-id="game:man"] .clip option')!==null,{},{timeout:180000});
  await first.locator('.clip').selectOption('game:Walk');
  await page.waitForFunction(()=>document.querySelector('[data-model-id="game:man"] .clip-status')?.textContent.includes('Walk'));
- await first.locator('.note.done').waitFor({state:'visible'});if(!(await first.locator('.note.done').innerText()).includes('Поправити руку'))throw Error('Closed review not shown');
+ await first.locator('.note.done').filter({hasText:'Поправити руку'}).waitFor({state:'visible'});if(!(await first.locator('.note.done').filter({hasText:'Поправити руку'}).innerText()).includes('Поправити руку'))throw Error('Closed review not shown');
  await first.locator('textarea').fill('Виправити положення пальців');
  await first.locator('.note.local').waitFor({state:'visible'});await page.reload();
  await page.waitForFunction(()=>document.querySelector('[data-model-id="game:man"] textarea')?.value==='Виправити положення пальців');

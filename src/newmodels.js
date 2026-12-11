@@ -22,7 +22,7 @@ for(const h of REVIEW_HEROES) BODIES[h.id]={file:h.asset.replace(/\.glb$/,''),he
 
 for(const h of REVIEW_SUMMONS) BODIES[h.id]={file:h.asset.replace(/\.glb$/,''),height:h.h,yaw:0,bbox:true,own:true,npcNative:true,combatNative:true,walk:['x','walk'],run:['x','run']};
 
-for(const h of REVIEW_INTERIOR_DECOR) BODIES[h.id]={file:h.asset.replace(/\.glb$/,''),height:h.h,yaw:0,bbox:true,static:true,fit:'max'};
+for(const h of REVIEW_INTERIOR_DECOR) BODIES[h.id]={file:h.asset.replace(/\.glb$/,''),height:h.h,yaw:0,bbox:true,static:true,fit:h.fit||'max',centerStatic:!!h.fit};
 
 for(const h of REVIEW_EVENTS) BODIES[h.id]={file:h.asset.replace(/\.glb$/,''),height:h.h,yaw:0,bbox:true,static:true,fit:'max'};
 

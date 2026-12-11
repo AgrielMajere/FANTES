@@ -2332,8 +2332,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:medusa-with-snake-hair:model": {
     "draftId": "39a2bf53-0cc4-4d23-816c-01fcc29c4066",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Точна CC0-модель Медузи-Горгони, мешканка власного палацу, окремий діалог про скам’янілого мінотавра. Вихідна модель без скелета, тому рухи та бойовий сценарій ще не реалізовані. Очікується CI."
   },
   "mint-creatures:minotaur-creature:model": {
     "draftId": "cfcf722d-cdf4-41bd-b530-b3641e879ea9",
@@ -2427,8 +2427,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:1048d2d25f8e4dd2a0a6e04aa4eab618:model": {
     "draftId": "8602cc60-e05a-46c2-8796-be04571673b2",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Точна модель Minotaur (Mulberry_Bill, CC BY 4.0) як кам’яна статуя на окремому постаменті в залі скам’янілих нового палацу Медузи-Горгони. Палац має зовнішню споруду, окремий інтер’єр 28×24 м, доступний вхід/вихід, колізії постаменту та пошук на карті. Очікується перевірка CI."
   },
   "sketchfab-curated:20a50af723314c1dac04aad8c929aa1e:model": {
     "draftId": "7c24112d-9ca4-498d-89da-ae6e31f19cf7",

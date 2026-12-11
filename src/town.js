@@ -741,6 +741,23 @@ export function buildTown(opts){
     g.add(boxM(5.4,.8,1.5,M.stone,0,4.75,0));g.add(boxM(2.7,.25,1.7,M.stoneDark,0,5.25,0));g.add(boxM(3,3.6,.18,M.wood,0,1.8,.12));
     world.add(g);interactives.push({id:'minotaur_labyrinth',name:'Лабіринт мінотавра',desc:'Стародавній кам’яний лабіринт',group:g,pos:new THREE.Vector3(x,y,z),door:new THREE.Vector3(x,0,z-3.3),labelY:y+5.8});
   }
+  // Palace of the Gorgon: separate site on the southwestern approach to the ruins.
+  {
+    const candidates=[[-66,224],[-72,248],[-58,205],[-90,216],[-52,280],[-100,245],[-75,185],[-110,265],[-45,205]];
+    let site=candidates.find(([x,z])=>!blocked(x,z,12)&&!blocked(x,z-9,.8)&&!blocked(x,z-12,.8));
+    if(!site){for(let z=185;z<=280&&!site;z+=5)for(let x=-110;x<=-40&&!site;x+=5)if(!blocked(x,z,10)&&!blocked(x,z-9,.8)&&!blocked(x,z-12,.8))site=[x,z];}
+    if(!site)throw Error('No safe Gorgon palace site');
+    const [x,z]=site,y=heightAt(x,z),g=new THREE.Group();g.position.set(x,y,z);
+    const stone=M.stoneDark,trim=M.stone;
+    g.add(boxM(18,.55,13,stone,0,.275,0),boxM(15,8,10,stone,0,4.5,1),boxM(16,.6,11,trim,0,8.7,1),boxM(17,.5,12,stone,0,9.25,1));
+    for(const xx of [-7,-4.6,4.6,7]){g.add(cylM(.46,.62,6.6,12,trim,xx,3.8,-5.8),boxM(1.35,.5,1.35,stone,xx,.65,-5.8),boxM(1.5,.48,1.5,trim,xx,7.2,-5.8));}
+    g.add(boxM(17,.7,2.2,trim,0,7.9,-5.8),boxM(17,.55,2.4,stone,0,8.55,-5.8),boxM(3.8,4.8,.22,M.wood,0,2.95,-4.16));
+    const pediment=new THREE.Mesh(new THREE.ConeGeometry(5.8,2.8,4),trim);pediment.rotation.y=Math.PI/4;pediment.scale.z=.35;pediment.position.set(0,10.7,-5.5);g.add(pediment);
+    for(const xx of [-7.5,7.5]){g.add(boxM(1.9,.5,1.9,trim,xx,.65,-7),boxM(1.15,1.1,1.15,stone,xx,1.4,-7));}
+    for(let i=0;i<3;i++)g.add(boxM(5.2,.18,1.15,trim,0,.09+i*.18,-7.85+i*.65));
+    world.add(g);colliders.push({type:'rect',x,z:z+.6,hw:9.2,hd:6.8,ang:0,h:11});
+    interactives.push({id:'medusa_palace',name:'Палац Медузи-Горгони',desc:'Стародавня зала скам’янілих. Торкніться входу.',group:g,pos:new THREE.Vector3(x,y,z),door:new THREE.Vector3(x,0,z-9),labelY:y+12.5});
+  }
   const merged = mergeStatic(world, interactives, pickables, 40);
   // distance culling for baked props and small lights/sprites far from the viewer (big draw-call saver on a 1 km map)
   const cullList = merged.map(m => ({ o: m, c: m.geometry.boundingSphere.center.clone(), r: m.geometry.boundingSphere.radius }));

@@ -144,6 +144,7 @@ export const DAILY_POOL = [
 // node: { t: text, a: [ { t, go?, fx? } ] }  fx: { rep:[f,n], gold, item:{k,id,q}, open:'shop'|'forge'|'tavern'|'guild', hint, mark }
 // 'end' closes. each npc dialog starts at node 's'.
 export const DIALOGS = {
+  medusa_gorgon:{s:{t:'Ти зайшов до моєї зали. Не торкайся скам’янілих.',a:[{t:'Хто цей кам’яний мінотавр?',go:'statue'},{t:'Чому ти живеш тут?',go:'palace'},{t:'Відійти.',go:'end'}]},statue:{t:'Він прийшов сюди зі зброєю і не захотів слухати. Тепер стоїть нагадуванням для тих, хто вважає силу єдиним законом.',a:[{t:'Назад.',go:'s'},{t:'Відійти.',go:'end'}]},palace:{t:'Ці руїни старші за людські міста. Тут я зберігаю те, що залишилося від минулого.',a:[{t:'Назад.',go:'s'},{t:'Відійти.',go:'end'}]}},
   ...{
   "r_farm_chicken": {
     "s": {

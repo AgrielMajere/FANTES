@@ -885,7 +885,7 @@ export function createLife(A){
   function noteTap(x, z){ lastTap = { x, z, t: performance.now() }; }
   // buildings / pickables routed here by main.openBuilding
   function building(b){
-    if(!b.id || !b.id.startsWith('life:')) { if(b.id==='drunk_troll'){enter('drunk_troll');return true;} if(b.id==='nfoodia_hall'){nfoodiaGuild();return true;} if(b.id==='minotaur_labyrinth'){enter('minotaur_labyrinth');return true;} if(b.id==='dreyar_home'){enter('dreyar_home');return true;} if(b.id === 'tavern' || b.id === 'tavern2'){ enter('tavern'); return true; } return false; }
+    if(!b.id || !b.id.startsWith('life:')) { if(b.id==='medusa_palace'){enter('medusa_palace');return true;} if(b.id==='drunk_troll'){enter('drunk_troll');return true;} if(b.id==='nfoodia_hall'){nfoodiaGuild();return true;} if(b.id==='minotaur_labyrinth'){enter('minotaur_labyrinth');return true;} if(b.id==='dreyar_home'){enter('dreyar_home');return true;} if(b.id === 'tavern' || b.id === 'tavern2'){ enter('tavern'); return true; } return false; }
     if(b.node){ gather(b.node); return true; }
     if(b.id.startsWith('life:enter:')){ enter(b.id.slice(11)); return true; }
     return false;

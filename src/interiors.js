@@ -11,6 +11,7 @@ import {installTownOcclusion} from './town-occlusion.mjs';
 
 export const INTERIORS = {
   minotaur_labyrinth:{n:'Лабіринт мінотавра',w:MAZE_WIDTH,d:MAZE_WIDTH,music:'dungeon'},
+  medusa_palace:{n:'Палац Медузи-Горгони',w:28,d:24,music:'dungeon'},
   dreyar_home: { n:'Оселя лицаря Дреяра',w:12,d:10,music:'town' },
   tavern: { n: '🍺 Таверна «Лимонний Дракон»', w: 16, d: 11, music: 'tavern' },
   drunk_troll:{n:'Таверна «П’яний троль»',w:21,d:14.3,music:'tavern'},
@@ -47,7 +48,7 @@ export function buildInterior(id, opts){
   function npc(spec, x, z, face, info){
     const o = new THREE.Group(); o.position.set(x, 0, z); o.rotation.y = face || 0; scene.add(o); solid(x, z, .7, .7);
     const rec = Object.assign({ x, z, inst: null }, info);
-    opts.F.make(spec).then(inst => { o.add(inst.obj); rec.inst = inst; inst.play(info.idle || 'Idle'); }).catch(() => {});
+    opts.F.make(spec).then(inst => { if(disposed)return;o.add(inst.obj); rec.inst = inst; inst.play(info.idle || 'Idle');if(info.reviewRecord){inst.obj.name='interior:medusa-gorgon';inst.obj.userData.sharedAsset=true;let meshes=0;inst.obj.traverse(q=>{if(q.isMesh)meshes++;});Object.assign(info.reviewRecord,{status:'ready',body:inst.body,meshes});} }).catch(e => {if(info.reviewRecord){info.reviewRecord.status='error';info.reviewRecord.error=String(e.message||e);}});
     const px = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, 2, 8), new THREE.MeshBasicMaterial({ visible: false })); px.position.y = 1; o.add(px);
     const dx = Math.sin(face || 0)*1.3, dz = Math.cos(face || 0)*1.3; px.userData = { npc: rec, x: x + dx, z: z + dz }; pickables.push(px); npcs.push(rec);
     // name tag
@@ -109,6 +110,26 @@ export function buildInterior(id, opts){
     const light=new THREE.PointLight('#9ec4ff',4,8,2);light.position.set(gx,1.4,gz);scene.add(light);
     const glyph=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,8,28),new THREE.MeshBasicMaterial({color:'#9ed9ff'}));glyph.rotation.x=-Math.PI/2;glyph.position.set(gx,.19,gz);scene.add(glyph);anim.push(()=>{glyph.rotation.z=performance.now()*.001;});
     const entrance=new THREE.PointLight('#ffc17a',4,8,2);entrance.position.set(0,2,D/2-2);scene.add(entrance);door(0,D/2-.1,Math.PI);camDist=7.2;
+  }
+  else if(id==='medusa_palace'){
+    room(canvasTex(512,512,stones('#78796b'),[7,6]),canvasTex(512,512,stones('#494b42'),[5,2]),8,'#262b25');
+    const marble=mat('#b1b6a4'),dark=mat('#3b423c'),bronze=mat('#9b8750',{metalness:.65,roughness:.42});
+    const runner=new THREE.Mesh(new THREE.PlaneGeometry(4.2,19),mat('#233c34'));runner.rotation.x=-Math.PI/2;runner.position.set(0,.018,1);scene.add(runner);
+    for(const x of [-2.2,2.2]){const edge=new THREE.Mesh(new THREE.PlaneGeometry(.1,19),bronze);edge.rotation.x=-Math.PI/2;edge.position.set(x,.022,1);scene.add(edge);}
+    for(const x of [-10,10])for(const z of [-8,-3,2,7]){cyl(.5,.65,7.6,marble,x,3.8,z,16);box(1.6,.4,1.6,dark,x,.2,z);box(1.5,.4,1.5,marble,x,7.5,z);solid(x,z,1.65,1.65);}
+    // The exact archived minotaur statue occupies a dedicated plinth, outside the main aisle.
+    const stand=new THREE.Group();stand.name='medusa-minotaur-plinth';stand.position.set(-6.2,.95,-4.2);scene.add(stand);
+    box(4.1,.75,3.7,dark,-6.2,.375,-4.2);box(4.35,.2,3.95,marble,-6.2,.85,-4.2);solid(-6.2,-4.2,4.5,4.1);
+    const spec=REVIEW_INTERIOR_DECOR.find(v=>v.id==='nm_review_medusa_minotaur_statue'),record={id:spec.id,status:'loading'};decorStatus.push(record);
+    opts.F.make({body:spec.id,height:spec.h}).then(inst=>{if(disposed)return;inst.obj.name='interior:medusa-minotaur-statue';inst.obj.userData.sharedAsset=true;stand.add(inst.obj);inst.obj.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(inst.obj,true),size=bb.getSize(new THREE.Vector3());const factor=Math.min(1,3.8/size.x,3.5/size.z);inst.obj.scale.multiplyScalar(factor);let meshes=0;inst.obj.traverse(o=>{if(o.isMesh)meshes++;});Object.assign(record,{status:'ready',body:inst.body,meshes,onStand:inst.obj.parent===stand,size:[size.x*factor,size.y*factor,size.z*factor]});}).catch(e=>{record.status='error';record.error=String(e.message||e);});
+    // Empty second pedestal deliberately leaves room for future approved statues.
+    box(3.2,.65,3.2,dark,6.2,.325,-4.2);box(3.4,.15,3.4,marble,6.2,.725,-4.2);solid(6.2,-4.2,3.5,3.5);
+    box(6.2,.3,3.6,dark,0,.15,-9);box(2.3,.55,1.7,bronze,0,.575,-10.05);box(2.3,2.8,.28,dark,0,1.7,-10.75);solid(0,-10.35,2.5,1.9);
+    for(const x of [-5,5])for(const z of [-8,5]){cyl(.35,.25,1.3,bronze,x,.65,z,12);fire(x,1.3,z,.85,'#9ce2a8');solid(x,z,.9,.9);}
+    const lord=REVIEW_INTERIOR_DECOR.find(v=>v.id==='nm_review_medusa_gorgon'),person={id:lord.id,status:'loading'};decorStatus.push(person);
+    npc({body:lord.id,height:lord.h},0,-7.25,0,{id:'medusa_gorgon',name:lord.name,line:'Ти зайшов до моєї зали. Не торкайся скам’янілих.',reviewRecord:person});
+    const light=new THREE.PointLight('#b1d7b1',14,30,2);light.position.set(0,6,-3);scene.add(light);
+    door(0,D/2-.1,Math.PI);camDist=9.5;
   }
   else if(id==='dreyar_home'){
     room(canvasTex(512,512,planks('#62452c'),[3,3]),canvasTex(512,512,stones('#8a8071'),[3,1]),4.6,'#2a1c12');
@@ -178,7 +199,7 @@ export function buildInterior(id, opts){
   const it = {
     scene, camera, heroHolder, heroState: hero, pickables, clamp, updateCut(){viewCut.cam.value.copy(camera.position);viewCut.hero.value.set(hero.x,.75,hero.z);}, music, id, mazeInfo:()=>maze?{width:W,depth:D,cells:maze.adj.length,walls:maze.walls.length,distance:maze.distance,goal:maze.goalPoint,start:maze.startPoint,route:mazeRoute(maze,...maze.startPoint,...maze.goalPoint),blocked:maze.walls.every(([x,z])=>Math.hypot(...clamp(x,z).map((v,i)=>v-[x,z][i]))>.1)}:null, routeTo:maze?(x,z)=>mazeRoute(maze,hero.x,hero.z,...clamp(x,z)):null, decorStatus:()=>decorStatus.map(r=>({...r})), camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: (id === 'tavern'||id==='drunk_troll') ? 3.7 : id === 'throne' ? 6.5 : 5.5,
     update(dt){ anim.forEach(f => f(dt)); npcs.forEach(n => { if(n.inst){ n.inst.update(dt, false); n.inst.tick(dt); } }); },
-    dispose(){ disposed=true;const trophy=scene.getObjectByName('interior:dragon-trophy');if(trophy){trophy.removeFromParent();trophy.traverse(o=>{if(o.isMesh){for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose();}});}scene.traverse(o => { if(o.geometry) o.geometry.dispose(); if(o.material && o.material.map && o.material.map.isCanvasTexture) o.material.map.dispose(); });scene.environment?.dispose();pm.dispose(); }
+    dispose(){ disposed=true;const shared=[];scene.traverse(o=>{if(o.userData.sharedAsset)shared.push(o);});for(const asset of shared){asset.removeFromParent();asset.traverse(o=>{if(o.isMesh){for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose();}});}scene.traverse(o => { if(o.geometry) o.geometry.dispose(); if(o.material && o.material.map && o.material.map.isCanvasTexture) o.material.map.dispose(); });scene.environment?.dispose();pm.dispose(); }
   };
   return it;
 }
