@@ -147,6 +147,12 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_basilisk:{n:"Гігантський зелений змій",lvl:[18,20],hp:940,atk:62,def:18,spd:2.6,aggro:7,range:2.2,xp:210,gold:[0,0],fig:{body:'nm_review_basilisk',height:2.3,width:1.8},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_kitsune_fox:{n:"Дев'ятихвостий лис",lvl:[15,17],hp:440,atk:40,def:13,spd:3.5,aggro:0,range:1.2,skittish:5,xp:92,gold:[0,0],fig:{body:'nm_review_kitsune_fox',height:1.1},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mammoth:{n:"Шерстистий мамонт",lvl:[17,19],hp:1050,atk:61,def:23,spd:2,aggro:0,range:2.4,xp:190,gold:[0,0],fig:{body:'nm_review_mammoth',height:3.5,width:1.7},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_sabertooth_tiger:{n:"Шаблезубий тигр",lvl:[14,16],hp:520,atk:44,def:12,spd:4.2,aggro:7,range:1.35,xp:108,gold:[0,0],fig:{body:'nm_review_sabertooth_tiger',height:1.15},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_spirit_stag:{n:"Лісовий олень",lvl:[12,14],hp:300,atk:19,def:8,spd:3.4,aggro:0,range:1.25,skittish:6,xp:48,gold:[0,0],fig:{body:'nm_review_spirit_stag',height:2.25},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_unicorn:{n:"Білий єдиноріг",lvl:[13,15],hp:380,atk:25,def:10,spd:3.6,aggro:0,range:1.3,skittish:6,xp:62,gold:[0,0],fig:{body:'nm_review_unicorn',height:1.9},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_sea_turtle:{n:'Зелена морська черепаха',lvl:[3,5],hp:65,atk:4,def:8,spd:.95,aggro:0,range:.6,xp:9,gold:[0,0],aquatic:true,waterDraft:.65,fig:{body:'nm_review_sea_turtle',height:.40,width:2.1},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_clownfish:{n:'Риба-клоун',lvl:[1,1],hp:4,atk:1,def:0,spd:.7,aggro:0,range:.15,xp:1,gold:[0,0],aquatic:true,waterDraft:.42,fig:{body:'nm_review_clownfish',height:.07},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_penguin:{n:'Імператорський пінгвін',lvl:[2,3],hp:35,atk:3,def:2,spd:.85,aggro:0,range:.55,xp:5,gold:[0,0],fig:{body:'nm_review_penguin',height:1.12},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},

@@ -1652,8 +1652,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:basilisk:original": {
     "draftId": "01f852c5-d05f-49ae-b343-1c7d036fb36b",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Гігантський зелений змій: точна оригінальна CC0-модель, Гниле болото · віддалена південно-східна околиця, великий територіальний монстр, окремий від звичайних змій. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-creatures:brachiosaurus:original": {
     "draftId": "bb098b84-b3de-45de-83df-a1fa61d0566e",
@@ -1707,8 +1707,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:kitsune-fox:original": {
     "draftId": "64ffff0c-05de-4b39-8801-045717732036",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Дев'ятихвостий лис: точна оригінальна CC0-модель, Темний ліс · південно-західна околиця, рідкісна нейтральна міфічна істота; магічні здібності ще не реалізовані. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-creatures:kraken:original": {
     "draftId": "89b63517-6b18-45d1-9747-0d8658874673",
@@ -1742,8 +1742,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:mammoth:original": {
     "draftId": "ffed92cf-1f45-4451-b79f-3a743afb6b49",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Шерстистий мамонт: точна оригінальна CC0-модель, Покинуті шахти · далеке північне передгір'я, великий нейтральний травоїдний; тимчасова локація до північного біому. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-creatures:mimic-chest:original": {
     "draftId": "734753a6-845b-44f4-bc00-1a16622c9ed2",
@@ -1787,8 +1787,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:sabertooth-tiger:original": {
     "draftId": "bf3d1626-4a9d-463c-a324-0415f4706ded",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Шаблезубий тигр: точна оригінальна CC0-модель, Вовчі пагорби · віддалені західні схили, територіальний доісторичний хижак. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-creatures:slime:original": {
     "draftId": "0c0b33df-d9cc-4b17-8e8e-6da9d9c7d2eb",
@@ -1802,8 +1802,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:spirit-stag:original": {
     "draftId": "ce1d14c4-f7ce-4f19-8623-57caebc85f9c",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Лісовий олень: точна оригінальна CC0-модель, Темний ліс · віддалена південна околиця, рідкісний мирний дух лісу, не замінює звичайного оленя. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-creatures:stegosaurus:original": {
     "draftId": "559626a4-c62f-4171-b195-6778c2723f3a",
@@ -1832,8 +1832,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:unicorn:original": {
     "draftId": "804d24db-be62-45cc-a1e5-67bb47f62625",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Білий єдиноріг: точна оригінальна CC0-модель, Гай гоблінів · віддалена західна лісова околиця, рідкісна мирна міфічна істота; магічні здібності ще не реалізовані. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-creatures:velociraptor:original": {
     "draftId": "81e8ddcd-1e9b-48b0-a974-e664c676e79a",

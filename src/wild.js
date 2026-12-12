@@ -216,6 +216,12 @@ export function buildWild(ctx){
     spawnReviewed('review_snake',zone('grove'),[1.6,2.0,2.4],[42,48,54,60,66,72],1.1,true,2);
     spawnReviewed('review_penguin',LAKE,[4.15,4.4,4.95],[53,57,61,65,69,73],1.3,true,3);
     spawnReviewed('review_seal',LAKE,[2.65,3.1,3.55],[53,57,61,65,69,73],1.1,true,4);
+    spawnReviewed('review_basilisk',SWAMP,[0.8,1.15],[80,86,92,98,104,110],4,false,7);
+    spawnReviewed('review_kitsune_fox',zone('darkwood'),[2.15],[63,69,75,81,87,93],3,true,5);
+    spawnReviewed('review_mammoth',zone('mines'),[4.55],[92,98,104,110,116,122],3,true,8);
+    spawnReviewed('review_sabertooth_tiger',zone('heath'),[3.05,3.25],[76,82,88,94,100,106],4,false,6);
+    spawnReviewed('review_spirit_stag',zone('darkwood'),[1.5],[68,74,80,86,92,98],3,true,5);
+    spawnReviewed('review_unicorn',zone('grove'),[3.25],[66,72,78,84,90,96],3,true,5);
   }
   // Темний ліс: the bandits' camp
   { const Zn = zone('darkwood'); const cx = Zn.x - 6, cz = Zn.z + 4;
