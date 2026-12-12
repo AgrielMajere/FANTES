@@ -273,6 +273,9 @@ export function buildWild(ctx){
     spawnReviewed('review_mint_stone_gargoyle_creature',zone('ruins'),[2.1],[50,56,62,44,68],3,false,4);
     spawnReviewed('review_mint_white_unicorn',zone('grove'),[5.7],[65,71,77,59,83],2,true,4);
     spawnReviewed('review_mint_wyvern_creature',zone('slimes'),[4.3],[82,88,94,76,100],3,false,7);
+    spawnReviewed('review_mint_female_vampire_character',zone('darkwood'),[4.4],[70,76,82,64,88],2,false,5);
+    spawnReviewed('review_mint_crawling_zombie',zone('swamp'),[2.15],[62,68,74,56,80],2,false,3);
+    spawnReviewed('review_mint_realistic_zombie_man',zone('ruins'),[1.2],[48,54,60,42,66],2,false,3);
     spawnReviewed('review_mint_black_dragon',zone('titan'),[2.85],[88,94,100,82,106],3,false,9);
     spawnReviewed('review_mint_blue_ice_dragon',zone('titan'),[4.2],[85,91,97,79,103],3,false,9);
     spawnReviewed('review_mint_flying_dragon',zone('titan'),[0.55],[86,92,98,80,104],3,false,7);

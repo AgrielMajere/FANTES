@@ -2187,8 +2187,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:crawling-zombie:model": {
     "draftId": "fdc9b9c1-db00-4c44-bd38-e3b5f9e15f2e",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Повзучий зомбі: оригінальна CC0-модель Mint, Гниле болото · сухі ділянки, повільний наземний монстр-нежить, окремий від інших зомбі. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:dark-elf-warrior:model": {
     "draftId": "702e0170-1236-47bf-9856-bf7b9b47bc30",
@@ -2237,8 +2237,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:female-vampire-character:model": {
     "draftId": "7d4d228f-b326-4c82-9464-b0981ef0d7dd",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Володарка вампірів: оригінальна CC0-модель Mint, Темний ліс · віддалена околиця, окремий бос-нежить із магічним снарядом та ударом по площі. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:female-viking-warrior:model": {
     "draftId": "9374f4d1-2efb-4c09-a99c-df0ed434b15d",
@@ -2288,7 +2288,7 @@ export const REVIEW_DECISIONS={
   "mint-creatures:kraken-sea-monster:model": {
     "draftId": "58ac2e1c-81cc-4dd9-8697-10938b28bf61",
     "state": "pending",
-    "result": ""
+    "result": "Кракен: оригінальна CC0-модель зафіксована в морському резерві. Потрібна окрема глибоководна зона; у прісноводне озеро не додано."
   },
   "mint-creatures:manticore-creature:model": {
     "draftId": "1bd2cb67-056c-4a7c-9009-adbc1a666ed4",
@@ -2337,8 +2337,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:minotaur-creature:model": {
     "draftId": "cfcf722d-cdf4-41bd-b530-b3641e879ea9",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Астерій, Мінотавр Глибин: оригінальна CC0-модель Mint, Підземелля авантюристів · бос III ярусу та лабіринту, заміна моделі боса зі збереженням ідентифікатора, нагород, квесту, здібностей, здоров’я та підкріплень; воїни мінотаври поки залишаються зі старим скелетом, щоб не втратити їхні бойові анімації. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:mother-pushing-stroller:model": {
     "draftId": "069693b8-75d0-4708-88bb-19a8fe7821c2",
@@ -2362,8 +2362,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:realistic-zombie-man:model": {
     "draftId": "bdca0ede-296e-4fbf-85b9-20c3586e41c9",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Зомбі-бродяга: оригінальна CC0-модель Mint, Руїни мертвих · зовнішня околиця, окремий монстр-нежить. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:red-winged-dragon:model": {
     "draftId": "c6225caa-7933-49c0-a3de-b5c72f7e4330",
@@ -2377,8 +2377,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:skeleton-mage-character:model": {
     "draftId": "76959544-1f72-43c5-8911-3c67d85761c4",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Лич-некромант: оригінальна CC0-модель Mint, Руїни мертвих · існуючий квестовий бос, заміна моделі існуючого лича зі збереженням призову, дальньої атаки, нагород, квестового ID та інших параметрів; Володар лічів залишається окремим босом. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:stone-gargoyle-creature:model": {
     "draftId": "e38043cf-fed4-464e-85fc-6429e482730d",

@@ -149,5 +149,30 @@ export const REVIEW_MARINE_RESERVE=[
       "species-scale",
       "shore-boundary"
     ]
+  },
+  {
+    "id": "nm_review_mint_kraken_sea_monster",
+    "modelId": "mint-creatures:kraken-sea-monster:model",
+    "name": "Кракен",
+    "type": "review_mint_kraken_sea_monster",
+    "asset": "review_47221f8e316d9d195a35.glb",
+    "sourcePath": "models/47221f8e316d9d195a35.glb",
+    "bytes": 2071148,
+    "sha256": "47221f8e316d9d195a358e3e0637424791f6d172c503fe28dd26824e2e26d57d",
+    "gitBlobSha": "81ad8df3beb169c977f584369a20ae9c1e510d0d",
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/kraken-sea-monster",
+    "draftId": "58ac2e1c-81cc-4dd9-8697-10938b28bf61",
+    "sourceCommit": "dac4da177af913f416a13122d591fcabdcd12da1",
+    "targetLengthMeters": 18,
+    "habitat": "marine",
+    "role": "гігантський морський бос",
+    "status": "awaiting-marine-biome",
+    "requires": [
+      "ocean-water-volume",
+      "depth-aware-swimming",
+      "species-scale",
+      "shore-boundary"
+    ]
   }
 ];
