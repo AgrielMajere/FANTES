@@ -147,6 +147,10 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_gorilla:{n:'Горила',lvl:[11,13],hp:310,atk:32,def:9,spd:2.7,aggro:0,range:1.25,xp:62,gold:[0,0],fig:{body:'nm_review_gorilla',height:1.65,width:1.5},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_hippo:{n:'Бегемот',lvl:[12,14],hp:430,atk:36,def:14,spd:2.6,aggro:3.5,range:1.55,xp:76,gold:[0,0],fig:{body:'nm_review_hippo',height:1.45,width:2.1},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_panda:{n:'Велика панда',lvl:[6,8],hp:140,atk:12,def:5,spd:1.65,aggro:0,range:.85,skittish:3.5,xp:21,gold:[0,0],fig:{body:'nm_review_panda',height:.85},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_scorpion:{n:'Скорпіон',lvl:[3,5],hp:22,atk:6,def:3,spd:1.1,aggro:1.7,range:.4,xp:5,gold:[0,0],fig:{body:'nm_review_scorpion',height:.15,width:3.2},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_cheetah:{n:'Гепард',lvl:[8,10],hp:135,atk:19,def:4,spd:5.4,aggro:0,range:1,skittish:6,xp:32,gold:[0,0],fig:{body:'nm_review_cheetah',height:.85},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_cobra:{n:'Кобра',lvl:[9,11],hp:70,atk:22,def:3,spd:1.8,aggro:2.8,range:.85,xp:28,gold:[0,0],fig:{body:'nm_review_cobra',height:.65},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_crocodile:{n:'Крокодил',lvl:[12,14],hp:265,atk:31,def:12,spd:2.5,aggro:5,range:1.5,xp:65,gold:[0,0],fig:{body:'nm_review_crocodile',height:.55,width:4.6},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
