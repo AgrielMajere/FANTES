@@ -2192,8 +2192,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:dark-elf-warrior:model": {
     "draftId": "702e0170-1236-47bf-9856-bf7b9b47bc30",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Воїн темних ельфів: оригінальна CC0-модель Mint, окремий 3D-перегляд у меню створення героя. Профіль: воїн. Вибір для гри заблокований до створення скелета, бойових анімацій і точок екіпірування; очікується браузерна перевірка."
   },
   "mint-creatures:dragon-head-bust:model": {
     "draftId": "b2fa456a-b1f1-4079-a833-2f50580cda29",
@@ -2207,8 +2207,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:elf-mage-character:model": {
     "draftId": "525ac3ad-03ed-443a-be89-dbc0c10e587c",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Ельф-маг: оригінальна CC0-модель Mint, окремий 3D-перегляд у меню створення героя. Профіль: маг. Вибір для гри заблокований до створення скелета, бойових анімацій і точок екіпірування; очікується браузерна перевірка."
   },
   "mint-creatures:fantasy-dwarf-king:model": {
     "draftId": "559b83a3-7c6e-4383-b12b-cf5f71c5e3c9",
@@ -2217,23 +2217,23 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:fantasy-giant-with-club:model": {
     "draftId": "d8ee0862-8d78-4315-bc61-08eee09c63bb",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Велетень із палицею: оригінальна CC0-модель Mint, окремий 3D-перегляд у меню створення героя. Профіль: силовий герой. Вибір для гри заблокований до створення скелета, бойових анімацій і точок екіпірування; очікується браузерна перевірка."
   },
   "mint-creatures:female-elf-warrior:model": {
     "draftId": "c8fae8f0-f60f-4f00-aba4-5ae784f2009c",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Ельфійка-воїтелька: оригінальна CC0-модель Mint, окремий 3D-перегляд у меню створення героя. Профіль: воїн. Вибір для гри заблокований до створення скелета, бойових анімацій і точок екіпірування; очікується браузерна перевірка."
   },
   "mint-creatures:female-samurai-warrior:model": {
     "draftId": "acfed8b4-a18f-4cdc-b7f5-658d11f8e301",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Самурайка: оригінальна CC0-модель Mint, окремий 3D-перегляд у меню створення героя. Профіль: воїн. Вибір для гри заблокований до створення скелета, бойових анімацій і точок екіпірування; очікується браузерна перевірка."
   },
   "mint-creatures:female-sorceress:model": {
     "draftId": "eb6fd3c1-b51c-43ab-994e-143fb330fa3d",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Чаклунка: оригінальна CC0-модель Mint, окремий 3D-перегляд у меню створення героя. Профіль: маг. Вибір для гри заблокований до створення скелета, бойових анімацій і точок екіпірування; очікується браузерна перевірка."
   },
   "mint-creatures:female-vampire-character:model": {
     "draftId": "7d4d228f-b326-4c82-9464-b0981ef0d7dd",
@@ -2242,8 +2242,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:female-viking-warrior:model": {
     "draftId": "9374f4d1-2efb-4c09-a99c-df0ed434b15d",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Вікінгка: оригінальна CC0-модель Mint, окремий 3D-перегляд у меню створення героя. Профіль: воїн. Вибір для гри заблокований до створення скелета, бойових анімацій і точок екіпірування; очікується браузерна перевірка."
   },
   "mint-creatures:fire-phoenix-bird:model": {
     "draftId": "e818061e-12e1-4739-900d-0e18bb8cda93",
@@ -2392,8 +2392,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:vampire-hunter:model": {
     "draftId": "2bcfffad-3d7c-49b1-9df4-233dad9c91bc",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Мисливець на вампірів: оригінальна CC0-модель Mint, окремий 3D-перегляд у меню створення героя. Профіль: мисливець. Вибір для гри заблокований до створення скелета, бойових анімацій і точок екіпірування; очікується браузерна перевірка."
   },
   "mint-creatures:werewolf-creature:model": {
     "draftId": "ea983d1f-3dbe-4873-9ca9-30256c829bb4",
@@ -2407,8 +2407,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:wizard-apprentice-character:model": {
     "draftId": "c3f5fbee-7efd-4e60-84c8-b017f8610286",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Учень чарівника: оригінальна CC0-модель Mint, окремий 3D-перегляд у меню створення героя. Профіль: маг. Вибір для гри заблокований до створення скелета, бойових анімацій і точок екіпірування; очікується браузерна перевірка."
   },
   "mint-creatures:wyvern-creature:model": {
     "draftId": "8775e1df-4b3c-4031-9d61-0eb340aa01dd",

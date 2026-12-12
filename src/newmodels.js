@@ -3,7 +3,7 @@ import { BODIES } from './figures.js';
 import { REVIEW_STATUES, REVIEW_BUILDINGS } from './review-statues.mjs';
 import { REVIEW_NPCS, REVIEW_NPC_OUTFITS } from './review-npcs.mjs';
 import { REVIEW_CREATURES } from './review-creatures.mjs';
-import { REVIEW_HEROES } from './review-heroes.mjs';
+import { REVIEW_HEROES, REVIEW_HERO_CANDIDATES } from './review-heroes.mjs';
 import { REVIEW_SUMMONS } from './review-summons.mjs';
 import { REVIEW_INTERIOR_DECOR } from './review-interior-decor.mjs';
 import { REVIEW_EVENTS } from './review-events.mjs';
@@ -28,3 +28,5 @@ for(const h of REVIEW_EVENTS) BODIES[h.id]={file:h.asset.replace(/\.glb$/,''),he
 
 import {REVIEW_MINOTAUR} from './review-minotaur.mjs';
 BODIES[REVIEW_MINOTAUR.id]={file:REVIEW_MINOTAUR.asset.replace(/\.glb$/,''),height:REVIEW_MINOTAUR.height,yaw:0,bbox:true,minotaurRig:true,walk:['x','walk'],run:['x','run']};
+
+for(const h of REVIEW_HERO_CANDIDATES) BODIES[h.id]={file:h.asset.replace(/\.glb$/,''),height:h.h,yaw:0,bbox:true,own:true,static:true,centerStatic:true,npcNative:true,previewOnly:true};

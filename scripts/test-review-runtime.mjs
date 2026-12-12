@@ -7,7 +7,7 @@ import {APPROVED_WORLD_NPCS,APPROVED_SETTLEMENT_NPCS} from '../src/approved-worl
 import {REVIEW_CREATURES} from '../src/review-creatures.mjs';
 import {REVIEW_EQUIPMENT} from '../src/review-equipment.mjs';
 import {REVIEW_RELICS} from '../src/review-relics.mjs';
-import {REVIEW_HEROES} from '../src/review-heroes.mjs';
+import {REVIEW_HEROES,REVIEW_HERO_CANDIDATES} from '../src/review-heroes.mjs';
 import {REVIEW_SUMMONS} from '../src/review-summons.mjs';
 import {REVIEW_INTERIOR_DECOR} from '../src/review-interior-decor.mjs';
 import {REVIEW_EVENTS} from '../src/review-events.mjs';
@@ -26,6 +26,8 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/');
  await page.locator('[data-action=play]').click({timeout:60000});
  for(const h of REVIEW_HEROES)if(await page.locator('[data-action=model][data-model="'+h.id+'"]').count()!==1)throw Error('New hero missing from creation catalog '+h.id);
+ for(const h of REVIEW_HERO_CANDIDATES){if(await page.locator('[data-action=hero-candidate][data-model="'+h.id+'"]').count()!==1||await page.locator('[data-action=model][data-model="'+h.id+'"]').count())throw Error('Candidate catalog '+h.id);}
+ await page.locator('[data-action=hero-candidate][data-model="'+REVIEW_HERO_CANDIDATES[0].id+'"]').click({timeout:60000});await page.locator('#hero-name').fill('Preview only');await page.waitForFunction(()=>document.querySelector('.viewer-status')?.textContent?.includes('Оберніть мишею'),{},{timeout:120000});if(!await page.locator('#create-submit').isDisabled())throw Error('Unrigged hero enabled');console.log('PASS preview-only hero candidates');
  await page.locator('[data-action=model][data-model="nm_review_armored_knight"]').click({timeout:60000});
  await page.locator('#hero-name').fill('Combat test');
  await page.locator('#create-submit').click();
