@@ -265,6 +265,9 @@ export function buildWild(ctx){
     spawnReviewed('review_mint_pet_corn_snake',zone('grove'),[3.45],[57,63,69,51,75],1.5,true,2);
     spawnReviewed('review_mint_basilisk_serpent',zone('swamp'),[0.15],[70,76,82,64,88],3,false,6);
     spawnReviewed('review_mint_cerberus_three_headed_dog',zone('ruins'),[0.4],[53,59,65,47,71],3,false,5);
+    spawnReviewed('review_fire_ogre',zone('mines'),[3.2],[56,62,68,74,80],3,false,5);
+    spawnReviewed('review_infernal_demon',zone('ruins'),[0.8],[57,63,69,75,81],3,false,5);
+    spawnReviewed('review_ash_werewolf',zone('heath'),[3.9],[62,68,74,80,86],4,false,4);
     spawnReviewed('review_mint_forest_troll',zone('darkwood'),[1.05],[58,64,70,52,76],3,false,5);
     spawnReviewed('review_mint_goblin_shaman',zone('grove'),[0.6],[38,44,50,32,56],3,false,3);
     spawnReviewed('review_mint_griffin_creature',zone('titan'),[5.9],[80,86,92,74,98],3,false,6);

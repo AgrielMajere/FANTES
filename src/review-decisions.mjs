@@ -2452,8 +2452,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:39cbab6fbaf14ccc87444e06695a1a35:model": {
     "draftId": "7f97afd2-1886-4b13-84ca-eec037763244",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Вогнетавр-огр: точна архівна модель, заявлена CC BY 4.0, автор ribtibs у титрах. Покинуті шахти · західна околиця, окремий ворожий монстр з власним балансом 24–26 рівня. Процедурний рух корпусу без скелета; потрібна візуальна перевірка й повноцінні анімації. Очікується CI."
   },
   "sketchfab-curated:481ca7b5403745708373aa497aa06473:model": {
     "draftId": "6738afce-039f-4200-9b74-577610689ce2",
@@ -2477,8 +2477,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:5ef4210b29434347b9d7e776eb36ff37:model": {
     "draftId": "f16a9d1b-c8cd-440f-ab66-d5e5a3ff5cb5",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Пекельний демон: точна архівна модель, заявлена CC BY 4.0, автор danielcr677 у титрах. Руїни мертвих · південно-східна околиця, окремий ворожий монстр з власним балансом 27–29 рівня. Процедурний рух корпусу без скелета; потрібна візуальна перевірка й повноцінні анімації. Очікується CI."
   },
   "sketchfab-curated:61318162f2ee422eae7a3689595754da:model": {
     "draftId": "f3e6c40a-a522-47f4-ab70-63575cbe3c71",
@@ -2622,8 +2622,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:e9eac2b701e646c5a549d72acc399962:model": {
     "draftId": "643196ab-6d13-47db-b8f5-bfb944f5d94f",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Попелястий вовкулака: точна архівна модель, заявлена CC BY 4.0, автор Mulberry_Bill у титрах. Вовчі пагорби · північно-західна околиця, окремий ворожий монстр з власним балансом 15–17 рівня. Процедурний рух корпусу без скелета; потрібна візуальна перевірка й повноцінні анімації. Очікується CI."
   },
   "sketchfab-curated:ed453cd6b12f4dfa8d4f3dcf68c97cf1:model": {
     "draftId": "013255cb-7c57-4a4d-9f99-a2cc059bc3b4",
