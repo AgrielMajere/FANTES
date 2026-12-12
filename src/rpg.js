@@ -147,6 +147,12 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_arctic_fox:{n:'Полярна лисиця',lvl:[3,5],hp:38,atk:5,def:2,spd:2.8,aggro:0,range:.45,skittish:5,xp:9,gold:[0,0],fig:{body:'nm_review_arctic_fox',height:.28},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_polar_bear:{n:'Білий ведмідь',lvl:[13,15],hp:410,atk:37,def:12,spd:3.1,aggro:6,range:1.6,xp:83,gold:[0,0],fig:{body:'nm_review_polar_bear',height:1.55,width:1.4},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_snowy_owl:{n:'Полярна сова',lvl:[1,2],hp:12,atk:1,def:0,spd:.8,aggro:0,range:.4,skittish:3,xp:2,gold:[0,0],fig:{body:'nm_review_snowy_owl',height:.60},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_eagle:{n:'Білоголовий орлан',lvl:[2,3],hp:24,atk:4,def:1,spd:1.1,aggro:0,range:.55,skittish:4,xp:4,gold:[0,0],fig:{body:'nm_review_eagle',height:.78},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_parrot:{n:'Червоний ара',lvl:[1,2],hp:10,atk:1,def:0,spd:.9,aggro:0,range:.3,skittish:3,xp:2,gold:[0,0],fig:{body:'nm_review_parrot',height:.85},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_snake:{n:'Зелений деревний пітон',lvl:[4,6],hp:42,atk:10,def:3,spd:1.1,aggro:0,range:.55,skittish:2.5,xp:12,gold:[0,0],fig:{body:'nm_review_snake',height:.35},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_giraffe:{n:'Жирафа',lvl:[8,10],hp:260,atk:22,def:6,spd:3.1,aggro:0,range:1.6,skittish:5,xp:45,gold:[0,0],fig:{body:'nm_review_giraffe',height:4.8,width:.65},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_lion:{n:'Африканський лев',lvl:[10,12],hp:270,atk:29,def:8,spd:4.1,aggro:6,range:1.3,xp:55,gold:[0,0],fig:{body:'nm_review_lion',height:1.18},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_meerkat:{n:'Сурикат',lvl:[1,2],hp:16,atk:1,def:1,spd:1.8,aggro:0,range:.3,skittish:3,xp:2,gold:[0,0],fig:{body:'nm_review_meerkat',height:.30},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
