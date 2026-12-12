@@ -317,6 +317,18 @@ export function buildWild(ctx){
       for(const x of [-3.2,3.2])pen.add(boxM(1.8,.38,.6,M.wood,x,.3,-3.1),boxM(1.6,.07,.45,M.planks,x,.5,-3.1));
       place(pen,px,pz,0);res(px,pz,7.5);
     }
+    // Mint livestock: three separated paddocks, outside the crop plots and roads.
+    for(const [ox,oz,hw,hd] of [[40,0,9,7],[64,0,10,7],[41,18,10,6]]){
+      const px=Zn.x+ox,pz=Zn.z+oz,pen=new THREE.Group();
+      const rail=(x,z,w,d)=>{for(const y of [.48,.91])pen.add(boxM(w,.12,d,M.wood,x,y,z));};
+      const col=(x,z,w,d)=>colliders.push({type:'rect',x:px+x,z:pz+z,hw:w,hd:d,ang:0,wild:true});
+      for(let x=-hw;x<=hw+.01;x+=1.5){pen.add(boxM(.14,1.2,.14,M.wood,x,.6,-hd));if(Math.abs(x)>=2)pen.add(boxM(.14,1.2,.14,M.wood,x,.6,hd));}
+      for(const x of [-hw,hw]){for(let z=-hd+1;z<hd;z+=1.5)pen.add(boxM(.14,1.2,.14,M.wood,x,.6,z));rail(x,0,.12,hd*2);col(x,0,.13,hd);}
+      rail(0,-hd,hw*2,.12);col(0,-hd,hw,.13);
+      const side=(hw-2)/2,c=(hw+2)/2;for(const sign of [-1,1]){rail(sign*c,hd,hw-2,.12);col(sign*c,hd,side,.13);}
+      for(const x of [-hw+2,hw-2])pen.add(boxM(1.5,.35,.6,M.wood,x,.22,-hd+1));
+      place(pen,px,pz,0);res(px,pz,Math.hypot(hw,hd)+1);
+    }
     // haystacks
     for(let i = 0; i < 4; i++){ let [x,z]=inZ(Zn,.7);if(Math.abs(x-Zn.x)<11&&z<Zn.z-16){x=Zn.x-5+i*3;z=Zn.z+5;} const hs = mesh(new THREE.SphereGeometry(1.2, 14, 10, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({ color: '#c8a85a', roughness: 1, map: tex2('grass2.jpg', { srgb: true, repeat: 1 }) }), x, Y(x, z) - .1, z); hs.scale.y = 1.3; world.add(hs); circ(x, z, 1.2); res(x, z, 2); }
     lanternPost(Zn.x - 2, Zn.z + 1); lanternPost(Zn.x + 5, Zn.z - 3);
