@@ -147,6 +147,15 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_chinese_dragon:{n:"Східний дракон",lvl:[30,32],hp:6500,atk:140,def:43,spd:2.7,aggro:0,range:3.5,xp:1700,gold:[0,0],fig:{body:'nm_review_chinese_dragon',height:4.2,width:1.4},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_crystal_dragon:{n:"Кристалічний дракон",lvl:[32,34],hp:7800,atk:145,def:55,spd:2.4,aggro:8,range:9,ranged:{color:'#8edaff',speed:18},xp:2100,gold:[0,0],fig:{body:'nm_review_crystal_dragon',height:4.4,width:1.5},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_dragon:{n:"Червоний дракон",lvl:[33,35],hp:8500,atk:165,def:44,spd:2.9,aggro:10,range:10,ranged:{color:'#ff6929',speed:18},xp:2400,gold:[0,0],fig:{body:'nm_review_dragon',height:4.7,width:1.5},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_griffin:{n:"Броньований грифон",lvl:[23,25],hp:2100,atk:83,def:32,spd:3.4,aggro:7,range:2.2,xp:430,gold:[0,0],fig:{body:'nm_review_griffin',height:2.4,width:1.25},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_hydra:{n:"Гідра",lvl:[29,31],hp:5500,atk:135,def:36,spd:2.3,aggro:8,range:3.4,xp:1450,gold:[0,0],fig:{body:'nm_review_hydra',height:3.9,width:1.6},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mothman:{n:"Людина-метелик",lvl:[19,21],hp:950,atk:63,def:17,spd:2.5,aggro:6,range:1.8,xp:200,gold:[0,0],fig:{body:'nm_review_mothman',height:2.1},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_phoenix:{n:"Вогняний птах",lvl:[20,22],hp:1100,atk:73,def:20,spd:2.2,aggro:0,range:1.4,xp:245,gold:[0,0],fig:{body:'nm_review_phoenix',height:1.55},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_pterodactyl:{n:"Птерозавр",lvl:[16,18],hp:320,atk:39,def:10,spd:2.4,aggro:0,range:1.1,xp:75,gold:[0,0],fig:{body:'nm_review_pterodactyl',height:1.5},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_wyvern:{n:"Віверна",lvl:[26,28],hp:3300,atk:100,def:29,spd:3.1,aggro:8,range:2.6,xp:790,gold:[0,0],fig:{body:'nm_review_wyvern',height:3.3,width:1.3},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_brachiosaurus:{n:"Диплодок",lvl:[22,24],hp:2100,atk:75,def:28,spd:1.6,aggro:0,range:3.5,xp:380,gold:[0,0],fig:{body:'nm_review_brachiosaurus',height:5.5,width:1.35},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_stegosaurus:{n:"Стегозавр",lvl:[18,20],hp:1350,atk:57,def:27,spd:1.8,aggro:0,range:2.6,xp:240,gold:[0,0],fig:{body:'nm_review_stegosaurus',height:3.1,width:1.6},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_triceratops:{n:"Трицератопс",lvl:[20,22],hp:1600,atk:70,def:30,spd:2.2,aggro:0,range:2.8,xp:300,gold:[0,0],fig:{body:'nm_review_triceratops',height:2.8,width:1.7},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},

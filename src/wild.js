@@ -223,6 +223,8 @@ export function buildWild(ctx){
     spawnReviewed('review_sabertooth_tiger',zone('heath'),[3.05,3.25],[76,82,88,94,100,106],4,false,6);
     spawnReviewed('review_spirit_stag',zone('darkwood'),[1.5],[68,74,80,86,92,98],3,true,5);
     spawnReviewed('review_unicorn',zone('grove'),[3.25],[66,72,78,84,90,96],3,true,5);
+    spawnReviewed('review_mothman',zone('darkwood'),[3.25,3.6],[70,76,82,88,94,100],2,false,5);
+    spawnReviewed('review_phoenix',zone('shrine'),[5.5,5.9],[42,48,54,60,66],1.5,true,4);
     spawns.push(...prehistoricSpawns(spawns));
   }
   // Темний ліс: the bandits' camp

@@ -99,5 +99,55 @@ export const REVIEW_MARINE_RESERVE=[
       "species-scale",
       "shore-boundary"
     ]
+  },
+  {
+    "id": "nm_review_kraken",
+    "modelId": "grab3d-creatures:kraken:original",
+    "name": "Червоний восьминіг",
+    "type": "review_kraken",
+    "asset": "review_5a5c620127cd7113707e.glb",
+    "sourcePath": "models/5a5c620127cd7113707e.glb",
+    "bytes": 24050544,
+    "sha256": "5a5c620127cd7113707e729d5654af0567104c857fe9f345270b78158af7e3b3",
+    "gitBlobSha": "97c72905ba98ba583ff1d3797e90365fac87958f",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/creatures/kraken/",
+    "draftId": "89b63517-6b18-45d1-9747-0d8658874673",
+    "sourceCommit": "1229ca4e47dffe77088f035bf9e2ec504d409247",
+    "targetLengthMeters": 6,
+    "habitat": "marine",
+    "role": "велика морська міфічна істота",
+    "status": "awaiting-marine-biome",
+    "requires": [
+      "ocean-water-volume",
+      "depth-aware-swimming",
+      "species-scale",
+      "shore-boundary"
+    ]
+  },
+  {
+    "id": "nm_review_plesiosaur",
+    "modelId": "grab3d-creatures:plesiosaur:original",
+    "name": "Плезіозавр",
+    "type": "review_plesiosaur",
+    "asset": "review_075b82c6b7eeb059a665.glb",
+    "sourcePath": "models/075b82c6b7eeb059a665.glb",
+    "bytes": 5178980,
+    "sha256": "075b82c6b7eeb059a665b02e531225ab777d95d8e657cf7d19f03fb08d3f6256",
+    "gitBlobSha": "507bbb0edc3e3533085d52d4417b91689a301317",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/creatures/plesiosaur/",
+    "draftId": "2f484475-4a9d-45bd-a524-93e5880ca233",
+    "sourceCommit": "1229ca4e47dffe77088f035bf9e2ec504d409247",
+    "targetLengthMeters": 5,
+    "habitat": "marine",
+    "role": "доісторична морська рептилія",
+    "status": "awaiting-marine-biome",
+    "requires": [
+      "ocean-water-volume",
+      "depth-aware-swimming",
+      "species-scale",
+      "shore-boundary"
+    ]
   }
 ];

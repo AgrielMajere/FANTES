@@ -62,6 +62,69 @@ export const PREHISTORIC_HABITATS=[
     "wander": 3,
     "passive": false,
     "count": 3
+  },
+  {
+    "type": "review_chinese_dragon",
+    "zone": "titan",
+    "angle": 2.4,
+    "clear": 9,
+    "wander": 2,
+    "passive": true,
+    "count": 1
+  },
+  {
+    "type": "review_crystal_dragon",
+    "zone": "titan",
+    "angle": 3.15,
+    "clear": 9,
+    "wander": 3,
+    "passive": false,
+    "count": 1
+  },
+  {
+    "type": "review_dragon",
+    "zone": "titan",
+    "angle": 0.95,
+    "clear": 10,
+    "wander": 3,
+    "passive": false,
+    "count": 1
+  },
+  {
+    "type": "review_griffin",
+    "zone": "titan",
+    "angle": 5.6,
+    "clear": 6,
+    "wander": 3,
+    "passive": false,
+    "count": 1
+  },
+  {
+    "type": "review_hydra",
+    "zone": "slimes",
+    "angle": 0.7,
+    "clear": 9,
+    "wander": 3,
+    "passive": false,
+    "count": 1
+  },
+  {
+    "type": "review_pterodactyl",
+    "zone": "fenrir",
+    "angle": 0.1,
+    "clear": 4,
+    "wander": 2,
+    "passive": true,
+    "count": 1
+  },
+  {
+    "type": "review_wyvern",
+    "zone": "slimes",
+    "angle": 3.55,
+    "clear": 7,
+    "wander": 3,
+    "passive": false,
+    "count": 1
   }
 ];
 // Remote outer sectors, away from calamity bosses and main roads. No forced fallback onto invalid terrain.
