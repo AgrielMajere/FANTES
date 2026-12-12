@@ -753,7 +753,7 @@ export const REVIEW_DECISIONS={
   "grab3d-animals-1:great-white-shark:original": {
     "draftId": "22cc9591-ff12-4cef-88bc-f9bb028de532",
     "state": "pending",
-    "result": ""
+    "result": "Велика біла акула: оригінальну CC0-модель та архівний хеш зафіксовано у морському резерві. Не додано у світ: потрібні морський біом, достатня глибина, плавання та коректний масштаб (орієнтир 5 м). Не підміняти озерним спавном."
   },
   "grab3d-animals-1:horse:original": {
     "draftId": "9296e0ae-f923-4751-84a7-e459f79d8720",
@@ -823,7 +823,7 @@ export const REVIEW_DECISIONS={
   "grab3d-animals-1:orca:original": {
     "draftId": "a163359d-546d-46da-8835-7a43700e2501",
     "state": "pending",
-    "result": ""
+    "result": "Косатка: оригінальну CC0-модель та архівний хеш зафіксовано у морському резерві. Не додано у світ: потрібні морський біом, достатня глибина, плавання та коректний масштаб (орієнтир 7 м). Не підміняти озерним спавном."
   },
   "grab3d-animals-1:parrot:original": {
     "draftId": "110f9700-f877-4b2c-8172-e8bc32ca81cd",
@@ -847,8 +847,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-1:sea-turtle:original": {
     "draftId": "803d256a-9b62-491e-827d-0df970c64567",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Зелена морська черепаха: точна оригінальна CC0-модель, Тихе озеро · підводна околиця (тимчасово), мирна, рух під поверхнею; морський вид тимчасово до появи моря. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-1:snake:original": {
     "draftId": "c780b560-9c36-49cd-b2be-ff08ea21603e",
@@ -897,8 +897,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-2:clownfish:original": {
     "draftId": "fc77b1ae-8566-448b-a651-7f55ddaf40c9",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Риба-клоун: точна оригінальна CC0-модель, Тихе озеро · мілководдя (тимчасово), мирна дрібна риба; морський вид тимчасово до появи коралового біому. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-2:crab:original": {
     "draftId": "abb0e054-8ec2-4011-995a-9e526db18343",
@@ -963,7 +963,7 @@ export const REVIEW_DECISIONS={
   "grab3d-animals-2:dolphin:original": {
     "draftId": "2c6e9cc9-2974-4d3a-a8a7-69454a513756",
     "state": "pending",
-    "result": ""
+    "result": "Дельфін-афаліна: оригінальну CC0-модель та архівний хеш зафіксовано у морському резерві. Не додано у світ: потрібні морський біом, достатня глибина, плавання та коректний масштаб (орієнтир 3 м). Не підміняти озерним спавном."
   },
   "grab3d-animals-2:eagle:original": {
     "draftId": "de06ef9b-7b8d-45b6-9c3a-c25d12cbbbab",
@@ -988,7 +988,7 @@ export const REVIEW_DECISIONS={
   "grab3d-animals-2:humpback-whale:original": {
     "draftId": "0ecad666-c64a-457c-87c4-88d44a63a41b",
     "state": "pending",
-    "result": ""
+    "result": "Горбатий кит: оригінальну CC0-модель та архівний хеш зафіксовано у морському резерві. Не додано у світ: потрібні морський біом, достатня глибина, плавання та коректний масштаб (орієнтир 14 м). Не підміняти озерним спавном."
   },
   "grab3d-animals-2:kangaroo:original": {
     "draftId": "ed05e5ba-3e69-47fc-b2e7-f2c322e2f74f",
@@ -1057,8 +1057,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-2:penguin:original": {
     "draftId": "76e9988d-5fb8-4f72-80b6-3ad93f5e9dc4",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Імператорський пінгвін: точна оригінальна CC0-модель, Тихе озеро · північна берегова околиця (тимчасово), мирна наземна тварина; плавання, полярний біом не реалізовані. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-2:puppy:original": {
     "draftId": "c909edb3-9135-4aef-97dc-57e57bccca7e",
@@ -1077,8 +1077,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-2:seal:original": {
     "draftId": "524d0741-1af3-44ed-9f3b-6f8ecdd3ccfc",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Звичайний тюлень: точна оригінальна CC0-модель, Тихе озеро · західний сухий берег (тимчасово), мирна прибережна тварина, наземні рухи; плавання не реалізовано. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-2:snowy-owl:original": {
     "draftId": "90d8a772-bba3-429b-86c0-b67413e5c562",

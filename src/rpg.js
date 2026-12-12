@@ -147,6 +147,10 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_sea_turtle:{n:'Зелена морська черепаха',lvl:[3,5],hp:65,atk:4,def:8,spd:.95,aggro:0,range:.6,xp:9,gold:[0,0],aquatic:true,waterDraft:.65,fig:{body:'nm_review_sea_turtle',height:.40,width:2.1},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_clownfish:{n:'Риба-клоун',lvl:[1,1],hp:4,atk:1,def:0,spd:.7,aggro:0,range:.15,xp:1,gold:[0,0],aquatic:true,waterDraft:.42,fig:{body:'nm_review_clownfish',height:.07},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_penguin:{n:'Імператорський пінгвін',lvl:[2,3],hp:35,atk:3,def:2,spd:.85,aggro:0,range:.55,xp:5,gold:[0,0],fig:{body:'nm_review_penguin',height:1.12},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_seal:{n:'Звичайний тюлень',lvl:[3,5],hp:75,atk:6,def:3,spd:.8,aggro:0,range:.75,xp:12,gold:[0,0],fig:{body:'nm_review_seal',height:.58,width:2.6},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_arctic_fox:{n:'Полярна лисиця',lvl:[3,5],hp:38,atk:5,def:2,spd:2.8,aggro:0,range:.45,skittish:5,xp:9,gold:[0,0],fig:{body:'nm_review_arctic_fox',height:.28},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_polar_bear:{n:'Білий ведмідь',lvl:[13,15],hp:410,atk:37,def:12,spd:3.1,aggro:6,range:1.6,xp:83,gold:[0,0],fig:{body:'nm_review_polar_bear',height:1.55,width:1.4},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_snowy_owl:{n:'Полярна сова',lvl:[1,2],hp:12,atk:1,def:0,spd:.8,aggro:0,range:.4,skittish:3,xp:2,gold:[0,0],fig:{body:'nm_review_snowy_owl',height:.60},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
