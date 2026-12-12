@@ -2043,6 +2043,28 @@ export const REVIEW_NPCS = [
     "license": "CC0-1.0",
     "origin": "https://grab3d.com/models/characters/ice-skater/",
     "draftId": "383b7d7c-56aa-4bf4-9b9c-5d54e6e7114e"
+  },
+  {
+    "id": "nm_review_elf_night_blade",
+    "modelId": "sketchfab-curated:bf58703917b24a20bc091e6c1c14565c:model",
+    "npcId": "r_elf_night_blade",
+    "n": "Ельфійський нічний клинок Ліріан",
+    "name": "Ельфійський нічний клинок Ліріан",
+    "category": "Мешканці",
+    "h": 1.83,
+    "place": "Лісова Гавань ельфів · південна околиця",
+    "static": true,
+    "asset": "review_30ae18d6b3869832bc41.glb",
+    "sourcePath": "models/30ae18d6b3869832bc41.glb",
+    "bytes": 3629296,
+    "sha256": "30ae18d6b3869832bc41bacaf29350b038949455176fc8851ee231499974530c",
+    "gitBlobSha": "651d73e605b2273ec1265c6629845c432ed20499",
+    "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "author": "Andrewlxlxl99",
+    "origin": "https://sketchfab.com/3d-models/elf-night-blade-bf58703917b24a20bc091e6c1c14565c",
+    "draftId": "e0342998-f7e8-40bc-840a-ceee418556fa",
+    "title": "Elf Night Blade"
   }
 ];
 export const REVIEW_NPC_BY_ID = Object.fromEntries(REVIEW_NPCS.map(n=>[n.npcId,n]));
