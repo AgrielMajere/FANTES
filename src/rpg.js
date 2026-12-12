@@ -147,6 +147,17 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_mint_american_kestrel:{n:"Американський боривітер",lvl:[1,3],hp:13,atk:2,def:0,spd:1.3,aggro:0,range:0.3,skittish:3,xp:3,gold:[0,0],fig:{body:'nm_review_mint_american_kestrel',height:0.24},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_andean_condor:{n:"Андський кондор",lvl:[4,6],hp:65,atk:9,def:3,spd:1.6,aggro:0,range:0.8,skittish:3,xp:12,gold:[0,0],fig:{body:'nm_review_mint_andean_condor',height:1.15},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_bald_eagle:{n:"Білоголовий орлан",lvl:[3,5],hp:40,atk:6,def:2,spd:1.5,aggro:0,range:0.5,skittish:3,xp:8,gold:[0,0],fig:{body:'nm_review_mint_bald_eagle',height:0.8},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_barn_owl:{n:"Сипуха",lvl:[1,3],hp:16,atk:2,def:0,spd:1.2,aggro:0,range:0.3,skittish:3,xp:3,gold:[0,0],fig:{body:'nm_review_mint_barn_owl',height:0.35},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_burrowing_owl:{n:"Печерна сова",lvl:[1,2],hp:10,atk:1,def:0,spd:1.1,aggro:0,range:0.25,skittish:3,xp:2,gold:[0,0],fig:{body:'nm_review_mint_burrowing_owl',height:0.23},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_wild_turkey:{n:"Дикий індик",lvl:[2,4],hp:28,atk:3,def:1,spd:1.8,aggro:0,range:0.5,skittish:3,xp:5,gold:[0,0],fig:{body:'nm_review_mint_wild_turkey',height:0.9},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_bearded_dragon_lizard:{n:"Бородата агама",lvl:[1,2],hp:8,atk:1,def:0,spd:1.1,aggro:0,range:0.2,skittish:3,xp:2,gold:[0,0],fig:{body:'nm_review_mint_bearded_dragon_lizard',height:0.16},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_leopard_gecko:{n:"Леопардовий гекон",lvl:[1,2],hp:5,atk:1,def:0,spd:0.8,aggro:0,range:0.15,skittish:3,xp:1,gold:[0,0],fig:{body:'nm_review_mint_leopard_gecko',height:0.075},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_pet_ball_python_snake:{n:"Королівський пітон",lvl:[2,4],hp:22,atk:3,def:1,spd:0.7,aggro:0,range:0.35,skittish:3,xp:4,gold:[0,0],fig:{body:'nm_review_mint_pet_ball_python_snake',height:0.21},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_pet_corn_snake:{n:"Маїсовий полоз",lvl:[1,3],hp:12,atk:2,def:0,spd:0.8,aggro:0,range:0.25,skittish:3,xp:3,gold:[0,0],fig:{body:'nm_review_mint_pet_corn_snake',height:0.12},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_pet_axolotl:{n:"Аксолотль (Mint)",lvl:[1,2],hp:18,atk:1,def:1,spd:0.65,aggro:0,range:0.25,aquatic:true,waterDraft:.48,xp:2,gold:[0,0],fig:{body:'nm_review_mint_pet_axolotl',height:0.13},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_mint_arctic_fox:{n:"Полярна лисиця (Mint)",lvl:[3,5],hp:38,atk:5,def:2,spd:2.8,aggro:0,range:0.45,skittish:5,xp:9,gold:[0,0],fig:{body:'nm_review_mint_arctic_fox',height:0.28},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_mint_bat_eared_fox:{n:"Вухата лисиця",lvl:[3,5],hp:36,atk:4,def:1,spd:2.9,aggro:0,range:0.45,skittish:5,xp:8,gold:[0,0],fig:{body:'nm_review_mint_bat_eared_fox',height:0.32},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_mint_black_backed_jackal:{n:"Чепрачний шакал",lvl:[5,7],hp:72,atk:12,def:3,spd:3.6,aggro:4,range:0.7,xp:18,gold:[0,0],fig:{body:'nm_review_mint_black_backed_jackal',height:0.45},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},

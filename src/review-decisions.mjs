@@ -1872,8 +1872,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-animals:american-kestrel:model": {
     "draftId": "dc2377e5-b294-446b-9156-33fc6de1368e",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Американський боривітер: оригінальна CC0-модель Mint, Вовчі пагорби · віддалена природна околиця, дрібний хижий птах, наземний стан. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:amur-leopard:model": {
     "draftId": "5365817c-2daa-4c1c-8046-d29760e09b98",
@@ -1882,8 +1882,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-animals:andean-condor:model": {
     "draftId": "43fed245-6c4e-490a-a9c0-768722d57a13",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Андський кондор: оригінальна CC0-модель Mint, Покинуті шахти · віддалена природна околиця, великий птах-падальник, наземний стан. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:angora-goat:model": {
     "draftId": "904410bf-1ecf-468c-a451-e84d7fbddb4b",
@@ -1937,8 +1937,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-animals:bald-eagle:model": {
     "draftId": "7cb0d53e-4304-4aac-b17d-56acc47911aa",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Білоголовий орлан: оригінальна CC0-модель Mint, Тихе озеро · віддалена природна околиця, прибережний хижий птах, наземний стан. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:bantam-chicken:model": {
     "draftId": "2d98c58a-4731-41f0-8f54-ec0e281922c7",
@@ -1947,8 +1947,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-animals:barn-owl:model": {
     "draftId": "f6638362-20ca-4a7c-a2eb-ae49252e1fc6",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Сипуха: оригінальна CC0-модель Mint, Гай гоблінів · віддалена природна околиця, нічний птах, наземний стан. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:barred-rock-chicken:model": {
     "draftId": "6391294e-9b46-4563-b33e-8081427bbdb2",
@@ -1967,8 +1967,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-animals:bearded-dragon-lizard:model": {
     "draftId": "14ed14ea-bb56-45a7-a1bb-2aaf5552ce8d",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Бородата агама: оригінальна CC0-модель Mint, Вовчі пагорби · віддалена природна околиця, дрібна рептилія сухих ділянок. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:belted-galloway-cow:model": {
     "draftId": "fdef6e2a-4a14-46ed-9512-1e61d1ed0e62",
@@ -2062,8 +2062,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-animals:burrowing-owl:model": {
     "draftId": "f5040ac2-2f47-4177-985c-0e86ab1292f6",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Печерна сова: оригінальна CC0-модель Mint, Вовчі пагорби · віддалена природна околиця, дрібна наземна сова. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:caribou:model": {
     "draftId": "9d55e63c-fc93-422c-b69b-3eadd685a522",
@@ -2112,8 +2112,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-animals:leopard-gecko:model": {
     "draftId": "d94408fa-c3c6-4d8c-8e64-e8ae0f3bc444",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Леопардовий гекон: оригінальна CC0-модель Mint, Покинуті шахти · віддалена природна околиця, дрібна рептилія кам'янистих ділянок. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:peacock:model": {
     "draftId": "c6b50f4e-9ee7-4de0-aba7-2a64419f5459",
@@ -2122,23 +2122,23 @@ export const REVIEW_DECISIONS={
   },
   "mint-animals:pet-axolotl:model": {
     "draftId": "06b89fef-36ef-46cd-a1f0-547dc5dac9f2",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Аксолотль (Mint): оригінальна CC0-модель Mint, Тихе озеро · мілководдя, прісноводна підводна істота, альтернативна модель. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:pet-ball-python-snake:model": {
     "draftId": "04efa42e-5c3e-4ee8-8c20-5293a19139db",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Королівський пітон: оригінальна CC0-модель Mint, Гай гоблінів · віддалена природна околиця, мирна змія, без отрути. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:pet-corn-snake:model": {
     "draftId": "b9e0a8ac-12ab-45df-8297-f86c6757f788",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Маїсовий полоз: оригінальна CC0-модель Mint, Гай гоблінів · віддалена природна околиця, мирна неотруйна змія. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:wild-turkey:model": {
     "draftId": "edfe84ab-ada7-4cde-9307-73b8b4533cd6",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Дикий індик: оригінальна CC0-модель Mint, Гай гоблінів · віддалена природна околиця, наземний лісовий птах. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:ancient-egyptian-pharaoh:model": {
     "draftId": "afe471ce-8d99-4e55-bccb-0b57316cea37",

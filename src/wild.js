@@ -168,7 +168,7 @@ export function buildWild(ctx){
       const L = nightLight('#5affe0', 6, 14, ix, Y(ix, iz) + 2, iz); L.userData.always = .7; glowSprite('#5affe0', 3.2, ix, Y(ix, iz) + 1.2, iz, null, .7); }
     for(let i = 0; i < 40; i++){ const a = rand()*6.28, d = LAKE.r*(.55 + rand()*.4); const x = LAKE.x + Math.cos(a)*d, z = LAKE.z + Math.sin(a)*d; if(Math.hypot(x - ISLAND.x, z - ISLAND.z) < 12) continue; const lp = mesh(new THREE.CircleGeometry(.35 + rand()*.3, 10, .3, 5.6), new THREE.MeshStandardMaterial({ color: '#3a6a2a', roughness: .6, side: THREE.DoubleSide }), x, LAKE.level + .02, z, false); lp.rotation.x = -Math.PI/2; lp.rotation.z = rand()*6; world.add(lp); }
     for(const i of [1,4]){const [x,z]=mermaidSpawn(i);spawns.push({type:'review_jellyfish',x,z,wander:2,passive:true});}
-    for(const [type,indices,wander] of [['review_axolotl',[.15,1.65,3.75],1.1],['review_lobster',[2.15,4.65],.65],['review_octopus',[.85,5.75],1.2],['review_sea_turtle',[1.35,4.25],1.6],['review_clownfish',[.45,2.75,5.25],.8]])for(const i of indices){const [x,z]=reviewedWaterSpawn(i);spawns.push({type,x,z,wander,passive:true});}
+    for(const [type,indices,wander] of [['review_axolotl',[.15,1.65,3.75],1.1],['review_lobster',[2.15,4.65],.65],['review_octopus',[.85,5.75],1.2],['review_sea_turtle',[1.35,4.25],1.6],['review_clownfish',[.45,2.75,5.25],.8],['review_mint_pet_axolotl',[1.1,3.3],1]])for(const i of indices){const [x,z]=reviewedWaterSpawn(i);spawns.push({type,x,z,wander,passive:true});}
      for(const [type,indices] of [['review_mallard',[.35,.65,2.35]],['review_mute_swan',[3.35,5.35]]])for(const i of indices){const [x,z]=mermaidSpawn(i);spawns.push({type,x,z,wander:3,passive:true});}
      for(const a of [.6,2.2,3.8,5.3])for(const r of [1.04,1.10,1.16,1.22,1.28]){const x=LAKE.x+Math.cos(a)*LAKE.r*r,z=LAKE.z+Math.sin(a)*LAKE.r*r;if(inWild(x,z,3)&&[[-2,0],[2,0],[0,-2],[0,2],[0,0]].every(([dx,dz])=>!deepWater(x+dx,z+dz))){spawns.push({type:'review_crab',x,z,wander:1.4,passive:true});break;}}
      for(const a of [1.2,3.1,5.8])for(const r of [1.23,1.32,1.42]){const x=LAKE.x+Math.cos(a)*LAKE.r*r,z=LAKE.z+Math.sin(a)*LAKE.r*r;if(inWild(x,z,4)&&[[-5,0],[5,0],[0,-5],[0,5],[0,0]].every(([dx,dz])=>!deepWater(x+dx,z+dz))){spawns.push({type:'review_raccoon',x,z,wander:3,passive:true});break;}}
@@ -252,6 +252,16 @@ export function buildWild(ctx){
     spawnReviewed('review_mint_chinese_water_deer',zone('swamp'),[2.8],[63,69,75,57,81],3,true,3);
     spawnReviewed('review_mint_giant_panda',zone('grove'),[3.8],[55,61,67,49,73],3,true,4);
     spawnReviewed('review_mint_giant_panda_cub',zone('grove'),[4.05],[55,61,67,49,73],1.5,true,3);
+    spawnReviewed('review_mint_american_kestrel',zone('heath'),[0.95],[55,61,67,49,73],1.5,true,2);
+    spawnReviewed('review_mint_andean_condor',zone('mines'),[5.6],[57,63,69,51,75],1.5,true,4);
+    spawnReviewed('review_mint_bald_eagle',zone('lake'),[3.4],[57,63,69,51,75],1.5,true,3);
+    spawnReviewed('review_mint_barn_owl',zone('grove'),[5.3],[57,63,69,51,75],1.5,true,2);
+    spawnReviewed('review_mint_burrowing_owl',zone('heath'),[4.3],[58,64,70,52,76],1.5,true,2);
+    spawnReviewed('review_mint_wild_turkey',zone('grove'),[1.5],[57,63,69,51,75],1.5,true,3);
+    spawnReviewed('review_mint_bearded_dragon_lizard',zone('heath'),[2.15],[60,66,72,54,78],1.5,true,2);
+    spawnReviewed('review_mint_leopard_gecko',zone('mines'),[2.5],[52,58,64,46,70],1.5,true,2);
+    spawnReviewed('review_mint_pet_ball_python_snake',zone('grove'),[3.1],[55,61,67,49,73],1.5,true,2);
+    spawnReviewed('review_mint_pet_corn_snake',zone('grove'),[3.45],[57,63,69,51,75],1.5,true,2);
   }
   // Темний ліс: the bandits' camp
   { const Zn = zone('darkwood'); const cx = Zn.x - 6, cz = Zn.z + 4;
