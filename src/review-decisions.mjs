@@ -2417,8 +2417,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:03a1e9900d6749429be0ccc1a6239541:model": {
     "draftId": "aebafed1-1419-4516-917e-e11e6fe63f81",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Кістяний грифон: точна архівна модель, автор thatonenovafan, заявлена CC BY 4.0; окрема ворожа літаюча нежить у новому прикордонні Земель Темряви. Висота польоту 3,4 м над ґрунтом, процедурне погойдування та дистанційна атака. Немає скелета, махів крил та повноцінної тривимірної навігації; очікується CI."
   },
   "sketchfab-curated:0a20e49ad5774d778567cb5c3f345786:model": {
     "draftId": "6699c094-07f7-42f4-b347-90473365c448",
@@ -2437,8 +2437,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:2b753abc899648a5a16357be8a8db647:model": {
     "draftId": "8f8ad1c3-b46d-440f-b098-e551f7dea11d",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Мешканець аномалій Нер (не гоблін): точна архівна модель, автор keianhzo, заявлена CC BY 4.0, мирний NPC з діалогами у новій Долині аномалій, карта, кристалічна галявина та дорога. Скелетні рухи й механіка аномалій ще не реалізовані; очікується CI."
   },
   "sketchfab-curated:2caf82bd829f483a8bab5bb8913fd285:model": {
     "draftId": "33b38da8-6c16-4f86-8c72-b0d15e23db77",

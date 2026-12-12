@@ -2826,5 +2826,26 @@ export const REVIEW_CREATURES = [
     "draftId": "643196ab-6d13-47db-b8f5-bfb944f5d94f",
     "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525",
     "title": "Werewolf"
+  },
+  {
+    "id": "nm_review_skeletal_griffin",
+    "modelId": "sketchfab-curated:03a1e9900d6749429be0ccc1a6239541:model",
+    "name": "Кістяний грифон",
+    "type": "review_skeletal_griffin",
+    "zone": "darklands",
+    "place": "Землі Темряви · кістяний рубіж",
+    "height": 2.7,
+    "procedural": "skeletal_griffin",
+    "asset": "review_6be7e3433a8786e75e43.glb",
+    "sourcePath": "models/6be7e3433a8786e75e43.glb",
+    "bytes": 10579544,
+    "sha256": "6be7e3433a8786e75e430828c957622de73b8ce9e2238174ff81963291c3e55c",
+    "gitBlobSha": "b69fef36af6fa124961e3ee88ff8163f1d4dd87a",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "author": "thatonenovafan",
+    "origin": "https://sketchfab.com/3d-models/gryphon-skeleton-03a1e9900d6749429be0ccc1a6239541",
+    "title": "Gryphon Skeleton",
+    "draftId": "aebafed1-1419-4516-917e-e11e6fe63f81",
+    "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525"
   }
 ];

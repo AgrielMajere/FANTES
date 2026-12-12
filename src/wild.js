@@ -266,6 +266,7 @@ export function buildWild(ctx){
     spawnReviewed('review_mint_basilisk_serpent',zone('swamp'),[0.15],[70,76,82,64,88],3,false,6);
     spawnReviewed('review_mint_cerberus_three_headed_dog',zone('ruins'),[0.4],[53,59,65,47,71],3,false,5);
     spawnReviewed('review_fire_ogre',zone('mines'),[3.2],[56,62,68,74,80],3,false,5);
+    spawnReviewed('review_skeletal_griffin',zone('darklands'),[1.3,4.6],[24,29,34],5,false,6);
     spawnReviewed('review_infernal_demon',zone('ruins'),[0.8],[57,63,69,75,81],3,false,5);
     spawnReviewed('review_ash_werewolf',zone('heath'),[3.9],[62,68,74,80,86],4,false,4);
     spawnReviewed('review_mint_forest_troll',zone('darkwood'),[1.05],[58,64,70,52,76],3,false,5);
@@ -616,6 +617,15 @@ export function buildWild(ctx){
     place(g, sx, sz, Math.PI); circ(sx, sz, 2.4); colliders.push({ type: 'rect', x: sx, z: sz, hw: 1.6, hd: 3.3, ang: Math.PI, wild: true, h: 4 }); res(sx, sz, 7);
     interactives.push({ id: 'sphinx', name: 'Сфінкс', action: 'sphinx', desc: '', door: { x: sx, z: sz - 4.6 }, group: g, labelY: Y(sx, sz) + 5.2, pos: new THREE.Vector3(sx, Y(sx, sz), sz) }); }
 
+  // ---- Distinct frontier landmarks; no random draws affecting existing settlements ----
+  {const Z=zone('anomaly'),mat=new THREE.MeshStandardMaterial({color:'#46366b',emissive:'#5831b0',emissiveIntensity:.65,roughness:.38,metalness:.15});res(Z.x,Z.z,23);res(Z.x+6,Z.z+9,3);
+    for(let i=0;i<7;i++){const a=i*Math.PI*2/7,r=15+(i%2)*3,x=Z.x+Math.cos(a)*r,z=Z.z+Math.sin(a)*r;if(!inWild(x,z,3)||roadDist(x,z)<4)continue;const g=new THREE.Group(),base=mesh(new THREE.CylinderGeometry(.9,1.4,.5,7),M.stoneDark,0,.25,0),cr=mesh(new THREE.OctahedronGeometry(1.2,0),mat,0,2.2,0);cr.scale.set(.75,1.65,.75);cr.rotation.z=.17;g.add(base,cr);place(g,x,z);circ(x,z,1.2);res(x,z,3);}
+    const ring=new THREE.Group();ring.add(mesh(new THREE.TorusGeometry(3.4,.14,8,40),mat,0,.25,0).rotateX(Math.PI/2));place(ring,Z.x,Z.z);paint(c=>{const g=c.createRadialGradient(Z.x,Z.z,0,Z.x,Z.z,27);g.addColorStop(0,'rgba(120,55,220,.65)');g.addColorStop(1,'rgba(120,55,220,0)');c.fillStyle=g;c.fillRect(Z.x-30,Z.z-30,60,60);});
+  }
+  {const Z=zone('darklands'),bone=new THREE.MeshStandardMaterial({color:'#a49a87',roughness:1});res(Z.x,Z.z,18);
+    for(let i=0;i<8;i++){const a=i*Math.PI/4+.18,x=Z.x+Math.cos(a)*14,z=Z.z+Math.sin(a)*14;if(!inWild(x,z,3)||roadDist(x,z)<4)continue;const g=new THREE.Group(),h=2.2+(i%3)*.55;g.add(boxM(1.6,.35,1.6,M.stoneDark,0,.18,0));g.add(cylM(.16,.35,h,7,bone,0,h/2,0));g.add(mesh(new THREE.ConeGeometry(.16,.8,7),bone,0,h+.4,0));g.rotation.z=(i%2?-.12:.12);place(g,x,z);circ(x,z,.9);res(x,z,2);}
+    paint(c=>{const g=c.createRadialGradient(Z.x,Z.z,0,Z.x,Z.z,42);g.addColorStop(0,'rgba(36,21,51,.8)');g.addColorStop(1,'rgba(36,21,51,0)');c.fillStyle=g;c.fillRect(Z.x-45,Z.z-45,90,90);});
+  }
   // ---- signposts where the roads leave for the passes ----
   { const dest = ['СОНЦЕГРАД', 'ЛІСОВА ГАВАНЬ', 'ЗАЛІЗНИЙ КРЯЖ', 'ПУХНАСТІ ПАГОРБИ', '☠ КАМ\'ЯНІ ВИСІ', '☠ СИВИЙ СТЕП', '☠ ДРАГЛИСТІ ТОПІ'];
     PASSES.slice(0, 7).forEach(([a, b], i) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), ux = dx/L, uz = dz/L; let x = a[0] - ux*6 - uz*6, z = a[1] - uz*6 + ux*6; if(!inWild(x, z, 1)){ x = a[0] - ux*6 + uz*6; z = a[1] - uz*6 - ux*6; }
@@ -627,7 +637,7 @@ export function buildWild(ctx){
 
   // ---------- forests, groves and rocks across the whole land ----------
   const keepOut = (x, z, m) => { if(!inWild(x, z, 3)) return true; if(roadDist(x, z) < 4.5 + (m || 0)) return true; for(const Zn of ZONES){ const k = Zn.calamity ? .18 : Zn.id === 'elves' ? .38 : Zn.id === 'beasts' ? .55 : Zn.id === 'dwarves' ? .6 : Zn.id === 'fishing' ? .9 : Zn.id === 'grove' || Zn.id === 'darkwood' || Zn.id === 'heath' || Zn.id === 'swamp' ? .45 : .9; if(Math.hypot(x - Zn.x, z - Zn.z) < Zn.r*k) return true; } if(Math.hypot(x - ENTRY.x, z - ENTRY.z) < 13) return true; for(const r of reserve){ if(Math.hypot(x - r[0], z - r[1]) < r[2]) return true; } return false; };
-  const forestKind = (x, z) => { const dw = Math.hypot(x - zone('darkwood').x, z - zone('darkwood').z); if(dw < zone('darkwood').r*1.5) return 'dark';
+  const forestKind = (x, z) => { if(Math.hypot(x-zone('darklands').x,z-zone('darklands').z)<zone('darklands').r*1.2)return 'dark'; const dw = Math.hypot(x - zone('darkwood').x, z - zone('darkwood').z); if(dw < zone('darkwood').r*1.5) return 'dark';
     if(Math.hypot(x - SWAMP.x, z - SWAMP.z) < SWAMP.r*1.3) return 'swamp'; if(Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r*1.7) return 'lake';
     if(Math.hypot(x - zone('heath').x, z - zone('heath').z) < zone('heath').r*1.4) return 'heath';
     const near = id => { const Zn = zone(id); return Math.hypot(x - Zn.x, z - Zn.z) < Zn.r*1.25; };

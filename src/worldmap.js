@@ -92,7 +92,7 @@ export function createNav(o){
   }
 
   // ---------- points of interest ----------
-  const SAFE = { town: '🏰', sun: '🏰', fishing: '🏘', elves: '🏘', dwarves: '🏘', beasts: '🏘', farm: '🏘', shrine: '⛩' };
+  const SAFE = { town: '🏰', sun: '🏰', fishing: '🏘', elves: '🏘', dwarves: '🏘', beasts: '🏘', farm: '🏘', shrine: '⛩', sasquatch:'🏘', anomaly:'✧', darklands:'☠' };
   function pois(){
     const out = [{ id: 'town', n: 'Місто Шляху', x: 0, z: 0, ic: '🏰', always: true }, { id: 'dun', n: 'Підземелля Авантюристів', x: ENTRY.x, z: ENTRY.z, ic: '🕳' }];
     ZONES.forEach(Z => { out.push({ id: Z.id, n: Z.n, x: Z.x, z: Z.z, r: Z.r, ic: Z.calamity ? '☠' : SAFE[Z.id] || '⚔', rank: Z.rank, zone: Z }); });

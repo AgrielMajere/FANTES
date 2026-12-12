@@ -2125,6 +2125,28 @@ export const REVIEW_NPCS = [
     "license": "CC0-1.0",
     "origin": "https://mint.gg/free-3d-models/bigfoot-sasquatch-creature",
     "draftId": "3798d6ef-d75e-4ef7-b165-2802e33848d7"
+  },
+  {
+    "id": "nm_review_anomaly_resident",
+    "modelId": "sketchfab-curated:2b753abc899648a5a16357be8a8db647:model",
+    "npcId": "r_anomaly_resident",
+    "n": "Мешканець аномалій Нер",
+    "name": "Мешканець аномалій Нер",
+    "category": "Мешканці",
+    "h": 1.65,
+    "place": "Долина аномалій · кристалічна галявина",
+    "static": true,
+    "asset": "review_8e6a0511b5cf280b6346.glb",
+    "sourcePath": "models/8e6a0511b5cf280b6346.glb",
+    "bytes": 3614936,
+    "sha256": "8e6a0511b5cf280b6346fe6f97131e0ccc5178201b6c8ca1bce57e4fbde90dfc",
+    "gitBlobSha": "804f64cbbba70643931c9144fd1428f80bca3530",
+    "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "author": "keianhzo",
+    "origin": "https://sketchfab.com/3d-models/goblin-2b753abc899648a5a16357be8a8db647",
+    "title": "Goblin",
+    "draftId": "8f8ad1c3-b46d-440f-b098-e551f7dea11d"
   }
 ];
 export const REVIEW_NPC_BY_ID = Object.fromEntries(REVIEW_NPCS.map(n=>[n.npcId,n]));

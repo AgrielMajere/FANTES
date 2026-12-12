@@ -29,6 +29,7 @@ GATES.forEach(g => { g.cx = Math.cos(g.a); g.sz = Math.sin(g.a); g.in = [g.cx*(T
 
 // regions (rank shown on banners; safe = no monsters)
 import {SASQUATCH_ZONE,SASQUATCH_LAND,SASQUATCH_PASS,SASQUATCH_ROAD} from './sasquatch-settlement.mjs';
+import {ANOMALY_ZONE,DARKLANDS_ZONE,FRONTIER_LANDS,FRONTIER_PASSES,FRONTIER_ROADS} from './review-frontiers.mjs';
 export const ZONES = [
   { id: 'meadow', x: 0, z: 118, r: 28, n: 'Луг слизів', rank: 'F–E' },
   { id: 'grove', x: -112, z: 150, r: 32, n: 'Гоблінський гай', rank: 'E–D' },
@@ -50,17 +51,17 @@ export const ZONES = [
   { id: 'titan', x: 360, z: -365, r: 120, n: 'Кам\'яні Висі', rank: '☠ КАТАСТРОФА', calamity: true },
   { id: 'fenrir', x: -420, z: 305, r: 120, n: 'Сивий степ', rank: '☠ КАТАСТРОФА', calamity: true },
   { id: 'slimes', x: 405, z: 375, r: 105, n: 'Драглисті топі', rank: '☠ КАТАСТРОФА', calamity: true },
-  SASQUATCH_ZONE
+  SASQUATCH_ZONE, ANOMALY_ZONE, DARKLANDS_ZONE
 ];
 // separate valleys joined to the central land by mountain passes
 export const LANDS = [
   { x: 515, z: 40, r: 125 }, { x: -455, z: -150, r: 100 }, { x: 62, z: -472, r: 82 }, { x: 30, z: 478, r: 88 },
-  { x: 360, z: -365, r: 140 }, { x: -420, z: 305, r: 140 }, { x: 405, z: 375, r: 125 }, SASQUATCH_LAND
+  { x: 360, z: -365, r: 140 }, { x: -420, z: 305, r: 140 }, { x: 405, z: 375, r: 125 }, SASQUATCH_LAND, ...FRONTIER_LANDS
 ];
 export const PASSES = [
   [[300, 25], [400, 38], 18], [[-295, -95], [-370, -125], 16], [[25, -320], [50, -400], 16], [[8, 330], [22, 400], 16],
   [[228, -232], [285, -292], 18], [[-252, 222], [-318, 262], 18], [[245, 245], [315, 305], 18],
-  [[480, 155], [440, 262], 16], [[470, -78], [420, -240], 16], SASQUATCH_PASS
+  [[480, 155], [440, 262], 16], [[470, -78], [420, -240], 16], SASQUATCH_PASS, ...FRONTIER_PASSES
 ];
 export const CITY2 = { x: 515, z: 40, R: 80 };
 export const Z = id => ZONES.find(z => z.id === id);
@@ -89,7 +90,7 @@ export const ROADS = [
   [[118, -208], [228, -232], [285, -292], [330, -340]],                       // to the Stone Heights
   [[-205, 175], [-252, 222], [-318, 262], [-380, 290]],                       // to the Grey Steppe
   [[118, 160], [245, 245], [315, 305], [370, 350]],                           // to the Jelly Marshes
-  [[515, 120], [480, 155], [440, 262], [420, 320]], [[515, -40], [470, -78], [420, -240], [390, -300]], SASQUATCH_ROAD
+  [[515, 120], [480, 155], [440, 262], [420, 320]], [[515, -40], [470, -78], [420, -240], [390, -300]], SASQUATCH_ROAD, ...FRONTIER_ROADS
 ];
 
 function distSeg2(px, pz, ax, az, bx, bz){ const vx = bx - ax, vz = bz - az, L2 = vx*vx + vz*vz; let t = ((px - ax)*vx + (pz - az)*vz)/L2; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - ax - vx*t, pz - az - vz*t); }

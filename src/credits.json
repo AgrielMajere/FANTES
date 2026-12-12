@@ -488,5 +488,19 @@
     "a": "Mulberry_Bill",
     "l": "CC-BY-4.0",
     "u": "https://sketchfab.com/3d-models/werewolf-e9eac2b701e646c5a549d72acc399962"
+  },
+  {
+    "id": "nm_review_anomaly_resident",
+    "t": "Goblin",
+    "a": "keianhzo",
+    "l": "CC-BY-4.0",
+    "u": "https://sketchfab.com/3d-models/goblin-2b753abc899648a5a16357be8a8db647"
+  },
+  {
+    "id": "nm_review_skeletal_griffin",
+    "t": "Gryphon Skeleton",
+    "a": "thatonenovafan",
+    "l": "CC-BY-4.0",
+    "u": "https://sketchfab.com/3d-models/gryphon-skeleton-03a1e9900d6749429be0ccc1a6239541"
   }
 ]
