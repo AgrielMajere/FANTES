@@ -53,7 +53,7 @@ export function createNav(o){
   const fade = document.createElement('div'); fade.className = 'nv-fade'; root.appendChild(fade);
   const cv = map.querySelector('canvas'), cx = cv.getContext('2d'), pop = map.querySelector('.nv-pop');
   const npcSelect=map.querySelector('[data-n=npc]');
-  const npcPlace=n=>REVIEW_NPC_BY_ID[n.def.id]?.place||approvedNpcPlaces[n.def.id]||n.def.place;
+  const npcPlace=n=>n.def.place||REVIEW_NPC_BY_ID[n.def.id]?.place||approvedNpcPlaces[n.def.id];
   const santa=o.npcs.find(n=>n.def.id==='r_santa_claus');
   const laplandPOI=()=>santa?{id:'landmark:lapland',n:'Делегація Лапландії',x:santa.a.x,z:santa.a.z,ic:'🎄',rank:'Залізний Кряж · східна частина',always:true}:null;
   if(santa){const option=document.createElement('option');option.value='landmark:lapland';option.textContent='Делегація Лапландії · Залізний Кряж';npcSelect.append(option);}
@@ -199,7 +199,7 @@ export function createNav(o){
     // compass
     cx.font = '700 ' + Math.round(13*dpr) + 'px Georgia,serif'; cx.fillStyle = '#ffe2a8'; cx.textAlign = 'center'; cx.fillText('Пн ▲', W - 34*dpr, 74*dpr);
   }
-  function refreshNpcOptions(){for(const opt of npcSelect.options){const n=o.npcs.find(n=>n.def.id===opt.value);opt.disabled=!!(n?.def.event&&!n.eventActive);}if(npcSelect.selectedOptions[0]?.disabled){npcSelect.value='';hidePop();}}
+  function refreshNpcOptions(){for(const opt of npcSelect.options){const n=o.npcs.find(n=>n.def.id===opt.value);opt.disabled=!!(n?.def.event&&!n.eventActive);if(n?.def.id==='r_wandering_mage'){const label=n.def.name+' · '+npcPlace(n);if(opt.textContent!==label)opt.textContent=label;}}if(npcSelect.selectedOptions[0]?.disabled){npcSelect.value='';hidePop();}}
   function openMap(){
     refreshNpcOptions();
     if(isDun(agent.x)){ o.toast('У підземеллі карта світу не працює — шукайте сходи нагору'); return; }
