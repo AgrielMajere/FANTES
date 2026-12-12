@@ -400,6 +400,8 @@ export function buildWild(ctx){
     world.add(g); colliders.push({ type: 'rect', x: fx, z: fz - 6, hw: 23.5, hd: 8.4, ang: 0, h: 30, wild: true }); res(fx, fz, 30);
     // a tiny interactive door: lore sheet
     interactives.push({ id: 'dwarfgate', name: 'Брама Залізного Кряжу', desc: 'Кована брама під горою. Гноми кажуть: «Двері відчиняються тим, хто приносить руду, а не балачки». Колись тут буде вхід у підгірне царство.', door: { x: fx, z: fz + 5 }, group: dm, labelY: H + 9, pos: new THREE.Vector3(fx, H, fz + 2) });
+    // Clear ground at the Lapland reindeer standing point, away from roads and houses.
+    res(Zn.x+31,Zn.z+4,3.5);
     // stone houses and forges in front of the hold
     const spots = ringSpots(Zn, 7, 9, 24, 10, (x, z) => z > fz + 10);
     spots.forEach(([x, z], i) => cottage(x, z, facing(Zn, x, z), 6.5 + rand(), 5.2 + rand()*.6, { wallM: M.stone, gableM: M.stone, roof: 'slate', h: 2.4, beams: false, chimney: true, lamp: true }));
@@ -417,6 +419,8 @@ export function buildWild(ctx){
 
   // ---- Пухнасті Пагорби: the beastfolk village of round huts and totems ----
   { const Zn = zone('beasts');
+    // Caravan rest outside the village palisade, on a reserved dry clearing.
+    res(Zn.x+6,Zn.z+39,4);
     const hide = (c1) => new THREE.MeshStandardMaterial({ color: c1, roughness: .95, map: tex2('plaster_c.jpg', { srgb: true, repeat: 1 }) });
     const roundHut = (x, z, r, wallC) => { const g = new THREE.Group(); g.add(mesh(uvCylLathe(new THREE.CylinderGeometry(r, r + .1, 2.2, 18)), hide(wallC), 0, 1.1, 0)); g.add(mesh(new THREE.CylinderGeometry(r + .25, r + .35, .3, 18), M.stoneDark, 0, .05, 0));
       const roof = mesh(new THREE.ConeGeometry(r + .9, r*1.35, 18), thatchM, 0, 2.2 + r*.66, 0); g.add(roof); g.add(cylM(.05, .05, .9, 5, M.beam, 0, 2.2 + r*1.4, 0));
