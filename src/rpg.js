@@ -147,6 +147,8 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_tiger:{n:'Тигр',lvl:[10,12],hp:285,atk:28,def:8,spd:4.4,aggro:6,range:1.25,xp:56,gold:[0,0],fig:{body:'nm_review_tiger',height:1.05},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_zebra:{n:'Зебра',lvl:[5,7],hp:110,atk:9,def:4,spd:3.8,aggro:0,range:.95,skittish:6,xp:17,gold:[0,0],fig:{body:'nm_review_zebra',height:1.45},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_bison:{n:'Американський бізон',lvl:[7,9],hp:210,atk:18,def:8,spd:2.2,aggro:0,range:1.4,xp:34,gold:[0,0],fig:{body:'nm_review_bison',height:1.9},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_capybara:{n:'Капібара',lvl:[2,3],hp:38,atk:3,def:2,spd:1.4,aggro:0,range:.6,skittish:3.2,xp:5,gold:[0,0],fig:{body:'nm_review_capybara',height:.65},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_lynx:{n:'Рись',lvl:[7,9],hp:145,atk:17,def:5,spd:3.5,aggro:0,range:.85,skittish:5.5,xp:32,gold:[0,0],fig:{body:'nm_review_lynx',height:.72},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},

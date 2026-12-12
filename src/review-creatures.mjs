@@ -631,5 +631,43 @@ export const REVIEW_CREATURES = [
     "origin": "https://grab3d.com/models/animals/capybara/",
     "draftId": "dc75b717-5fbd-4a05-b474-32aeb6045ac7",
     "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+  },
+  {
+    "id": "nm_review_tiger",
+    "modelId": "grab3d-animals-3:tiger:original",
+    "name": "Тигр",
+    "type": "review_tiger",
+    "zone": "darkwood",
+    "place": "Темний ліс · віддалені східні хащі",
+    "height": 1.05,
+    "procedural": "tiger",
+    "asset": "review_7d29ef51fadb4e11d874.glb",
+    "sourcePath": "models/7d29ef51fadb4e11d874.glb",
+    "bytes": 23716776,
+    "sha256": "7d29ef51fadb4e11d87471d25dea39638e9badcdbec64421ce6be924684a0ae6",
+    "gitBlobSha": "7ef7a70feca6a9a0f3cee08c6a17c606e5bde4c9",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/tiger/",
+    "draftId": "4e7c1cdc-ba0c-43aa-b807-9a5c3eabce7f",
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+  },
+  {
+    "id": "nm_review_zebra",
+    "modelId": "grab3d-animals-3:zebra:original",
+    "name": "Зебра",
+    "type": "review_zebra",
+    "zone": "meadow",
+    "place": "Луг слизів · зовнішня західна околиця",
+    "height": 1.45,
+    "procedural": "zebra",
+    "asset": "review_c872962ff6f14facd384.glb",
+    "sourcePath": "models/c872962ff6f14facd384.glb",
+    "bytes": 9746312,
+    "sha256": "c872962ff6f14facd384e76d7cc87beec30a99ba781ab55e2ca9d84d621d54db",
+    "gitBlobSha": "711531aebdb7958022a902d25880b5cb8ccbb02d",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/zebra/",
+    "draftId": "88a9228c-af34-4998-9332-8469b7e87d95",
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
   }
 ];
