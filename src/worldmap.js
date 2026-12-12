@@ -97,6 +97,7 @@ export function createNav(o){
   function pois(){
     const out = [{ id: 'town', n: 'Місто Шляху', x: 0, z: 0, ic: '🏰', always: true }, { id: 'dun', n: 'Підземелля Авантюристів', x: ENTRY.x, z: ENTRY.z, ic: '🕳' }];
     ZONES.forEach(Z => { out.push({ id: Z.id, n: Z.n, x: Z.x, z: Z.z, r: Z.r, ic: Z.calamity ? '☠' : SAFE[Z.id] || '⚔', rank: Z.rank, zone: Z }); });
+    if(dwarfGate)out.push({id:'landmark:dwarfgate',n:'Підгірне царство',x:dwarfGate.door.x,z:dwarfGate.door.z,ic:'⛏',rank:'Вхід до підземного царства',always:true});
     ways.forEach(w => out.push({ id: 'way:' + w.id, n: 'Камінь шляху · ' + w.n, x: w.x, z: w.z, ic: '💠', way: w }));
     if(gorgonPalace)out.push({id:'landmark:medusa_palace',n:gorgonPalace.name,x:gorgonPalace.door.x,z:gorgonPalace.door.z,ic:'🏛️',rank:'Зала скам’янілих',always:true});const delegation=laplandPOI();if(delegation)out.push(delegation);const trade=tradePOI();if(trade)out.push(trade);if(trollTavern)out.push({id:'landmark:drunk_troll',n:trollTavern.name,x:trollTavern.door.x,z:trollTavern.door.z,ic:'🍺',rank:'Сонцеград · корчма',always:true});
     return out;
@@ -212,7 +213,7 @@ export function createNav(o){
   function showPop(p, sx, sy){
     selected = p; const dpr = cv.dpr || 1; const d = Math.hypot(p.x - agent.x, p.z - agent.z);
     let h = '<b>' + esc(p.known === false ? '???' : p.n) + '</b>' + (p.rank ? '<div style="opacity:.75">' + esc(p.rank) + '</div>' : '') + '<div style="opacity:.75">' + fmtD(d) + ' від вас</div>';
-    const btns = [];const entrance=o.town.interactives.find(b=>['medusa_palace','minotaur_labyrinth'].includes(b.id)&&Math.hypot(b.door.x-p.x,b.door.z-p.z)<.5);if(entrance)btns.push('<button data-p="enter">Увійти до споруди</button>');
+    const btns = [];const entrance=o.town.interactives.find(b=>['medusa_palace','minotaur_labyrinth','dwarfgate'].includes(b.id)&&Math.hypot(b.door.x-p.x,b.door.z-p.z)<.5);if(entrance)btns.push('<button data-p="enter">Увійти до споруди</button>');
     if(p.way){ if(P.ways[p.way.id]) btns.push('<button data-p="tp">💠 Перенестися</button>'); else h += '<div style="margin-top:4px;opacity:.8">Підійдіть до каменя, щоб його пробудити.</div>'; }
     btns.push('<button data-p="go"' + (p.way && P.ways[p.way.id] ? ' class="g"' : '') + '>🚶 Йти сюди</button>');
     h += '<div class="nv-pb">' + btns.join('') + '<button class="g" data-p="x">✕</button></div>';

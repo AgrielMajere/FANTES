@@ -531,11 +531,11 @@ export function buildWild(ctx){
       st.add(mesh(new THREE.SphereGeometry(.95, 12, 8, 0, 6.283, 0, Math.PI/2), M.stoneDark, 0, 6.6, 0)); st.add(boxM(.25, 6.5, .25, M.stoneDark, sd*-1.6, 3.6, .4)); st.add(boxM(1.6, 1.4, .2, M.stoneDark, sd*-1.6, 6.4, .4)); });
     world.add(g); colliders.push({ type: 'rect', x: fx, z: fz - 6, hw: 23.5, hd: 8.4, ang: 0, h: 30, wild: true }); res(fx, fz, 30);
     // a tiny interactive door: lore sheet
-    interactives.push({ id: 'dwarfgate', name: 'Брама Залізного Кряжу', desc: 'Вхід до підгірного царства: торговий і житловий квартали, кузні, шахтний двір та Зала Ради.', door: { x: fx, z: fz + 5 }, group: dm, labelY: H + 9, pos: new THREE.Vector3(fx, H, fz + 2) });
+    interactives.push({ id: 'dwarfgate', name: 'Вхід до Підгірного царства', desc: 'Вхід до підгірного царства: торговий і житловий квартали, кузні, шахтний двір та Зала Ради.', door: { x: fx, z: fz + 7 }, group: dm, labelY: H + 9, pos: new THREE.Vector3(fx, H, fz + 2) });
     // Clear ground at the Lapland reindeer standing point, away from roads and houses.
     res(Zn.x+31,Zn.z+4,3.5);
     // stone houses and forges in front of the hold
-    const spots = ringSpots(Zn, 7, 9, 24, 10, (x, z) => z > fz + 10);
+    const spots = ringSpots(Zn, 7, 9, 24, 10, (x, z) => z > fz + 10 && Math.abs(x-fx)>6);
     spots.forEach(([x, z], i) => cottage(x, z, facing(Zn, x, z), 6.5 + rand(), 5.2 + rand()*.6, { wallM: M.stone, gableM: M.stone, roof: 'slate', h: 2.4, beams: false, chimney: true, lamp: true }));
     const forge = (x, z, ry) => { const f = new THREE.Group(); f.add(boxM(4.2, .4, 3.2, M.stoneDark, 0, .2, 0)); [-1, 1].forEach(sd => [-1, 1].forEach(sz => f.add(boxM(.3, 3, .3, M.beam, sd*1.9, 1.7, sz*1.4)))); const rf = boxM(4.8, .2, 3.8, M.slate, 0, 3.3, 0); rf.rotation.x = .12; f.add(rf);
       f.add(boxM(1.6, 1.1, 1.3, M.stone, -1, .95, -.7)); f.add(boxM(.6, 2.4, .6, M.stone, -1, 2.3, -1.0)); fires.push({ parent: f, x: -1, y: 1.6, z: -.6, s: .7, color: '#ff7a2a' }); nightLight('#ff7a2a', 7, 10, -1, 2, -.2, f);

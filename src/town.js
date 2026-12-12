@@ -759,6 +759,9 @@ export function buildTown(opts){
     interactives.push({id:'medusa_palace',name:'Палац Медузи-Горгони',desc:'Стародавня зала скам’янілих. Торкніться входу.',group:g,pos:new THREE.Vector3(x,y,z),door:new THREE.Vector3(x,0,z-9),labelY:y+12.5});
   }
   const merged = mergeStatic(world, interactives, pickables, 40);
+  // The giant dwarven gate has its own visible-door-sized click target, distinct from the approach proxy.
+  {const b=interactives.find(q=>q.id==='dwarfgate');if(b){const p=new THREE.Mesh(new THREE.BoxGeometry(8.5,10,1.5),new THREE.MeshBasicMaterial({visible:false}));p.position.set(b.pos.x,b.pos.y+5,b.pos.z);p.userData.interact=b;p.userData.proxy=true;world.add(p);pickables.push(p);}}
+
   {const b=interactives.find(q=>q.id==='medusa_palace');if(b){const p=new THREE.Mesh(new THREE.BoxGeometry(18,11,14),new THREE.MeshBasicMaterial({visible:false}));p.position.set(b.pos.x,b.pos.y+5.5,b.pos.z);p.userData.interact=b;world.add(p);pickables.push(p);}}
   // distance culling for baked props and small lights/sprites far from the viewer (big draw-call saver on a 1 km map)
   const cullList = merged.map(m => ({ o: m, c: m.geometry.boundingSphere.center.clone(), r: m.geometry.boundingSphere.radius }));
