@@ -1097,8 +1097,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-3:axolotl:original": {
     "draftId": "a17cc4e9-a761-44b3-8735-634de18b040f",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Аксолотль: точна оригінальна CC0-модель, Тихе озеро · мілководдя, мирний прісноводний вид, рух у воді поблизу поверхні. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-3:bicolor-sphynx-cat:original": {
     "draftId": "1dd3fd5a-0f5e-4366-b40b-e61d460e91c9",
@@ -1227,8 +1227,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-3:lobster:original": {
     "draftId": "4b6fd13c-2dc4-4064-93dd-47f5536a7eae",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Синій омар: точна оригінальна CC0-модель, Тихе озеро · підводна кам'яниста околиця, мирна донна істота; тимчасове фентезійне розміщення морського виду до появи морських регіонів. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-3:low-poly-bull:original": {
     "draftId": "c99378ac-d89d-4c37-9edf-3266bf374440",
@@ -1277,8 +1277,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-3:octopus:original": {
     "draftId": "302e4ea5-b9ec-4499-a4a5-769ae65b4c89",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Восьминіг: точна оригінальна CC0-модель, Тихе озеро · підводна околиця, обережна донна істота; тимчасове фентезійне розміщення морського виду до появи морських регіонів. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-3:panda:original": {
     "draftId": "f507f666-422a-4c0e-8c23-3da4849b43f7",

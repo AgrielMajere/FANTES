@@ -147,6 +147,9 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_axolotl:{n:'Аксолотль',lvl:[1,2],hp:18,atk:1,def:1,spd:.65,aggro:0,range:.25,xp:2,gold:[0,0],aquatic:true,waterDraft:.48,fig:{body:'nm_review_axolotl',height:.13,width:2.4},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_lobster:{n:'Синій омар',lvl:[2,3],hp:32,atk:4,def:4,spd:.6,aggro:0,range:.4,xp:4,gold:[0,0],aquatic:true,waterBottom:true,fig:{body:'nm_review_lobster',height:.22,width:2.5},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_octopus:{n:'Восьминіг',lvl:[3,5],hp:45,atk:6,def:2,spd:.9,aggro:0,range:.6,skittish:2.5,xp:8,gold:[0,0],aquatic:true,waterBottom:true,fig:{body:'nm_review_octopus',height:.40,width:2},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_gorilla:{n:'Горила',lvl:[11,13],hp:310,atk:32,def:9,spd:2.7,aggro:0,range:1.25,xp:62,gold:[0,0],fig:{body:'nm_review_gorilla',height:1.65,width:1.5},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_hippo:{n:'Бегемот',lvl:[12,14],hp:430,atk:36,def:14,spd:2.6,aggro:3.5,range:1.55,xp:76,gold:[0,0],fig:{body:'nm_review_hippo',height:1.45,width:2.1},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_panda:{n:'Велика панда',lvl:[6,8],hp:140,atk:12,def:5,spd:1.65,aggro:0,range:.85,skittish:3.5,xp:21,gold:[0,0],fig:{body:'nm_review_panda',height:.85},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
