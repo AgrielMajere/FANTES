@@ -147,6 +147,13 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_brachiosaurus:{n:"Диплодок",lvl:[22,24],hp:2100,atk:75,def:28,spd:1.6,aggro:0,range:3.5,xp:380,gold:[0,0],fig:{body:'nm_review_brachiosaurus',height:5.5,width:1.35},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_stegosaurus:{n:"Стегозавр",lvl:[18,20],hp:1350,atk:57,def:27,spd:1.8,aggro:0,range:2.6,xp:240,gold:[0,0],fig:{body:'nm_review_stegosaurus',height:3.1,width:1.6},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_triceratops:{n:"Трицератопс",lvl:[20,22],hp:1600,atk:70,def:30,spd:2.2,aggro:0,range:2.8,xp:300,gold:[0,0],fig:{body:'nm_review_triceratops',height:2.8,width:1.7},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_t_rex:{n:"Тиранозавр",lvl:[28,30],hp:4800,atk:128,def:37,spd:3.3,aggro:9,range:3.2,xp:1200,gold:[0,0],fig:{body:'nm_review_t_rex',height:4.1,width:1.2},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_realistic_t_rex:{n:"Оперений тиранозавр",lvl:[28,30],hp:4800,atk:128,def:37,spd:3.3,aggro:9,range:3.2,xp:1200,gold:[0,0],fig:{body:'nm_review_realistic_t_rex',height:4.1,width:1.2},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_spinosaurus:{n:"Спінозавр",lvl:[27,29],hp:4400,atk:119,def:34,spd:2.8,aggro:8,range:3.4,xp:1050,gold:[0,0],fig:{body:'nm_review_spinosaurus',height:4.6,width:1.25},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_velociraptor:{n:"Велоцираптор",lvl:[16,18],hp:230,atk:35,def:8,spd:4.8,aggro:5,range:0.85,xp:65,gold:[0,0],fig:{body:'nm_review_velociraptor',height:0.75},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_basilisk:{n:"Гігантський зелений змій",lvl:[18,20],hp:940,atk:62,def:18,spd:2.6,aggro:7,range:2.2,xp:210,gold:[0,0],fig:{body:'nm_review_basilisk',height:2.3,width:1.8},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_kitsune_fox:{n:"Дев'ятихвостий лис",lvl:[15,17],hp:440,atk:40,def:13,spd:3.5,aggro:0,range:1.2,skittish:5,xp:92,gold:[0,0],fig:{body:'nm_review_kitsune_fox',height:1.1},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_mammoth:{n:"Шерстистий мамонт",lvl:[17,19],hp:1050,atk:61,def:23,spd:2,aggro:0,range:2.4,xp:190,gold:[0,0],fig:{body:'nm_review_mammoth',height:3.5,width:1.7},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},

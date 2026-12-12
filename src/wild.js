@@ -6,6 +6,7 @@ import { tex as tex2 } from './assets.js';
 import { uvCylLathe, painted } from './town.js';
 import { ENTRY } from './dungeon.js';
 import {mermaidSpawn,reviewedWaterSpawn} from './aquatic.mjs';
+import {prehistoricSpawns} from './review-prehistoric-spawns.mjs';
 
 // The wild lands beyond the Gate of Trials: four hunting zones, trails, props, spawns.
 export function buildWild(ctx){
@@ -222,6 +223,7 @@ export function buildWild(ctx){
     spawnReviewed('review_sabertooth_tiger',zone('heath'),[3.05,3.25],[76,82,88,94,100,106],4,false,6);
     spawnReviewed('review_spirit_stag',zone('darkwood'),[1.5],[68,74,80,86,92,98],3,true,5);
     spawnReviewed('review_unicorn',zone('grove'),[3.25],[66,72,78,84,90,96],3,true,5);
+    spawns.push(...prehistoricSpawns(spawns));
   }
   // Темний ліс: the bandits' camp
   { const Zn = zone('darkwood'); const cx = Zn.x - 6, cz = Zn.z + 4;

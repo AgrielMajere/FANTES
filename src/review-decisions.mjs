@@ -1657,8 +1657,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:brachiosaurus:original": {
     "draftId": "bb098b84-b3de-45de-83df-a1fa61d0566e",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Диплодок: точна оригінальна CC0-модель, Сивий степ · південна віддалена рівнина, нейтральний довгошиїй травоїдний; назва за коментарем власника, архів має назву brachiosaurus; анатомічна ідентифікація не підтверджена. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-creatures:cartoon-dragon:original": {
     "draftId": "5acd0099-53a4-44ba-adc7-d283515074f9",
@@ -1782,8 +1782,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:realistic-t-rex:original": {
     "draftId": "a27e2bf5-b9f3-4a2f-8d5a-5465d186c820",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Оперений тиранозавр: точна оригінальна CC0-модель, Кам'яні Висі · північна віддалена околиця, альтернативний художній варіант тиранозавра, не окремий біологічний вид; ті самі бойові характеристики. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-creatures:sabertooth-tiger:original": {
     "draftId": "bf3d1626-4a9d-463c-a324-0415f4706ded",
@@ -1797,8 +1797,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:spinosaurus:original": {
     "draftId": "03a37191-1fa2-4b38-b430-6c331e31ddfb",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Спінозавр: точна оригінальна CC0-модель, Драглисті топі · віддалена суха околиця, територіальний хижак, поки лише наземна поведінка. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-creatures:spirit-stag:original": {
     "draftId": "ce1d14c4-f7ce-4f19-8623-57caebc85f9c",
@@ -1807,8 +1807,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:stegosaurus:original": {
     "draftId": "559626a4-c62f-4171-b195-6778c2723f3a",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Стегозавр: точна оригінальна CC0-модель, Сивий степ · західна віддалена рівнина, нейтральний броньований травоїдний. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-creatures:stone-golem:rigged": {
     "draftId": "5c02c8f5-8a84-4c6a-a2f4-b6e5ab6942af",
@@ -1822,13 +1822,13 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:t-rex:original": {
     "draftId": "f0150115-3a63-4e02-9b56-98ec60c3f1cb",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Тиранозавр: точна оригінальна CC0-модель, Кам'яні Висі · східна віддалена околиця, високорівневий територіальний хижак. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-creatures:triceratops:original": {
     "draftId": "f81c715b-0696-4bcd-8297-521bbda04a68",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Трицератопс: точна оригінальна CC0-модель, Сивий степ · північна віддалена рівнина, нейтральний рогатий травоїдний, захищається. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-creatures:unicorn:original": {
     "draftId": "804d24db-be62-45cc-a1e5-67bb47f62625",
@@ -1837,8 +1837,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-creatures:velociraptor:original": {
     "draftId": "81e8ddcd-1e9b-48b0-a974-e664c676e79a",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Велоцираптор: точна оригінальна CC0-модель, Драглисті топі · північно-східна віддалена околиця, малий швидкий хижак; групові точки появи. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-creatures:werewolf:rigged": {
     "draftId": "b84bf91e-3c71-4578-8b75-6112dfd5bc9f",
