@@ -2152,8 +2152,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:armored-demon-lord:model": {
     "draftId": "15c6d5a4-50e3-4d46-a7d2-7564ee310810",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Броньований володар демонів: оригінальна CC0-модель Mint, Драглисті топі · віддалена околиця, елітний бос демонів. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:basilisk-serpent:model": {
     "draftId": "874ec241-cca3-4381-86da-4096e22a2e30",
@@ -2167,13 +2167,13 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:black-dragon:model": {
     "draftId": "739252a6-13f7-436f-9135-01a0826da775",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Чорний дракон: оригінальна CC0-модель Mint, Кам'яні Висі · віддалена околиця, темний дракон із дистанційною атакою. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:blue-ice-dragon:model": {
     "draftId": "db0b7379-a90b-444d-8a21-68516b926753",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Крижаний дракон: оригінальна CC0-модель Mint, Кам'яні Висі · віддалена околиця, крижаний снаряд; не призначений північним стражем без підтвердження. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:cerberus-three-headed-dog:model": {
     "draftId": "042fca7d-8a0a-4572-9e3b-1cc979fa923b",
@@ -2182,8 +2182,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:chinese-dragon:model": {
     "draftId": "ccb430a4-7424-4b1c-8b64-10bfdaa0921b",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Східний дракон — Страж Сходу: оригінальна CC0-модель Mint, Східна частина світу · віддалене святилище стража, страж східної сторони світу, нейтральний світовий бос. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:crawling-zombie:model": {
     "draftId": "fdc9b9c1-db00-4c44-bd38-e3b5f9e15f2e",
@@ -2247,13 +2247,13 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:fire-phoenix-bird:model": {
     "draftId": "e818061e-12e1-4739-900d-0e18bb8cda93",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Фенікс — Страж Півдня: оригінальна CC0-модель Mint, Південна частина світу · віддалена територія стража, страж південної сторони світу, нейтральний світовий бос; відродження і політ відсутні. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:flying-dragon:model": {
     "draftId": "f35f84fa-830c-47e8-9808-2c0dc3e552fa",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Крилатий дракон: оригінальна CC0-модель Mint, Кам'яні Висі · віддалена околиця, наземний стан крилатого дракона. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:forest-troll:model": {
     "draftId": "f9a86786-f1de-4af8-9106-5d8b25918793",
@@ -2262,8 +2262,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:giant-kaiju-monster:model": {
     "draftId": "dca9f934-a479-42f3-b388-4ae42063244d",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Гігантський кайдзю: оригінальна CC0-модель Mint, Сивий степ · віддалена околиця, світовий бос, не провокує першим. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:goblin-shaman:model": {
     "draftId": "6feae1d6-9542-4be7-acca-863eb12d8e6e",
@@ -2272,13 +2272,13 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:golden-dragon:model": {
     "draftId": "4057401f-3742-4cd9-9c75-b4147346f6a9",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Золотий дракон: оригінальна CC0-модель Mint, Кам'яні Висі · віддалена околиця, рідкісний нейтральний дракон. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:green-dragon:model": {
     "draftId": "fc644932-ce7e-46c3-8daf-85bcdab19a35",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Зелений дракон: оригінальна CC0-модель Mint, Драглисті топі · віддалена околиця, зелений магічний снаряд. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:griffin-creature:model": {
     "draftId": "1358b75c-e16b-4a1c-bbe1-71c93d4389bd",
@@ -2367,8 +2367,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:red-winged-dragon:model": {
     "draftId": "c6225caa-7933-49c0-a3de-b5c72f7e4330",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Червоний крилатий демон: оригінальна CC0-модель Mint, Драглисті топі · віддалена околиця, демонічний дракон, окремий від Демонічного Змія. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:roman-emperor-character:model": {
     "draftId": "08459f5c-9590-4460-8602-a107227d0db8",
@@ -2387,8 +2387,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:three-headed-hydra:model": {
     "draftId": "08f8fa17-7617-41da-8933-5ccfa20059e2",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Триголова гідра: оригінальна CC0-модель Mint, Драглисті топі · віддалена околиця, бос, окремі рухи голів та регенерація ще відсутні. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:vampire-hunter:model": {
     "draftId": "2bcfffad-3d7c-49b1-9df4-233dad9c91bc",

@@ -273,6 +273,26 @@ export function buildWild(ctx){
     spawnReviewed('review_mint_stone_gargoyle_creature',zone('ruins'),[2.1],[50,56,62,44,68],3,false,4);
     spawnReviewed('review_mint_white_unicorn',zone('grove'),[5.7],[65,71,77,59,83],2,true,4);
     spawnReviewed('review_mint_wyvern_creature',zone('slimes'),[4.3],[82,88,94,76,100],3,false,7);
+    spawnReviewed('review_mint_black_dragon',zone('titan'),[2.85],[88,94,100,82,106],3,false,9);
+    spawnReviewed('review_mint_blue_ice_dragon',zone('titan'),[4.2],[85,91,97,79,103],3,false,9);
+    spawnReviewed('review_mint_flying_dragon',zone('titan'),[0.55],[86,92,98,80,104],3,false,7);
+    spawnReviewed('review_mint_golden_dragon',zone('titan'),[1.65],[85,91,97,79,103],2,true,9);
+    spawnReviewed('review_mint_green_dragon',zone('slimes'),[2.75],[80,86,92,74,98],3,false,8);
+    spawnReviewed('review_mint_red_winged_dragon',zone('slimes'),[0.8],[85,91,97,79,103],3,false,8);
+    spawnReviewed('review_mint_armored_demon_lord',zone('slimes'),[5.8],[85,91,97,79,103],3,false,7);
+    spawnReviewed('review_mint_giant_kaiju_monster',zone('fenrir'),[2],[88,94,100,82,106],2,true,13);
+    spawnReviewed('review_mint_three_headed_hydra',zone('slimes'),[1.65],[88,94,100,82,106],3,false,10);
+    // Cardinal guardians: restrict the candidate sector, avoid settlements and main roads.
+    for(const [type,dir,centers] of [['review_mint_chinese_dragon','east',['darkwood','titan']],['review_mint_fire_phoenix_bird','south',['slimes','ruins','fenrir']]]){
+      let placed=false;
+      outer:for(const id of centers){const c=zone(id);for(const r of [65,75,85,95,105,55,115])for(let i=0;i<48;i++){const a=i*Math.PI/24,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;
+        if(dir==='east'?!(x>250&&x>Math.abs(z)):!(z>260&&z>Math.abs(x)))continue;
+        if(ZONES.some(q=>q.safe&&Math.hypot(x-q.x,z-q.z)<q.r+18)||roadDist(x,z)<15||spawns.some(s=>Math.hypot(x-s.x,z-s.z)<22))continue;
+        if(![[0,0],[-10,0],[10,0],[0,-10],[0,10]].every(([dx,dz])=>inWild(x+dx,z+dz,4)&&!deepWater(x+dx,z+dz)))continue;
+        spawns.push({type,x,z,wander:2,passive:true});placed=true;break outer;
+      }}
+      if(!placed)console.warn('No safe cardinal guardian location',dir);
+    }
   }
   // Темний ліс: the bandits' camp
   { const Zn = zone('darkwood'); const cx = Zn.x - 6, cz = Zn.z + 4;
