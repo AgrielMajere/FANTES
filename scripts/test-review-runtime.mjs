@@ -42,7 +42,7 @@ try{
  await page.keyboard.press('m');
  await page.locator('.nv-map.on').waitFor({state:'visible'});
  for(const id of ["r_lapland_reindeer","r_beast_llama","r_farm_donkey","r_fishing_shepherd","r_dwarf_husky","r_fishing_kitten","r_elf_bicolor_sphynx","r_elf_sphynx","r_farm_bull","r_farm_bay_horse","r_farm_goat","r_farm_dog","r_farm_bernese","r_farm_shorthair",'r_farm_chicken','r_farm_cow','r_farm_pig','r_farm_sheep','r_pharaoh','r_veteran_king','r_dwarf_king_visitor','r_boxer','r_cyborg_pyke','r_cyborg_beni','r_dragonkin','r_chimney_sweep','r_envoy','r_nurse','r_dwarf_worker','r_lapland_elf_girl','r_lapland_elf','r_mrs_claus','r_santa_claus','beast3','dwarfking','merchant','receptionist','r_north_king','r_desert_queen']){await page.locator('[data-n=npc]').selectOption(id);const name=await page.evaluate(id=>window.__gm.npcs.find(n=>n.def.id===id).def.name,id);if(!(await page.locator('.nv-pop.on').innerText()).includes(name))throw Error('NPC map search '+id);}
- for(const n of REVIEW_NPCS.filter(n=>n.modelId.startsWith('mint-creatures:medieval-'))){await page.locator('[data-n=npc]').selectOption(n.npcId);if(!(await page.locator('.nv-pop.on').innerText()).includes(n.name))throw Error('Mint medieval NPC map search '+n.npcId);console.log('PASS Mint medieval map search',n.npcId);}
+ for(const n of REVIEW_NPCS.filter(n=>n.npcId==='r_ice_skater'||n.modelId.startsWith('mint-creatures:medieval-'))){await page.locator('[data-n=npc]').selectOption(n.npcId);if(!(await page.locator('.nv-pop.on').innerText()).includes(n.name))throw Error('Mint medieval NPC map search '+n.npcId);console.log('PASS Mint medieval map search',n.npcId);}
  await page.locator('[data-n=npc]').selectOption('landmark:nfoodia');if(!(await page.locator('.nv-pop.on').innerText()).includes('Торгова гільдія NFoodia'))throw Error('NFoodia map landmark');
  await page.locator('[data-n=npc]').selectOption('landmark:lapland');if(!(await page.locator('.nv-pop.on').innerText()).includes('Делегація Лапландії'))throw Error('Lapland map landmark');
  await page.locator('[data-n=npc]').selectOption('');await page.locator('.nv-map.on [data-n=close]').click({timeout:60000});await page.locator('.nv-map').waitFor({state:'hidden'});await page.evaluate(()=>window.__gm.pause(false));
@@ -84,7 +84,7 @@ try{
   if(n.modelId.startsWith('mint-creatures:medieval-')){const st=await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);return {free:!g.town.blocked(n.a.x,n.a.z,.35),stay:n.def.stayPut,exact:n.def.exactAssetOnly};},n.npcId);if(!st.free||!st.stay||!st.exact)throw Error('Mint medieval placement '+n.npcId+JSON.stringify(st));}
   console.log('PASS exact NPC model',n.npcId,JSON.stringify(result));
  }
- for(const n of REVIEW_NPCS.filter(n=>n.modelId.startsWith('mint-creatures:medieval-'))){
+ for(const n of REVIEW_NPCS.filter(n=>n.npcId==='r_ice_skater'||n.modelId.startsWith('mint-creatures:medieval-'))){
   const actual=await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);g.teleport(n.a.x+2,n.a.z+2);g.sim(2,1/30);return {body:n.inst?.body,visible:n.obj.visible,free:!g.town.blocked(n.a.x,n.a.z,.35),talk:g.life.talk(n)};},n.npcId);
   if(actual.body!==n.id||!actual.visible||!actual.free||!actual.talk)throw Error('Mint medieval NPC interaction '+n.npcId+' '+JSON.stringify(actual));
   const sheet=page.locator('.gm-sheet.on');

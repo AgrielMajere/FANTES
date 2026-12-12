@@ -2023,6 +2023,26 @@ export const REVIEW_NPCS = [
     "license": "CC0-1.0",
     "origin": "https://mint.gg/free-3d-models/medieval-turkish-warrior",
     "draftId": "79170e69-5dda-4c91-950b-538d1a933890"
+  },
+  {
+    "id": "nm_review_ice_skater",
+    "modelId": "grab3d-characters:ice-skater:original",
+    "npcId": "r_ice_skater",
+    "n": "Фігуристка Мілена",
+    "name": "Фігуристка Мілена",
+    "category": "Мешканці",
+    "h": 1.7,
+    "place": "Залізний Кряж · делегація Лапландії",
+    "static": true,
+    "asset": "review_6affd7e2003b770c31a1.glb",
+    "sourcePath": "models/6affd7e2003b770c31a1.glb",
+    "bytes": 14675372,
+    "sha256": "6affd7e2003b770c31a1bd90823305c53799de7de5b489deabaa6b631ed5e314",
+    "gitBlobSha": "1db1d96c8e5970c3fbb01177648a232ba66987d2",
+    "sourceCommit": "60027d1a419507751e6f6a976da73c2c288b97b2",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/characters/ice-skater/",
+    "draftId": "383b7d7c-56aa-4bf4-9b9c-5d54e6e7114e"
   }
 ];
 export const REVIEW_NPC_BY_ID = Object.fromEntries(REVIEW_NPCS.map(n=>[n.npcId,n]));
