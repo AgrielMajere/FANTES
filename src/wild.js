@@ -186,6 +186,18 @@ export function buildWild(ctx){
   // Forest fauna beyond the bandit camp: distinct encounters, no replacement of existing quest monsters.
   {const Z=zone('darkwood');for(const [type,r,angles,wander] of [['review_brown_bear',44,[.6,3.1],4],['review_moose',51,[3.8,5.3],5],['review_eagle_owl',35,[1.8,3.5,5.6],1.2],['review_lynx',48,[2.7,3.35],5]])for(const a of angles){const x=Z.x+Math.cos(a)*r,z=Z.z+Math.sin(a)*r;if(inWild(x,z,4)&&!deepWater(x,z))spawns.push({type,x,z,wander,passive:true});}}
   {const Z=zone('darkwood');for(const a of [-.35,.15])for(const r of [52,56,60,48]){const x=Z.x+Math.cos(a)*r,z=Z.z+Math.sin(a)*r;if(inWild(x,z,5)&&[[-6,0],[6,0],[0,-6],[0,6],[0,0]].every(([dx,dz])=>!deepWater(x+dx,z+dz))){spawns.push({type:'review_tiger',x,z,wander:5});break;}}}
+  // Reviewed wildlife: fixed habitat rings, dry footing, clear roads and spacing.
+  {const spawnReviewed=(type,c,angles,radii,wander,passive,clearance)=>{
+    const offsets=[[0,0],[-clearance,0],[clearance,0],[0,-clearance],[0,clearance]];
+    for(const a of angles)for(const r of radii){const x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;
+      if(!offsets.every(([dx,dz])=>inWild(x+dx,z+dz,2)&&!deepWater(x+dx,z+dz))||roadDist(x,z)<clearance+3||spawns.some(s=>Math.hypot(x-s.x,z-s.z)<clearance+2))continue;
+      spawns.push({type,x,z,wander,passive});break;
+    }};
+    spawnReviewed('review_cheetah',zone('heath'),[.9,3.5,5.6],[47,51,55,59,63],4,true,5);
+    spawnReviewed('review_cobra',SWAMP,[.45,2.2,4.6,5.7],[55,59,64,69,74],1.5,false,3);
+    spawnReviewed('review_crocodile',SWAMP,[1.15,3.1,5.1],[55,59,64,69,74],2.5,false,5);
+    spawnReviewed('review_elephant',zone('meadow'),[1.05,1.9],[53,58,63,68,73],3,true,7);
+  }
   // Темний ліс: the bandits' camp
   { const Zn = zone('darkwood'); const cx = Zn.x - 6, cz = Zn.z + 4;
     const hm = hideM2('#3a3428');

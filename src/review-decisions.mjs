@@ -1122,18 +1122,18 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-3:cheetah:original": {
     "draftId": "8ee46d77-1872-4175-b0d2-03fdb33dea32",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Гепард: точна оригінальна CC0-модель, Вовчі пагорби · відкриті сухі схили, швидкий обережний хижак, реагує на напад. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-3:cobra:original": {
     "draftId": "52519eb7-46eb-4c91-98c3-61285837ebd8",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Кобра: точна оригінальна CC0-модель, Гниле болото · суха зовнішня околиця, територіальна змія, коротка дистанція атаки. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-3:crocodile:original": {
     "draftId": "ade20f44-c6d2-4db3-8715-5ee464e50f8b",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Крокодил: точна оригінальна CC0-модель, Гниле болото · сухий берег, прибережний хижак, поки без плавання та підводного полювання. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-3:cute-bear:original": {
     "draftId": "c30b6f94-a85a-4788-bb9d-d21cf1aeb415",
@@ -1197,8 +1197,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-3:elephant:original": {
     "draftId": "a23ebefe-b8b9-4fa2-a368-ca011b899227",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Африканський слон: точна оригінальна CC0-модель, Луг слизів · віддалена південна околиця, великий нейтральний травоїдний, реагує на напад. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-3:german-shepherd:original": {
     "draftId": "6ca50acb-7c0d-41ad-8182-cadcb1d71f75",

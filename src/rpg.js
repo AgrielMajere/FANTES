@@ -147,6 +147,10 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_cheetah:{n:'Гепард',lvl:[8,10],hp:135,atk:19,def:4,spd:5.4,aggro:0,range:1,skittish:6,xp:32,gold:[0,0],fig:{body:'nm_review_cheetah',height:.85},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_cobra:{n:'Кобра',lvl:[9,11],hp:70,atk:22,def:3,spd:1.8,aggro:2.8,range:.85,xp:28,gold:[0,0],fig:{body:'nm_review_cobra',height:.65},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_crocodile:{n:'Крокодил',lvl:[12,14],hp:265,atk:31,def:12,spd:2.5,aggro:5,range:1.5,xp:65,gold:[0,0],fig:{body:'nm_review_crocodile',height:.55,width:4.6},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_elephant:{n:'Африканський слон',lvl:[12,14],hp:510,atk:35,def:16,spd:2.1,aggro:0,range:2.1,xp:76,gold:[0,0],fig:{body:'nm_review_elephant',height:3.2,width:1.7},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_tiger:{n:'Тигр',lvl:[10,12],hp:285,atk:28,def:8,spd:4.4,aggro:6,range:1.25,xp:56,gold:[0,0],fig:{body:'nm_review_tiger',height:1.05},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_zebra:{n:'Зебра',lvl:[5,7],hp:110,atk:9,def:4,spd:3.8,aggro:0,range:.95,skittish:6,xp:17,gold:[0,0],fig:{body:'nm_review_zebra',height:1.45},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_bison:{n:'Американський бізон',lvl:[7,9],hp:210,atk:18,def:8,spd:2.2,aggro:0,range:1.4,xp:34,gold:[0,0],fig:{body:'nm_review_bison',height:1.9},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
