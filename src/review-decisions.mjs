@@ -2157,8 +2157,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:basilisk-serpent:model": {
     "draftId": "874ec241-cca3-4381-86da-4096e22a2e30",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Василіск: оригінальна CC0-модель Mint, Гниле болото · віддалена околиця, територіальний змій; скам'яніння ще не реалізовано. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:bigfoot-sasquatch-creature:model": {
     "draftId": "3798d6ef-d75e-4ef7-b165-2802e33848d7",
@@ -2177,8 +2177,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:cerberus-three-headed-dog:model": {
     "draftId": "042fca7d-8a0a-4572-9e3b-1cc979fa923b",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Цербер: оригінальна CC0-модель Mint, Руїни мертвих · віддалена околиця, триголовий охоронець руїн; окремі рухи голів відсутні. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:chinese-dragon:model": {
     "draftId": "ccb430a4-7424-4b1c-8b64-10bfdaa0921b",
@@ -2257,8 +2257,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:forest-troll:model": {
     "draftId": "f9a86786-f1de-4af8-9106-5d8b25918793",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Лісовий троль (Mint): оригінальна CC0-модель Mint, Темний ліс · віддалена околиця, альтернативна модель лісового троля. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:giant-kaiju-monster:model": {
     "draftId": "dca9f934-a479-42f3-b388-4ae42063244d",
@@ -2267,8 +2267,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:goblin-shaman:model": {
     "draftId": "6feae1d6-9542-4be7-acca-863eb12d8e6e",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Шаман гоблінів: оригінальна CC0-модель Mint, Гай гоблінів · віддалена околиця, ворожий маг із магічним снарядом. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:golden-dragon:model": {
     "draftId": "4057401f-3742-4cd9-9c75-b4147346f6a9",
@@ -2282,8 +2282,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:griffin-creature:model": {
     "draftId": "1358b75c-e16b-4a1c-bbe1-71c93d4389bd",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Грифон: оригінальна CC0-модель Mint, Кам'яні Висі · віддалена околиця, хижак, відмінний від броньованого грифона; наземний стан. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:kraken-sea-monster:model": {
     "draftId": "58ac2e1c-81cc-4dd9-8697-10938b28bf61",
@@ -2292,8 +2292,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:manticore-creature:model": {
     "draftId": "1bd2cb67-056c-4a7c-9009-adbc1a666ed4",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Мантикора: оригінальна CC0-модель Mint, Вовчі пагорби · віддалена околиця, територіальний хижак, отруйний хвіст ще не має окремої механіки. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:medieval-archer-character:model": {
     "draftId": "120df7f4-ef24-493f-a75f-8652d9c63461",
@@ -2347,8 +2347,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:ogre-creature:model": {
     "draftId": "9b73e6b0-f632-4295-aac2-4fb6c4c4da58",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Огр: оригінальна CC0-модель Mint, Табір орків · віддалена околиця, великий ворожий гуманоїд. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:old-wizard-with-staff:model": {
     "draftId": "3ddc583f-0e52-47b4-9713-6c3b3748841a",
@@ -2357,8 +2357,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:pegasus-winged-horse:model": {
     "draftId": "bdd61419-521c-495f-bf18-347f8c1b6f6e",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Пегас: оригінальна CC0-модель Mint, Святилище Велеса · віддалена околиця, рідкісний мирний крилатий кінь; політ і верхова їзда відсутні. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:realistic-zombie-man:model": {
     "draftId": "bdca0ede-296e-4fbf-85b9-20c3586e41c9",
@@ -2382,8 +2382,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:stone-gargoyle-creature:model": {
     "draftId": "e38043cf-fed4-464e-85fc-6429e482730d",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Кам'яна горгулья: оригінальна CC0-модель Mint, Руїни мертвих · віддалена околиця, ворожий кам'яний монстр із підвищеним захистом. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:three-headed-hydra:model": {
     "draftId": "08f8fa17-7617-41da-8933-5ccfa20059e2",
@@ -2402,8 +2402,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:white-unicorn:model": {
     "draftId": "ac2eb3ab-1d72-4eed-aceb-537bde3dd812",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Білий єдиноріг (Mint): оригінальна CC0-модель Mint, Гай гоблінів · віддалена околиця, альтернативна модель єдинорога, мирна. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-creatures:wizard-apprentice-character:model": {
     "draftId": "c3f5fbee-7efd-4e60-84c8-b017f8610286",
@@ -2412,8 +2412,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-creatures:wyvern-creature:model": {
     "draftId": "8775e1df-4b3c-4031-9d61-0eb340aa01dd",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Драконіт: оригінальна CC0-модель Mint, Драглисті топі · віддалена околиця, окрема істота за назвою власника; наземний стан. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "sketchfab-curated:03a1e9900d6749429be0ccc1a6239541:model": {
     "draftId": "aebafed1-1419-4516-917e-e11e6fe63f81",

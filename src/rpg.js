@@ -147,6 +147,17 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_mint_basilisk_serpent:{n:"Василіск",lvl:[18,20],hp:980,atk:62,def:19,spd:2.5,aggro:7,range:2.1,xp:215,gold:[0,0],fig:{body:'nm_review_mint_basilisk_serpent',height:2.2},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_cerberus_three_headed_dog:{n:"Цербер",lvl:[21,23],hp:1700,atk:74,def:24,spd:3.3,aggro:8,range:2.2,xp:360,gold:[0,0],fig:{body:'nm_review_mint_cerberus_three_headed_dog',height:2.1},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_forest_troll:{n:"Лісовий троль (Mint)",lvl:[16,18],hp:780,atk:53,def:17,spd:2.2,aggro:6,range:2,xp:165,gold:[0,0],fig:{body:'nm_review_mint_forest_troll',height:3},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_goblin_shaman:{n:"Шаман гоблінів",lvl:[7,9],hp:155,atk:19,def:4,spd:2.1,aggro:5,range:9,ranged:{color:'#9aff5a',speed:17},xp:40,gold:[0,0],fig:{body:'nm_review_mint_goblin_shaman',height:1.4},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_griffin_creature:{n:"Грифон",lvl:[21,23],hp:1550,atk:70,def:22,spd:3.4,aggro:7,range:2,xp:310,gold:[0,0],fig:{body:'nm_review_mint_griffin_creature',height:2},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_manticore_creature:{n:"Мантикора",lvl:[22,24],hp:2000,atk:82,def:24,spd:3.5,aggro:8,range:2.1,xp:425,gold:[0,0],fig:{body:'nm_review_mint_manticore_creature',height:2.3},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_ogre_creature:{n:"Огр",lvl:[15,17],hp:850,atk:53,def:16,spd:2.2,aggro:6,range:2.1,xp:180,gold:[0,0],fig:{body:'nm_review_mint_ogre_creature',height:3.1},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_pegasus_winged_horse:{n:"Пегас",lvl:[15,17],hp:430,atk:30,def:11,spd:3.7,aggro:0,range:1.4,skittish:5,xp:75,gold:[0,0],fig:{body:'nm_review_mint_pegasus_winged_horse',height:2.1},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_stone_gargoyle_creature:{n:"Кам'яна горгулья",lvl:[17,19],hp:900,atk:55,def:30,spd:2,aggro:6,range:1.8,xp:180,gold:[0,0],fig:{body:'nm_review_mint_stone_gargoyle_creature',height:2},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_white_unicorn:{n:"Білий єдиноріг (Mint)",lvl:[13,15],hp:380,atk:25,def:10,spd:3.6,aggro:0,range:1.3,skittish:5,xp:62,gold:[0,0],fig:{body:'nm_review_mint_white_unicorn',height:1.9},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_wyvern_creature:{n:"Драконіт",lvl:[25,27],hp:3000,atk:96,def:26,spd:3.2,aggro:8,range:2.5,xp:670,gold:[0,0],fig:{body:'nm_review_mint_wyvern_creature',height:3},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_mint_american_kestrel:{n:"Американський боривітер",lvl:[1,3],hp:13,atk:2,def:0,spd:1.3,aggro:0,range:0.3,skittish:3,xp:3,gold:[0,0],fig:{body:'nm_review_mint_american_kestrel',height:0.24},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_mint_andean_condor:{n:"Андський кондор",lvl:[4,6],hp:65,atk:9,def:3,spd:1.6,aggro:0,range:0.8,skittish:3,xp:12,gold:[0,0],fig:{body:'nm_review_mint_andean_condor',height:1.15},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_mint_bald_eagle:{n:"Білоголовий орлан",lvl:[3,5],hp:40,atk:6,def:2,spd:1.5,aggro:0,range:0.5,skittish:3,xp:8,gold:[0,0],fig:{body:'nm_review_mint_bald_eagle',height:0.8},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},

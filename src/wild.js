@@ -262,6 +262,17 @@ export function buildWild(ctx){
     spawnReviewed('review_mint_leopard_gecko',zone('mines'),[2.5],[52,58,64,46,70],1.5,true,2);
     spawnReviewed('review_mint_pet_ball_python_snake',zone('grove'),[3.1],[55,61,67,49,73],1.5,true,2);
     spawnReviewed('review_mint_pet_corn_snake',zone('grove'),[3.45],[57,63,69,51,75],1.5,true,2);
+    spawnReviewed('review_mint_basilisk_serpent',zone('swamp'),[0.15],[70,76,82,64,88],3,false,6);
+    spawnReviewed('review_mint_cerberus_three_headed_dog',zone('ruins'),[0.4],[53,59,65,47,71],3,false,5);
+    spawnReviewed('review_mint_forest_troll',zone('darkwood'),[1.05],[58,64,70,52,76],3,false,5);
+    spawnReviewed('review_mint_goblin_shaman',zone('grove'),[0.6],[38,44,50,32,56],3,false,3);
+    spawnReviewed('review_mint_griffin_creature',zone('titan'),[5.9],[80,86,92,74,98],3,false,6);
+    spawnReviewed('review_mint_manticore_creature',zone('heath'),[3.8],[74,80,86,68,92],3,false,6);
+    spawnReviewed('review_mint_ogre_creature',zone('camp'),[0.7],[52,58,64,46,70],3,false,5);
+    spawnReviewed('review_mint_pegasus_winged_horse',zone('shrine'),[0.6],[45,51,57,39,63],2,true,5);
+    spawnReviewed('review_mint_stone_gargoyle_creature',zone('ruins'),[2.1],[50,56,62,44,68],3,false,4);
+    spawnReviewed('review_mint_white_unicorn',zone('grove'),[5.7],[65,71,77,59,83],2,true,4);
+    spawnReviewed('review_mint_wyvern_creature',zone('slimes'),[4.3],[82,88,94,76,100],3,false,7);
   }
   // Темний ліс: the bandits' camp
   { const Zn = zone('darkwood'); const cx = Zn.x - 6, cz = Zn.z + 4;
