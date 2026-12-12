@@ -191,10 +191,13 @@ export function buildWild(ctx){
   // Reviewed wildlife: fixed habitat rings, dry footing, clear roads and spacing.
   {const spawnReviewed=(type,c,angles,radii,wander,passive,clearance)=>{
     const offsets=[[0,0],[-clearance,0],[clearance,0],[0,-clearance],[0,clearance]];
-    for(const a of angles)for(const r of radii){const x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;
-      if(!offsets.every(([dx,dz])=>inWild(x+dx,z+dz,2)&&!deepWater(x+dx,z+dz))||roadDist(x,z)<clearance+3||spawns.some(s=>Math.hypot(x-s.x,z-s.z)<clearance+2))continue;
-      spawns.push({type,x,z,wander,passive});break;
-    }};
+    const trySpawn=(a,r)=>{const x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;
+      if(!offsets.every(([dx,dz])=>inWild(x+dx,z+dz,2)&&!deepWater(x+dx,z+dz))||roadDist(x,z)<clearance+3||spawns.some(s=>Math.hypot(x-s.x,z-s.z)<clearance+2))return false;
+      spawns.push({type,x,z,wander,passive});return true;};
+    for(const a of angles)for(const r of radii)if(trySpawn(a,r))break;
+    // A crowded preferred sector must not silently remove an approved model.
+    if(!spawns.some(s=>s.type===type)){const radius=[...new Set([...radii,...radii.map(r=>r-12).filter(r=>r>25),...radii.map(r=>r+12)])];outer:for(const da of [.12,-.12,.24,-.24,.36,-.36,.5,-.5,.75,-.75,1,-1,1.5,-1.5,2,-2,3.14])for(const a of angles)for(const r of radius)if(trySpawn(a+da,r))break outer;}
+    };
     spawnReviewed('review_cheetah',zone('heath'),[.9,3.5,5.6],[47,51,55,59,63],4,true,5);
     spawnReviewed('review_cobra',SWAMP,[.45,2.2,4.6,5.7],[55,59,64,69,74],1.5,false,3);
     spawnReviewed('review_crocodile',SWAMP,[1.15,3.1,5.1],[55,59,64,69,74],2.5,false,5);
@@ -317,8 +320,8 @@ export function buildWild(ctx){
       for(const x of [-3.2,3.2])pen.add(boxM(1.8,.38,.6,M.wood,x,.3,-3.1),boxM(1.6,.07,.45,M.planks,x,.5,-3.1));
       place(pen,px,pz,0);res(px,pz,7.5);
     }
-    // Mint livestock: three separated paddocks, outside the crop plots and roads.
-    for(const [ox,oz,hw,hd] of [[40,0,9,7],[64,0,10,7],[41,18,10,6]]){
+    // Mint livestock: four separated paddocks, outside the crop plots and roads.
+    for(const [ox,oz,hw,hd] of [[40,0,9,7],[64,0,10,7],[41,18,10,6],[64,19,10,7]]){
       const px=Zn.x+ox,pz=Zn.z+oz,pen=new THREE.Group();
       const rail=(x,z,w,d)=>{for(const y of [.48,.91])pen.add(boxM(w,.12,d,M.wood,x,y,z));};
       const col=(x,z,w,d)=>colliders.push({type:'rect',x:px+x,z:pz+z,hw:w,hd:d,ang:0,wild:true});
