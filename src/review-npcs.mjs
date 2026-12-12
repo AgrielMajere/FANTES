@@ -2065,6 +2065,46 @@ export const REVIEW_NPCS = [
     "origin": "https://sketchfab.com/3d-models/elf-night-blade-bf58703917b24a20bc091e6c1c14565c",
     "draftId": "e0342998-f7e8-40bc-840a-ceee418556fa",
     "title": "Elf Night Blade"
+  },
+  {
+    "category": "Мешканці",
+    "static": true,
+    "sourceCommit": "dac4da177af913f416a13122d591fcabdcd12da1",
+    "license": "CC0-1.0",
+    "id": "nm_review_forest_lure",
+    "modelId": "mint-creatures:mother-pushing-stroller:model",
+    "npcId": "r_forest_lure",
+    "n": "Мати з візочком",
+    "name": "Мати з візочком",
+    "h": 1.68,
+    "place": "Темний ліс · західний підхід до табору розбійників",
+    "asset": "review_ac9318f0359315c8fcc7.glb",
+    "sourcePath": "models/ac9318f0359315c8fcc7.glb",
+    "bytes": 1670804,
+    "sha256": "ac9318f0359315c8fcc786bfe9c50a33212c99f88cee4a130659e73699a45a97",
+    "gitBlobSha": "02f975711a8c6eb75b1e7c51ce7d1ed9584f7d51",
+    "origin": "https://mint.gg/free-3d-models/mother-pushing-stroller",
+    "draftId": "069693b8-75d0-4708-88bb-19a8fe7821c2"
+  },
+  {
+    "category": "Мешканці",
+    "static": true,
+    "sourceCommit": "dac4da177af913f416a13122d591fcabdcd12da1",
+    "license": "CC0-1.0",
+    "id": "nm_review_wandering_mage",
+    "modelId": "mint-creatures:old-wizard-with-staff:model",
+    "npcId": "r_wandering_mage",
+    "n": "Мандрівний маг Орест",
+    "name": "Мандрівний маг Орест",
+    "h": 1.8,
+    "place": "Святилище Велеса · місце перепочинку",
+    "asset": "review_7431bfd5a20ea5434b42.glb",
+    "sourcePath": "models/7431bfd5a20ea5434b42.glb",
+    "bytes": 1368840,
+    "sha256": "7431bfd5a20ea5434b426e99ea1692b85c1f9a51dac8517b44f953c915cec06f",
+    "gitBlobSha": "906340e33faffe6a9ec267c14fcf63fbcdc57450",
+    "origin": "https://mint.gg/free-3d-models/old-wizard-with-staff",
+    "draftId": "3ddc583f-0e52-47b4-9713-6c3b3748841a"
   }
 ];
 export const REVIEW_NPC_BY_ID = Object.fromEntries(REVIEW_NPCS.map(n=>[n.npcId,n]));

@@ -654,6 +654,12 @@ export function createLife(A){
     }catch(e){console.warn('Santa outfit',e);ui.toast('Не вдалося змінити вбрання');}finally{n.outfitBusy=false;}
   }
   function effect(fx, n){
+    if(fx.mageHerbs){
+      if(n.def.id!=='r_wandering_mage')return 'stay';
+      if(L.mageHerbsDone){ui.toast('Доручення вже виконано');return 'stay';}
+      if(have('herb')<3){ui.toast('Потрібно три болотяні трави');return 'stay';}
+      RPG.takeItem(P,'herb',3);P.gold+=120;L.mageHerbsDone=true;save();ui.hud();ui.toast('Доручення Ореста виконано · +120 💰');
+    }
     if(fx.sentinelDiscovery){if(n.def.id!==fx.sentinelDiscovery)return 'stay';if(discoverSentinel(L,n.def.id)){save();ui.toast('Досліджено давніх вартових: '+sentinelCount(L)+'/2');}}
     if(fx.santaOutfit){void santaOutfit(n,fx.santaOutfit);return 'stay';}
     if(fx.nfoodiaGuild){nfoodiaGuild();return 'stay';}
