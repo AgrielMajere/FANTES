@@ -2448,7 +2448,7 @@ export const REVIEW_DECISIONS={
   "sketchfab-curated:372d0f9c4da34675b54956d22e1da903:model": {
     "draftId": "46e180a6-c09b-4d84-8be9-cc8125f95188",
     "state": "pending",
-    "result": ""
+    "result": "Завдання користувача: створити власне велике підземне царство гномів, не імпортувати Moria / Khazad-dûm. Архів залишено тільки як довідкову позицію. Потрібні оригінальна геометрія, багаторівнева навігація, житлові та ремісничі квартали, шахти, зали, переходи й незалежна художня айдентика. Будівництво ще не виконано."
   },
   "sketchfab-curated:39cbab6fbaf14ccc87444e06695a1a35:model": {
     "draftId": "7f97afd2-1886-4b13-84ca-eec037763244",
@@ -2537,8 +2537,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:9be852ac3f15407f87b11d60cbcedc8e:model": {
     "draftId": "10c1a250-4b3c-496a-b950-86a9675b0040",
-    "state": "pending",
-    "result": ""
+    "state": "hold",
+    "result": "Minas Tirith For Epic Siege: архів заявляє CC BY 4.0, але назва прямо посилається на захищений вигаданий світ; права на базовий дизайн не підтверджено. Не інтегрувати архівну модель до перевірки прав. Ігрове завдання зберігається: створити власну велику прохідну фортецю з житловими кварталами, будівлями, службами та оборонними спорудами."
   },
   "sketchfab-curated:9cdcdaa801a94acdb09ddcebb8bd3719:model": {
     "draftId": "95bc0e3a-3be3-43a5-b904-544fc971d52d",
@@ -2547,8 +2547,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:a2c034455cde48e685aed60d4abaa8ec:model": {
     "draftId": "fc2b7dce-7a4d-47d3-8763-37ccb4b188cb",
-    "state": "pending",
-    "result": ""
+    "state": "hold",
+    "result": "Aphmau wolf ears and tail: заявлена CC BY 4.0 не підтверджує права на можливий запозичений дизайн. Не переносити до спорядження без перевірки. Потреба збережена: незалежно створені універсальні вовчі вуха і хвіст як окремі аксесуари зі стандартним кріпленням."
   },
   "sketchfab-curated:a8852f113416426bb06e6bba49a525a9:model": {
     "draftId": "0b421390-0ae4-4b79-aba9-90b39ac9194f",
@@ -2557,8 +2557,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-curated:a8956b4006d54b9998a81aa4c9b1eb23:model": {
     "draftId": "e59670d3-7ab7-4ad7-944a-624738cbffa8",
-    "state": "pending",
-    "result": ""
+    "state": "hold",
+    "result": "Swamp Thing: заявлена CC BY 4.0; через збіг назви з відомим персонажем потрібно окремо перевірити, чи не відтворено захищений дизайн. Не переносити торс до боса до перевірки. За потреби створити самостійного болотного боса з оригінальним силуетом та геометрією."
   },
   "sketchfab-curated:ad1288ecf1e54e86a39f487eed4b38f7:model": {
     "draftId": "9523dfee-ad10-47a9-992d-2d20d4ff88c4",
@@ -2673,6 +2673,6 @@ export const REVIEW_DECISIONS={
 };
 export const EXCLUDED_MODELS=new Set(["game:bones","game:gen_berserker","game:gen_berserker2","game:nm_anime_girl","game:nm_catboy","game:nm_catfig","game:nm_mx_ch09","grab3d-animals-1:low-poly-bear:original","grab3d-animals-1:low-poly-chicken:original","grab3d-animals-1:low-poly-crab:original","grab3d-animals-1:low-poly-elephant:original","grab3d-animals-1:low-poly-hippo:original","grab3d-animals-1:low-poly-lion:original","grab3d-animals-1:low-poly-parrot:original","grab3d-animals-1:low-poly-rabbit:original","grab3d-animals-1:low-poly-snake:original","grab3d-animals-2:cartoon-cat:original","grab3d-animals-2:low-poly-bird:original","grab3d-animals-2:low-poly-clownfish:original","grab3d-animals-2:low-poly-deer:original","grab3d-animals-2:low-poly-fox:original","grab3d-animals-2:low-poly-horse:original","grab3d-animals-2:low-poly-octopus:original","grab3d-animals-2:low-poly-penguin:original","grab3d-animals-2:low-poly-rhino:original","grab3d-animals-2:low-poly-wolf:original","grab3d-animals-3:cartoon-horse:original","grab3d-animals-3:low-poly-bull:original","grab3d-animals-3:low-poly-cow:original","grab3d-animals-3:low-poly-dolphin:original","grab3d-animals-3:low-poly-great-white-shark:original","grab3d-animals-3:low-poly-humpback-whale:original","grab3d-animals-3:low-poly-panda:original","grab3d-animals-3:low-poly-pig:original","grab3d-animals-3:low-poly-sheep:original","grab3d-characters:goblin:rigged","grab3d-characters:kid-in-snowsuit:rigged","grab3d-creatures:backrooms-entity:rigged","grab3d-creatures:cartoon-dragon:original","grab3d-creatures:dragon-head:original","grab3d-creatures:gargoyle:original","grab3d-creatures:horror-monster:original","grab3d-creatures:low-poly-dragon-head:original","grab3d-creatures:low-poly-dragon:original","grab3d-creatures:low-poly-t-rex:original","grab3d-creatures:low-poly-unicorn:original","grab3d-creatures:mimic-chest:original","grab3d-creatures:owlbear:original","sketchfab-curated:0a20e49ad5774d778567cb5c3f345786:model","sketchfab-curated:bd15340d839542169b8f4e33045e7d5f:model","sketchfab-curated:d9666d3f7005478d8fcbb65285ab0191:model","sketchfab-curated:ffcfbc6d0a3c479a97b928c47f4b861a:model","sketchfab-curated:e662a834e5fb4b65ad4f8194f8af515b:model"]);
 export const EXCLUDED_NEW_HERO_BODIES=new Set(["bones","gen_berserker","gen_berserker2","nm_anime_girl","nm_catboy","nm_catfig","nm_mx_ch09"]);
-export const REVIEW_RIGHTS_HOLD=new Set(["game:nm_urukhai","sketchfab-curated:20a50af723314c1dac04aad8c929aa1e:model","sketchfab-curated:7b6000538d9843a69d9b98fb32e4d62b:model","sketchfab-curated:c8ae11fe9aa44455ae1bc93f7744b3df:model","sketchfab-curated:f4d777fd41d045fb8692f19f07b998fe:model","sketchfab-selected:strong-orc:model"]);
+export const REVIEW_RIGHTS_HOLD=new Set(["sketchfab-curated:9be852ac3f15407f87b11d60cbcedc8e:model","sketchfab-curated:a2c034455cde48e685aed60d4abaa8ec:model","sketchfab-curated:a8956b4006d54b9998a81aa4c9b1eb23:model","game:nm_urukhai","sketchfab-curated:20a50af723314c1dac04aad8c929aa1e:model","sketchfab-curated:7b6000538d9843a69d9b98fb32e4d62b:model","sketchfab-curated:c8ae11fe9aa44455ae1bc93f7744b3df:model","sketchfab-curated:f4d777fd41d045fb8692f19f07b998fe:model","sketchfab-selected:strong-orc:model"]);
 export function excludedReviewModel(model){return [model.id,...(model.aliases||[])].some(id=>EXCLUDED_MODELS.has(id));}
 export function decisionFor(modelId,draftId){const d=REVIEW_DECISIONS[modelId];return d&&d.draftId===draftId?d:null;}
