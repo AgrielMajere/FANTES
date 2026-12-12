@@ -531,7 +531,7 @@ export function buildWild(ctx){
       st.add(mesh(new THREE.SphereGeometry(.95, 12, 8, 0, 6.283, 0, Math.PI/2), M.stoneDark, 0, 6.6, 0)); st.add(boxM(.25, 6.5, .25, M.stoneDark, sd*-1.6, 3.6, .4)); st.add(boxM(1.6, 1.4, .2, M.stoneDark, sd*-1.6, 6.4, .4)); });
     world.add(g); colliders.push({ type: 'rect', x: fx, z: fz - 6, hw: 23.5, hd: 8.4, ang: 0, h: 30, wild: true }); res(fx, fz, 30);
     // a tiny interactive door: lore sheet
-    interactives.push({ id: 'dwarfgate', name: 'Брама Залізного Кряжу', desc: 'Кована брама під горою. Гноми кажуть: «Двері відчиняються тим, хто приносить руду, а не балачки». Колись тут буде вхід у підгірне царство.', door: { x: fx, z: fz + 5 }, group: dm, labelY: H + 9, pos: new THREE.Vector3(fx, H, fz + 2) });
+    interactives.push({ id: 'dwarfgate', name: 'Брама Залізного Кряжу', desc: 'Вхід до підгірного царства: торговий і житловий квартали, кузні, шахтний двір та Зала Ради.', door: { x: fx, z: fz + 5 }, group: dm, labelY: H + 9, pos: new THREE.Vector3(fx, H, fz + 2) });
     // Clear ground at the Lapland reindeer standing point, away from roads and houses.
     res(Zn.x+31,Zn.z+4,3.5);
     // stone houses and forges in front of the hold

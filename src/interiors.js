@@ -10,7 +10,9 @@ import {mazePlan,mazeRoute,mazeContent,mazeWalkTarget,mazeWalkRoute,mazeMove,MAZ
 import * as RPG from './rpg.js';
 import {installTownOcclusion} from './town-occlusion.mjs';
 
+import {KINGDOM_SIZE,KINGDOM_DISTRICTS,kingdomRoute} from './dwarf-kingdom.mjs';
 export const INTERIORS = {
+  dwarfkingdom:{n:'Підгірне царство Залізного Кряжу',...KINGDOM_SIZE,music:'dungeon'},
   minotaur_labyrinth:{n:'Лабіринт мінотавра',w:MAZE_WIDTH,d:MAZE_WIDTH,music:'dungeon'},
   medusa_palace:{n:'Палац Медузи-Горгони',w:28,d:24,music:'dungeon'},
   dreyar_home: { n:'Оселя лицаря Дреяра',w:12,d:10,music:'town' },
@@ -168,6 +170,27 @@ export function buildInterior(id, opts){
     npc({ body: 'man', look: { top: '#1e2a6a', bottom: '#e8e0cc', hat: '#1e2a6a' }, gear: { right: { type: 'scepter' } }, height: 1.8 }, -2.2, 0, .6, { id: 'herald', name: 'Герольд Остромир', line: 'Його Величність приймає авантюристів рангу C і вище.' });
     door(0, D/2 - .1, Math.PI); camDist = 10;
   }
+  else if(id==='dwarfkingdom'){
+    room(canvasTex(512,512,stones('#655c50'),[20,18]),canvasTex(512,512,stones('#413b37'),[20,3]),12,'#181412');
+    scene.background=new THREE.Color('#110f13');hemi.intensity=.9;camDist=12;
+    const stone=mat('#625e59'),dark=mat('#38363a'),bronze=mat('#b58c45',{metalness:.65,roughness:.4}),wood=mat('#60432f'),iron=mat('#383a43',{metalness:.65}),ore=mat('#6993b1',{emissive:'#426b8a',emissiveIntensity:.25});
+    const sign=(text,x,z)=>{const t=canvasTex(768,96,(g,w,h)=>{g.fillStyle='#26201d';g.fillRect(0,0,w,h);g.strokeStyle='#ad915b';g.lineWidth=5;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#ffe2a4';g.font='bold 40px Georgia';g.textAlign='center';g.fillText(text,w/2,62);});const p=add(new THREE.Mesh(new THREE.PlaneGeometry(5.4,.68),new THREE.MeshStandardMaterial({map:t,roughness:.8,side:THREE.DoubleSide})),x,2.6,z);p.rotation.y=Math.PI/4;};
+    const pillar=(x,z)=>{box(2.8,.5,2.8,dark,x,.25,z);box(1.8,7,1.8,stone,x,3.75,z);box(2.2,.4,2.2,bronze,x,6.8,z);box(2.8,.7,2.8,dark,x,7.6,z);solid(x,z,2.8,2.8);};
+    for(const z of [-27,-12,5,22,35])for(const x of [-8,8])pillar(x,z);
+    const avenue=mat('#938a77');box(8,.045,82,avenue,0,.025,0);box(82,.045,7,avenue,0,.026,0);
+    const light=(x,z,color='#ffe1b0')=>{const L=new THREE.PointLight(color,20,30,2);L.position.set(x,5,z);scene.add(L);};
+    for(const d of KINGDOM_DISTRICTS){sign(d.n,d.x,d.z+6);light(d.x,d.z,d.id==='mines'?'#8dcaff':'#ffe1b0');}
+    for(let i=0;i<6;i++){const x=-35+(i%3)*7,z=13+Math.floor(i/3)*10;box(3.6,.9,2.2,wood,x,.45,z);box(3.9,.16,2.5,bronze,x,.98,z);solid(x,z,4,2.5);for(let j=0;j<3;j++)box(.5,.55,.5,wood,x-1+j,.35,z-2);solid(x,z-2,3,.65);}
+    for(let i=0;i<6;i++){const x=23+(i%3)*8,z=12+Math.floor(i/3)*13;box(5,3.5,5,stone,x,1.75,z);box(5.5,.4,5.5,dark,x,3.6,z);box(1.2,2.1,.1,wood,x,1.05,z+2.56);box(.8,.8,.1,bronze,x-1.55,1.8,z+2.56);solid(x,z,5.3,5.3);}
+    for(let i=0;i<4;i++){const x=-36+(i%2)*12,z=-25+Math.floor(i/2)*10;box(3.2,1.4,2.6,dark,x,.7,z);box(2.3,.3,1.8,iron,x,1.5,z);solid(x,z,3.4,2.8);fire(x,1.6,z,.9);box(1.3,.65,.7,iron,x+3,.7,z+1);solid(x+3,z+1,1.5,1);}
+    for(let i=0;i<4;i++){const x=20+i*6,z=-26;box(3.8,4,1.3,dark,x,2,z);solid(x,z,4,1.5);for(let j=0;j<5;j++){const q=add(new THREE.Mesh(new THREE.OctahedronGeometry(.45+(j%2)*.25),ore),x-1.5+j*.7,.6+(j%3)*.65,z+1);q.rotation.z=j*.55;}}
+    for(const x of [25,26])box(.12,.07,24,iron,x,.045,-14);for(let z=-25;z<=-4;z+=2)box(2,.08,.25,wood,25.5,.05,z);
+    box(1.5,.8,2,iron,25.5,.45,-13);solid(25.5,-13,1.8,2.3);
+    box(11,.5,5,dark,0,.25,-39);solid(0,-39,11,5);box(2.2,3.4,.5,bronze,0,2.2,-40);box(2.1,.8,1.6,bronze,0,.9,-39.1);
+    const people=[['kingdom_gate','Вартовий Кард',3,35,'Вітаю у підгірному царстві. Центральна дорога веде до Ради.'],['kingdom_merchant','Торговець Гран',-26,25,'Тут збираються каравани з усіх гірських поселень.'],['kingdom_resident','Мешканець Дорн',18,19,'Наші родини живуть у цьому кварталі.'],['kingdom_smith','Коваль Торг',-18,-16,'У кузнях гартують сталь Залізного Кряжу.'],['kingdom_miner','Шахтар Брек',18,-12,'Руда надходить із глибоких шахт.'],['kingdom_council','Радник Орн',3,-33,'Рада охороняє традиції та незалежність царства.']];
+    for(const [nid,name,x,z,line] of people)npc({body:'nm_dwarf',height:1.38},x,z,0,{id:nid,name,line});
+    door(0,D/2-.1,Math.PI);
+  }
   else if(id === 'dwarfhall'){
     room(canvasTex(512, 512, stones('#5a524a'), [5, 5]), canvasTex(512, 512, stones('#4a423a'), [4, 1.6]), 7, '#1a1612');
     // lava channel
@@ -202,8 +225,10 @@ export function buildInterior(id, opts){
   }
   function clearLine(x,z,tx,tz,pad=.12){const dx=tx-x,dz=tz-z;for(const [x0,z0,x1,z1] of solids){let lo=0,hi=1;for(const [p,v,a,b] of [[x,dx,x0-pad,x1+pad],[z,dz,z0-pad,z1+pad]]){if(Math.abs(v)<1e-8){if(p<a||p>b){lo=2;break;}}else{const t0=(a-p)/v,t1=(b-p)/v;lo=Math.max(lo,Math.min(t0,t1));hi=Math.min(hi,Math.max(t0,t1));if(lo>hi)break;}}if(lo<=hi&&hi>.001&&lo<.999)return false;}return true;}
   function routeTo(x,z){return mazeWalkRoute(maze,hero.x,hero.z,x,z);}
+  const kingdom=id==='dwarfkingdom';
+  const kingdomPath=(x,z)=>kingdomRoute([hero.x,hero.z],[x,z],(a,b,c,d)=>clearLine(a,b,c,d,.42),(a,b)=>Math.hypot(...clamp(a,b).map((v,i)=>v-[a,b][i]))<.02,W,D);
   const it = {
-    scene, camera, heroHolder, heroState: hero, pickables, clamp, clearLine, encounters,treasures,mazeMap:()=>maze?{walls:maze.walls,start:maze.startPoint,goal:maze.goalPoint,hero:{x:hero.x,z:hero.z,heading:hero.heading},enemies:encounters.filter(m=>!m.dead).map(m=>({x:m.x,z:m.z,boss:!!m.def.boss})),chests:treasures.filter(t=>!t.opened).map(t=>({x:t.x,z:t.z}))}:null, updateCut(){viewCut.cam.value.copy(camera.position);viewCut.hero.value.set(hero.x,.75,hero.z);}, music, id, mazeInfo:()=>maze?{width:W,depth:D,cells:maze.adj.length,walls:maze.walls.length,distance:maze.distance,goal:maze.goalPoint,start:maze.startPoint,route:mazeRoute(maze,...maze.startPoint,...maze.goalPoint),blocked:maze.walls.every(([x,z])=>Math.hypot(...clamp(x,z).map((v,i)=>v-[x,z][i]))>.1)}:null, routeTo:maze?routeTo:null,walkTarget:maze?(x,z)=>mazeWalkTarget(maze,x,z,hero.x,hero.z):clamp,move:maze?(x,z,tx,tz)=>mazeMove(maze,x,z,tx,tz):(x,z,tx,tz)=>clamp(tx,tz), decorStatus:()=>decorStatus.map(r=>({...r})), camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: (id === 'tavern'||id==='drunk_troll') ? 3.7 : id === 'throne' ? 6.5 : 5.5,
+    scene, camera, heroHolder, heroState: hero, pickables, clamp, clearLine, encounters,treasures,mazeMap:()=>maze?{walls:maze.walls,start:maze.startPoint,goal:maze.goalPoint,hero:{x:hero.x,z:hero.z,heading:hero.heading},enemies:encounters.filter(m=>!m.dead).map(m=>({x:m.x,z:m.z,boss:!!m.def.boss})),chests:treasures.filter(t=>!t.opened).map(t=>({x:t.x,z:t.z}))}:null, updateCut(){viewCut.cam.value.copy(camera.position);viewCut.hero.value.set(hero.x,.75,hero.z);}, music, id, mazeInfo:()=>maze?{width:W,depth:D,cells:maze.adj.length,walls:maze.walls.length,distance:maze.distance,goal:maze.goalPoint,start:maze.startPoint,route:mazeRoute(maze,...maze.startPoint,...maze.goalPoint),blocked:maze.walls.every(([x,z])=>Math.hypot(...clamp(x,z).map((v,i)=>v-[x,z][i]))>.1)}:null, routeTo:maze?routeTo:kingdom?kingdomPath:null,kingdomInfo:()=>kingdom?{width:W,depth:D,districts:KINGDOM_DISTRICTS.map(d=>({...d})),residents:npcs.map(n=>({id:n.id,name:n.name,loaded:!!n.inst}))}:null,walkTarget:maze?(x,z)=>mazeWalkTarget(maze,x,z,hero.x,hero.z):clamp,move:maze?(x,z,tx,tz)=>mazeMove(maze,x,z,tx,tz):(x,z,tx,tz)=>clamp(tx,tz), decorStatus:()=>decorStatus.map(r=>({...r})), camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: (id === 'tavern'||id==='drunk_troll') ? 3.7 : id === 'throne' ? 6.5 : 5.5,
     update(dt){if(maze){const nearby=encounters.filter(m=>!m.dead&&Math.hypot(m.x-hero.x,m.z-hero.z)<32).sort((a,b)=>Math.hypot(a.x-hero.x,a.z-hero.z)-Math.hypot(b.x-hero.x,b.z-hero.z));const next=nearby.find(m=>!m.inst&&!m.loading&&!m.error);if(next&&!loadingEnemy){loadingEnemy=true;next.loading=true;opts.F.make(next.def.fig).then(inst=>{if(disposed)return;next.inst=inst;inst.obj.userData.sharedAsset=true;next.obj.add(inst.obj);inst.play('Idle');}).catch(e=>{next.error=String(e.message||e);}).finally(()=>{loadingEnemy=false;});}for(const m of encounters){const near=!m.dead&&Math.hypot(m.x-hero.x,m.z-hero.z)<38;m.obj.visible=near&&!!m.inst;if(m.inst&&near){m.inst.update(dt,!!m.moving);m.inst.tick(dt);}}}anim.forEach(f => f(dt)); npcs.forEach(n => { if(n.inst){ n.inst.update(dt, false); n.inst.tick(dt); } }); },
     dispose(){ disposed=true;const shared=[];scene.traverse(o=>{if(o.userData.sharedAsset)shared.push(o);});for(const asset of shared){asset.removeFromParent();asset.traverse(o=>{if(o.isMesh){for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose();}});}scene.traverse(o => { if(o.geometry) o.geometry.dispose(); if(o.material && o.material.map && o.material.map.isCanvasTexture) o.material.map.dispose(); });scene.environment?.dispose();pm.dispose(); }
   };
