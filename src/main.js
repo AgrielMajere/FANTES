@@ -55,6 +55,8 @@ const CSS = `
 .gm-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
 .gm-label{position:absolute;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(10,10,14,.5);border:1px solid rgba(255,255,255,.16);text-shadow:0 1px 2px rgba(0,0,0,.6);transition:opacity .25s;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:Georgia,"Times New Roman",serif;letter-spacing:.02em}
 .gm-label.npc{background:rgba(40,30,16,.5);border-color:rgba(255,220,150,.3);font-family:inherit;font-size:11.5px}
+.gm-label.npc.animal{background:rgba(25,40,26,.9);border-color:rgba(169,218,153,.75);color:#e7f6db;font-size:12px;padding:3px 8px;z-index:2;}
+.gm-label.npc.animal:after{content:'';position:absolute;left:50%;bottom:-5px;width:6px;height:6px;background:#9dd594;transform:translateX(-50%) rotate(45deg);border-radius:1px;}
 .gm-bubble{position:absolute;left:0;top:0;transform:translate(-50%,-100%);max-width:230px;padding:9px 13px;border-radius:14px;background:rgba(255,252,244,.96);color:#241d18;font-size:13px;line-height:1.38;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity .2s}
 .gm-bubble.on{opacity:1}
 .gm-bubble:after{content:'';position:absolute;left:50%;bottom:-6px;width:12px;height:12px;background:rgba(255,252,244,.96);transform:translateX(-50%) rotate(45deg)}
@@ -436,7 +438,7 @@ export function open(ctx){
   const labelsEl = root.querySelector('.gm-labels');
   const labels = [];
   town.interactives.forEach(b => { const el = document.createElement('div'); el.className = 'gm-label'; el.textContent = b.name; labelsEl.appendChild(el); labels.push({ el, pos: new THREE.Vector3(b.pos.x, b.labelY || 4.5, b.pos.z), max: 24 }); });
-  npcs.forEach(n => { const el = document.createElement('div'); el.className = 'gm-label npc'; el.textContent = n.def.name; labelsEl.appendChild(el); labels.push({ el, npc: n, max: 9 }); });
+  npcs.forEach(n => { const el = document.createElement('div');const animal=REVIEW_NPC_BY_ID[n.def.id]?.category==='Тварини';el.className=animal?'gm-label npc animal':'gm-label npc';el.dataset.npcId=n.def.id;el.textContent=n.def.name;labelsEl.appendChild(el);labels.push({el,npc:n,max:animal?18:9,animal}); });
   const bubble = document.createElement('div'); bubble.className = 'gm-bubble'; labelsEl.appendChild(bubble);
   let bubbleNpc = null;
 
@@ -1014,9 +1016,10 @@ export function open(ctx){
     labels.forEach(l => {
       if(l.npc?.def.event&&!l.npc.eventActive){l.el.style.opacity=0;return;}
        if(l.npc){ const animal=REVIEW_NPC_BY_ID[l.npc.def.id]?.category==='Тварини';const labelHeight=animal?(l.npc.def.height||.5)+.28:2.25;v3.set(l.npc.a.x,heightAt(l.npc.a.x,l.npc.a.z)+labelHeight,l.npc.a.z); } else v3.copy(l.pos);
-      const dist = camera.position.distanceTo(v3);
+      const dist=l.npc?Math.hypot(l.npc.a.x-agent.x,l.npc.a.z-agent.z):camera.position.distanceTo(v3);
+      const labelRange=l.npc?(l.max||9):(l.max||30)+cam.dist*.4;
       v3.project(camera);
-      const vis = v3.z < 1 && dist < (l.max || 30) + cam.dist*.4 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 && !(l.npc && bubbleNpc === l.npc);
+      const vis=v3.z>-1&&v3.z<1&&dist<labelRange&&Math.abs(v3.x)<1.0&&Math.abs(v3.y)<1.0&&(!l.npc||(l.npc.obj.visible&&bubbleNpc!==l.npc&&(!l.animal||!!l.npc.inst)));
       l.el.style.opacity = vis ? 1 : 0;
       if(vis) l.el.style.transform = 'translate(-50%,-100%) translate(' + ((v3.x*.5 + .5)*w).toFixed(1) + 'px,' + ((-v3.y*.5 + .5)*h).toFixed(1) + 'px)';
     });

@@ -52,7 +52,15 @@ try{
  {const deadline=Date.now()+120000;let ready=false;while(Date.now()<deadline){ready=await page.evaluate(()=>{const g=window.__gm;g.sim(1,1/30);return ['r_elf_bicolor_sphynx','r_elf_sphynx'].every(id=>g.npcs.find(n=>n.def.id===id)?.inst);});if(ready)break;await new Promise(r=>setTimeout(r,250));}if(!ready)throw Error('Elf sphynx models failed to load near open clearing');}
  const cats=await page.evaluate(()=>{const g=window.__gm;return ['r_elf_bicolor_sphynx','r_elf_sphynx'].map(id=>{const n=g.npcs.find(q=>q.def.id===id),b=new g.T3.Box3().setFromObject(n.inst.obj,true),size=b.getSize(new g.T3.Vector3());return {id,body:n.inst.body,x:n.a.x,z:n.a.z,visible:n.obj.visible,free:!g.town.blocked(n.a.x,n.a.z,.3),height:size.y,groundOffset:b.min.y-n.obj.position.y};});});
  if(cats.some((c,i)=>c.body!==['nm_review_elf_bicolor_sphynx','nm_review_elf_sphynx'][i]||!c.visible||!c.free||Math.hypot(c.x+455,c.z+150)<10||Math.abs(c.groundOffset)>.05||c.height<.2||c.height>.4))throw Error('Elf sphynx placement '+JSON.stringify(cats));
- console.log('PASS both elf sphynx cats on visible open ground',JSON.stringify(cats));await page.evaluate(()=>window.__gm.pause(false));
+ console.log('PASS both elf sphynx cats on visible open ground',JSON.stringify(cats));
+ // Actual render and DOM visibility at normal and maximum zoom; no forced visibility flags.
+ for(const zoom of [30,58]){
+  await page.evaluate(zoom=>{const g=window.__gm;g.cam.dist=zoom;g.cam.tDist=zoom;g.teleport(-455,-135);g.sim(4,1/30);g.step(1,1/30);},zoom);
+  await page.waitForFunction(()=>['r_elf_bicolor_sphynx','r_elf_sphynx'].every(id=>{const e=document.querySelector('.gm-label[data-npc-id="'+id+'"]');if(!e)return false;const r=e.getBoundingClientRect();return Number(getComputedStyle(e).opacity)>.9&&r.width>0&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight;}),{},{timeout:8000});
+  const visible=await page.evaluate(()=>['r_elf_bicolor_sphynx','r_elf_sphynx'].map(id=>{const e=document.querySelector('.gm-label[data-npc-id="'+id+'"]'),r=e.getBoundingClientRect();return {id,name:e.textContent,opacity:getComputedStyle(e).opacity,x:r.x,y:r.y};}));
+  console.log('PASS elf cats rendered with visible on-screen labels at zoom '+zoom,JSON.stringify(visible));
+ }
+ await page.evaluate(()=>{const g=window.__gm;g.cam.tDist=30;g.cam.dist=30;g.pause(false);});
 
  await page.waitForFunction(()=>window.__gm.life.statueStatus().filter(s=>s.body==='nm_bishop'&&s.status==='ready').length===2,{},{timeout:180000});const bishops=await page.evaluate(()=>{const g=window.__gm;return g.life.statueStatus().filter(s=>s.body==='nm_bishop').map(s=>{const b=g.town.interactives.find(x=>x.id===s.building),o=g.scene.getObjectByName(s.objectName);return {building:s.building,name:s.name,meshes:s.meshes,visible:!!o?.visible,distance:Math.hypot(s.x-b.door.x,s.z-b.door.z),doorFree:!g.town.blocked(b.door.x,b.door.z,.3)};});});if(bishops.length!==2||bishops.some(s=>s.name!=='Бог Люмінас'||!s.meshes||!s.visible||!s.doorFree||s.distance>12))throw Error('Luminas church statues '+JSON.stringify(bishops));console.log('PASS both Luminas church statues',JSON.stringify(bishops));
  for(const st of REVIEW_STATUES){
