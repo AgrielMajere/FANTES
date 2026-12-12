@@ -147,6 +147,18 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_mint_african_lion:{n:"Африканський лев (Mint)",lvl:[10,12],hp:270,atk:29,def:8,spd:4.1,aggro:6,range:1.3,xp:55,gold:[0,0],fig:{body:'nm_review_mint_african_lion',height:1.18},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_african_lioness:{n:"Африканська левиця",lvl:[10,12],hp:245,atk:27,def:7,spd:4.4,aggro:6,range:1.2,xp:53,gold:[0,0],fig:{body:'nm_review_mint_african_lioness',height:1.03},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_asiatic_lion:{n:"Азійський лев",lvl:[10,12],hp:260,atk:28,def:8,spd:4.1,aggro:6,range:1.3,xp:55,gold:[0,0],fig:{body:'nm_review_mint_asiatic_lion',height:1.12},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_amur_leopard:{n:"Амурський леопард",lvl:[9,11],hp:160,atk:24,def:5,spd:4.3,aggro:5,range:1,xp:36,gold:[0,0],fig:{body:'nm_review_mint_amur_leopard',height:0.72},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_black_leopard:{n:"Чорний леопард",lvl:[9,11],hp:160,atk:24,def:5,spd:4.3,aggro:5,range:1,xp:36,gold:[0,0],fig:{body:'nm_review_mint_black_leopard',height:0.72},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_bengal_tiger:{n:"Бенгальський тигр",lvl:[10,12],hp:285,atk:28,def:8,spd:4.4,aggro:6,range:1.25,xp:56,gold:[0,0],fig:{body:'nm_review_mint_bengal_tiger',height:1.05},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_arctic_wolf:{n:"Полярний вовк",lvl:[8,10],hp:135,atk:20,def:5,spd:4,aggro:5,range:1,xp:30,gold:[0,0],fig:{body:'nm_review_mint_arctic_wolf',height:0.82},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_black_wolf:{n:"Чорний вовк",lvl:[8,10],hp:135,atk:20,def:5,spd:4,aggro:5,range:1,xp:30,gold:[0,0],fig:{body:'nm_review_mint_black_wolf',height:0.82},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_asian_black_bear:{n:"Гімалайський ведмідь",lvl:[12,14],hp:300,atk:30,def:9,spd:2.8,aggro:4,range:1.4,xp:65,gold:[0,0],fig:{body:'nm_review_mint_asian_black_bear',height:1.1},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_black_bear:{n:"Американський чорний ведмідь",lvl:[11,13],hp:275,atk:27,def:8,spd:2.9,aggro:4,range:1.35,xp:57,gold:[0,0],fig:{body:'nm_review_mint_black_bear',height:1.02},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_grizzly_bear:{n:"Ведмідь гризлі",lvl:[13,15],hp:410,atk:37,def:12,spd:3,aggro:5,range:1.6,xp:83,gold:[0,0],fig:{body:'nm_review_mint_grizzly_bear',height:1.45},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_brown_bear_cub:{n:"Буре ведмежа",lvl:[2,4],hp:40,atk:4,def:2,spd:2,aggro:0,range:0.5,skittish:4,xp:7,gold:[0,0],fig:{body:'nm_review_mint_brown_bear_cub',height:0.6},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_chinese_dragon:{n:"Східний дракон",lvl:[30,32],hp:6500,atk:140,def:43,spd:2.7,aggro:0,range:3.5,xp:1700,gold:[0,0],fig:{body:'nm_review_chinese_dragon',height:4.2,width:1.4},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_crystal_dragon:{n:"Кристалічний дракон",lvl:[32,34],hp:7800,atk:145,def:55,spd:2.4,aggro:8,range:9,ranged:{color:'#8edaff',speed:18},xp:2100,gold:[0,0],fig:{body:'nm_review_crystal_dragon',height:4.4,width:1.5},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_dragon:{n:"Червоний дракон",lvl:[33,35],hp:8500,atk:165,def:44,spd:2.9,aggro:10,range:10,ranged:{color:'#ff6929',speed:18},xp:2400,gold:[0,0],fig:{body:'nm_review_dragon',height:4.7,width:1.5},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},

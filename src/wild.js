@@ -229,6 +229,18 @@ export function buildWild(ctx){
     spawnReviewed('review_mothman',zone('darkwood'),[3.25,3.6],[70,76,82,88,94,100],2,false,5);
     spawnReviewed('review_phoenix',zone('shrine'),[5.5,5.9],[42,48,54,60,66],1.5,true,4);
     spawns.push(...prehistoricSpawns(spawns));
+    spawnReviewed('review_mint_african_lion',zone('heath'),[2.65],[78,84,90,72,96],3,false,6);
+    spawnReviewed('review_mint_african_lioness',zone('heath'),[2.85],[78,84,90,72,96],3,false,5);
+    spawnReviewed('review_mint_asiatic_lion',zone('heath'),[1.75],[64,70,76,58,82],3,false,5);
+    spawnReviewed('review_mint_amur_leopard',zone('darkwood'),[4.85],[70,76,82,64,88],3,false,4);
+    spawnReviewed('review_mint_black_leopard',zone('darkwood'),[3.8],[70,76,82,64,88],3,false,4);
+    spawnReviewed('review_mint_bengal_tiger',zone('darkwood'),[0.75],[70,76,82,64,88],3,false,6);
+    spawnReviewed('review_mint_arctic_wolf',zone('mines'),[4.1],[65,71,77,59,83],3,false,4);
+    spawnReviewed('review_mint_black_wolf',zone('heath'),[5.3],[60,66,72,54,78],3,false,4);
+    spawnReviewed('review_mint_asian_black_bear',zone('darkwood'),[1.95],[75,81,87,69,93],3,false,6);
+    spawnReviewed('review_mint_black_bear',zone('grove'),[2.25],[62,68,74,56,80],3,false,5);
+    spawnReviewed('review_mint_grizzly_bear',zone('mines'),[3.1],[64,70,76,58,82],3,false,7);
+    spawnReviewed('review_mint_brown_bear_cub',zone('grove'),[2.55],[58,64,70,52,76],1.5,true,3);
   }
   // Темний ліс: the bandits' camp
   { const Zn = zone('darkwood'); const cx = Zn.x - 6, cz = Zn.z + 4;

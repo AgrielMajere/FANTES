@@ -1857,13 +1857,13 @@ export const REVIEW_DECISIONS={
   },
   "mint-animals:african-lion:model": {
     "draftId": "275525fe-0635-4eba-8933-6da83f6db286",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Африканський лев (Mint): оригінальна CC0-модель Mint, Вовчі пагорби · віддалена природна околиця, альтернативна модель африканського лева. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:african-lioness:model": {
     "draftId": "a7b76f39-9082-4d61-8e3f-451d475d26c4",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Африканська левиця: оригінальна CC0-модель Mint, Вовчі пагорби · віддалена природна околиця, самка африканського лева. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:alpaca:model": {
     "draftId": "c590125a-6efb-4021-b4fe-f68b79fb704e",
@@ -1877,8 +1877,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-animals:amur-leopard:model": {
     "draftId": "5365817c-2daa-4c1c-8046-d29760e09b98",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Амурський леопард: оригінальна CC0-модель Mint, Темний ліс · віддалена природна околиця, обережний територіальний хижак. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:andean-condor:model": {
     "draftId": "43fed245-6c4e-490a-a9c0-768722d57a13",
@@ -1912,18 +1912,18 @@ export const REVIEW_DECISIONS={
   },
   "mint-animals:arctic-wolf:model": {
     "draftId": "fee55071-7940-47f1-89ad-de57bf00fae8",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Полярний вовк: оригінальна CC0-модель Mint, Покинуті шахти · віддалена природна околиця, північна популяція вовка, тимчасовий біом. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:asian-black-bear:model": {
     "draftId": "f8b45b3f-7f23-4062-9744-15795ebff7c2",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Гімалайський ведмідь: оригінальна CC0-модель Mint, Темний ліс · віддалена природна околиця, територіальний всеїдний. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:asiatic-lion:model": {
     "draftId": "66e66db0-a8bf-407b-8a56-863038741a55",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Азійський лев: оригінальна CC0-модель Mint, Вовчі пагорби · віддалена природна околиця, географічна популяція лева. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:axis-deer:model": {
     "draftId": "730a0403-e421-4925-81c8-9709d599d847",
@@ -1977,8 +1977,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-animals:bengal-tiger:model": {
     "draftId": "53951f0f-9856-4bf6-81cd-6c1fafaefea5",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Бенгальський тигр: оригінальна CC0-модель Mint, Темний ліс · віддалена природна околиця, популяція тигра. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:berkshire-pig:model": {
     "draftId": "65e3d5a9-2158-4bde-93dd-a712ab1d819a",
@@ -2002,8 +2002,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-animals:black-bear:model": {
     "draftId": "d39df9d3-7c1b-4034-8434-34054c6a38d9",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Американський чорний ведмідь: оригінальна CC0-модель Mint, Гай гоблінів · віддалена природна околиця, територіальний всеїдний. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:black-goat:model": {
     "draftId": "084f9b28-3083-4235-ac40-e793a22f2c69",
@@ -2012,8 +2012,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-animals:black-leopard:model": {
     "draftId": "8c6b42cc-415f-4763-9ee8-17df6b6eebe6",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Чорний леопард: оригінальна CC0-модель Mint, Темний ліс · віддалена природна околиця, меланістичний варіант леопарда. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:black-pig:model": {
     "draftId": "e7c337d1-cbb7-46f6-a86e-758b882b4a61",
@@ -2032,8 +2032,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-animals:black-wolf:model": {
     "draftId": "ac0be123-bc7a-4f9f-9672-af2d810b061c",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Чорний вовк: оригінальна CC0-модель Mint, Вовчі пагорби · віддалена природна околиця, меланістичний варіант вовка. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:bongo-antelope:model": {
     "draftId": "44b103d5-f6d2-48d4-a71f-90bcba85a971",
@@ -2047,8 +2047,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-animals:brown-bear-cub:model": {
     "draftId": "b0abad6d-8b7b-4e90-b102-73db6f66ea4b",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Буре ведмежа: оригінальна CC0-модель Mint, Гай гоблінів · віддалена природна околиця, молоде мирне ведмежа; сімейні зв’язки не реалізовані. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:brown-pony:model": {
     "draftId": "2130be0c-3d2c-4c45-85c6-3627bf5fc158",
@@ -2097,8 +2097,8 @@ export const REVIEW_DECISIONS={
   },
   "mint-animals:grizzly-bear:model": {
     "draftId": "ec6dfa89-ff31-4be6-a21f-f23106739052",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Ведмідь гризлі: оригінальна CC0-модель Mint, Покинуті шахти · віддалена природна околиця, великий бурий ведмідь. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "mint-animals:hampshire-pig:model": {
     "draftId": "626d3314-8d29-4b77-b165-3fd54a67e6a5",
