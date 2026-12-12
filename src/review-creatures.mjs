@@ -593,5 +593,43 @@ export const REVIEW_CREATURES = [
     "origin": "https://grab3d.com/models/animals/red-panda/",
     "draftId": "dcc323d9-6055-4073-bd97-d100e4056865",
     "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+  },
+  {
+    "id": "nm_review_bison",
+    "modelId": "grab3d-animals-3:buffalo:original",
+    "name": "Американський бізон",
+    "type": "review_bison",
+    "zone": "meadow",
+    "place": "Луг слизів · зовнішня східна околиця",
+    "height": 1.9,
+    "procedural": "bison",
+    "asset": "review_8149de3b1657e2a82872.glb",
+    "sourcePath": "models/8149de3b1657e2a82872.glb",
+    "bytes": 25906044,
+    "sha256": "8149de3b1657e2a82872a9ca40d79e2297d8d9911a494b07b5c834598f0f38f7",
+    "gitBlobSha": "e0d95c6d829af1ae809b7749a494963b91fcc6a4",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/buffalo/",
+    "draftId": "4425076d-afc2-4e28-91f7-66db338a41f1",
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+  },
+  {
+    "id": "nm_review_capybara",
+    "modelId": "grab3d-animals-3:capybara:original",
+    "name": "Капібара",
+    "type": "review_capybara",
+    "zone": "lake",
+    "place": "Тихе озеро · сухий прибережний луг",
+    "height": 0.65,
+    "procedural": "capybara",
+    "asset": "review_bf08ce0383daa388ec78.glb",
+    "sourcePath": "models/bf08ce0383daa388ec78.glb",
+    "bytes": 27614960,
+    "sha256": "bf08ce0383daa388ec78a150b3414cbe8ac9c95e9db8d5384f78c15a309a383a",
+    "gitBlobSha": "79806e35ad34d7d000f5efdb646d0927cb33dfa9",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/capybara/",
+    "draftId": "dc75b717-5fbd-4a05-b474-32aeb6045ac7",
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
   }
 ];

@@ -42,6 +42,7 @@ export function buildWild(ctx){
     for(const a of [.8,2.7,4.8]){const x=Z.x+Math.cos(a)*15,z=Z.z+Math.sin(a)*15;if(inWild(x,z,1))spawns.push({type:'review_fertilizer_slime',x,z,wander:3});}
     for(const a of [.4,1.3,2.2,3.4,4.5,5.6]){const x=Z.x+Math.cos(a)*19,z=Z.z+Math.sin(a)*19;if(inWild(x,z,2)&&!deepWater(x,z))spawns.push({type:'review_red_ant',x,z,wander:.9,passive:true});}
     for(const a of [.9,2.5,4.1,5.7]){const x=Z.x+Math.cos(a)*24,z=Z.z+Math.sin(a)*24;if(inWild(x,z,3)&&!deepWater(x,z))spawns.push({type:'review_rabbit',x,z,wander:3,passive:true});}
+    for(const a of [-.42,.18,.62])for(const r of [39,42,46,50]){const x=Z.x+Math.cos(a)*r,z=Z.z+Math.sin(a)*r;if(inWild(x,z,5)&&[[-6,0],[6,0],[0,-6],[0,6],[0,0]].every(([dx,dz])=>!deepWater(x+dx,z+dz))){spawns.push({type:'review_bison',x,z,wander:3.5,passive:true});break;}}
     for(const [type,r,angles,wander] of [['review_honeybee',13,[.2,1.7,3.1,4.6],1.6],['review_blue_morpho',17,[1,2.5,4,5.5],2.1]])for(const a of angles){const x=Z.x+Math.cos(a)*r,z=Z.z+Math.sin(a)*r;if(inWild(x,z,2)&&!deepWater(x,z))spawns.push({type,x,z,wander,passive:true});}
   }
 
@@ -168,6 +169,7 @@ export function buildWild(ctx){
      for(const [type,indices] of [['review_mallard',[.35,.65,2.35]],['review_mute_swan',[3.35,5.35]]])for(const i of indices){const [x,z]=mermaidSpawn(i);spawns.push({type,x,z,wander:3,passive:true});}
      for(const a of [.6,2.2,3.8,5.3])for(const r of [1.04,1.10,1.16,1.22,1.28]){const x=LAKE.x+Math.cos(a)*LAKE.r*r,z=LAKE.z+Math.sin(a)*LAKE.r*r;if(inWild(x,z,3)&&[[-2,0],[2,0],[0,-2],[0,2],[0,0]].every(([dx,dz])=>!deepWater(x+dx,z+dz))){spawns.push({type:'review_crab',x,z,wander:1.4,passive:true});break;}}
      for(const a of [1.2,3.1,5.8])for(const r of [1.23,1.32,1.42]){const x=LAKE.x+Math.cos(a)*LAKE.r*r,z=LAKE.z+Math.sin(a)*LAKE.r*r;if(inWild(x,z,4)&&[[-5,0],[5,0],[0,-5],[0,5],[0,0]].every(([dx,dz])=>!deepWater(x+dx,z+dz))){spawns.push({type:'review_raccoon',x,z,wander:3,passive:true});break;}}
+     for(const a of [1.85,4.45,4.9])for(const r of [1.13,1.19,1.25,1.32,1.4]){const x=LAKE.x+Math.cos(a)*LAKE.r*r,z=LAKE.z+Math.sin(a)*LAKE.r*r;if(inWild(x,z,4)&&[[-5,0],[5,0],[0,-5],[0,5],[0,0]].every(([dx,dz])=>!deepWater(x+dx,z+dz))){spawns.push({type:'review_capybara',x,z,wander:2.5,passive:true});break;}}
      for(let i = 0; i < 18; i++){ const a = rand()*6.28, d = LAKE.r*(1.0 + rand()*.25); const x = LAKE.x + Math.cos(a)*d, z = LAKE.z + Math.sin(a)*d; if(i%3===2){const [sx,sz]=mermaidSpawn((i-2)/3);spawns.push({type:'rusalka',x:sx,z:sz,wander:5});}else if(inWild(x,z,1))spawns.push({type:'drowner',x,z,wander:6}); }
     spawns.push({ type: 'vodyanyk', x: ISLAND.x + 1, z: ISLAND.z + 1, wander: 2 });
     spawns.push({ type: 'drowner', x: ISLAND.x - 3, z: ISLAND.z + 3, wander: 0, dormant: true }, { type: 'drowner', x: ISLAND.x + 3, z: ISLAND.z - 3, wander: 0, dormant: true });
