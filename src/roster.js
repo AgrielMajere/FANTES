@@ -1,3 +1,4 @@
+import {SASQUATCH_ZONE,SASQUATCH_RESIDENTS} from './sasquatch-settlement.mjs';
 // =====================================================================================
 //  Roster: the downloaded models the player approved in the Lab, put into the world
 //  by their roles (comments from the Lab): monsters & bosses, animals, statues,
@@ -226,6 +227,7 @@ export function rosterNpcs(){
     T("r_dwarf_husky", REVIEW_NPC_BY_ID.r_dwarf_husky.id, 0.65, "Сибірський хаскі", ["Хаскі прибув разом із мандрівниками з північних земель."], {at:[ZD.x+25,ZD.z-8],face:0,essential:true,stayPut:true,exactAssetOnly:true}),
     T("r_fishing_kitten", REVIEW_NPC_BY_ID.r_fishing_kitten.id, 0.22, "Кіт", ["Молодий кіт відпочиває біля рибалок."], {at:[ZF.x+3,ZF.z+3],face:1.2,essential:true,stayPut:true,exactAssetOnly:true}),
     T("r_elf_bicolor_sphynx", REVIEW_NPC_BY_ID.r_elf_bicolor_sphynx.id, 0.68, "Кіт-сфінкс (двоколірний)", ["Двоколірний сфінкс спокійно спостерігає за перехожими."], {at:[ZE.x-3,ZE.z+12],face:0,essential:true,stayPut:true,exactAssetOnly:true}),
+    ...SASQUATCH_RESIDENTS.map(([id,name,dx,dz,h,first,more])=>T(id,REVIEW_NPC_BY_ID.r_sasquatch_elder.id,h,name,[first,more],{at:[Z('sasquatch').x+dx,Z('sasquatch').z+dz],place:SASQUATCH_ZONE.n,essential:true,stayPut:true,exactAssetOnly:true})),
     T("r_forest_lure", REVIEW_NPC_BY_ID.r_forest_lure.id, 1.68, "Мати з візочком", ["Мандрівнику, допоможи! Я чула плач дитини за деревами, на сході.","Іди на схід, до вогнища в гущавині. Там хтось потребує допомоги. Не затримуйся!"], {at:[Z('darkwood').x-35,Z('darkwood').z+4],essential:true,stayPut:true,exactAssetOnly:true}),
     T("r_wandering_mage", REVIEW_NPC_BY_ID.r_wandering_mage.id, 1.8, "Мандрівний маг Орест", ["Я Орест, мандрівний маг. Збираю болотяні трави для дослідження захисних чарів.","Принеси три болотяні трави. За них отримаєш 120 золотих. Доручення одноразове."], {at:[ZS.x-7,ZS.z+8],place:"Святилище Велеса · місце перепочинку",essential:true,stayPut:true,exactAssetOnly:true}),
     T("r_elf_night_blade", REVIEW_NPC_BY_ID.r_elf_night_blade.id, 1.83, "Ельфійський нічний клинок Ліріан", ["Я Ліріан, нічний клинок Лісової Гавані. Варта не припиняє служби після заходу сонця.","За межами гавані тримайся стежок. Якщо помітиш сліди чудовиськ, повідом вартових."], {at:[ZE.x+12,ZE.z+22],essential:true,stayPut:true,exactAssetOnly:true}),

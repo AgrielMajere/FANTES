@@ -2105,6 +2105,26 @@ export const REVIEW_NPCS = [
     "gitBlobSha": "906340e33faffe6a9ec267c14fcf63fbcdc57450",
     "origin": "https://mint.gg/free-3d-models/old-wizard-with-staff",
     "draftId": "3ddc583f-0e52-47b4-9713-6c3b3748841a"
+  },
+  {
+    "id": "nm_review_sasquatch",
+    "modelId": "mint-creatures:bigfoot-sasquatch-creature:model",
+    "npcId": "r_sasquatch_elder",
+    "n": "Старійшина Бору",
+    "name": "Старійшина Бору",
+    "category": "Мешканці",
+    "h": 3.15,
+    "place": "Північний притулок сасквочів · центральна площа",
+    "static": true,
+    "asset": "review_0ff8b393c36da75fd681.glb",
+    "sourcePath": "models/0ff8b393c36da75fd681.glb",
+    "bytes": 2555380,
+    "sha256": "0ff8b393c36da75fd681784b493ed45f45ab5b13fe8ca12c5c994d758d19dead",
+    "gitBlobSha": "31a1dc0179454014097684469a83f9eb07005ba0",
+    "sourceCommit": "dac4da177af913f416a13122d591fcabdcd12da1",
+    "license": "CC0-1.0",
+    "origin": "https://mint.gg/free-3d-models/bigfoot-sasquatch-creature",
+    "draftId": "3798d6ef-d75e-4ef7-b165-2802e33848d7"
   }
 ];
 export const REVIEW_NPC_BY_ID = Object.fromEntries(REVIEW_NPCS.map(n=>[n.npcId,n]));
