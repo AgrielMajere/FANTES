@@ -202,6 +202,12 @@ export function buildWild(ctx){
     spawnReviewed('review_hippo',SWAMP,[2.05,2.65,3.65],[57,62,67,72,77],2.5,false,6);
     spawnReviewed('review_panda',zone('grove'),[2.6,3.05,3.45],[40,45,50,55,60],2.5,true,4);
     spawnReviewed('review_scorpion',zone('mines'),[.4,1.8,3.3,5],[27,35,42,49,56],1.2,false,2);
+    spawnReviewed('review_giraffe',zone('meadow'),[.45,.8],[61,68,75,82,89],4,true,7);
+    spawnReviewed('review_lion',zone('heath'),[2.0,2.6],[61,68,75,82,89],5,false,6);
+    spawnReviewed('review_meerkat',zone('meadow'),[3.8,4.1,4.4],[29,34,39,44,49,54],1.3,true,2);
+    spawnReviewed('review_white_tiger',zone('darkwood'),[5.7,6.0],[68,74,80,86,92],4,false,5);
+    spawnReviewed('review_kangaroo',zone('heath'),[4.1,4.45,4.8],[52,58,64,70,76],4,true,5);
+    spawnReviewed('review_rhino',zone('meadow'),[-.24,.12],[63,70,77,84,91],3,true,7);
   }
   // Темний ліс: the bandits' camp
   { const Zn = zone('darkwood'); const cx = Zn.x - 6, cz = Zn.z + 4;

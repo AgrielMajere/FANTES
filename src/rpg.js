@@ -147,6 +147,12 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_giraffe:{n:'Жирафа',lvl:[8,10],hp:260,atk:22,def:6,spd:3.1,aggro:0,range:1.6,skittish:5,xp:45,gold:[0,0],fig:{body:'nm_review_giraffe',height:4.8,width:.65},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_lion:{n:'Африканський лев',lvl:[10,12],hp:270,atk:29,def:8,spd:4.1,aggro:6,range:1.3,xp:55,gold:[0,0],fig:{body:'nm_review_lion',height:1.18},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_meerkat:{n:'Сурикат',lvl:[1,2],hp:16,atk:1,def:1,spd:1.8,aggro:0,range:.3,skittish:3,xp:2,gold:[0,0],fig:{body:'nm_review_meerkat',height:.30},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_white_tiger:{n:'Білий тигр',lvl:[10,12],hp:285,atk:28,def:8,spd:4.4,aggro:6,range:1.25,xp:56,gold:[0,0],fig:{body:'nm_review_white_tiger',height:1.05},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_kangaroo:{n:'Рудий кенгуру',lvl:[6,8],hp:125,atk:13,def:4,spd:3.3,aggro:0,range:.95,skittish:5,xp:24,gold:[0,0],fig:{body:'nm_review_kangaroo',height:1.5},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_rhino:{n:'Білий носоріг',lvl:[12,14],hp:430,atk:33,def:16,spd:2.5,aggro:0,range:1.8,xp:70,gold:[0,0],fig:{body:'nm_review_rhino',height:1.8,width:1.9},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_axolotl:{n:'Аксолотль',lvl:[1,2],hp:18,atk:1,def:1,spd:.65,aggro:0,range:.25,xp:2,gold:[0,0],aquatic:true,waterDraft:.48,fig:{body:'nm_review_axolotl',height:.13,width:2.4},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_lobster:{n:'Синій омар',lvl:[2,3],hp:32,atk:4,def:4,spd:.6,aggro:0,range:.4,xp:4,gold:[0,0],aquatic:true,waterBottom:true,fig:{body:'nm_review_lobster',height:.22,width:2.5},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_octopus:{n:'Восьминіг',lvl:[3,5],hp:45,atk:6,def:2,spd:.9,aggro:0,range:.6,skittish:2.5,xp:8,gold:[0,0],aquatic:true,waterBottom:true,fig:{body:'nm_review_octopus',height:.40,width:2},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},

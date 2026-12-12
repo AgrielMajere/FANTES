@@ -747,8 +747,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-1:giraffe:original": {
     "draftId": "b6af973d-2a89-4a9b-9161-9d8820ea3f64",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Жирафа: точна оригінальна CC0-модель, Луг слизів · віддалені південно-східні луки, мирна висока травоїдна тварина, відступає від гравця. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-1:great-white-shark:original": {
     "draftId": "22cc9591-ff12-4cef-88bc-f9bb028de532",
@@ -767,8 +767,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-1:lion:original": {
     "draftId": "393621f1-daf0-485a-9b7c-9e216dcabdcf",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Африканський лев: точна оригінальна CC0-модель, Вовчі пагорби · далекі південно-західні схили, територіальний хижак. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-1:low-poly-bear:original": {
     "draftId": "516f0dcc-3dda-444b-b472-82f232942cdd",
@@ -817,8 +817,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-1:meerkat:original": {
     "draftId": "63eaf504-15c1-4f80-a9e8-0427407ed781",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Сурикат: точна оригінальна CC0-модель, Луг слизів · суха північна околиця, дрібна полохлива тварина, групові точки появи. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-1:orca:original": {
     "draftId": "a163359d-546d-46da-8835-7a43700e2501",
@@ -862,8 +862,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-1:white-tiger:original": {
     "draftId": "357d376b-69ea-4f92-8f09-d81b5729f38c",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Білий тигр: точна оригінальна CC0-модель, Темний ліс · віддалена північно-східна околиця, рідкісний колірний варіант тигра, не окремий біологічний вид; окрема модель, територіальний хижак. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-2:arctic-fox:original": {
     "draftId": "b4664198-e0de-44dc-ac25-bf00882871f3",
@@ -992,8 +992,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-2:kangaroo:original": {
     "draftId": "ed05e5ba-3e69-47fc-b2e7-f2c322e2f74f",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Рудий кенгуру: точна оригінальна CC0-модель, Вовчі пагорби · відкриті північні схили, мирна полохлива тварина, процедурні стрибки. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-2:llama:original": {
     "draftId": "b7ff11d4-593f-49ac-9b55-c4d0f0f43830",
@@ -1072,8 +1072,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-2:rhino:original": {
     "draftId": "df4da600-2102-4b78-b20c-bbd91dea9ce9",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Білий носоріг: точна оригінальна CC0-модель, Луг слизів · далека східна околиця, великий нейтральний травоїдний із захисною реакцією. Процедурні рухи без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-2:seal:original": {
     "draftId": "524d0741-1af3-44ed-9f3b-6f8ecdd3ccfc",
