@@ -68,7 +68,7 @@ export function buildWild(ctx){
     for(const a of [.5,2.6,4.6]){const x=Z.x+Math.cos(a)*21,z=Z.z+Math.sin(a)*21;if(inWild(x,z,3)&&!deepWater(x,z))spawns.push({type:'review_red_squirrel',x,z,wander:2,passive:true});}
     for(const a of [1.2,3.3,5.4]){const x=Z.x+Math.cos(a)*25,z=Z.z+Math.sin(a)*25;if(inWild(x,z,3)&&!deepWater(x,z))spawns.push({type:'review_hedgehog',x,z,wander:1.4,passive:true});}
     for(const a of [.2,2.2,4.2]){const x=Z.x+Math.cos(a)*28,z=Z.z+Math.sin(a)*28;if(inWild(x,z,3)&&!deepWater(x,z))spawns.push({type:'review_robin',x,z,wander:2,passive:true});}
-    for(const [type,r,angles,wander] of [['review_red_fox',29,[1.4,4.7],4],['review_white_tailed_deer',34,[.75,2.85,5.2],6]])for(const a of angles){const x=Z.x+Math.cos(a)*r,z=Z.z+Math.sin(a)*r;if(inWild(x,z,4)&&!deepWater(x,z))spawns.push({type,x,z,wander,passive:true});}
+    for(const [type,r,angles,wander] of [['review_red_fox',29,[1.4,4.7],4],['review_white_tailed_deer',34,[.75,2.85,5.2],6],['review_red_panda',37,[3.9,4.3],3]])for(const a of angles){const x=Z.x+Math.cos(a)*r,z=Z.z+Math.sin(a)*r;if(inWild(x,z,4)&&!deepWater(x,z))spawns.push({type,x,z,wander,passive:true});}
   }
 
   // ---------- orc camp: palisade, tents, banners, fire ----------
@@ -181,7 +181,7 @@ export function buildWild(ctx){
     for(const a of [.4,2.5,4.6]){const x=Zn.x+Math.cos(a)*36,z=Zn.z+Math.sin(a)*36;if(inWild(x,z,4)&&!deepWater(x,z))spawns.push({type:'review_gray_wolf',x,z,wander:4});}
   }
   // Forest fauna beyond the bandit camp: distinct encounters, no replacement of existing quest monsters.
-  {const Z=zone('darkwood');for(const [type,r,angles,wander] of [['review_brown_bear',44,[.6,3.1],4],['review_moose',51,[3.8,5.3],5],['review_eagle_owl',35,[1.8,3.5,5.6],1.2]])for(const a of angles){const x=Z.x+Math.cos(a)*r,z=Z.z+Math.sin(a)*r;if(inWild(x,z,4)&&!deepWater(x,z))spawns.push({type,x,z,wander,passive:true});}}
+  {const Z=zone('darkwood');for(const [type,r,angles,wander] of [['review_brown_bear',44,[.6,3.1],4],['review_moose',51,[3.8,5.3],5],['review_eagle_owl',35,[1.8,3.5,5.6],1.2],['review_lynx',48,[2.7,3.35],5]])for(const a of angles){const x=Z.x+Math.cos(a)*r,z=Z.z+Math.sin(a)*r;if(inWild(x,z,4)&&!deepWater(x,z))spawns.push({type,x,z,wander,passive:true});}}
   // Темний ліс: the bandits' camp
   { const Zn = zone('darkwood'); const cx = Zn.x - 6, cz = Zn.z + 4;
     const hm = hideM2('#3a3428');

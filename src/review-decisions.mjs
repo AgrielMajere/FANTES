@@ -1272,8 +1272,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-3:lynx:original": {
     "draftId": "983000ae-f4f2-4516-a294-c4a05675471c",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Рись: точна оригінальна CC0-модель, Темний ліс · західна околиця, окремий мирний вид, природний масштаб, відступ при наближенні гравця та реакція на напад. Процедурний рух без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-3:octopus:original": {
     "draftId": "302e4ea5-b9ec-4499-a4a5-769ae65b4c89",
@@ -1297,8 +1297,8 @@ export const REVIEW_DECISIONS={
   },
   "grab3d-animals-3:red-panda:original": {
     "draftId": "dcc323d9-6055-4073-bd97-d100e4056865",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Мала (червона) панда: точна оригінальна CC0-модель, Гай гоблінів · північна лісова околиця, окремий мирний вид, природний масштаб, відступ при наближенні гравця та реакція на напад. Процедурний рух без скелета; очікується браузерна перевірка."
   },
   "grab3d-animals-3:scorpion:original": {
     "draftId": "e32fbf4e-e0e6-4d61-bebb-7d85737c2eb9",

@@ -555,5 +555,43 @@ export const REVIEW_CREATURES = [
     "origin": "https://grab3d.com/models/animals/owl/",
     "draftId": "92987112-2af6-470c-9751-5515071f0256",
     "sourceCommit": "7edc60f7b0500c6ce92183e1ff214618025a494a"
+  },
+  {
+    "id": "nm_review_lynx",
+    "modelId": "grab3d-animals-3:lynx:original",
+    "name": "Рись",
+    "type": "review_lynx",
+    "zone": "darkwood",
+    "place": "Темний ліс · західна околиця",
+    "height": 0.72,
+    "procedural": "lynx",
+    "asset": "review_96ae1f15603a8df74673.glb",
+    "sourcePath": "models/96ae1f15603a8df74673.glb",
+    "bytes": 26282296,
+    "sha256": "96ae1f15603a8df74673fef29579d2b7e1b96ce07ed7a7ea230e00fbe74310f0",
+    "gitBlobSha": "17b7069efeaac050c1f6d31a0ff438de79fbb61c",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/lynx/",
+    "draftId": "983000ae-f4f2-4516-a294-c4a05675471c",
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
+  },
+  {
+    "id": "nm_review_red_panda",
+    "modelId": "grab3d-animals-3:red-panda:original",
+    "name": "Мала (червона) панда",
+    "type": "review_red_panda",
+    "zone": "grove",
+    "place": "Гай гоблінів · північна лісова околиця",
+    "height": 0.43,
+    "procedural": "red_panda",
+    "asset": "review_5dcb262172cb7e0ecb53.glb",
+    "sourcePath": "models/5dcb262172cb7e0ecb53.glb",
+    "bytes": 29412680,
+    "sha256": "5dcb262172cb7e0ecb53a4fddeba5d33798c75a040821166597b2055d23db69a",
+    "gitBlobSha": "ed9a1aab0debf10ec6a9e21b304d561257693f8f",
+    "license": "CC0-1.0",
+    "origin": "https://grab3d.com/models/animals/red-panda/",
+    "draftId": "dcc323d9-6055-4073-bd97-d100e4056865",
+    "sourceCommit": "f5353f388aa326419541038a94aef3c18e6d3311"
   }
 ];

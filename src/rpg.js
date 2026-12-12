@@ -147,6 +147,8 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_lynx:{n:'Рись',lvl:[7,9],hp:145,atk:17,def:5,spd:3.5,aggro:0,range:.85,skittish:5.5,xp:32,gold:[0,0],fig:{body:'nm_review_lynx',height:.72},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_red_panda:{n:'Мала (червона) панда',lvl:[2,3],hp:28,atk:3,def:1,spd:1.65,aggro:0,range:.45,skittish:4.5,xp:4,gold:[0,0],fig:{body:'nm_review_red_panda',height:.43},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_brown_bear:{n:'Бурий ведмідь',lvl:[8,10],hp:245,atk:23,def:9,spd:2.4,aggro:0,range:1.5,xp:45,gold:[0,0],fig:{body:'nm_review_brown_bear',height:1.45,width:1.4},atk_anim:['Attack1H'],drops:[['hide',.7,1]],eq:0,gp:2},
   review_gray_wolf:{n:'Сірий вовк',lvl:[6,8],hp:100,atk:13,def:4,spd:3.2,aggro:7,range:1.0,xp:23,gold:[0,0],fig:{body:'nm_review_gray_wolf',height:.84,width:1.2},atk_anim:['Attack1H'],drops:[['hide',.35,1]],eq:0,gp:1},
   review_moose:{n:'Лось',lvl:[4,6],hp:105,atk:12,def:5,spd:3.1,aggro:0,range:1.6,skittish:7,xp:12,gold:[0,0],fig:{body:'nm_review_moose',height:2.35,width:1.15},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
