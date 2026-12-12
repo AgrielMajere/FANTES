@@ -147,6 +147,17 @@ export const BONUS_N = { str: 'Сила', agi: 'Спритність', int: 'І�
 // ================= monsters =================
 // fig: figure spec; drops: [id, chance, qty]; eq: chance of equipment drop
 export const MONSTERS = {
+  review_mint_arctic_fox:{n:"Полярна лисиця (Mint)",lvl:[3,5],hp:38,atk:5,def:2,spd:2.8,aggro:0,range:0.45,skittish:5,xp:9,gold:[0,0],fig:{body:'nm_review_mint_arctic_fox',height:0.28},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_bat_eared_fox:{n:"Вухата лисиця",lvl:[3,5],hp:36,atk:4,def:1,spd:2.9,aggro:0,range:0.45,skittish:5,xp:8,gold:[0,0],fig:{body:'nm_review_mint_bat_eared_fox',height:0.32},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_black_backed_jackal:{n:"Чепрачний шакал",lvl:[5,7],hp:72,atk:12,def:3,spd:3.6,aggro:4,range:0.7,xp:18,gold:[0,0],fig:{body:'nm_review_mint_black_backed_jackal',height:0.45},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_axis_deer:{n:"Олень аксис",lvl:[4,6],hp:90,atk:8,def:3,spd:3.5,aggro:0,range:0.8,skittish:5,xp:18,gold:[0,0],fig:{body:'nm_review_mint_axis_deer',height:1.25},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_black_tailed_deer:{n:"Чорнохвостий олень",lvl:[5,7],hp:110,atk:10,def:4,spd:3.5,aggro:0,range:0.9,skittish:5,xp:22,gold:[0,0],fig:{body:'nm_review_mint_black_tailed_deer',height:1.35},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_bongo_antelope:{n:"Антилопа бонго",lvl:[6,8],hp:145,atk:14,def:5,spd:3.3,aggro:0,range:1.1,skittish:5,xp:28,gold:[0,0],fig:{body:'nm_review_mint_bongo_antelope',height:1.45},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_bull_moose:{n:"Лось",lvl:[10,12],hp:280,atk:32,def:10,spd:2.9,aggro:0,range:1.7,xp:63,gold:[0,0],fig:{body:'nm_review_mint_bull_moose',height:2.3},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_caribou:{n:"Карибу",lvl:[7,9],hp:185,atk:18,def:6,spd:3.2,aggro:0,range:1.2,skittish:5,xp:35,gold:[0,0],fig:{body:'nm_review_mint_caribou',height:1.65},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_chinese_water_deer:{n:"Китайський водяний олень",lvl:[3,5],hp:55,atk:6,def:2,spd:3.2,aggro:0,range:0.6,skittish:5,xp:12,gold:[0,0],fig:{body:'nm_review_mint_chinese_water_deer',height:0.65},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_giant_panda:{n:"Велика панда (Mint)",lvl:[7,9],hp:180,atk:19,def:7,spd:2.1,aggro:0,range:0.95,xp:36,gold:[0,0],fig:{body:'nm_review_mint_giant_panda',height:0.85},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
+  review_mint_giant_panda_cub:{n:"Дитинча великої панди",lvl:[1,3],hp:35,atk:3,def:1,spd:1.4,aggro:0,range:0.4,skittish:5,xp:4,gold:[0,0],fig:{body:'nm_review_mint_giant_panda_cub',height:0.42},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_mint_african_lion:{n:"Африканський лев (Mint)",lvl:[10,12],hp:270,atk:29,def:8,spd:4.1,aggro:6,range:1.3,xp:55,gold:[0,0],fig:{body:'nm_review_mint_african_lion',height:1.18},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_mint_african_lioness:{n:"Африканська левиця",lvl:[10,12],hp:245,atk:27,def:7,spd:4.4,aggro:6,range:1.2,xp:53,gold:[0,0],fig:{body:'nm_review_mint_african_lioness',height:1.03},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
   review_mint_asiatic_lion:{n:"Азійський лев",lvl:[10,12],hp:260,atk:28,def:8,spd:4.1,aggro:6,range:1.3,xp:55,gold:[0,0],fig:{body:'nm_review_mint_asiatic_lion',height:1.12},atk_anim:['Attack1H'],drops:[],eq:0,gp:0},
