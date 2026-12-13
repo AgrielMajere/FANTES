@@ -10,9 +10,10 @@ import {mazePlan,mazeRoute,mazeContent,mazeWalkTarget,mazeWalkRoute,mazeMove,MAZ
 import * as RPG from './rpg.js';
 import {installTownOcclusion} from './town-occlusion.mjs';
 
-import {KINGDOM_SIZE,KINGDOM_DISTRICTS,kingdomRoute} from './dwarf-kingdom.mjs';
+import {KINGDOM_SIZE,KINGDOM_DISTRICTS,kingdomRoute,MINE_SIZE,KINGDOM_LIFTS,MINE_NODES} from './dwarf-kingdom.mjs';
 export const INTERIORS = {
   dwarfkingdom:{n:'Підгірне царство Залізного Кряжу',...KINGDOM_SIZE,music:'dungeon'},
+  dwarfmines:{n:'Глибокі шахти Залізного Кряжу',...MINE_SIZE,music:'dungeon'},
   minotaur_labyrinth:{n:'Лабіринт мінотавра',w:MAZE_WIDTH,d:MAZE_WIDTH,music:'dungeon'},
   medusa_palace:{n:'Палац Медузи-Горгони',w:28,d:24,music:'dungeon'},
   dreyar_home: { n:'Оселя лицаря Дреяра',w:12,d:10,music:'town' },
@@ -34,7 +35,7 @@ export function buildInterior(id, opts){
   const pm = new THREE.PMREMGenerator(opts.renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .25;
   const camera = new THREE.PerspectiveCamera(50, 1, .1, 500);
   const viewCut={cam:{value:new THREE.Vector3()},hero:{value:new THREE.Vector3()},active:{value:1}};
-  const pickables = [], anim = [], npcs = [];
+  const pickables = [], anim = [], npcs = [], oreNodes=[], kingdomLinks=[];
   const hemi = new THREE.HemisphereLight('#ffe8c8', '#3a2a1a', .55); scene.add(hemi);
   const add = (m, x, y, z) => { m.position.set(x, y, z); scene.add(m); return m; };
   const box = (w, h, d, m, x, y, z, ry) => { const b = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), x, y, z); if(ry) b.rotation.y = ry; b.castShadow = true; b.receiveShadow = true; return b; };
@@ -51,7 +52,7 @@ export function buildInterior(id, opts){
   function npc(spec, x, z, face, info){
     const o = new THREE.Group(); o.position.set(x, 0, z); o.rotation.y = face || 0; scene.add(o); solid(x, z, .7, .7);
     const rec = Object.assign({ x, z, inst: null }, info);
-    opts.F.make(spec).then(inst => { if(disposed)return;o.add(inst.obj); rec.inst = inst; inst.play(info.idle || 'Idle');if(info.reviewRecord){inst.obj.name='interior:medusa-gorgon';inst.obj.userData.sharedAsset=true;let meshes=0;inst.obj.traverse(q=>{if(q.isMesh)meshes++;});Object.assign(info.reviewRecord,{status:'ready',body:inst.body,meshes});} }).catch(e => {if(info.reviewRecord){info.reviewRecord.status='error';info.reviewRecord.error=String(e.message||e);}});
+    opts.F.make(spec).then(inst => { if(disposed)return;o.add(inst.obj); rec.inst = inst; if(id==='dwarfkingdom'||id==='dwarfmines')inst.obj.userData.sharedAsset=true; inst.play(info.idle || 'Idle');if(info.reviewRecord){inst.obj.name='interior:medusa-gorgon';inst.obj.userData.sharedAsset=true;let meshes=0;inst.obj.traverse(q=>{if(q.isMesh)meshes++;});Object.assign(info.reviewRecord,{status:'ready',body:inst.body,meshes});} }).catch(e => {if(info.reviewRecord){info.reviewRecord.status='error';info.reviewRecord.error=String(e.message||e);}});
     const px = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, 2, 8), new THREE.MeshBasicMaterial({ visible: false })); px.position.y = 1; o.add(px);
     const dx = Math.sin(face || 0)*1.3, dz = Math.cos(face || 0)*1.3; px.userData = { npc: rec, x: x + dx, z: z + dz }; pickables.push(px); npcs.push(rec);
     // name tag
@@ -67,6 +68,11 @@ export function buildInterior(id, opts){
     const px = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.8, .6), new THREE.MeshBasicMaterial({ visible: false })); px.position.y = 1.3; g.add(px);
     px.userData = { exit: true, x: x + Math.sin(face || 0)*1.2, z: z + Math.cos(face || 0)*1.2 }; pickables.push(px);
     anim.push(() => { glow.material.opacity = .25 + Math.sin(performance.now()*.003)*.12; });
+  }
+  function kingdomLift(link,label){
+    const {x,z}=link,g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const frame=mat('#554f4b'),metal=mat('#a0834d',{metalness:.7,roughness:.45});
+    for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.55,4,.7),frame);p.position.set(s*1.65,2,0);g.add(p);}const lintel=new THREE.Mesh(new THREE.BoxGeometry(3.9,.55,.9),metal);lintel.position.set(0,4,0);g.add(lintel);const floor=new THREE.Mesh(new THREE.BoxGeometry(3.2,.18,2.6),frame);floor.position.set(0,.09,0);g.add(floor);
+    const t=canvasTex(768,120,(c,w,h)=>{c.fillStyle='#211b19';c.fillRect(0,0,w,h);c.strokeStyle='#a0834d';c.lineWidth=5;c.strokeRect(5,5,w-10,h-10);c.fillStyle='#ffe4a6';c.font='bold 42px Georgia';c.textAlign='center';c.fillText(label,w/2,76);});const banner=new THREE.Mesh(new THREE.PlaneGeometry(3.8,.6),new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide,roughness:.8}));banner.position.set(0,3.3,.4);g.add(banner);const px=new THREE.Mesh(new THREE.BoxGeometry(3,2.8,1.5),new THREE.MeshBasicMaterial({visible:false}));px.position.y=1.4;px.userData={kingdomLink:link,x,z:z-2};g.add(px);pickables.push(px);kingdomLinks.push({id:link.id,target:link.target,x,z,px});solid(x-1.65,z,.55,.7);solid(x+1.65,z,.55,.7);
   }
   // shell
   function room(floorTex, wallTex, H, ceil){
@@ -189,7 +195,23 @@ export function buildInterior(id, opts){
     box(11,.5,5,dark,0,.25,-39);solid(0,-39,11,5);box(2.2,3.4,.5,bronze,0,2.2,-40);box(2.1,.8,1.6,bronze,0,.9,-39.1);
     const people=[['kingdom_gate','Вартовий Кард',3,35,'Вітаю у підгірному царстві. Центральна дорога веде до Ради.'],['kingdom_merchant','Торговець Гран',-26,25,'Тут збираються каравани з усіх гірських поселень.'],['kingdom_resident','Мешканець Дорн',18,19,'Наші родини живуть у цьому кварталі.'],['kingdom_smith','Коваль Торг',-18,-16,'У кузнях гартують сталь Залізного Кряжу.'],['kingdom_miner','Шахтар Брек',18,-12,'Руда надходить із глибоких шахт.'],['kingdom_council','Радник Орн',3,-33,'Рада охороняє традиції та незалежність царства.']];
     for(const [nid,name,x,z,line] of people)npc({body:'nm_dwarf',height:1.38},x,z,0,{id:nid,name,line});
+    kingdomLift(KINGDOM_LIFTS.dwarfkingdom,'ПІДЙОМНИК ДО ШАХТ');
     door(0,D/2-.1,Math.PI);
+  }
+  else if(id==='dwarfmines'){
+    room(canvasTex(512,512,stones('#46434a'),[16,14]),canvasTex(512,512,stones('#302c34'),[16,3]),10,'#110f16');scene.background=new THREE.Color('#090910');hemi.intensity=.83;camDist=11;
+    const rock=mat('#514c55'),timber=mat('#533f2e'),rail=mat('#4c515b',{metalness:.7}),crystal=mat('#79b9e0',{emissive:'#37678f',emissiveIntensity:.55,roughness:.3});
+    // Wide main galleries with side mining bays; all geometry is original.
+    for(const x of [-13,13])for(const z of [-22,-5,12]){box(2.8,6.2,2.8,rock,x,3.1,z);box(3.8,.5,3.8,timber,x,6.3,z);solid(x,z,3,3);}
+    for(const x of [-33,33])for(const z of [-24,-8,9,24]){box(4,4,6,rock,x,2,z);solid(x,z,4.2,6.2);}
+    for(const x of [-.65,.65])box(.09,.08,56,rail,x,.045,-1);
+    for(let z=-28;z<=27;z+=2)box(2.2,.07,.26,timber,0,.04,z);
+    for(const [x,z] of [[-7,14],[8,-6],[-7,-22]]){box(1.65,.9,2.2,timber,x,.48,z);box(1.75,.13,2.3,rail,x,.98,z);solid(x,z,1.8,2.4);}
+    for(const [x,z] of [[0,24],[-24,18],[24,18],[0,0],[-24,-16],[24,-16],[0,-26]]){const l=new THREE.PointLight('#a0bbde',18,26,2);l.position.set(x,4,z);scene.add(l);cyl(.12,.16,1.4,timber,x+2,.7,z,8);const lamp=add(new THREE.Mesh(new THREE.SphereGeometry(.24,8,6),mat('#edbc73',{emissive:'#ffd391',emissiveIntensity:.9})),x+2,1.6,z);}
+    for(const n of MINE_NODES){const g=new THREE.Group();g.position.set(n.x,0,n.z);scene.add(g);const base=new THREE.Mesh(new THREE.DodecahedronGeometry(.85,0),rock);base.position.y=.5;base.scale.set(1.4,.65,1);g.add(base);const cluster=new THREE.Group();for(let j=0;j<5;j++){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.4+.09*(j%3)),crystal);m.position.set((j-2)*.28,.65+.15*(j%3),.2*Math.sin(j));m.scale.set(.8,1.6,.8);m.rotation.z=(j-2)*.18;cluster.add(m);}g.add(cluster);const px=new THREE.Mesh(new THREE.BoxGeometry(2.5,2,2.5),new THREE.MeshBasicMaterial({visible:false}));px.position.y=1;px.userData={oreNode:n.id,x:n.x,z:n.z+1.8};g.add(px);pickables.push(px);oreNodes.push({...n,cluster,px});solid(n.x,n.z,1.9,1.4);}
+    npc({body:'nm_dwarf',height:1.38},-5,27,0,{id:'mine_overseer',name:'Наглядач Фарн',line:'Зоряна руда відновлюється через десять хвилин. Натисни на кристалічне родовище, щоб видобути руду.'});
+    npc({body:'nm_dwarf',height:1.34},-18,-14,0,{id:'mine_worker',name:'Шахтар Грим',line:'Родовища розташовані в бічних галереях. Підйомник біля входу повертає до міста.'});
+    kingdomLift(KINGDOM_LIFTS.dwarfmines,'ПІДЙОМ ДО МІСТА');hero.x=0;hero.z=29.6;
   }
   else if(id === 'dwarfhall'){
     room(canvasTex(512, 512, stones('#5a524a'), [5, 5]), canvasTex(512, 512, stones('#4a423a'), [4, 1.6]), 7, '#1a1612');
@@ -225,10 +247,10 @@ export function buildInterior(id, opts){
   }
   function clearLine(x,z,tx,tz,pad=.12){const dx=tx-x,dz=tz-z;for(const [x0,z0,x1,z1] of solids){let lo=0,hi=1;for(const [p,v,a,b] of [[x,dx,x0-pad,x1+pad],[z,dz,z0-pad,z1+pad]]){if(Math.abs(v)<1e-8){if(p<a||p>b){lo=2;break;}}else{const t0=(a-p)/v,t1=(b-p)/v;lo=Math.max(lo,Math.min(t0,t1));hi=Math.min(hi,Math.max(t0,t1));if(lo>hi)break;}}if(lo<=hi&&hi>.001&&lo<.999)return false;}return true;}
   function routeTo(x,z){return mazeWalkRoute(maze,hero.x,hero.z,x,z);}
-  const kingdom=id==='dwarfkingdom';
+  const kingdom=id==='dwarfkingdom'||id==='dwarfmines';
   const kingdomPath=(x,z)=>kingdomRoute([hero.x,hero.z],[x,z],(a,b,c,d)=>clearLine(a,b,c,d,.42),(a,b)=>Math.hypot(...clamp(a,b).map((v,i)=>v-[a,b][i]))<.02,W,D);
   const it = {
-    scene, camera, heroHolder, heroState: hero, pickables, clamp, clearLine, encounters,treasures,mazeMap:()=>maze?{walls:maze.walls,start:maze.startPoint,goal:maze.goalPoint,hero:{x:hero.x,z:hero.z,heading:hero.heading},enemies:encounters.filter(m=>!m.dead).map(m=>({x:m.x,z:m.z,boss:!!m.def.boss})),chests:treasures.filter(t=>!t.opened).map(t=>({x:t.x,z:t.z}))}:null, updateCut(){viewCut.cam.value.copy(camera.position);viewCut.hero.value.set(hero.x,.75,hero.z);}, music, id, mazeInfo:()=>maze?{width:W,depth:D,cells:maze.adj.length,walls:maze.walls.length,distance:maze.distance,goal:maze.goalPoint,start:maze.startPoint,route:mazeRoute(maze,...maze.startPoint,...maze.goalPoint),blocked:maze.walls.every(([x,z])=>Math.hypot(...clamp(x,z).map((v,i)=>v-[x,z][i]))>.1)}:null, routeTo:maze?routeTo:kingdom?kingdomPath:null,kingdomInfo:()=>kingdom?{width:W,depth:D,districts:KINGDOM_DISTRICTS.map(d=>({...d})),residents:npcs.map(n=>({id:n.id,name:n.name,loaded:!!n.inst}))}:null,walkTarget:maze?(x,z)=>mazeWalkTarget(maze,x,z,hero.x,hero.z):clamp,move:maze?(x,z,tx,tz)=>mazeMove(maze,x,z,tx,tz):(x,z,tx,tz)=>clamp(tx,tz), decorStatus:()=>decorStatus.map(r=>({...r})), camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: (id === 'tavern'||id==='drunk_troll') ? 3.7 : id === 'throne' ? 6.5 : 5.5,
+    scene, camera, heroHolder, heroState: hero, pickables, clamp, clearLine, encounters,treasures,mazeMap:()=>maze?{walls:maze.walls,start:maze.startPoint,goal:maze.goalPoint,hero:{x:hero.x,z:hero.z,heading:hero.heading},enemies:encounters.filter(m=>!m.dead).map(m=>({x:m.x,z:m.z,boss:!!m.def.boss})),chests:treasures.filter(t=>!t.opened).map(t=>({x:t.x,z:t.z}))}:null, updateCut(){viewCut.cam.value.copy(camera.position);viewCut.hero.value.set(hero.x,.75,hero.z);}, music, id, mazeInfo:()=>maze?{width:W,depth:D,cells:maze.adj.length,walls:maze.walls.length,distance:maze.distance,goal:maze.goalPoint,start:maze.startPoint,route:mazeRoute(maze,...maze.startPoint,...maze.goalPoint),blocked:maze.walls.every(([x,z])=>Math.hypot(...clamp(x,z).map((v,i)=>v-[x,z][i]))>.1)}:null, routeTo:maze?routeTo:kingdom?kingdomPath:null,kingdomLinks,oreNodes,kingdomInfo:()=>kingdom?{width:W,depth:D,level:id==='dwarfmines'?2:1,districts:id==='dwarfkingdom'?KINGDOM_DISTRICTS.map(d=>({...d})):[],residents:npcs.map(n=>({id:n.id,name:n.name,loaded:!!n.inst})),links:kingdomLinks.map(({id,target,x,z})=>({id,target,x,z})),ore:oreNodes.map(({id,x,z,cluster})=>({id,x,z,ready:cluster.visible}))}:null,walkTarget:maze?(x,z)=>mazeWalkTarget(maze,x,z,hero.x,hero.z):clamp,move:maze?(x,z,tx,tz)=>mazeMove(maze,x,z,tx,tz):(x,z,tx,tz)=>clamp(tx,tz), decorStatus:()=>decorStatus.map(r=>({...r})), camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: (id === 'tavern'||id==='drunk_troll') ? 3.7 : id === 'throne' ? 6.5 : 5.5,
     update(dt){if(maze){const nearby=encounters.filter(m=>!m.dead&&Math.hypot(m.x-hero.x,m.z-hero.z)<32).sort((a,b)=>Math.hypot(a.x-hero.x,a.z-hero.z)-Math.hypot(b.x-hero.x,b.z-hero.z));const next=nearby.find(m=>!m.inst&&!m.loading&&!m.error);if(next&&!loadingEnemy){loadingEnemy=true;next.loading=true;opts.F.make(next.def.fig).then(inst=>{if(disposed)return;next.inst=inst;inst.obj.userData.sharedAsset=true;next.obj.add(inst.obj);inst.play('Idle');}).catch(e=>{next.error=String(e.message||e);}).finally(()=>{loadingEnemy=false;});}for(const m of encounters){const near=!m.dead&&Math.hypot(m.x-hero.x,m.z-hero.z)<38;m.obj.visible=near&&!!m.inst;if(m.inst&&near){m.inst.update(dt,!!m.moving);m.inst.tick(dt);}}}anim.forEach(f => f(dt)); npcs.forEach(n => { if(n.inst){ n.inst.update(dt, false); n.inst.tick(dt); } }); },
     dispose(){ disposed=true;const shared=[];scene.traverse(o=>{if(o.userData.sharedAsset)shared.push(o);});for(const asset of shared){asset.removeFromParent();asset.traverse(o=>{if(o.isMesh){for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose();}});}scene.traverse(o => { if(o.geometry) o.geometry.dispose(); if(o.material && o.material.map && o.material.map.isCanvasTexture) o.material.map.dispose(); });scene.environment?.dispose();pm.dispose(); }
   };
