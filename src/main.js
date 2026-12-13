@@ -1,3 +1,4 @@
+import {seaContains} from './marine-zone.mjs';
 import {MOON_FORM} from './review-summons.mjs';
 import * as THREE from 'three';
 import { HUD_CSS, ONLINE_CSS } from './hud-layout.js';
@@ -687,7 +688,7 @@ export function open(ctx){
   }
   function walkTo(x, z, onArrive){
     agent.chasing = false;
-    agent.path = route(x, z);
+    const seaRoute=seaContains(x,z)||seaContains(agent.x,agent.z);if(seaRoute)WOPT.hero=true;try{agent.path=route(x,z);}finally{if(seaRoute)WOPT.hero=false;}
     agent.onArrive = onArrive || null;
       // Click-to-move always requests running; speed is resolved every frame.
     agent.run = canRun(stamina);

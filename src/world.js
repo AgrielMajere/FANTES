@@ -30,6 +30,7 @@ GATES.forEach(g => { g.cx = Math.cos(g.a); g.sz = Math.sin(g.a); g.in = [g.cx*(T
 // regions (rank shown on banners; safe = no monsters)
 import {SASQUATCH_ZONE,SASQUATCH_LAND,SASQUATCH_PASS,SASQUATCH_ROAD} from './sasquatch-settlement.mjs';
 import {ANOMALY_ZONE,DARKLANDS_ZONE,FRONTIER_LANDS,FRONTIER_PASSES,FRONTIER_ROADS} from './review-frontiers.mjs';
+import {SEA,SEA_ZONE,seaWeight,seaTerrain,seaContains} from './marine-zone.mjs';
 export const ZONES = [
   { id: 'meadow', x: 0, z: 118, r: 28, n: 'Луг слизів', rank: 'F–E' },
   { id: 'grove', x: -112, z: 150, r: 32, n: 'Гоблінський гай', rank: 'E–D' },
@@ -51,7 +52,7 @@ export const ZONES = [
   { id: 'titan', x: 360, z: -365, r: 120, n: 'Кам\'яні Висі', rank: '☠ КАТАСТРОФА', calamity: true },
   { id: 'fenrir', x: -420, z: 305, r: 120, n: 'Сивий степ', rank: '☠ КАТАСТРОФА', calamity: true },
   { id: 'slimes', x: 405, z: 375, r: 105, n: 'Драглисті топі', rank: '☠ КАТАСТРОФА', calamity: true },
-  SASQUATCH_ZONE, ANOMALY_ZONE, DARKLANDS_ZONE
+  SASQUATCH_ZONE, ANOMALY_ZONE, DARKLANDS_ZONE, SEA_ZONE
 ];
 // separate valleys joined to the central land by mountain passes
 export const LANDS = [
@@ -61,7 +62,7 @@ export const LANDS = [
 export const PASSES = [
   [[300, 25], [400, 38], 18], [[-295, -95], [-370, -125], 16], [[25, -320], [50, -400], 16], [[8, 330], [22, 400], 16],
   [[228, -232], [285, -292], 18], [[-252, 222], [-318, 262], 18], [[245, 245], [315, 305], 18],
-  [[480, 155], [440, 262], 16], [[470, -78], [420, -240], 16], SASQUATCH_PASS, ...FRONTIER_PASSES
+  [[480, 155], [440, 262], 16], [[470, -78], [420, -240], 16], [[-288,60],[-332,60],22], SASQUATCH_PASS, ...FRONTIER_PASSES
 ];
 export const CITY2 = { x: 515, z: 40, R: 80 };
 export const Z = id => ZONES.find(z => z.id === id);
@@ -135,7 +136,7 @@ function heightRaw(x, z){
   const far = ss(r, 460, 900)*ss(-ld, 0, 80); if(far > 0) h += Math.pow(Math.max(0, fbm2(x*.004 + 3, z*.004 + 7, 5) - .25), 1.3)*420*far;
   // the capital sits on a levelled terrace
   { const dc = Math.hypot(x - CITY2.x, z - CITY2.z); const fc = 1 - ss(dc, CITY2.R + 4, CITY2.R + 30); if(fc > 0) h = h*(1 - fc); }
-  return h;
+  return seaTerrain(x,z,h);
 }
 
 // cached grid (2 m) over the playable area; analytic outside
@@ -159,6 +160,7 @@ export function normalAt(x, z, out){ const e = 1.0; const hx = heightAt(x + e, z
 
 // water
 export function waterLevel(x, z){
+  if(seaWeight(x,z)>.05)return SEA.level;
   if(Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r*1.3) return LAKE.level;
   if(Math.hypot(x - SWAMP.x, z - SWAMP.z) < SWAMP.r*1.25) return SWAMP.level;
   return -99;
@@ -171,6 +173,7 @@ export function inWild(x, z, margin){
   const m = margin || 0, r = Math.hypot(x, z);
   if(x > 2500) return false;
   if(r < WALL_R + 2.2 + m) return false;
+  if(OPT.hero&&seaContains(x,z)&&deepWater(x,z)&&x>=SEA.playWest+m)return true;
   if(landDist(x, z) < m) return false;
   return OPT.hero || !deepWater(x, z);
 }

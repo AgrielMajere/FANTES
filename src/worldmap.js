@@ -1,3 +1,4 @@
+import {seaContains,seaWeight} from './marine-zone.mjs';
 // =====================================================================================
 //  Navigation: world map (pan/zoom, fog, icons, travel), discovery of lands, waystones,
 //  quest tracker with distance + direction, quest beacon in the world, minimap arrows.
@@ -82,7 +83,7 @@ export function createNav(o){
       const shade = Math.max(.55, Math.min(1.35, 1 + (-hx - hz)*.35/step));
       const ld = landDist(x, z);
       let r, gg, b;
-      const lk = Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r && h < LAKE.level, sw = Math.hypot(x - SWAMP.x, z - SWAMP.z) < SWAMP.r && h < SWAMP.level + .1;
+      const lk = (Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r && h < LAKE.level)||(seaContains(x,z)&&seaWeight(x,z)>.05&&h<0), sw = Math.hypot(x - SWAMP.x, z - SWAMP.z) < SWAMP.r && h < SWAMP.level + .1;
       if(lk){ r = 40; gg = 80; b = 105; }
       else if(sw){ r = 62; gg = 74; b = 54; }
       else if(ld < -2){ const k = Math.min(1, (-ld)/60); r = 92 + k*40; gg = 86 + k*36; b = 74 + k*34; if(h > 34){ r = gg = b = 210; } }
@@ -93,7 +94,7 @@ export function createNav(o){
   }
 
   // ---------- points of interest ----------
-  const SAFE = { town: '🏰', sun: '🏰', fishing: '🏘', elves: '🏘', dwarves: '🏘', beasts: '🏘', farm: '🏘', shrine: '⛩', sasquatch:'🏘', anomaly:'✧', darklands:'☠' };
+  const SAFE = { town: '🏰', sun: '🏰', fishing: '🏘', elves: '🏘', dwarves: '🏘', beasts: '🏘', farm: '🏘', shrine: '⛩', sasquatch:'🏘', anomaly:'✧', darklands:'☠', western_sea:'🌊' };
   function pois(){
     const out = [{ id: 'town', n: 'Місто Шляху', x: 0, z: 0, ic: '🏰', always: true }, { id: 'dun', n: 'Підземелля Авантюристів', x: ENTRY.x, z: ENTRY.z, ic: '🕳' }];
     ZONES.forEach(Z => { out.push({ id: Z.id, n: Z.n, x: Z.x, z: Z.z, r: Z.r, ic: Z.calamity ? '☠' : SAFE[Z.id] || '⚔', rank: Z.rank, zone: Z }); });

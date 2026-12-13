@@ -1,3 +1,4 @@
+import {SEA,MARINE_SPAWNS} from './marine-zone.mjs';
 import {SASQUATCH_BUILDINGS,SASQUATCH_RESIDENTS} from './sasquatch-settlement.mjs';
 import * as THREE from 'three';
 import { boxM, cylM, mesh, uvBox, tex, canvasTexture, softSprite, rot } from './assets.js';
@@ -668,10 +669,13 @@ export function buildWild(ctx){
   paint(c => { const D = zone('darkwood'); const g = c.createRadialGradient(D.x, D.z, 0, D.x, D.z, D.r*1.6); g.addColorStop(0, 'rgba(0,255,0,.95)'); g.addColorStop(.7, 'rgba(0,180,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(D.x - D.r*2, D.z - D.r*2, D.r*4, D.r*4);
     [[SWAMP.x, SWAMP.z, SWAMP.r*1.25, .95], [zone('heath').x, zone('heath').z, zone('heath').r*1.4, .6]].forEach(([x, z, r, a]) => { const g2 = c.createRadialGradient(x, z, 0, x, z, r); g2.addColorStop(0, `rgba(0,0,255,${a})`); g2.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g2; c.fillRect(x - r, z - r, r*2, r*2); }); });
 
-  // ---------- lake & swamp water ----------
+  for(const s of MARINE_SPAWNS)spawns.push({...s});
+  // ---------- lake, swamp & western sea water ----------
   { const wn = tex2('water_n.jpg', { repeat: 1 });
     const lakeM = new THREE.MeshStandardMaterial({ color: '#163038', roughness: .05, metalness: .1, normalMap: wn, normalScale: new THREE.Vector2(.35, .35), envMapIntensity: 1.6, transparent: true, opacity: .9 });
     const lake = new THREE.Mesh(new THREE.CircleGeometry(LAKE.r*1.45, 96), lakeM); lake.rotation.x = -Math.PI/2; lake.position.set(LAKE.x, LAKE.level, LAKE.z); lake.receiveShadow = true; lake.userData.keep = true; world.add(lake);
+    const seaM = new THREE.MeshStandardMaterial({color:'#164b68',roughness:.12,metalness:.04,normalMap:wn,normalScale:new THREE.Vector2(.25,.25),envMapIntensity:1.0,transparent:true,opacity:.48,depthWrite:false});
+    const sea=new THREE.Mesh(new THREE.PlaneGeometry(SEA.east-SEA.west,SEA.south-SEA.north),seaM);sea.name='western-sea-surface';sea.rotation.x=-Math.PI/2;sea.position.set((SEA.east+SEA.west)/2,SEA.level,(SEA.north+SEA.south)/2);sea.userData.keep=true;world.add(sea);
     const swM = new THREE.MeshStandardMaterial({ color: '#2a3020', roughness: .25, metalness: 0, normalMap: wn, normalScale: new THREE.Vector2(.18, .18), envMapIntensity: .8, transparent: true, opacity: .85 });
     const sw = new THREE.Mesh(new THREE.CircleGeometry(SWAMP.r*1.3, 64), swM); sw.rotation.x = -Math.PI/2; sw.position.set(SWAMP.x, SWAMP.level, SWAMP.z); sw.userData.keep = true; world.add(sw);
     anim.push(t => { wn.offset.set(t*.012, t*.008); });

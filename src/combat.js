@@ -10,7 +10,7 @@ import * as RPG from './rpg.js';
 import { heightAt } from './nature.js';
 import { WALL_R, waterLevel, deepWater } from './world.js';
 import {wildlifeFlee} from './wildlife-motion.mjs';
-import {mermaidWater,monsterGround,stayInWater} from './aquatic.mjs';
+import {aquaticWater,monsterGround,stayInWater} from './aquatic.mjs';
 import { softSprite } from './assets.js';
 import { REVIEW_SUMMONS, PUPPET_ATTACK_INTERVAL } from './review-summons.mjs';
 
@@ -85,7 +85,7 @@ export function createCombat(o){
     const sr = ((i*2654435761) >>> 0)/4294967296; // deterministic per spawn so every player agrees
     const lvl = def.lvl[0] + Math.floor(sr*(def.lvl[1] - def.lvl[0] + 1));
     const st = RPG.monsterStats(def, lvl);
-    monsters.push({ i, type: s.type, eventId:s.eventId||null, def, lvl, hp: st.hp, atk: st.atk, arm: st.def, maxHp: st.hp, sx: s.x, sz: s.z, wander: s.wander, passive: !!s.passive, horde: s.horde || null, lord: !!s.lord, x: s.x, z: s.z, heading: s.dungeon != null ? Math.PI + (Math.random() - .5) : Math.random()*6.28, state: 'idle', t: Math.random()*3, fig: null, loading: false, dead: !!s.dormant, dormant: !!s.dormant, atkCd: 1 + Math.random(), deadT: s.dormant ? 99 : 0, slow: 0, dots: [], rad: def.slime ? def.slime.size*.42 : (def.fig.width || 1)*.42*(def.fig.height || 1.8)/1.8 + .1, home: true, spCd: 4 });
+    monsters.push({ i, type: s.type, eventId:s.eventId||null, def, lvl, hp: st.hp, atk: st.atk, arm: st.def, maxHp: st.hp, sx: s.x, sz: s.z, wander: s.wander, passive: !!s.passive, horde: s.horde || null, lord: !!s.lord, x: s.x, z: s.z, heading: s.dungeon != null ? Math.PI + (Math.random() - .5) : Math.random()*6.28, state: 'idle', t: Math.random()*3, fig: null, loading: false, dead: !!s.dormant, dormant: !!s.dormant, atkCd: 1 + Math.random(), deadT: s.dormant ? 99 : 0, slow: 0, dots: [], rad: def.marine ? def.fig.length*.3 : def.slime ? def.slime.size*.42 : (def.fig.width || 1)*.42*(def.fig.height || 1.8)/1.8 + .1, home: true, spCd: 4 });
   });
   async function ensureFig(m){
     if(m.fig || m.loading) return; m.loading = true;
@@ -512,7 +512,7 @@ export function createCombat(o){
         if(dd > .5){ m.x += dx/dd*spd*1.2*dt; m.z += dz/dd*spd*1.2*dt; m.heading = Math.atan2(dx, dz); moving = 'run'; m.hp = Math.min(m.maxHp, m.hp + m.maxHp*.2*dt); }
         else { m.state = 'idle'; m.t = 2; m.hp = m.maxHp; m.enraged = false; m.addsDone = false; if(m.horde){ m.provoked = false; if(m.lord) monsters.forEach(a => { if(a.horde === m.horde){ a.provoked = false; if(a.dormant && !a.dead){ a.dead = true; a.deadT = 99; if(a.fig) a.fig.obj.visible = false; } } }); } }
       }
-      if(moving){ if(m.def.aquatic){const [rx,rz]=stayInWater(oldX,oldZ,m.x,m.z,m.sx,m.sz);m.x=rx;m.z=rz;if(Math.hypot(rx-oldX,rz-oldZ)<.001){moving=false;m.state='return';m.tgtKey=null;}}else{const [rx, rz] = town.resolve(m.x, m.z, Math.max(.3, m.rad*.8)); m.x = rx; m.z = rz; if(inTownSafe(m.x, m.z)){ m.state = 'return'; } if(Math.hypot(m.x-oldX,m.z-oldZ)<.0001)moving=false; }}
+      if(moving){ if(m.def.aquatic){const [rx,rz]=stayInWater(oldX,oldZ,m.x,m.z,m.sx,m.sz,m.def);m.x=rx;m.z=rz;if(Math.hypot(rx-oldX,rz-oldZ)<.001){moving=false;m.state='return';m.tgtKey=null;}}else{const [rx, rz] = town.resolve(m.x, m.z, Math.max(.3, m.rad*.8)); m.x = rx; m.z = rz; if(inTownSafe(m.x, m.z)){ m.state = 'return'; } if(Math.hypot(m.x-oldX,m.z-oldZ)<.0001)moving=false; }}
       m.mv = moving === 'run' ? 2 : moving === 'walk' ? 1 : 0;
       if(!f) return;
       f.obj.position.set(m.x, monsterGround(m), m.z);
@@ -683,7 +683,7 @@ export function createCombat(o){
       if(m.dead){ m.deadT += dt; }
       return;
     }
-    let nx=e[1]/10,nz=e[2]/10;if(m.def.aquatic&&!mermaidWater(nx,nz)){nx=m.sx;nz=m.sz;}const hd = e[3]/100, hp = e[4]/1000*m.maxHp, stc = e[5], st = stc % 10, enr = stc >= 10;
+    let nx=e[1]/10,nz=e[2]/10;if(m.def.aquatic&&!aquaticWater(nx,nz,m.def)){nx=m.sx;nz=m.sz;}const hd = e[3]/100, hp = e[4]/1000*m.maxHp, stc = e[5], st = stc % 10, enr = stc >= 10;
     const first = !m.seen; m.seen = true;
     if(st === 4){
       if(!m.dead){ m.dead = true; m.hp = 0; m.state = 'dead'; m.x = nx; m.z = nz; if(first){ m.deadT = 99; } else { m.deadT = 0; onDeath(m); } }
@@ -698,7 +698,7 @@ export function createCombat(o){
     if(!m.enraged && enr && !first) ui.toast('🔥 ' + m.def.n + ' впадає в лють!', 'big');
     m.enraged = enr; m.hp = hp; m.state = st === 3 ? 'attack' : st ? 'chase' : 'idle';
     if(Math.hypot(nx - m.x, nz - m.z) > 8) { m.x = nx; m.z = nz; }
-    else { const k = smoothFactor(dt,9); if(m.def.aquatic){[m.x,m.z]=stayInWater(m.x,m.z,m.x+(nx-m.x)*k,m.z+(nz-m.z)*k,m.sx,m.sz);}else{m.x += (nx - m.x)*k; m.z += (nz - m.z)*k;} }
+    else { const k = smoothFactor(dt,9); if(m.def.aquatic){[m.x,m.z]=stayInWater(m.x,m.z,m.x+(nx-m.x)*k,m.z+(nz-m.z)*k,m.sx,m.sz,m.def);}else{m.x += (nx - m.x)*k; m.z += (nz - m.z)*k;} }
     m.heading = hd;
     // attack events
     const seq = e[6];
