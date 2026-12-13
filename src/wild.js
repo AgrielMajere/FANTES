@@ -268,6 +268,7 @@ export function buildWild(ctx){
     spawnReviewed('review_fire_ogre',zone('mines'),[3.2],[56,62,68,74,80],3,false,5);
     spawnReviewed('review_minotaur_beetle',zone('heath'),[1.4,3.1],[41,45,49,53],1.2,true,2);
     spawnReviewed('review_infernal_abomination',zone('darklands'),[0.25,3.2],[35,41,46],4,false,5);
+    spawnReviewed('review_thorgun',zone('darkwood'),[.25],[52,57,62,67],4,false,6);
     spawnReviewed('review_skeletal_griffin',zone('darklands'),[1.3,4.6],[24,29,34],5,false,6);
     spawnReviewed('review_infernal_demon',zone('ruins'),[0.8],[57,63,69,75,81],3,false,5);
     spawnReviewed('review_ash_werewolf',zone('heath'),[3.9],[62,68,74,80,86],4,false,4);

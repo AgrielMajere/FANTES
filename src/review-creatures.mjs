@@ -2891,5 +2891,27 @@ export const REVIEW_CREATURES = [
     "draftId": "c4ac75d4-86ab-470d-a449-1b197f52829d",
     "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525",
     "title": "Hell Monster"
+  },
+  {
+    "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "id": "nm_review_thorgun",
+    "modelId": "sketchfab-curated:8b1cedc7cb114d3d8b995121cdf89d34:model",
+    "name": "Тхоргун, владар джунглів",
+    "type": "review_thorgun",
+    "zone": "darkwood",
+    "place": "Темний ліс · східна гущавина",
+    "height": 3.1,
+    "procedural": "archive_jungle_king",
+    "palette": "jungle_king",
+    "asset": "review_5384480757332dfddf6e.glb",
+    "sourcePath": "models/5384480757332dfddf6e.glb",
+    "bytes": 2608836,
+    "sha256": "5384480757332dfddf6ed78004829c8f265bef47da29a3110a199dcb5e848e20",
+    "gitBlobSha": "52126c4b3e0d70cc1abc27b0fc376c08ab875c8e",
+    "author": "Luccio",
+    "origin": "https://sketchfab.com/3d-models/thorgun-king-of-the-jungle-8b1cedc7cb114d3d8b995121cdf89d34",
+    "title": "Thorgûn, King of the Jungle",
+    "draftId": "8c1e2a76-fa13-4b92-8421-750c2fa642f1"
   }
 ];

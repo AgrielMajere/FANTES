@@ -163,6 +163,7 @@ export async function make(spec){
     const mats = Array.isArray(m.material) ? m.material : [m.material];
     const nm = mats.map(src => {
       const mt = src.clone();
+      if(def.palette)applyReviewPalette(mt,def.palette);
       const n = (src.name || '') + ' ' + (m.name || '');
       if(/Outfit_Top/.test(n) && look.top) mt.color.set(look.top);
       if(/Outfit_Bottom/.test(n) && look.bottom) mt.color.set(look.bottom);

@@ -2147,6 +2147,29 @@ export const REVIEW_NPCS = [
     "origin": "https://sketchfab.com/3d-models/goblin-2b753abc899648a5a16357be8a8db647",
     "title": "Goblin",
     "draftId": "8f8ad1c3-b46d-440f-b098-e551f7dea11d"
+  },
+  {
+    "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "id": "nm_review_elf_warrior_cc",
+    "modelId": "sketchfab-curated:61318162f2ee422eae7a3689595754da:model",
+    "npcId": "r_elf_warrior_cc",
+    "n": "Ельфійський воїн Еларіон",
+    "name": "Ельфійський воїн Еларіон",
+    "category": "Мешканці",
+    "h": 1.86,
+    "place": "Лісова Гавань ельфів · північний дозор",
+    "static": true,
+    "palette": "elf_warrior",
+    "asset": "review_4a7c84a1a664118b4ad7.glb",
+    "sourcePath": "models/4a7c84a1a664118b4ad7.glb",
+    "bytes": 6597172,
+    "sha256": "4a7c84a1a664118b4ad7cb8b247134db7d5c534870979afa7002f1ecb9d34208",
+    "gitBlobSha": "e749856448a95c4e7d40e8e6924769c7ab6439a0",
+    "author": "losbionicos",
+    "origin": "https://sketchfab.com/3d-models/realistic-elf-warrior-from-cc-61318162f2ee422eae7a3689595754da",
+    "title": "Realistic From CC",
+    "draftId": "f3e6c40a-a522-47f4-ab70-63575cbe3c71"
   }
 ];
 export const REVIEW_NPC_BY_ID = Object.fromEntries(REVIEW_NPCS.map(n=>[n.npcId,n]));
