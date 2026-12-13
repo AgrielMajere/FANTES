@@ -1,3 +1,4 @@
+import {MOON_SKILL,MOON_COMBAT,moonRemaining} from './review-summons.mjs';
 import {effectiveSkill} from './progression.mjs';
 import {validTarget,nearbyTargets,nextTarget,chasePoint} from './targeting.mjs';
 import {advanceVisibleAnimation} from './animation-motion.mjs';
@@ -200,7 +201,18 @@ export function createCombat(o){
   function heal(n, silent){ const before = H.hp; H.hp = Math.min(D.maxHp, H.hp + n); if(!silent && H.hp > before){ const p = heroPos(); ui.float('+' + Math.round(H.hp - before), p.x, p.y + 2.2, p.z, 'heal'); } }
 
   // ---------------- hero actions ----------------
-  function C(){ return RPG.CLASSES[P.cls] || RPG.CLASSES.warrior; }
+  function C(){ const c=RPG.CLASSES[P.cls]||RPG.CLASSES.warrior;return H.moonRemaining>0&&P.cls==='mage'?{...c,...MOON_COMBAT}:c; }
+  let moonLoading=false,moonSeq=0;
+  function stopMoon(){moonSeq++;moonLoading=false;if(!(H.moonRemaining>0))return;H.moonRemaining=0;H.queued=null;H.buffs=H.buffs.filter(b=>b.id!==MOON_SKILL.id);o.endMoon?.();ui.hud();}
+  async function castMoon(sk){
+    if(moonLoading||H.moonRemaining>0||P.cls!=='mage'||!P.reg||!o.canMoon?.())return;
+    const seq=++moonSeq;moonLoading=true;let form;
+    try{form=await o.loadMoon?.();}catch(e){console.warn('Moon form load',e);}
+    if(seq!==moonSeq)return;moonLoading=false;
+    if(!form||H.dead||P.cls!=='mage'||!P.reg||!o.canMoon?.()||H.mp<sk.mp||(H.cd[sk.id]||0)>0){if(!form)ui.toast('Не вдалося завантажити форму вовкулаки');return;}
+    if(!o.beginMoon?.(form))return;
+    H.mp-=sk.mp;H.cd[sk.id]=sk.cd;H.moonRemaining=sk.dur;H.buffs.push({id:sk.id,n:sk.n,i:sk.i,t:sk.dur,buff:{atk:.15,spd:.15}});H.queued=null;H.combatT=6;hero.agent.path=[];const p=heroPos();ring(p.x,p.y,p.z,'#d1deff',3,.7);emit(p.x,p.y+.7,p.z,45,'#d1deff',1.5,1,.18,2);ui.toast('Повний місяць · 120 с');ui.hud();
+  }
   function range(){ return C().range || 2.2; }
   function buffVal(k){ let v = 0; H.buffs.forEach(b => { if(b.buff[k]) v += b.buff[k]; }); return v; }
   function heroAtk(){ return Math.round(D.atk*(1 + buffVal('atk'))); }
@@ -316,6 +328,8 @@ export function createCombat(o){
     const c = C(); const sk = effectiveSkill(P,c.skills[idx]); if(!sk) return;
     if((H.cd[sk.id] || 0) > 0){ ui.toast('Ще перезаряджається'); return; }
     if(H.mp < sk.mp){ ui.toast('Не вистачає мани'); return; }
+    if(H.moonRemaining>0){ui.toast('Магічні заклинання недоступні у формі вовкулаки');return;}
+    if(sk.kind==='transform'){if(hero.inst()?.busy()){H.queued=idx;return;}castMoon(sk);return;}
     const inst = hero.inst(); if(!inst)return;
     const needT = ['melee', 'proj', 'dash', 'multi'].includes(sk.kind);
     if(needT && !validTarget(H.target,heroPos(),40)){ const n = nearestMonster(sk.kind === 'melee' ? 12 : 24); if(n) setTarget(n); else { ui.toast('Немає цілі поруч'); return; } }
@@ -384,7 +398,7 @@ export function createCombat(o){
     ui.hud();
   }
   function heroDie(src){
-    H.dead = true; summonSeq++; setTarget(null); hero.agent.path = []; sfx('death');
+    stopMoon();H.dead = true; summonSeq++; setTarget(null); hero.agent.path = []; sfx('death');
     const inst = hero.inst(); inst && inst.oneShot('Death', { keep: true, fade: .1 });
     P.deaths = (P.deaths || 0) + 1;
     const lost = Math.floor(P.gold*.1); P.gold -= lost;
@@ -399,6 +413,7 @@ export function createCombat(o){
   function update(dt, t){
     const p = heroPos();
     D = RPG.derived(P, o.appStats); D.buffLeech = buffVal('leech');
+    if(H.moonRemaining>0){const next=moonRemaining(H.moonRemaining,dt,!H.dead&&P.cls==='mage'&&P.reg);if(next<=0)stopMoon();else H.moonRemaining=next;}
     // cooldowns & buffs
     Object.keys(H.cd).forEach(k => { H.cd[k] = Math.max(0, H.cd[k] - dt); });
     H.atkCd = Math.max(0, H.atkCd - dt); H.potCd = Math.max(0, H.potCd - dt);
@@ -722,7 +737,7 @@ export function createCombat(o){
   }
   if(net) net.listeners.snap.push(applySnap);
   return {
-    update, monsters, pickables, summonedAllies:()=>allies.map(a=>({kind:a.kind,body:a.fig.body,obj:a.fig.obj,x:a.x,z:a.z,t:a.t,hits:a.hits})), lootBags:()=>bags, setTarget, useSkill, usePotion, consume, H, get D(){ return D; }, recalc(){ D = RPG.derived(P, o.appStats); H.hp = Math.min(H.hp, D.maxHp); H.mp = Math.min(H.mp, D.maxMp); },
+    update, stopMoon, monsters, pickables, summonedAllies:()=>allies.map(a=>({kind:a.kind,body:a.fig.body,obj:a.fig.obj,x:a.x,z:a.z,t:a.t,hits:a.hits})), lootBags:()=>bags, setTarget, useSkill, usePotion, consume, H, get D(){ return D; }, recalc(){ D = RPG.derived(P, o.appStats); H.hp = Math.min(H.hp, D.maxHp); H.mp = Math.min(H.mp, D.maxMp); },
     eventMonster(m,active){if(!m?.eventId)return false;m.net=null;m.netAt=0;m.seen=false;m.dots=[];m.tgtKey=null;m.enraged=false;m.addsDone=false;m.spCd=4;if(m.sp){m.sp.dec?.dispose();m.sp=null;}if(m.csp){m.csp.dec?.dispose();m.csp=null;}m.dormant=!active;if(active){m.hitByMe=0;m.atkCd=1;revive(m,m.sx,m.sz);}else{m.dead=true;m.hp=0;m.deadT=99;m.active=false;if(H.target===m)setTarget(null);if(m.fig)m.fig.obj.visible=false;}return true;},
     gainXp, damage: damageMonster, absorbHits, hitOut, isHost, cycleTarget, shake: () => shake, fullHeal(){ H.hp = D.maxHp; H.mp = D.maxMp; ui.hud(); }, nearestMonster, emit, ring, pillar,
     proj(from, m, color, arrow){ spawnProj(from, m, color, arrow ? 30 : 22, arrow, () => {}, false, false); }

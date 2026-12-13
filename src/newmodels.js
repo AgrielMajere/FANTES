@@ -4,7 +4,7 @@ import { REVIEW_STATUES, REVIEW_BUILDINGS } from './review-statues.mjs';
 import { REVIEW_NPCS, REVIEW_NPC_OUTFITS } from './review-npcs.mjs';
 import { REVIEW_CREATURES } from './review-creatures.mjs';
 import { REVIEW_HEROES, REVIEW_HERO_CANDIDATES } from './review-heroes.mjs';
-import { REVIEW_SUMMONS } from './review-summons.mjs';
+import { REVIEW_SUMMONS,MOON_FORM } from './review-summons.mjs';
 import { REVIEW_INTERIOR_DECOR } from './review-interior-decor.mjs';
 import { REVIEW_EVENTS } from './review-events.mjs';
 export const GROUPS = [['hero', 'Герої'], ['race', 'Звіролюди й раси'], ['npc', 'Мешканці'], ['monster', 'Монстри'], ['undead', 'Нежить'], ['boss', 'Боси'], ['animal', 'Тварини'], ['old', 'Старі варіанти']];
@@ -20,6 +20,7 @@ for(const p of REVIEW_CREATURES) BODIES[p.id]={file:p.asset.replace(/\.glb$/,'')
 
 for(const h of REVIEW_HEROES) BODIES[h.id]={file:h.asset.replace(/\.glb$/,''),height:h.h,yaw:0,bbox:true,own:true,npcNative:true,combatNative:true,heroNative:true,ukrainePatch:!!h.ukrainePatch,walk:['x','walk'],run:['x','run']};
 
+BODIES[MOON_FORM.id]={file:MOON_FORM.asset.replace(/\.glb$/,''),height:MOON_FORM.h,yaw:0,bbox:true,own:true,npcNative:true,combatNative:true,static:true,centerStatic:true,procedural:MOON_FORM.procedural,walk:['x','walk'],run:['x','run']};
 for(const h of REVIEW_SUMMONS) BODIES[h.id]={file:h.asset.replace(/\.glb$/,''),height:h.h,yaw:0,bbox:true,own:true,npcNative:true,combatNative:true,walk:['x','walk'],run:['x','run']};
 
 for(const h of REVIEW_INTERIOR_DECOR) BODIES[h.id]={file:h.asset.replace(/\.glb$/,''),height:h.h,yaw:0,bbox:true,static:true,fit:h.fit||'max',centerStatic:!!h.fit};

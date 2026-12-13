@@ -6,7 +6,7 @@ import {REVIEW_CREATURES} from '../src/review-creatures.mjs';
 import {REVIEW_EQUIPMENT} from '../src/review-equipment.mjs';
 import {REVIEW_RELICS} from '../src/review-relics.mjs';
 import {REVIEW_HEROES,REVIEW_HERO_CANDIDATES} from '../src/review-heroes.mjs';
-import {REVIEW_SUMMONS} from '../src/review-summons.mjs';
+import {REVIEW_SUMMONS,MOON_FORM} from '../src/review-summons.mjs';
 import {REVIEW_INTERIOR_DECOR} from '../src/review-interior-decor.mjs';
 import {REVIEW_EVENTS} from '../src/review-events.mjs';
 import {REVIEW_MINOTAUR} from '../src/review-minotaur.mjs';
@@ -15,7 +15,7 @@ import {verifyReviewAsset} from './verify-review-asset.mjs';
 // gitBlobSha pins the actual optimized bytes from the immutable archive tree.
 export async function syncReviewToys(){
  await mkdir('public/models',{recursive:true});
- for(const t of [...TOYS,...REVIEW_STATUES,...REVIEW_BUILDINGS,...REVIEW_NPCS,...REVIEW_NPC_OUTFITS,...REVIEW_CREATURES,...REVIEW_EQUIPMENT,...REVIEW_RELICS,...REVIEW_HEROES,...REVIEW_HERO_CANDIDATES,...REVIEW_SUMMONS,...REVIEW_INTERIOR_DECOR,...REVIEW_EVENTS,REVIEW_MINOTAUR]){
+ for(const t of [...TOYS,...REVIEW_STATUES,...REVIEW_BUILDINGS,...REVIEW_NPCS,...REVIEW_NPC_OUTFITS,...REVIEW_CREATURES,...REVIEW_EQUIPMENT,...REVIEW_RELICS,...REVIEW_HEROES,...REVIEW_HERO_CANDIDATES,...REVIEW_SUMMONS,MOON_FORM,...REVIEW_INTERIOR_DECOR,...REVIEW_EVENTS,REVIEW_MINOTAUR]){
   const dest='public/models/'+t.asset;
   const existing=await readFile(dest).catch(()=>null); if(existing&&verifyReviewAsset(existing,t))continue;
   let error; for(let attempt=0;attempt<3;attempt++)try{

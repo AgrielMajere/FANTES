@@ -113,7 +113,7 @@ export function createUI(o){
     const C = RPG.CLASSES[P.cls];
     const mk = (cls, html, x, y, fn) => { const b = document.createElement('button'); b.className = 'rp-act ' + cls; b.innerHTML = html + '<div class="cd"></div>'; b.style.right = x + 'px'; b.style.bottom = y + 'px'; b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); fn(); }); acts.appendChild(b); return b; };
     B.main = mk('main', C ? C.i : '✊', 0, 0, () => o.onAttack());
-    if(C){ const pos = [[88, 6], [70, 72], [10, 92], [78, 134]]; B.sk = C.skills.map((s, i) => {const b=mk('sk', s.i + '<span class="mp">' + s.mp + '</span>', pos[i][0], pos[i][1], () => o.onSkill(i));b.dataset.skillId=s.id;b.title=s.n+' ('+(i+1)+')';b.setAttribute('aria-label',b.title);return b;}); }
+    if(C){ const pos = [[88, 6], [70, 72], [10, 92], [78, 134], [144, 108]]; B.sk = C.skills.map((s, i) => {const b=mk('sk', s.i + '<span class="mp">' + s.mp + '</span>', pos[i][0], pos[i][1], () => o.onSkill(i));b.dataset.skillId=s.id;b.title=s.n+' ('+(i+1)+')';b.setAttribute('aria-label',b.title);return b;}); }
     else B.sk = [];
     B.hp = mk('pot', '❤️<span class="q"></span>', 144, 4, () => o.onPotion('hp'));
     B.mp = mk('pot', '💙<span class="q"></span>', 148, 52, () => o.onPotion('mp'));
@@ -223,7 +223,7 @@ export function createUI(o){
       tgt.querySelector('i').style.width = (shown.hp/shown.maxHp*100) + '%'; tgt.querySelector('span').textContent = Math.max(0, Math.round(shown.hp)) + ' / ' + shown.maxHp; }
     // cooldowns
     const cb = o.combat();
-    if(cb && B.sk){ const C = RPG.CLASSES[P.cls]; B.sk.forEach((b, i) => { const s = effectiveSkill(P,C.skills[i]); const cd = cb.H.cd[s.id] || 0; b.querySelector('.cd').style.setProperty('--p', (cd/s.cd).toFixed(3)); b.classList.toggle('off', cb.H.mp < s.mp); }); B.main.querySelector('.cd').style.setProperty('--p', 0); }
+    if(cb && B.sk){ const C = RPG.CLASSES[P.cls]; B.sk.forEach((b, i) => { const s = effectiveSkill(P,C.skills[i]); const cd = cb.H.cd[s.id] || 0; b.querySelector('.cd').style.setProperty('--p', (cd/s.cd).toFixed(3)); b.classList.toggle('off', cb.H.mp < s.mp||cb.H.moonRemaining>0);b.title=s.n+' ('+(i+1)+')'+(s.id==='full_moon'&&cb.H.moonRemaining>0?' · '+Math.ceil(cb.H.moonRemaining)+' с':''); }); B.main.querySelector('.cd').style.setProperty('--p', 0); }
     miniT -= dt; if(miniT <= 0){ miniT = .25; drawMini(hero.x, hero.z, heading, monsters, npcs); }
     // zone banner
     const dfi = isDun(hero.x) ? Math.max(0, Math.min(DFLOORS.length - 1, Math.round((hero.x - floorX(0))/(floorX(1) - floorX(0))))) : -1;

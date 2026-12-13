@@ -1,3 +1,4 @@
+import {MOON_FORM} from './review-summons.mjs';
 import * as THREE from 'three';
 import { HUD_CSS, ONLINE_CSS } from './hud-layout.js';
 import {FANTES_HUD_CSS} from './fantes-hud.js';
@@ -396,7 +397,9 @@ export function open(ctx){
   }
 
   // hero figure: body & outfit from the wardrobe, gear from class & equipment
-  let heroInst = null, heroBusy = false;
+  let heroInst = null, heroBusy = false, moonOriginal=null;
+  function attachMoon(form){if(!heroInst||moonOriginal||life.inInterior()||life.riding()||combat?.H.dead)return false;moonOriginal=heroInst;heroObj.remove(heroInst.obj);heroInst=form;heroObj.add(form.obj);form.obj.rotation.y=agent.heading;const os=form.oneShot;form.oneShot=(name,o)=>{myAct=[(myAct[0]+1)%1000,name,o?.speed||1];return os(name,o);};return true;}
+  function detachMoon(){if(!moonOriginal)return;heroObj.remove(heroInst.obj);heroInst.obj.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose();});heroInst=moonOriginal;moonOriginal=null;heroObj.add(heroInst.obj);heroInst.obj.rotation.y=agent.heading;heroInst.play('Idle');}
   function weaponGear(it){
     if(!it) return {};
     const gold = it.tier >= 3, col = ['#5ac8ff', '#7ad8ff', '#a07aff', '#ff7a5a', '#ffd25a'][it.tier];
@@ -414,6 +417,7 @@ export function open(ctx){
   }
   let spawnSeq = 0;
   async function spawnHero(){
+    if(moonOriginal||combat?.H.moonRemaining>0)combat?.stopMoon();
     const seq = ++spawnSeq;
     const S = saveGet();
     if(migrateRetiredAppearance(S))saveCommit();
@@ -486,6 +490,7 @@ export function open(ctx){
   life.preSpawns(town.wild.spawns);
   combat = createCombat({ guard: () => life.guard(), mods: () => life.mods(), onKill: m => life.onKill(m), partyShare: m => life.partyShare(m), scene, town, ui, P, appStats: hero.stats, net, players: remotePlayers, extra: () => advs ? advs.targets() : [], hitNpc: (i, d) => advs && advs.hit(i, d),
     hero: { obj: heroObj, agent, inst: () => heroInst },
+    canMoon:()=>!!heroInst&&!moonOriginal&&!life.inInterior()&&!life.riding(),loadMoon:()=>F.make({body:MOON_FORM.id,height:MOON_FORM.h}),beginMoon:attachMoon,endMoon:detachMoon,
     moveTo: (x, z) => { agent.path = route(x, z); agent.onArrive = null; agent.chasing = true; agent.run = true; },
     respawn: () => { const tps = town.interactives.filter(q => q.id === 'temple' || q.id === 'temple2'); let b = tps[0] || town.interactives.find(q => q.id === 'guild'); tps.forEach(q => { if(Math.hypot(q.door.x - agent.x, q.door.z - agent.z) < Math.hypot(b.door.x - agent.x, b.door.z - agent.z)) b = q; }); agent.x = b.door.x; agent.z = b.door.z; agent.path = []; heroObj.position.set(agent.x, 0, agent.z); camSmooth.set(0, 0, 0); } });
   life.postCombat(combat);
@@ -523,7 +528,7 @@ export function open(ctx){
     if(!net.room) return;
     const S = saveGet(), C = P.reg ? RPG.CLASSES[P.cls] : null, w = P.eq && P.eq.weapon;
     const pr = { g: 1, n: cleanText(myName()).slice(0, 24), c: P.reg ? P.cls : '', l: P.lvl, r: P.rank || 0,
-      k: (S.look3d && S.look3d.kind) || 'man', o: S.look3d && S.look3d.outfit != null ? S.look3d.outfit : -1, w: w ? w.w + ':' + w.tier : '', sh: P.eq && P.eq.shield && C && C.off ? 1 : 0,
+      k: moonOriginal?MOON_FORM.id:((S.look3d && S.look3d.kind) || 'man'), o: S.look3d && S.look3d.outfit != null ? S.look3d.outfit : -1, w: w ? w.w + ':' + w.tier : '', sh: P.eq && P.eq.shield && C && C.off ? 1 : 0,
       x: Math.round(agent.x*10), z: Math.round(agent.z*10), hd: Math.round(agent.heading*100), mv: agent.moving ? (agent.run ? 2 : 1) : 0, fol: myFol,
       d: combat && combat.H.dead ? 1 : 0, hp: combat ? Math.round(combat.H.hp/Math.max(1, combat.D.maxHp)*100) : 100,
       a: myAct, hits: combat && !combat.isHost() ? combat.hitOut : [], say: mySay };
@@ -533,7 +538,7 @@ export function open(ctx){
   function lookOf(p){ return [p.k, p.o, p.c, p.w, p.sh].join('|'); }
   async function buildRemote(r, p){
     const key = lookOf(p); if(r.building || r.key === key) return; r.building = true; r.key = key;
-    const active=activeHeroBody(p.k),kind = F.BODIES[active] ? active : 'man', C = RPG.CLASSES[p.c] || null;
+    const active=p.k===MOON_FORM.id&&p.c==='mage'?MOON_FORM.id:activeHeroBody(p.k),kind = F.BODIES[active] ? active : 'man', C = RPG.CLASSES[p.c] || null;
     const outfit = p.o >= 0 && OUTFITS[p.o] ? OUTFITS[p.o] : null;
     const look = Object.assign({ hat: false }, outfit || (C ? { top: C.look.top, bottom: C.look.bottom, shoes: '#2a201a' } : OUTFITS[0]));
     if(kind === 'soldier') look.armor = C && C.look.armor ? C.look.armor : (outfit ? outfit.top : undefined);
@@ -837,7 +842,7 @@ export function open(ctx){
   dom.addEventListener('pointerup',up);dom.addEventListener('pointercancel',up);dom.addEventListener('lostpointercapture',up);
   dom.addEventListener('wheel',e=>{e.preventDefault();const factor=Math.exp(e.deltaY*.0015);if(!life.zoomInterior(factor))cam.tDist=clampZoom(cam.tDist*factor);},{passive:false});
   const keys = kset;
-  const kd = e => { if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; if(e.code === 'Tab') e.preventDefault(); if(life.key(e)) return; if(e.code === 'Enter'){ e.preventDefault(); openChat(); return; } if(e.code === 'KeyM' && nav){ nav.isOpen() ? nav.closeMap() : nav.openMap(); return; } if(e.code === 'Escape' && nav && nav.isOpen()){ nav.closeMap(); return; } keys.add(e.code); if(combat && P.reg){ if(e.code === 'Tab'&&!e.repeat){ e.preventDefault(); combat.cycleTarget(); } if(e.code === 'Digit1') combat.useSkill(0); if(e.code === 'Digit2') combat.useSkill(1); if(e.code === 'Digit3') combat.useSkill(2); if(e.code === 'Digit4') combat.useSkill(3); if(e.code === 'KeyQ') combat.usePotion('hp'); if(e.code === 'KeyE') combat.usePotion('mp'); if(e.code === 'KeyI') ui.inventory(); } if(/Key[WASD]|Arrow/.test(e.code)){ agent.path = []; agent.onArrive = null; hint.style.opacity = 0; } };
+  const kd = e => { if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; if(e.code === 'Tab') e.preventDefault(); if(life.key(e)) return; if(e.code === 'Enter'){ e.preventDefault(); openChat(); return; } if(e.code === 'KeyM' && nav){ nav.isOpen() ? nav.closeMap() : nav.openMap(); return; } if(e.code === 'Escape' && nav && nav.isOpen()){ nav.closeMap(); return; } keys.add(e.code); if(combat && P.reg){ if(e.code === 'Tab'&&!e.repeat){ e.preventDefault(); combat.cycleTarget(); } if(e.code === 'Digit1') combat.useSkill(0); if(e.code === 'Digit2') combat.useSkill(1); if(e.code === 'Digit3') combat.useSkill(2); if(e.code === 'Digit4') combat.useSkill(3); if(e.code === 'Digit5') combat.useSkill(4); if(e.code === 'KeyQ') combat.usePotion('hp'); if(e.code === 'KeyE') combat.usePotion('mp'); if(e.code === 'KeyI') ui.inventory(); } if(/Key[WASD]|Arrow/.test(e.code)){ agent.path = []; agent.onArrive = null; hint.style.opacity = 0; } };
   const ku = e => { keys.delete(e.code); life.key(e, false); };
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
 
