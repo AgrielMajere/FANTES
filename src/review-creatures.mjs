@@ -2913,5 +2913,27 @@ export const REVIEW_CREATURES = [
     "origin": "https://sketchfab.com/3d-models/thorgun-king-of-the-jungle-8b1cedc7cb114d3d8b995121cdf89d34",
     "title": "Thorgûn, King of the Jungle",
     "draftId": "8c1e2a76-fa13-4b92-8421-750c2fa642f1"
+  },
+  {
+    "id": "nm_review_awil_werewolf",
+    "modelId": "sketchfab-curated:9cdcdaa801a94acdb09ddcebb8bd3719:model",
+    "name": "Темногривий вовкулака",
+    "type": "review_awil_werewolf",
+    "zone": "heath",
+    "place": "Вовчі пагорби · південна околиця",
+    "height": 2.4,
+    "procedural": "archive_werewolf",
+    "palette": "werewolf_fur",
+    "asset": "review_722d07a7b01f860e4738.glb",
+    "sourcePath": "models/722d07a7b01f860e4738.glb",
+    "bytes": 4542192,
+    "sha256": "722d07a7b01f860e4738415eb73992b0be99a0622bee90c8eed3e86cb5c8445c",
+    "gitBlobSha": "70a07f3ad2d38931b565997cd5db005052b85e01",
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "author": "Spinnee",
+    "origin": "https://sketchfab.com/3d-models/awil-werewolf-9cdcdaa801a94acdb09ddcebb8bd3719",
+    "title": "AWIL Werewolf",
+    "draftId": "95bc0e3a-3be3-43a5-b904-544fc971d52d",
+    "sourceCommit": "b8efad66214dcce4a9b0c5c8f331b6bde73aa525"
   }
 ];

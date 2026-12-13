@@ -271,6 +271,7 @@ export function buildWild(ctx){
     spawnReviewed('review_thorgun',zone('darkwood'),[.25],[52,57,62,67],4,false,6);
     spawnReviewed('review_skeletal_griffin',zone('darklands'),[1.3,4.6],[24,29,34],5,false,6);
     spawnReviewed('review_infernal_demon',zone('ruins'),[0.8],[57,63,69,75,81],3,false,5);
+    spawnReviewed('review_awil_werewolf',zone('heath'),[1.25,2.1],[53,59,65,71],4,false,4);
     spawnReviewed('review_ash_werewolf',zone('heath'),[3.9],[62,68,74,80,86],4,false,4);
     spawnReviewed('review_mint_forest_troll',zone('darkwood'),[1.05],[58,64,70,52,76],3,false,5);
     spawnReviewed('review_mint_goblin_shaman',zone('grove'),[0.6],[38,44,50,32,56],3,false,3);

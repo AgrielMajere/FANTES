@@ -422,7 +422,7 @@ export async function make(spec){
 
  // Bone-free soft-bodied animals use their original mesh, not humanoid retargeting.
  function makeSoftCreature(R,spec){
-   const H=spec.height||R.def.height,mode=R.def.procedural,wrap=new THREE.Group(),motion=new THREE.Group(),model=R.g.scene.clone(true);wrap.add(motion);motion.add(model);
+   const H=spec.height||R.def.height,mode=R.def.procedural,wrap=new THREE.Group(),motion=new THREE.Group(),model=R.def.palette==='werewolf_fur'?skClone(R.g.scene):R.g.scene.clone(true);wrap.add(motion);motion.add(model);
    model.scale.setScalar(H/R.h);model.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(model,true),center=box.getCenter(new THREE.Vector3());model.position.set(-center.x,-box.min.y,-center.z);
    const mats=[];model.traverse(o=>{if(!o.isMesh)return;o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();for(const m of Array.isArray(o.material)?o.material:[o.material]){if(R.def.palette)applyReviewPalette(m,R.def.palette);mats.push({m,opacity:m.opacity,transparent:m.transparent,depthWrite:m.depthWrite,emissive:m.emissive?.clone(),ei:m.emissiveIntensity});}o.castShadow=mode!=='jellyfish';o.receiveShadow=false;o.frustumCulled=false;});
    let t=0,action='Idle',one=null,dead=false,flash=0,phase=0;
