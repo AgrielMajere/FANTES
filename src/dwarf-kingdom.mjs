@@ -20,7 +20,7 @@ export function kingdomRoute(from,to,clear,free,w=100,d=90){
 
 export const MINE_SIZE=Object.freeze({w:80,d:70});
 export const KINGDOM_LIFTS=Object.freeze({
- dwarfkingdom:{id:'lift-down',target:'dwarfmines',x:12,z:32,spawn:[12,29.6]},
+ dwarfkingdom:{id:'lift-down',target:'dwarfmines',x:5,z:32,spawn:[5,29.6]},
  dwarfmines:{id:'lift-up',target:'dwarfkingdom',x:0,z:33.5,spawn:[0,29.6]}
 });
 export const MINE_NODES=Object.freeze([
