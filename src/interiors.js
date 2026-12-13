@@ -194,7 +194,7 @@ export function buildInterior(id, opts){
     box(1.5,.8,2,iron,25.5,.45,-13);solid(25.5,-13,1.8,2.3);
     box(11,.5,5,dark,0,.25,-39);solid(0,-39,11,5);box(2.2,3.4,.5,bronze,0,2.2,-40);box(2.1,.8,1.6,bronze,0,.9,-39.1);
     const people=[['kingdom_gate','Вартовий Кард',3,35,'Вітаю у підгірному царстві. Центральна дорога веде до Ради.'],['kingdom_merchant','Торговець Гран',-26,25,'Тут збираються каравани з усіх гірських поселень.'],['kingdom_resident','Мешканець Дорн',18,19,'Наші родини живуть у цьому кварталі.'],['kingdom_smith','Коваль Торг',-18,-16,'У кузнях гартують сталь Залізного Кряжу.'],['kingdom_miner','Шахтар Брек',18,-12,'Руда надходить із глибоких шахт.'],['kingdom_council','Радник Орн',3,-33,'Рада охороняє традиції та незалежність царства.']];
-    for(const [nid,name,x,z,line] of people)npc({body:'nm_dwarf',height:1.38},x,z,0,{id:nid,name,line});
+    for(const [nid,name,x,z,line] of people)npc({body:'nm_dwarf',height:1.38},x,z,0,{id:nid,name,line,...(nid==='kingdom_merchant'?{service:'kingdom-shop'}:nid==='kingdom_smith'?{service:'kingdom-forge'}:{})});
     kingdomLift(KINGDOM_LIFTS.dwarfkingdom,'ПІДЙОМНИК ДО ШАХТ');
     door(0,D/2-.1,Math.PI);
   }

@@ -62,6 +62,7 @@ const CSS = `
 .lf-ping{position:absolute;z-index:3;pointer-events:none;color:#7ad8ff;font-weight:700;text-shadow:0 1px 3px #000;font-size:13px;white-space:nowrap}
 .gm-side,.rp-hud,.rp-actions,.gm-bar,.gm-net,.rp-target,.gm-chatlog,.rp-toast{zoom:var(--uiz,1)}
 .gm-sheet{zoom:var(--uiz,1)}
+.lf-kingdom{position:absolute;top:calc(env(safe-area-inset-top,0px) + 105px);left:12px;z-index:4;display:flex;flex-direction:column;gap:6px;max-width:min(240px,60vw);padding:8px;border:1px solid #9c845b;background:rgba(22,19,17,.92);border-radius:9px;zoom:var(--uiz,1)}.lf-kingdom[hidden]{display:none}.lf-kingdom small{color:#e8d4ac}.lf-kingdom .gm-btn{width:auto;height:auto;padding:8px;font-size:13px;white-space:normal}
 .gm-side{max-height:calc(100% - 230px);overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 `;
 
@@ -78,6 +79,11 @@ export function createLife(A){
   const SET = Object.assign({ cam: 1, ui: 1 }, lsGet('fantes-game-settings', {}));
   const applyUi = () => root.style.setProperty('--uiz', String(SET.ui));
   applyUi();
+  const kingdomPanel=document.createElement('div');kingdomPanel.className='lf-kingdom';kingdomPanel.hidden=true;kingdomPanel.innerHTML='<small></small><button class="gm-btn" data-kingdom="lift"></button><button class="gm-btn" data-kingdom="ore" hidden></button>';root.appendChild(kingdomPanel);
+  const kingdomLabel=kingdomPanel.querySelector('small'),kingdomButton=kingdomPanel.querySelector('[data-kingdom=lift]'),oreButton=kingdomPanel.querySelector('[data-kingdom=ore]');
+  kingdomButton.onclick=e=>{e.stopPropagation();const it=interior,link=KINGDOM_LIFTS[it?.id];if(!it||!link||it.leaving)return;interiorOrder(it,link.x,link.z-2,()=>switchKingdomFloor(link.target));};
+  oreButton.onclick=e=>{e.stopPropagation();const it=interior,n=it?.oreNodes?.find(n=>n.id===oreButton.dataset.node);if(!n||it.leaving)return;interiorOrder(it,n.x,n.z+1.8,()=>mineKingdom(it,n.id));};
+  function kingdomHUD(it){const link=KINGDOM_LIFTS[it.id];kingdomPanel.hidden=!link;if(!link)return;kingdomLabel.textContent=it.id==='dwarfmines'?'Рівень 2 · Глибокі шахти':'Рівень 1 · Підгірне царство';kingdomButton.textContent=it.id==='dwarfmines'?'Піднятися до міста':'Спуститися до шахт';kingdomButton.disabled=!!it.leaving;const h=it.heroState,near=it.oreNodes?.filter(n=>mineReady(L.kingdomMines||{},n.id)).sort((a,b)=>Math.hypot(a.x-h.x,a.z-h.z)-Math.hypot(b.x-h.x,b.z-h.z))[0];oreButton.hidden=!near;if(near){oreButton.dataset.node=near.id;oreButton.textContent='Видобути найближчу руду · '+Math.round(Math.hypot(near.x-h.x,near.z-h.z))+' м';oreButton.disabled=!!it.leaving;}}
 
   // ---------- buttons ----------
   const side = root.querySelector('.gm-side');
@@ -787,7 +793,7 @@ export function createLife(A){
     if(!interior||interior.leaving) return; const it = interior;it.leaving=true;ui.target(null);ui.closeMazeMap();
     A.travelFade(() => {
       const hi = it.hero; it.heroHolder.remove(hi.obj); A.heroObj.add(hi.obj); hi.obj.position.set(0, 0, 0);
-      it.dispose(); interior = null; extraSfx('door');
+      it.dispose(); interior = null; kingdomPanel.hidden=true; extraSfx('door');
       A.agent.x = it.back.x; A.agent.z = it.back.z; A.agent.heading = it.back.h + Math.PI; A.agent.path = [];
     });
   }
@@ -795,7 +801,7 @@ export function createLife(A){
     const it = interior; const k = A.keys;
     let kx = 0, kz = 0;
     if(k.has('KeyW') || k.has('ArrowUp')) kz -= 1; if(k.has('KeyS') || k.has('ArrowDown')) kz += 1; if(k.has('KeyA') || k.has('ArrowLeft')) kx -= 1; if(k.has('KeyD') || k.has('ArrowRight')) kx += 1;
-    const h = it.heroState; let moving = false;if(it.leaving)return;const oldX=h.x,oldZ=h.z;h.moving=false;
+    const h = it.heroState; let moving = false;kingdomHUD(it);if(it.leaving)return;const oldX=h.x,oldZ=h.z;h.moving=false;
     if(it.id==='minotaur_labyrinth'&&!kx&&!kz)mazeChase(it,dt);
     const run=A.locomotion.canRun()&&!k.has('ShiftLeft')&&!k.has('ShiftRight'),speed=run?4.4:1.6;
     if(kx || kz){cancelMazeStrike(it);if(it.targetEnemy){it.targetEnemy=null;ui.mazeTarget(null);}stopInteriorMove(h);const c=Math.cos(it.camYaw),s=Math.sin(it.camYaw);advanceDirection(h,kx*c+kz*s,-kx*s+kz*c,speed*dt,(x,z)=>it.move(h.x,h.z,x,z));moving=h.moving;}
@@ -847,7 +853,7 @@ export function createLife(A){
       if(u.oreNode){go(u.x,u.z,()=>mineKingdom(it,u.oreNode));return true;}
       if(u.exit){ go(u.x, u.z, () => leave()); return true; }
       if(u.npc){ go(u.x, u.z, () => { it.heroState.heading = Math.atan2(u.npc.x - it.heroState.x, u.npc.z - it.heroState.z); const nn = { def: { id: u.npc.id, name: u.npc.name, lines: [u.npc.line] }, inst: u.npc.inst, a: { x: 0, z: 0 } };
-        if(u.npc.service) { A.say(nn, u.npc.line); setTimeout(() => A.openService(u.npc.service), 600); } else if(!talk(nn)) A.sheet({ title: u.npc.name, html: '<p>' + esc(u.npc.line) + '</p>' }); }); return true; }
+        if(u.npc.service==='kingdom-shop'){if(!P.reg)ui.toast('Спершу зареєструйтеся в Гільдії');else shop('dwarves');} else if(u.npc.service==='kingdom-forge'){A.openService('forge');} else if(u.npc.service) { A.say(nn, u.npc.line); setTimeout(() => A.openService(u.npc.service), 600); } else if(!talk(nn)) A.sheet({ title: u.npc.name, html: '<p>' + esc(u.npc.line) + '</p>' }); }); return true; }
     }
     cancelMazeStrike(it);it.targetEnemy=null;ui.mazeTarget(null);const p = new THREE.Vector3(); if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),p)){interiorOrder(it,p.x,p.z);}
     return true;
