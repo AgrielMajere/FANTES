@@ -390,7 +390,7 @@ export async function make(spec){
     reviewAnimations(){
       const list=[];
       if(def.npcNative){for(const name of ['Idle','Walk','Run','Nod','Shake',...(def.heroNative?Object.keys(K):def.combatNative?['Punch','Kick','Attack1H','Attack2H','Slash','Hit','Death']:[])])if(clipFrom(R,name))list.push({id:'game:'+name,name,source:'Ігрова'});}
-      if(!def.static&&!def.npcNative){const names=['Idle','Walk','Run','Nod','Shake','Sad','Sneak',...Object.keys(K)];for(const name of names){if(def.own){const clip=clipFrom(R,name);if(clip)list.push({id:'game:'+name,name,source:'Ігрова · '+clip.name});}else if(clipFrom(R,name))list.push({id:'game:'+name,name,source:'Ігрова'});}}
+      if(!def.static&&!def.npcNative){const names=['Idle','Walk','Run','Nod','Shake','Sad','Sneak',...Object.keys(K)];for(const name of names){if(def.own){const clip=clipFrom(R,name);if(clip)list.push({id:'game:'+name,name,source:'Ігрова · '+clip.name});}else list.push({id:'game:'+name,name,source:'Ігрова'});}}
       for(const [i,c] of (R.g.animations||[]).entries())list.push({id:'raw:'+i,name:c.name||'Animation '+(i+1),source:'Оригінальна'});
       return list;
     },
