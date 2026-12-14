@@ -6,6 +6,7 @@ import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import {make,makeSlime} from '../figures.js';
 import '../newmodels.js';
+import {recolorTiltWerewolf} from '../review-werewolf-color.mjs';
 
 function resources(obj,disposeGeometry=true){
  const geometries=new Set(),materials=new Set(),textures=new Set();
@@ -53,6 +54,7 @@ function extractComponents(root,specs){
 async function load(model,ctx,thumb=false){
  if(model.kind==='archive'||(thumb&&model.file&&model.body!=='bones'&&model.body!=='nm_druid'&&!model.spec&&!model.slime)){
   const gltf=await ctx.loader.loadAsync(model.url||'./models/'+model.file+'.glb'),obj=gltf.scene;
+  if(model.werewolfColor){try{obj.userData.werewolfColor=recolorTiltWerewolf(obj);}catch(e){resources(obj);throw e;}}
   if(model.components?.length){let extracted;try{extracted=extractComponents(obj,model.components);}catch(e){resources(obj);throw e;}return {obj:extracted.group,clips:[],select(){return null;},tick(){},dispose(){extracted.dispose();resources(obj);}};}
   const mixer=new THREE.AnimationMixer(obj);
   const clips=gltf.animations.map((c,i)=>({id:String(i),name:c.name||'Animation '+(i+1),source:'Оригінальна'}));
@@ -81,7 +83,7 @@ export function mountReviewViewer(host,model,onClips,onError){
  const invalidate=()=>{dirty=true;};controls.addEventListener('change',invalidate);
  const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);ctx.camera.aspect=w/h;ctx.camera.updateProjectionMatrix();invalidate();};const ro=new ResizeObserver(resize);ro.observe(host);resize();
  const api={select(id){if(!modelObj)return false;if(model.slime&&id==='Death'&&action==='Death')return false;action=modelObj.select(id);invalidate();return model.slime||!!action;},pause(v){paused=v;invalidate();},speed(v){speed=Math.max(.1,Math.min(2,+v||1));},spin(v){controls.autoRotate=v;},reset(){controls.reset();},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);ro.disconnect();controls.removeEventListener('change',invalidate);controls.dispose();if(wrapper)ctx.scene.remove(wrapper);modelObj?.dispose();ctx.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();}};
- load(model,ctx).then(m=>{if(disposed){m.dispose();return;}modelObj=m;wrapper=ctx.frame(m.obj,controls);invalidate();if(model.body==='nm_druid'){let hands=0,digits=0;m.obj.traverse(o=>{if(/^druid-glove-/.test(o.name))hands++;if(/^digit-/.test(o.name))digits++;});host.dataset.fittedHands=String(hands);host.dataset.fittedDigits=String(digits);}if(model.components?.length)host.dataset.componentCount=String(m.obj.children.length);onClips(m.clips,api);}).catch(e=>{if(!disposed)onError(String(e.message||e));});
+ load(model,ctx).then(m=>{if(disposed){m.dispose();return;}modelObj=m;wrapper=ctx.frame(m.obj,controls);invalidate();if(model.body==='nm_druid'){let hands=0,digits=0;m.obj.traverse(o=>{if(/^druid-glove-/.test(o.name))hands++;if(/^digit-/.test(o.name))digits++;});host.dataset.fittedHands=String(hands);host.dataset.fittedDigits=String(digits);}if(model.components?.length)host.dataset.componentCount=String(m.obj.children.length);if(m.obj.userData.werewolfColor)host.dataset.recoloredVertices=String(m.obj.userData.werewolfColor.vertices);else delete host.dataset.recoloredVertices;onClips(m.clips,api);}).catch(e=>{if(!disposed)onError(String(e.message||e));});
  function draw(now){if(disposed)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden){const animated=!!modelObj&&!paused&&(model.kind!=='archive'||modelObj.clips.length>0);if(animated)modelObj.tick(dt*speed);controls.update();if(animated||dirty){renderer.render(ctx.scene,ctx.camera);dirty=false;}}raf=requestAnimationFrame(draw);}
  raf=requestAnimationFrame(draw);return api;
 }
