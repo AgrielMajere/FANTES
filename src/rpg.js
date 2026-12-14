@@ -88,12 +88,13 @@ export const WEAPONS = {
 };
 export const ARMORS = {
   armor: { n: 'Обладунок', i: '🥋', tiers: ['Шкіряна куртка', 'Кольчуга', 'Лицарські лати', 'Міфрилова броня', 'Обладунок героя'] },
+  shoulders: { n: 'Наплічники', i: '🛡️', tiers: ['Шкіряні наплічники', 'Окуті наплічники', 'Наплічники вартового', 'Міфрилові наплічники', 'Наплічники героя'] },
   helm: { n: 'Шолом', i: '⛑️', tiers: ['Шкіряний каптур', 'Залізний шолом', 'Шолом вартового', 'Шолом дракона', 'Вінець героя'] },
   shield: { n: 'Щит', i: '🛡️', tiers: ['Дерев\'яний щит', 'Окутий щит', 'Щит лицаря', 'Щит грифона', 'Егіда'] },
   ring: { n: 'Кільце', i: '💍', tiers: ['Мідне кільце', 'Срібне кільце', 'Золоте кільце', 'Кільце мага', 'Перстень долі'] },
   amulet: { n: 'Амулет', i: '📿', tiers: ['Оберіг', 'Амулет вовка', 'Амулет сови', 'Амулет фенікса', 'Сльоза Мокоші'] }
 };
-export const SLOTS = [['weapon', 'Зброя'], ['shield', 'Щит'], ['helm', 'Шолом'], ['armor', 'Броня'], ['amulet', 'Амулет'], ['ring', 'Кільце']];
+export const SLOTS = [['weapon', 'Зброя'], ['shield', 'Щит'], ['helm', 'Шолом'], ['armor', 'Броня'], ['shoulders', 'Наплічники'], ['amulet', 'Амулет'], ['ring', 'Кільце']];
 export const MATERIALS = {
   ...TOY_MATERIALS,
   ...RELIC_MATERIALS,
@@ -125,7 +126,7 @@ export function makeEquip(kind, tier, rarity, cls){
     const W = WEAPONS[kind]; const base = [10, 18, 30, 46, 68][tier];
     return { uid: ++uid, k: 'weapon', w: kind, n: W.tiers[tier], i: W.i, tier, rar: rarity, plus: 0, atk: Math.round(base*R.m), bonus: rollBonus(rarity, tier) };
   }
-  const A = ARMORS[kind]; const base = { armor: [5, 10, 17, 26, 38], helm: [2, 5, 8, 12, 18], shield: [3, 7, 12, 18, 26], ring: [0, 0, 0, 0, 0], amulet: [0, 0, 0, 0, 0] }[kind][tier];
+  const A = ARMORS[kind]; const base = { armor: [5, 10, 17, 26, 38], shoulders: [1, 3, 5, 8, 12], helm: [2, 5, 8, 12, 18], shield: [3, 7, 12, 18, 26], ring: [0, 0, 0, 0, 0], amulet: [0, 0, 0, 0, 0] }[kind][tier];
   const it = { uid: ++uid, k: kind, n: A.tiers[tier], i: A.i, tier, rar: rarity, plus: 0, def: Math.round(base*R.m), bonus: rollBonus(rarity + (kind === 'ring' || kind === 'amulet' ? 1 : 0), tier) };
   return it;
 }

@@ -246,11 +246,11 @@ export function createUI(o){
     Object.entries(it.bonus || {}).forEach(([k, v]) => h += '<div style="color:#8fd88f">+' + v + ' ' + RPG.BONUS_N[k] + '</div>');
     if(it.k === 'weapon'){ const W = RPG.WEAPONS[it.w]; const ok = W.cls.includes(P.cls); h += '<div style="opacity:.75;font-size:11.5px;margin-top:3px">Для класів: ' + W.cls.map(c => RPG.CLASSES[c].n).join(', ') + (ok ? '' : ' — <span style="color:#ff7a6a">не для вашого класу</span>') + '</div>'; }
     if(it.k === 'shield' && !RPG.CLASSES[P.cls].off) h += '<div style="color:#ff7a6a;font-size:11.5px">Ваш клас не носить щит</div>';
-    if(REVIEW_EQUIPMENT_BY_ID[it.reviewAsset])h+='<button class="gm-btn" data-toy-preview>Переглянути 3D</button><div data-toy-host></div>';
+    const reviewed=REVIEW_EQUIPMENT_BY_ID[it.reviewAsset]; if(reviewed?.components)h+='<div style="font-size:11px;opacity:.75">Автор: '+esc(reviewed.author)+' · '+esc(reviewed.license)+' · адаптовані оригінальні деталі</div>'; if(reviewed)h+='<button class="gm-btn" data-toy-preview>Переглянути 3D</button><div data-toy-host></div>';
     return h;
   };
   const slotOf = it => it.k === 'weapon' ? 'weapon' : it.k;
-  const canEquip = it => { if(it.k === 'weapon') return RPG.WEAPONS[it.w].cls.includes(P.cls); if(it.k === 'shield') return !!RPG.CLASSES[P.cls].off; return ['armor', 'helm', 'ring', 'amulet'].includes(it.k); };
+  const canEquip = it => { if(it.k === 'weapon') return RPG.WEAPONS[it.w].cls.includes(P.cls); if(it.k === 'shield') return !!RPG.CLASSES[P.cls].off; return ['armor', 'helm', 'shoulders', 'ring', 'amulet'].includes(it.k); };
   function statsBlock(){ const cb = o.combat(); const D = cb.D; return '<div class="rp-stats"><span>⚔️ Атака<b>' + D.atk + '</b></span><span>🛡️ Захист<b>' + D.def + '</b></span><span>❤️ HP<b>' + D.maxHp + '</b></span><span>💙 MP<b>' + D.maxMp + '</b></span><span>💪 Сила<b>' + D.st.str + '</b></span><span>🏃 Спритн.<b>' + D.st.agi + '</b></span><span>🧠 Інтел.<b>' + D.st.int + '</b></span><span>🎯 Крит<b>' + D.crit.toFixed(0) + '%</b></span></div>'; }
 
   // what changes if this item replaces the one worn in the same slot
@@ -276,8 +276,8 @@ export function createUI(o){
         s.querySelectorAll('[data-i]').forEach(t => t.onclick = () => { sel = { it: P.inv[+t.dataset.i] }; render(); });
         s.querySelectorAll('[data-slot]').forEach(t => t.onclick = () => { const it = P.eq[t.dataset.slot]; sel = it ? { it, slot: t.dataset.slot } : null; render(); });
         const toyButton=s.querySelector('[data-toy-preview]'); if(toyButton) toyButton.onclick=async()=>{
-          const host=s.querySelector('[data-toy-host]'), model=REVIEW_EQUIPMENT_BY_ID[sel.it.reviewAsset]?.asset||RPG.MATERIALS[sel.it.id]?.model; toyButton.disabled=true; host.style.height='220px'; host.textContent='Завантаження 3D…';
-          try{const {mountReviewViewer}=await import('./client/review-viewer.js'); if(!host.isConnected)return; host.textContent=''; const viewer=mountReviewViewer(host,{kind:'archive',url:'./models/'+model},(clips)=>{host.dataset.modelReady='true';host.dataset.clipCount=String(clips.length);},e=>{host.dataset.modelError=String(e);host.textContent='Не вдалося завантажити модель: '+e;}); const observer=new MutationObserver(()=>{if(!host.isConnected||!host.querySelector('canvas')||!s.classList.contains('on')){observer.disconnect();viewer.dispose();if(host.isConnected)host.replaceChildren();}}); if(host.querySelector('canvas')){observer.observe(document.body,{childList:true,subtree:true});observer.observe(s,{attributes:true,attributeFilter:['class']});}else viewer.dispose();}catch(e){if(host.isConnected)host.textContent='3D недоступне';}
+          const host=s.querySelector('[data-toy-host]'), reviewed=REVIEW_EQUIPMENT_BY_ID[sel.it.reviewAsset], model=reviewed?.asset||RPG.MATERIALS[sel.it.id]?.model; toyButton.disabled=true; host.style.height='220px'; host.textContent='Завантаження 3D…';
+          try{const {mountReviewViewer}=await import('./client/review-viewer.js'); if(!host.isConnected)return; host.textContent=''; const viewer=mountReviewViewer(host,{kind:'archive',url:'./models/'+model,components:reviewed?.components},(clips)=>{host.dataset.modelReady='true';host.dataset.clipCount=String(clips.length);},e=>{host.dataset.modelError=String(e);host.textContent='Не вдалося завантажити модель: '+e;}); const observer=new MutationObserver(()=>{if(!host.isConnected||!host.querySelector('canvas')||!s.classList.contains('on')){observer.disconnect();viewer.dispose();if(host.isConnected)host.replaceChildren();}}); if(host.querySelector('canvas')){observer.observe(document.body,{childList:true,subtree:true});observer.observe(s,{attributes:true,attributeFilter:['class']});}else viewer.dispose();}catch(e){if(host.isConnected)host.textContent='3D недоступне';}
         };
         s.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
           const a = b.dataset.a, it = sel.it;

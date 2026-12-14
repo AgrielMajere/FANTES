@@ -32,9 +32,29 @@ function setup(renderer){
  }
  return {scene,camera,loader,frame,dispose(){draco.dispose();ktx.dispose();floor.geometry.dispose();floor.material.dispose();}};
 }
+// Bake only explicitly selected archived mesh nodes, preserving their rest-pose geometry and materials.
+function extractComponents(root,specs){
+ root.updateMatrixWorld(true);
+ const group=new THREE.Group(),owned=[];
+ try{
+  for(const spec of specs){
+   const mesh=root.getObjectByName(spec.node),source=mesh?.geometry;
+   if(!mesh?.isMesh||source?.attributes.position?.count!==spec.vertices)throw Error('Не знайдено точну деталь '+spec.node);
+   if(mesh.isSkinnedMesh)mesh.skeleton.update();
+   const geometry=source.clone();owned.push(geometry);
+   const p=geometry.attributes.position,point=new THREE.Vector3();
+   for(let i=0;i<p.count;i++){mesh.getVertexPosition(i,point);point.applyMatrix4(mesh.matrixWorld);p.setXYZ(i,point.x,point.y,point.z);}
+   p.needsUpdate=true;geometry.deleteAttribute('skinIndex');geometry.deleteAttribute('skinWeight');geometry.deleteAttribute('tangent');geometry.morphAttributes={};geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
+   const part=new THREE.Mesh(geometry,mesh.material);part.name='component:'+spec.node;group.add(part);
+  }
+  return {group,dispose(){for(const g of owned)g.dispose();}};
+ }catch(e){for(const g of owned)g.dispose();throw e;}
+}
 async function load(model,ctx,thumb=false){
  if(model.kind==='archive'||(thumb&&model.file&&model.body!=='bones'&&model.body!=='nm_druid'&&!model.spec&&!model.slime)){
-  const gltf=await ctx.loader.loadAsync(model.url||'./models/'+model.file+'.glb'),obj=gltf.scene,mixer=new THREE.AnimationMixer(obj);
+  const gltf=await ctx.loader.loadAsync(model.url||'./models/'+model.file+'.glb'),obj=gltf.scene;
+  if(model.components?.length){let extracted;try{extracted=extractComponents(obj,model.components);}catch(e){resources(obj);throw e;}return {obj:extracted.group,clips:[],select(){return null;},tick(){},dispose(){extracted.dispose();resources(obj);}};}
+  const mixer=new THREE.AnimationMixer(obj);
   const clips=gltf.animations.map((c,i)=>({id:String(i),name:c.name||'Animation '+(i+1),source:'Оригінальна'}));
   let action=null;
   const select=id=>{mixer.stopAllAction();const clip=gltf.animations[+id];if(!clip)return null;action=mixer.clipAction(clip).reset().setLoop(THREE.LoopRepeat,Infinity).play();mixer.update(0);return action;};
@@ -61,7 +81,7 @@ export function mountReviewViewer(host,model,onClips,onError){
  const invalidate=()=>{dirty=true;};controls.addEventListener('change',invalidate);
  const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);ctx.camera.aspect=w/h;ctx.camera.updateProjectionMatrix();invalidate();};const ro=new ResizeObserver(resize);ro.observe(host);resize();
  const api={select(id){if(!modelObj)return false;if(model.slime&&id==='Death'&&action==='Death')return false;action=modelObj.select(id);invalidate();return model.slime||!!action;},pause(v){paused=v;invalidate();},speed(v){speed=Math.max(.1,Math.min(2,+v||1));},spin(v){controls.autoRotate=v;},reset(){controls.reset();},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);ro.disconnect();controls.removeEventListener('change',invalidate);controls.dispose();if(wrapper)ctx.scene.remove(wrapper);modelObj?.dispose();ctx.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();}};
- load(model,ctx).then(m=>{if(disposed){m.dispose();return;}modelObj=m;wrapper=ctx.frame(m.obj,controls);invalidate();if(model.body==='nm_druid'){let hands=0,digits=0;m.obj.traverse(o=>{if(/^druid-glove-/.test(o.name))hands++;if(/^digit-/.test(o.name))digits++;});host.dataset.fittedHands=String(hands);host.dataset.fittedDigits=String(digits);}onClips(m.clips,api);}).catch(e=>{if(!disposed)onError(String(e.message||e));});
+ load(model,ctx).then(m=>{if(disposed){m.dispose();return;}modelObj=m;wrapper=ctx.frame(m.obj,controls);invalidate();if(model.body==='nm_druid'){let hands=0,digits=0;m.obj.traverse(o=>{if(/^druid-glove-/.test(o.name))hands++;if(/^digit-/.test(o.name))digits++;});host.dataset.fittedHands=String(hands);host.dataset.fittedDigits=String(digits);}if(model.components?.length)host.dataset.componentCount=String(m.obj.children.length);onClips(m.clips,api);}).catch(e=>{if(!disposed)onError(String(e.message||e));});
  function draw(now){if(disposed)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden){const animated=!!modelObj&&!paused&&(model.kind!=='archive'||modelObj.clips.length>0);if(animated)modelObj.tick(dt*speed);controls.update();if(animated||dirty){renderer.render(ctx.scene,ctx.camera);dirty=false;}}raf=requestAnimationFrame(draw);}
  raf=requestAnimationFrame(draw);return api;
 }

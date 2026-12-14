@@ -61,7 +61,37 @@ export const REVIEW_EQUIPMENT = [
     "origin": "https://sketchfab.com/3d-models/spartan-helmet-f3ec64abe2684145a328dbb13bf15434",
     "draftId": "9c166563-17ca-4c28-8c08-1d39b30a6e2c",
     "title": "Spartan Helmet"
+  },
+  {
+    "id": "review_goblin_pauldrons",
+    "modelId": "sketchfab-selected:animated-goblin:model",
+    "n": "Наплічники гоблінів",
+    "kind": "shoulders",
+    "i": "🛡️",
+    "tier": 1,
+    "rar": 1,
+    "price": 180,
+    "asset": "review_69074228e33e10592821.glb",
+    "sourcePath": "models/69074228e33e10592821.glb",
+    "bytes": 2326224,
+    "sha256": "69074228e33e1059282183d696d7338293a3effe1a0e1f817a32f4613f3666fa",
+    "gitBlobSha": "d6cc53ff6673a7e2c2c353a27528481c911133a8",
+    "sourceCommit": "024ffb5475a68793bd91ebbc6f32658269628f38",
+    "license": "CC-BY-4.0",
+    "author": "bagatir",
+    "origin": "https://sketchfab.com/3d-models/be36443ae66e487aaca4f84c014bff5a",
+    "draftId": "eca53773-238e-49b5-b8fb-461ea6f50fc9",
+    "components": [
+      {
+        "node": "Object_17",
+        "vertices": 560
+      },
+      {
+        "node": "Object_21",
+        "vertices": 560
+      }
+    ]
   }
 ];
 export const REVIEW_EQUIPMENT_BY_ID=Object.fromEntries(REVIEW_EQUIPMENT.map(x=>[x.id,x]));
-export const REVIEW_EQUIPMENT_GOODS=REVIEW_EQUIPMENT.map(x=>({kind:x.kind,n:x.n,i:x.i,tier:x.tier,rar:x.rar,price:x.price,reviewAsset:x.id,bonus:x.id==='review_spartan_helmet'?{vit:3,str:2}:x.kind==='helm'?{agi:2,mp:15}:{}}));
+export const REVIEW_EQUIPMENT_GOODS=REVIEW_EQUIPMENT.map(x=>({kind:x.kind,n:x.n,i:x.i,tier:x.tier,rar:x.rar,price:x.price,reviewAsset:x.id,bonus:x.id==='review_spartan_helmet'?{vit:3,str:2}:x.kind==='helm'?{agi:2,mp:15}:x.kind==='shoulders'?{vit:2}:{}}));

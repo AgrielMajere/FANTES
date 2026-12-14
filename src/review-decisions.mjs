@@ -2657,8 +2657,8 @@ export const REVIEW_DECISIONS={
   },
   "sketchfab-selected:animated-goblin:model": {
     "draftId": "eca53773-238e-49b5-b8fb-461ea6f50fc9",
-    "state": "pending",
-    "result": ""
+    "state": "partial",
+    "result": "Додано наплічники гоблінів у продаж коваля Назара, окремий слот, захист і бонус живучості. Для 3D-перегляду виділяються лише дві оригінальні деталі Object_17 і Object_21 (по 560 вершин), зі збереженням матеріалу та авторства bagatir. Кріплення на плечах героя, візуальна перевірка та публікація ще не підтверджені."
   },
   "sketchfab-selected:orc-warrior:model": {
     "draftId": "c277cb5c-74a9-4521-978a-f704b368043f",
