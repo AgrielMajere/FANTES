@@ -275,7 +275,7 @@ export function createUI(o){
       sheet({ title: mode === 'sell' ? 'Продаж · Крамниця' : 'Рюкзак і спорядження', html: h, buttons: [{ label: 'Закрити', fn: hide }], after: s => {
         s.querySelectorAll('[data-i]').forEach(t => t.onclick = () => { sel = { it: P.inv[+t.dataset.i] }; render(); });
         s.querySelectorAll('[data-slot]').forEach(t => t.onclick = () => { const it = P.eq[t.dataset.slot]; sel = it ? { it, slot: t.dataset.slot } : null; render(); });
-        const toyButton=s.querySelector('[data-toy-preview]'); if(toyButton) toyButton.onclick=async()=>{
+        const toyButton=s.querySelector('[data-toy-preview]'); if(toyButton){const openPreview=async()=>{
           const host=s.querySelector('[data-toy-host]'), reviewed=REVIEW_EQUIPMENT_BY_ID[sel.it.reviewAsset], model=reviewed?.asset||RPG.MATERIALS[sel.it.id]?.model; toyButton.disabled=true; host.style.height='220px'; host.textContent='Завантаження 3D…';
           let viewer=null,closed=false;
           const dispose=()=>{if(closed)return;closed=true;s.removeEventListener('fantes-sheet-dispose',dispose);viewer?.dispose();viewer=null;};
@@ -285,11 +285,11 @@ export function createUI(o){
             if(closed||!host.isConnected||!s.classList.contains('on')){dispose();return;}
             host.textContent='';
             viewer=mountReviewViewer(host,{kind:'archive',url:'./models/'+model,components:reviewed?.components,embedded:true},(clips)=>{
-              if(closed)return;host.dataset.modelReady='true';host.dataset.clipCount=String(clips.length);toyButton.disabled=false;toyButton.textContent='Закрити 3D';toyButton.onclick=()=>{dispose();render();};
+              if(closed)return;host.dataset.modelReady='true';host.dataset.clipCount=String(clips.length);toyButton.disabled=false;toyButton.textContent='Закрити 3D';toyButton.onclick=()=>{dispose();host.replaceChildren();host.style.height='';delete host.dataset.modelReady;delete host.dataset.clipCount;delete host.dataset.componentCount;delete host.dataset.modelError;toyButton.textContent='Переглянути 3D';toyButton.disabled=false;toyButton.onclick=openPreview;};
             },e=>{if(closed)return;host.dataset.modelError=String(e);host.textContent='Не вдалося завантажити модель: '+e;toyButton.disabled=false;dispose();});
             if(closed)viewer?.dispose();
           }catch(e){dispose();if(host.isConnected){host.dataset.modelError=String(e.message||e);host.textContent='3D недоступне';toyButton.disabled=false;}}
-        };
+        };toyButton.onclick=openPreview;}
         s.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
           const a = b.dataset.a, it = sel.it;
           if(a === 'equip'){ const sl = slotOf(it); const old = P.eq[sl]; P.eq[sl] = it; P.inv.splice(P.inv.indexOf(it), 1); if(old) P.inv.push(old); toast('Одягнено: ' + RPG.itemName(it)); sel = null; o.onGear(); }

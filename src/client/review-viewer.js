@@ -75,16 +75,31 @@ export function createThumbnailService(){
  function ensure(){if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true,powerPreference:'low-power'});renderer.setSize(220,248,false);ctx=setup(renderer);ctx.camera.aspect=220/248;ctx.camera.updateProjectionMatrix();}}
  return {render(model,needed=()=>true){const task=working.then(async()=>{if(disposed||!needed())return null;ensure();const m=await load(model,ctx,true);let wrap;try{if(disposed)return null;wrap=ctx.frame(m.obj);renderer.render(ctx.scene,ctx.camera);return renderer.domElement.toDataURL('image/webp',.86);}finally{if(wrap)ctx.scene.remove(wrap);m.dispose();}});working=task.catch(()=>{});return task;},dispose(){disposed=true;working.finally(()=>{ctx?.dispose();renderer?.dispose();renderer?.forceContextLoss();});}};
 }
+// Inventory has at most one active preview. Reuse its WebGL context rather than
+// repeatedly destroying and creating GPU contexts alongside the live world.
+let inventoryRenderer=null;
+function acquirePreviewRenderer(embedded){
+ if(embedded&&inventoryRenderer&&!inventoryRenderer.busy&&!inventoryRenderer.renderer.getContext().isContextLost()){
+  inventoryRenderer.busy=true;return inventoryRenderer;
+ }
+ const renderer=new THREE.WebGLRenderer({antialias:!embedded,alpha:false,powerPreference:embedded?'low-power':'high-performance'});
+ const entry={renderer,ctx:setup(renderer),busy:true,pooled:false};
+ if(embedded&&(!inventoryRenderer||(!inventoryRenderer.busy&&inventoryRenderer.renderer.getContext().isContextLost()))){inventoryRenderer=entry;entry.pooled=true;}
+ return entry;
+}
 export function mountReviewViewer(host,model,onClips,onError){
- let renderer;
- try{renderer=new THREE.WebGLRenderer({antialias:!model.embedded,alpha:false,powerPreference:model.embedded?'low-power':'high-performance'});}catch(e){onError('3D недоступне в браузері');return {dispose(){},select(){},pause(){},speed(){},spin(){}};}
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,model.embedded?1:1.6));host.append(renderer.domElement);const ctx=setup(renderer),controls=new OrbitControls(ctx.camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minPolarAngle=.1;controls.maxPolarAngle=Math.PI*.9;controls.autoRotateSpeed=1.6;
+ let entry;
+ try{entry=acquirePreviewRenderer(!!model.embedded);}catch(e){onError('3D недоступне в браузері');return {dispose(){},select(){},pause(){},speed(){},spin(){}};}
+ const {renderer,ctx}=entry;
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,model.embedded?1:1.6));host.append(renderer.domElement);const controls=new OrbitControls(ctx.camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minPolarAngle=.1;controls.maxPolarAngle=Math.PI*.9;controls.autoRotateSpeed=1.6;
  let disposed=false,raf=0,last=performance.now(),lastDraw=0,modelObj=null,paused=!!model.embedded,speed=1,action=null,wrapper=null,dirty=true;
  const schedule=()=>{if(!disposed&&!raf)raf=requestAnimationFrame(draw);};
  const invalidate=()=>{dirty=true;schedule();};controls.addEventListener('change',invalidate);
  const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);const scale=model.embedded?Math.min(1,420/w,240/h):1;renderer.setSize(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),false);renderer.domElement.style.width=w+'px';renderer.domElement.style.height=h+'px';ctx.camera.aspect=w/h;ctx.camera.updateProjectionMatrix();invalidate();};const ro=new ResizeObserver(resize);ro.observe(host);resize();
- const api={select(id){if(!modelObj)return false;if(model.slime&&id==='Death'&&action==='Death')return false;action=modelObj.select(id);invalidate();return model.slime||!!action;},pause(v){paused=v;invalidate();},speed(v){speed=Math.max(.1,Math.min(2,+v||1));},spin(v){controls.autoRotate=v;invalidate();},reset(){controls.reset();},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);ro.disconnect();controls.removeEventListener('change',invalidate);controls.dispose();if(wrapper)ctx.scene.remove(wrapper);modelObj?.dispose();ctx.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();}};
- load(model,ctx).then(m=>{if(disposed){m.dispose();return;}modelObj=m;wrapper=ctx.frame(m.obj,controls);invalidate();if(model.body==='nm_druid'){let hands=0,digits=0;m.obj.traverse(o=>{if(/^druid-glove-/.test(o.name))hands++;if(/^digit-/.test(o.name))digits++;});host.dataset.fittedHands=String(hands);host.dataset.fittedDigits=String(digits);}if(model.components?.length)host.dataset.componentCount=String(m.obj.children.length);if(m.obj.userData.werewolfColor)host.dataset.recoloredVertices=String(m.obj.userData.werewolfColor.vertices);else delete host.dataset.recoloredVertices;renderer.render(ctx.scene,ctx.camera);dirty=false;lastDraw=performance.now();onClips(m.clips,api);}).catch(e=>{if(!disposed)onError(String(e.message||e));});
+ const api={select(id){if(!modelObj)return false;if(model.slime&&id==='Death'&&action==='Death')return false;action=modelObj.select(id);invalidate();return model.slime||!!action;},pause(v){paused=v;invalidate();},speed(v){speed=Math.max(.1,Math.min(2,+v||1));},spin(v){controls.autoRotate=v;invalidate();},reset(){controls.reset();},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);ro.disconnect();controls.removeEventListener('change',invalidate);controls.dispose();if(wrapper)ctx.scene.remove(wrapper);renderer.domElement.remove();const oldModel=modelObj;modelObj=null;entry.busy=false;
+ // Detach first so close is immediate, then release owned model resources outside the click handler.
+ if(entry.pooled){setTimeout(()=>{oldModel?.dispose();},0);}else{oldModel?.dispose();ctx.dispose();renderer.dispose();renderer.forceContextLoss();}}};
+ load(model,ctx).then(m=>{if(disposed){if(entry.pooled)setTimeout(()=>m.dispose(),0);else m.dispose();return;}modelObj=m;wrapper=ctx.frame(m.obj,controls);invalidate();if(model.body==='nm_druid'){let hands=0,digits=0;m.obj.traverse(o=>{if(/^druid-glove-/.test(o.name))hands++;if(/^digit-/.test(o.name))digits++;});host.dataset.fittedHands=String(hands);host.dataset.fittedDigits=String(digits);}if(model.components?.length)host.dataset.componentCount=String(m.obj.children.length);if(m.obj.userData.werewolfColor)host.dataset.recoloredVertices=String(m.obj.userData.werewolfColor.vertices);else delete host.dataset.recoloredVertices;renderer.render(ctx.scene,ctx.camera);dirty=false;lastDraw=performance.now();onClips(m.clips,api);}).catch(e=>{if(!disposed)onError(String(e.message||e));});
  function draw(now){
   raf=0;if(disposed)return;
   const animated=!!modelObj&&!paused&&(model.kind!=='archive'||modelObj.clips.length>0);

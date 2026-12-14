@@ -180,6 +180,7 @@ try{
    await page.waitForFunction(()=>{const h=document.querySelector('[data-toy-host]');return h?.dataset.modelReady==='true'||!!h?.dataset.modelError;},{},{timeout:90000});
    if(await page.locator('[data-toy-host]').getAttribute('data-model-ready')!=='true')throw Error('Equipment preview failed '+item.id);
    if(item.components&&Number(await page.locator('[data-toy-host]').getAttribute('data-component-count'))!==item.components.length)throw Error('Incorrect extracted equipment parts '+item.id);
+   const sameCanvas=await page.evaluate(()=>{const canvas=document.querySelector('[data-toy-host] canvas');const same=!window.__equipmentPreviewCanvas||window.__equipmentPreviewCanvas===canvas;window.__equipmentPreviewCanvas=canvas;return same;});if(!sameCanvas)throw Error('Inventory did not reuse WebGL preview canvas '+item.id);
    console.log('PASS reviewed equipment purchased and previewed',item.id);
    await page.locator('[data-toy-preview]').click({timeout:45000});
    await page.waitForFunction(()=>!document.querySelector('[data-toy-host] canvas'),{},{timeout:10000});
