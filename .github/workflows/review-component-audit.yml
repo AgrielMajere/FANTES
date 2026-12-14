@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [development/isometric-world]
-    paths: ['.github/workflows/review-component-audit.yml']
+    paths: ['.github/workflows/review-component-audit.yml','scripts/prepare-dragon-components.mjs']
 permissions:
   contents: read
 jobs:
@@ -40,3 +40,20 @@ jobs:
             console.log(JSON.stringify({name,bytes:b.length,sha,extensions:j.extensionsUsed,meshes,nodes,skins,materials:(j.materials||[]).map((m,i)=>({i,name:m.name,baseColor:m.pbrMetallicRoughness?.baseColorFactor,baseTexture:m.pbrMetallicRoughness?.baseColorTexture?.index})),animations:(j.animations||[]).map(a=>({name:a.name,channels:a.channels.length}))},null,2));
           }
           NODE
+  stage-dragon-components:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Extract exact original dragon component geometry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/prepare-dragon-components.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FANTES-dragon-components-staging
+          path: dragon-components/
+          if-no-files-found: error
