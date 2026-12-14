@@ -2,8 +2,8 @@
 export const SEA=Object.freeze({west:-650,east:-305,north:-30,south:150,level:0,playWest:-570,depth:30});
 export const SEA_ZONE=Object.freeze({id:'western_sea',x:-450,z:60,r:94,n:'Західне море',rank:'морська акваторія'});
 const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
-export function seaWeight(x,z){return (1-smooth(-345,-305,x))*smooth(-710,-650,x)*smooth(-30,-4,z)*(1-smooth(124,150,z));}
-export function seaTerrain(x,z,h){const w=seaWeight(x,z);return h*(1-w)+(-SEA.depth+2*Math.sin(x*.055)*Math.cos(z*.07))*w;}
+export function seaWeight(x,z){if(x<=-710||x>=SEA.east||z<=SEA.north||z>=SEA.south)return 0;return (1-smooth(-345,-305,x))*smooth(-710,-650,x)*smooth(-30,-4,z)*(1-smooth(124,150,z));}
+export function seaTerrain(x,z,h){const w=seaWeight(x,z);if(w===0)return h;const bed=-SEA.depth+2*Math.sin(x*.055)*Math.cos(z*.07);return w===1?bed:h*(1-w)+bed*w;}
 export function seaContains(x,z){return x>=SEA.playWest&&x<SEA.east&&z>SEA.north&&z<SEA.south;}
 export const MARINE_SPAWNS=Object.freeze([
   {
