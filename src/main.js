@@ -1056,13 +1056,17 @@ export function open(ctx){
   return {key,bone:bone?.name||null,attached:!!bone?.isBone,finite,offset:holder?holder.getWorldPosition(new THREE.Vector3()).distanceTo(bone.getWorldPosition(new THREE.Vector3())):null};
  });
  const clips=['Idle','Walk','Run','Attack1H','Slash','Hit','Death'].map(name=>{const action=inst.reviewPlay('game:'+name),clip=action?.getClip?.();return {name,clip:clip?.name||null,tracks:clip?.tracks?.length||0};});
+ const flag=inst.attached.ukrainePatch,patch=flag?.getObjectByName('ukraine-shoulder-flag');
+ const flagAudit=flag&&patch?{bone:flag.parent?.name,attached:!!flag.parent?.isBone,surfaceFit:patch.userData.surfaceFit,colors:patch.children.map(o=>o.material.color.getHexString()),width:patch.children[0]?.geometry.parameters.width,height:patch.children.reduce((sum,o)=>sum+o.geometry.parameters.height,0),finite:[...flag.position.toArray(),...flag.quaternion.toArray(),...flag.scale.toArray()].every(Number.isFinite)}:null;
  const moved=[];inst.reviewPlay('game:Attack1H');inst.obj.updateMatrixWorld(true);
+ const flagBefore=flag?.getWorldPosition(new THREE.Vector3());
  const before=['right','left'].map(k=>inst.attached[k]?.getWorldPosition(new THREE.Vector3()));
  inst.update(.25,false);inst.obj.updateMatrixWorld(true);
  for(const [i,k] of ['right','left'].entries()){const holder=inst.attached[k];moved.push(!!holder&&!!before[i]&&holder.getWorldPosition(new THREE.Vector3()).distanceTo(before[i])>1e-4);}
+ if(flagAudit){flagAudit.moved=flag.getWorldPosition(new THREE.Vector3()).distanceTo(flagBefore)>1e-4;flagAudit.offset=flag.getWorldPosition(new THREE.Vector3()).distanceTo(flag.parent.getWorldPosition(new THREE.Vector3()));}
  inst.mixer?.stopAllAction();const materials=new Set();inst.obj.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)materials.add(m);}); // source textures/geometry are shared with cached rigs
  // Do not dispose procedural weapon materials shared across figures.
- return {body,entries,clips,moved};
+ return {body,entries,clips,moved,flag:flagAudit};
 };state.persist=persist;state.cursor=gameCursor;state.cursorAt=cursorAt;state.forestStats=()=>forest?.stats();state.pickTarget=(x,y)=>pick(x,y)?.mon||null;state.net=net;state.remotePlayers=()=>[...remotes.values()].map(r=>({peer:r.peer,name:r.name,x:r.x,z:r.z,modelReady:!!r.inst,visible:r.obj.visible,pauldrons:r.inst?.attached?.reviewPauldrons?.length||0}));state.disconnect=()=>{clearInterval(networkTimer);net.close();};state.pageShow=onPageShow;window.addEventListener('pagehide',state.disconnect);window.__gm = state;
 }
 

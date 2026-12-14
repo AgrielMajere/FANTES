@@ -40,6 +40,10 @@ try{
    const result=await page.evaluate(id=>window.__gm.auditHeroGear(id),hero.id);
    console.log('HERO GEAR AUDIT',JSON.stringify(result));
    if(result.entries.some(x=>!x.attached||!x.finite||x.offset>hero.h*.25)||result.clips.some(x=>!x.clip||!x.tracks)||result.moved.some(x=>!x))failed.push(hero.id);
+   if(hero.id.includes('ukrainian')){
+    const f=result.flag;console.log('UKRAINE FLAG AUDIT',hero.id,JSON.stringify(f));
+    if(!f||!f.attached||!/LeftArm/i.test(f.bone)||!f.finite||!f.moved||!f.surfaceFit||f.colors.join(',')!=='0057b7,ffd700'||f.width<.065||f.width>.10||f.height<.04||f.height>.06||f.offset>hero.h*.2)failed.push(hero.id+':flag');
+   }else if(result.flag)failed.push(hero.id+':unexpected flag');
   }catch(e){failed.push(hero.id);console.log('HERO GEAR ERROR',hero.id,String(e));}
  }
  if(errors.length||failed.length)throw Error('Hero gear failures: '+JSON.stringify({failed,errors}));

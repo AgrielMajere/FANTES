@@ -42,6 +42,10 @@ try{
    if(!loaded){const error=await page.evaluate(i=>window.__gm.combat().monsters.find(m=>m.i===i)?.figureError,idx);throw Error('Failed exact model '+x.type+': '+error);}
    const evidence=await page.evaluate(i=>{const m=window.__gm.combat().monsters.find(m=>m.i===i),f=m.fig,clips=[];for(const name of [...new Set(['Idle','Walk','Run',...m.def.atk_anim,'Hit','Death'])]){const a=f.reviewPlay('game:'+name),c=a?.getClip?.();clips.push({name,available:!!a,clip:c?.name||null,tracks:c?.tracks?.length||0,procedural:!!a?.procedural,derived:!!c?.name?.startsWith('Derived wolf')});}f.reviewPlay('game:Idle');return {type:m.type,body:f.body,clips,original:f.reviewAnimations().filter(x=>x.id.startsWith('raw:')).map(x=>x.name),bones:(()=>{const names=[];f.obj.traverse(o=>{if(o.isBone)names.push(o.name);});return names;})()};},idx);
    console.log('REPLACEMENT CLIP AUDIT',JSON.stringify(evidence));
+   // Previously verified fixes must not regress into a shared idle/dance or absent action.
+   if(['kobold','kobold_chief','kobold_sl','titan_guard'].includes(x.type)){
+     if(evidence.clips.some(c=>!c.available||!c.tracks||c.procedural||/dance/i.test(c.clip))||new Set(evidence.clips.map(c=>c.clip)).size!==evidence.clips.length)throw Error('Replacement animation regression '+x.type);
+   }
  }
 
  if(errors.length)throw Error('Game errors: '+errors.join('; '));
