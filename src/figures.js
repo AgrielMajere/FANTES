@@ -68,13 +68,23 @@ function clipFrom(R, name){
     R.clips[name]=name==='Walk'?closeLocomotionLoop(inPlaceLocomotion(clip,g.scene,findBone(g.scene,'Hips'))):clip;return R.clips[name];
   }
   if(R.body==='nm_alpha_wolf'){R.clips[name]=wolfAction(g.animations||[],g.scene,findBone(g.scene,'Hips'),R.h,name);return R.clips[name];}
-  if(def.own && !def.npcNative){ R.clips[name] = ownClip(g.animations || [], name); return R.clips[name]; }
+  const kobold=R.body==='nm_kobold'||R.body==='nm_kobold2';
+  if(kobold){
+    const idle=(g.animations||[]).find(c=>/^idle$/i.test(c.name));
+    if(name==='Idle'&&idle){R.clips[name]=idle;return idle;}
+    const keys=['Hips','Head','LeftArm','RightArm','LeftUpLeg','RightUpLeg','LeftHand','RightHand','LeftFoot','RightFoot'];
+    if(!keys.every(k=>findBone(g.scene,k)?.isBone)){
+      R.clips[name]=null;return null;
+    }
+  }
+  if(def.own && !def.npcNative&&!kobold){ R.clips[name] = ownClip(g.animations || [], name); return R.clips[name]; }
   if(def.npcNative && (name==='Walk'||name==='Run')){const native=(g.animations||[]).find(c=>c.name.toLowerCase()===name.toLowerCase())||null;R.clips[name]=closeLocomotionLoop(inPlaceLocomotion(native,g.scene,findBone(g.scene,'Hips')));return R.clips[name];}
   const direct = (src, cn) => {
     const S = A[src]; const c = S.animations.find(a => a.name === cn); if(!c) return null;
     if(R.body === 'bones' && src === 'x') return c;   // the bones rig IS the Xbot skeleton
-    if(def.npcNative && !['Hips','LeftArm','RightArm','LeftUpLeg','RightUpLeg','Head'].every(k=>findBone(g.scene,k))) return null;
-    try { return bakeRetarget(c, S.scene, g.scene, { name }); } finally { A.rest[src](); }
+    if((def.npcNative||kobold) && !['Hips','LeftArm','RightArm','LeftUpLeg','RightUpLeg','Head'].every(k=>findBone(g.scene,k))) return null;
+    const restore=kobold?snapshotRest(g.scene):null;
+    try { return bakeRetarget(c, S.scene, g.scene, { name }); } catch(e){if(!kobold)throw e;console.warn('Kobold retarget failed',R.body,name,e.message);return null;} finally { A.rest[src]();restore?.(); }
   };
   if(name === 'Idle') out = def.idle ? direct(...def.idle) : direct('x', 'idle');
   else if(name === 'Walk') out = direct(...def.walk);
@@ -86,7 +96,7 @@ function clipFrom(R, name){
   else if(K[name] && (!def.npcNative||def.combatNative)){
     const c = A.k.animations.find(a => a.name === K[name]); const ref = A.k.animations.find(a => a.name === 'Unarmed_Idle');
     const idle = clipFrom(R, 'Idle');
-    if(c && ref && idle){ try{out = bakeRetarget(c, A.k.scene, g.scene, { name, srcRef: { clip: ref, time: 0 }, tgtRef: { clip: idle, time: 0 } });}finally{A.rest.k();} }
+    if(c && ref && idle){const restore=kobold?snapshotRest(g.scene):null;try{out = bakeRetarget(c, A.k.scene, g.scene, { name, srcRef: { clip: ref, time: 0 }, tgtRef: { clip: idle, time: 0 } });}catch(e){if(!kobold)throw e;console.warn('Kobold combat retarget failed',R.body,name,e.message);}finally{A.rest.k();restore?.();} }
   }
   if(out&&(name==='Walk'||name==='Run'))out=closeLocomotionLoop(out);
   R.clips[name] = out;

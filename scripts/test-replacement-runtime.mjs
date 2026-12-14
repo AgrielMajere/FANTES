@@ -40,7 +40,7 @@ try{
    if(idx===null)throw Error('Missing replacement '+x.type);
    const loaded=await page.evaluate(i=>window.__gm.combat().ensureFigure(i),idx);
    if(!loaded){const error=await page.evaluate(i=>window.__gm.combat().monsters.find(m=>m.i===i)?.figureError,idx);throw Error('Failed exact model '+x.type+': '+error);}
-   const evidence=await page.evaluate(i=>{const m=window.__gm.combat().monsters.find(m=>m.i===i),f=m.fig,clips=[];for(const name of [...new Set(['Idle','Walk','Run',...m.def.atk_anim,'Hit','Death'])]){const a=f.reviewPlay('game:'+name),c=a?.getClip?.();clips.push({name,available:!!a,clip:c?.name||null,tracks:c?.tracks?.length||0,procedural:!!a?.procedural,derived:!!c?.name?.startsWith('Derived wolf')});}f.reviewPlay('game:Idle');return {type:m.type,body:f.body,clips,original:f.reviewAnimations().filter(x=>x.id.startsWith('raw:')).map(x=>x.name)};},idx);
+   const evidence=await page.evaluate(i=>{const m=window.__gm.combat().monsters.find(m=>m.i===i),f=m.fig,clips=[];for(const name of [...new Set(['Idle','Walk','Run',...m.def.atk_anim,'Hit','Death'])]){const a=f.reviewPlay('game:'+name),c=a?.getClip?.();clips.push({name,available:!!a,clip:c?.name||null,tracks:c?.tracks?.length||0,procedural:!!a?.procedural,derived:!!c?.name?.startsWith('Derived wolf')});}f.reviewPlay('game:Idle');return {type:m.type,body:f.body,clips,original:f.reviewAnimations().filter(x=>x.id.startsWith('raw:')).map(x=>x.name),bones:(()=>{const names=[];f.obj.traverse(o=>{if(o.isBone)names.push(o.name);});return names;})()};},idx);
    console.log('REPLACEMENT CLIP AUDIT',JSON.stringify(evidence));
  }
 

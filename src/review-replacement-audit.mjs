@@ -18,7 +18,7 @@ export const REPLACEMENT_AUDIT=Object.freeze({
   "orc_chief": "nm_orc_warrior",
   "stone_giant": "nm_stone_monster",
   "titan": "nm_stone_monster",
-  "titan_guard": "nm_golem",
+  "titan_guard": "nm_review_stone_golem",
   "wolf_alpha": "nm_review_werewolf"
 });
 export function evaluateReplacement(model,required){
