@@ -390,7 +390,7 @@ export async function make(spec){
     reviewAnimations(){
       const list=[];
       if(def.npcNative){for(const name of ['Idle','Walk','Run','Nod','Shake',...(def.heroNative?Object.keys(K):def.combatNative?['Punch','Kick','Attack1H','Attack2H','Slash','Hit','Death']:[])])if(clipFrom(R,name))list.push({id:'game:'+name,name,source:'Ігрова'});}
-      if(!def.static&&!def.own){const names=['Idle','Walk','Run','Nod','Shake','Sad','Sneak',...Object.keys(K)];for(const name of names)list.push({id:'game:'+name,name,source:'Ігрова'});}
+      if(!def.static&&!def.npcNative){const names=['Idle','Walk','Run','Nod','Shake','Sad','Sneak',...Object.keys(K)];for(const name of names){if(def.own){const clip=clipFrom(R,name);if(clip)list.push({id:'game:'+name,name,source:'Ігрова · '+clip.name});}else if(clipFrom(R,name))list.push({id:'game:'+name,name,source:'Ігрова'});}}
       for(const [i,c] of (R.g.animations||[]).entries())list.push({id:'raw:'+i,name:c.name||'Animation '+(i+1),source:'Оригінальна'});
       return list;
     },
@@ -433,7 +433,7 @@ export async function make(spec){
      if(one){const a=one;a.t+=dt;const p=Math.min(1,a.t/a.dur);if(a.name==='Death'){squash=mode==='waterfowl'?0:.8*p;lift=0;if(mode==='waterfowl')motion.rotation.z=p*Math.PI*.5;for(const q of mats){q.m.transparent=true;q.m.opacity=q.opacity*(1-p);q.m.depthWrite=false;}}else if(mode==='waterfowl'){motion.rotation.x=.22*Math.sin(p*Math.PI);lift+=.025*H*Math.sin(p*Math.PI);}else{squash=.20*Math.sin(p*Math.PI*2);lift+=.17*H*Math.sin(p*Math.PI);}
        if(!a.hit&&a.t>=a.hitAt){a.hit=true;a.o.onHit?.();}if(p>=1){one=null;if(a.name==='Death')dead=true;else action=a.o.back||'Idle';a.o.onDone?.();}}
      if(!dead||one){motion.scale.set(1+squash*.45,Math.max(.12,1-squash),1+squash*.45);motion.position.y=lift;}
-   },flash(color='#ff7040'){flash=.12;for(const q of mats)if(q.m.emissive){q.m.emissive.set(color);q.m.emissiveIntensity=.6;}},tick(dt){if(flash>0&&(flash-=dt)<=0)for(const q of mats)if(q.emissive){q.m.emissive.copy(q.emissive);q.m.emissiveIntensity=q.ei;}},setOpacity(a){for(const q of mats){q.m.opacity=q.opacity*a;q.m.transparent=q.transparent||a<1;q.m.depthWrite=q.depthWrite&&a>=1;}},reviewAnimations(){return ['Idle','Walk','Run','Attack1H','Hit','Death'].map(name=>({id:'game:'+name,name,source:'Ігрова'}));},reviewPlay(id){const name=id.replace(/^game:/,'');dead=false;one=null;motion.scale.set(1,1,1);motion.position.set(0,0,0);motion.rotation.set(0,0,0);inst.setOpacity(1);if(['Attack1H','Hit','Death'].includes(name))inst.oneShot(name);else inst.play(name);return {procedural:true};}};
+   },flash(color='#ff7040'){flash=.12;for(const q of mats)if(q.m.emissive){q.m.emissive.set(color);q.m.emissiveIntensity=.6;}},tick(dt){if(flash>0&&(flash-=dt)<=0)for(const q of mats)if(q.emissive){q.m.emissive.copy(q.emissive);q.m.emissiveIntensity=q.ei;}},setOpacity(a){for(const q of mats){q.m.opacity=q.opacity*a;q.m.transparent=q.transparent||a<1;q.m.depthWrite=q.depthWrite&&a>=1;}},reviewAnimations(){return ['Idle','Walk','Run','Attack1H','Hit','Death'].map(name=>({id:'game:'+name,name,source:'Процедурна · корпус'}));},reviewPlay(id){const name=id.replace(/^game:/,'');dead=false;one=null;motion.scale.set(1,1,1);motion.position.set(0,0,0);motion.rotation.set(0,0,0);inst.setOpacity(1);if(['Attack1H','Hit','Death'].includes(name))inst.oneShot(name);else inst.play(name);return {procedural:true};}};
    return inst;
  }
 
