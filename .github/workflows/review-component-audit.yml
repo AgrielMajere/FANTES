@@ -1,0 +1,42 @@
+name: Reviewed model component audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [development/isometric-world]
+    paths: ['.github/workflows/review-component-audit.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Inspect exact archived GLB geometry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'NODE'
+          import {createHash} from 'node:crypto';
+          const records=[
+            ['Red Dragon bust','b8efad66214dcce4a9b0c5c8f331b6bde73aa525','5fb0f7797ab9deafb5ba','aa814799ba9481ca98f7c2b505b88e53b6b2dbd2',2536904],
+            ['Werewolf Tilt Brush','b8efad66214dcce4a9b0c5c8f331b6bde73aa525','8f7a16993e5cfba2cba0','80e7052b1cdba6f7e6be465ab73bc96a52f58877',32327144],
+            ['One angery dragon boi','b8efad66214dcce4a9b0c5c8f331b6bde73aa525','692e761086a6ae926c72','6ce5afa3462dff3587a94d1f45111b02b5571271',6765280],
+            ['Goblin shoulder armor','024ffb5475a68793bd91ebbc6f32658269628f38','69074228e33e10592821','d6cc53ff6673a7e2c2c353a27528481c911133a8',2326224]
+          ];
+          for(const [name,commit,file,sha,size] of records){
+            const url='https://api.github.com/repos/AgrielMajere/FANTES/contents/models/'+file+'.glb?ref='+commit;
+            const res=await fetch(url,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'},signal:AbortSignal.timeout(60000)});
+            if(!res.ok)throw Error(name+' HTTP '+res.status);
+            const b=Buffer.from(await res.arrayBuffer());
+            const hash=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+            if(b.length!==size||hash!==sha||b.toString('ascii',0,4)!=='glTF'||b.readUInt32LE(4)!==2||b.readUInt32LE(8)!==b.length||b.readUInt32LE(16)!==0x4e4f534a)throw Error(name+' invalid source GLB');
+            const j=JSON.parse(b.toString('utf8',20,20+b.readUInt32LE(12)));
+            const meshes=(j.meshes||[]).map((m,i)=>({i,name:m.name,primitives:m.primitives.map(p=>({material:p.material,mode:p.mode??4,attributes:Object.keys(p.attributes),positions:j.accessors[p.attributes.POSITION]?.count,min:j.accessors[p.attributes.POSITION]?.min,max:j.accessors[p.attributes.POSITION]?.max,indices:j.accessors[p.indices]?.count}))}));
+            const nodes=(j.nodes||[]).map((n,i)=>({i,name:n.name,mesh:n.mesh,skin:n.skin,children:n.children,translation:n.translation,rotation:n.rotation,scale:n.scale,matrix:n.matrix}));
+            const skins=(j.skins||[]).map(s=>({name:s.name,joints:s.joints.map(i=>({i,name:j.nodes[i]?.name}))}));
+            console.log(JSON.stringify({name,bytes:b.length,sha,extensions:j.extensionsUsed,meshes,nodes,skins,materials:(j.materials||[]).map((m,i)=>({i,name:m.name,baseColor:m.pbrMetallicRoughness?.baseColorFactor,baseTexture:m.pbrMetallicRoughness?.baseColorTexture?.index})),animations:(j.animations||[]).map(a=>({name:a.name,channels:a.channels.length}))},null,2));
+          }
+          NODE
