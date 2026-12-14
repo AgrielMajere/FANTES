@@ -79,11 +79,24 @@ export function mountReviewViewer(host,model,onClips,onError){
  let renderer;
  try{renderer=new THREE.WebGLRenderer({antialias:!model.embedded,alpha:false,powerPreference:model.embedded?'low-power':'high-performance'});}catch(e){onError('3D недоступне в браузері');return {dispose(){},select(){},pause(){},speed(){},spin(){}};}
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,model.embedded?1:1.6));host.append(renderer.domElement);const ctx=setup(renderer),controls=new OrbitControls(ctx.camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minPolarAngle=.1;controls.maxPolarAngle=Math.PI*.9;controls.autoRotateSpeed=1.6;
- let disposed=false,raf=0,last=performance.now(),modelObj=null,paused=false,speed=1,action=null,wrapper=null,dirty=true;
- const invalidate=()=>{dirty=true;};controls.addEventListener('change',invalidate);
- const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);ctx.camera.aspect=w/h;ctx.camera.updateProjectionMatrix();invalidate();};const ro=new ResizeObserver(resize);ro.observe(host);resize();
- const api={select(id){if(!modelObj)return false;if(model.slime&&id==='Death'&&action==='Death')return false;action=modelObj.select(id);invalidate();return model.slime||!!action;},pause(v){paused=v;invalidate();},speed(v){speed=Math.max(.1,Math.min(2,+v||1));},spin(v){controls.autoRotate=v;},reset(){controls.reset();},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);ro.disconnect();controls.removeEventListener('change',invalidate);controls.dispose();if(wrapper)ctx.scene.remove(wrapper);modelObj?.dispose();ctx.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();}};
- load(model,ctx).then(m=>{if(disposed){m.dispose();return;}modelObj=m;wrapper=ctx.frame(m.obj,controls);invalidate();if(model.body==='nm_druid'){let hands=0,digits=0;m.obj.traverse(o=>{if(/^druid-glove-/.test(o.name))hands++;if(/^digit-/.test(o.name))digits++;});host.dataset.fittedHands=String(hands);host.dataset.fittedDigits=String(digits);}if(model.components?.length)host.dataset.componentCount=String(m.obj.children.length);if(m.obj.userData.werewolfColor)host.dataset.recoloredVertices=String(m.obj.userData.werewolfColor.vertices);else delete host.dataset.recoloredVertices;onClips(m.clips,api);}).catch(e=>{if(!disposed)onError(String(e.message||e));});
- function draw(now){if(disposed)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden){const animated=!!modelObj&&!paused&&(model.kind!=='archive'||modelObj.clips.length>0);if(animated)modelObj.tick(dt*speed);controls.update();if(animated||dirty){renderer.render(ctx.scene,ctx.camera);dirty=false;}}raf=requestAnimationFrame(draw);}
- raf=requestAnimationFrame(draw);return api;
+ let disposed=false,raf=0,last=performance.now(),lastDraw=0,modelObj=null,paused=false,speed=1,action=null,wrapper=null,dirty=true;
+ const schedule=()=>{if(!disposed&&!raf)raf=requestAnimationFrame(draw);};
+ const invalidate=()=>{dirty=true;schedule();};controls.addEventListener('change',invalidate);
+ const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);const scale=model.embedded?Math.min(1,420/w,240/h):1;renderer.setSize(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),false);renderer.domElement.style.width=w+'px';renderer.domElement.style.height=h+'px';ctx.camera.aspect=w/h;ctx.camera.updateProjectionMatrix();invalidate();};const ro=new ResizeObserver(resize);ro.observe(host);resize();
+ const api={select(id){if(!modelObj)return false;if(model.slime&&id==='Death'&&action==='Death')return false;action=modelObj.select(id);invalidate();return model.slime||!!action;},pause(v){paused=v;invalidate();},speed(v){speed=Math.max(.1,Math.min(2,+v||1));},spin(v){controls.autoRotate=v;invalidate();},reset(){controls.reset();},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);ro.disconnect();controls.removeEventListener('change',invalidate);controls.dispose();if(wrapper)ctx.scene.remove(wrapper);modelObj?.dispose();ctx.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();}};
+ load(model,ctx).then(m=>{if(disposed){m.dispose();return;}modelObj=m;wrapper=ctx.frame(m.obj,controls);invalidate();if(model.body==='nm_druid'){let hands=0,digits=0;m.obj.traverse(o=>{if(/^druid-glove-/.test(o.name))hands++;if(/^digit-/.test(o.name))digits++;});host.dataset.fittedHands=String(hands);host.dataset.fittedDigits=String(digits);}if(model.components?.length)host.dataset.componentCount=String(m.obj.children.length);if(m.obj.userData.werewolfColor)host.dataset.recoloredVertices=String(m.obj.userData.werewolfColor.vertices);else delete host.dataset.recoloredVertices;renderer.render(ctx.scene,ctx.camera);dirty=false;lastDraw=performance.now();onClips(m.clips,api);}).catch(e=>{if(!disposed)onError(String(e.message||e));});
+ function draw(now){
+  raf=0;if(disposed)return;
+  const animated=!!modelObj&&!paused&&(model.kind!=='archive'||modelObj.clips.length>0);
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!document.hidden){
+   if(animated)modelObj.tick(dt*speed);
+   controls.update();
+   if((animated||dirty)&&(!model.embedded||now-lastDraw>=48)){
+    renderer.render(ctx.scene,ctx.camera);dirty=false;lastDraw=now;
+   }
+  }
+  if(animated||controls.autoRotate||dirty||raf)schedule();
+ }
+ schedule();return api;
 }

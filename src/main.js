@@ -452,6 +452,7 @@ export function open(ctx){
   const sheet = root.querySelector('.gm-sheet');
   const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   function sheetOpts(o){
+    sheet.dispatchEvent(new Event('fantes-sheet-dispose'));
     sheet.classList.toggle('hero-panel',!!o.heroPanel);sheet.querySelector('h3').textContent = o.title;
     sheet.querySelector('.gm-body').innerHTML = o.html || '';
     sheet.querySelector('.gm-soon').style.display = o.soon ? '' : 'none';
@@ -461,7 +462,7 @@ export function open(ctx){
     if(o.after) o.after(sheet);
   }
   function showSheet(title, text, soon){ sheetOpts({ title, html: '<p>' + esc(text) + '</p>', soon: soon !== false }); }
-  function hideSheet(){ sheet.classList.remove('on'); }
+  function hideSheet(){ sheet.dispatchEvent(new Event('fantes-sheet-dispose'));sheet.classList.remove('on'); }
   const resEl = root.querySelector('.gm-res');
   function refreshRes(){
     const S = saveGet(); const td = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();

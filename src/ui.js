@@ -64,7 +64,7 @@ export const RP_CSS = `
 .rp-stats span{background:rgba(255,255,255,.06);border-radius:8px;padding:4px 6px;white-space:nowrap}
 .rp-stats span b{display:block;font-size:13px}
 .rp-detail{border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px;margin:0 0 10px;font-size:12.5px;line-height:1.45;background:rgba(0,0,0,.25)}
-.rp-detail h4{margin:0 0 4px;font:600 15px Georgia,serif}
+.rp-detail [data-toy-host]{width:100%;overflow:hidden;position:relative}.rp-detail [data-toy-host] canvas{display:block;width:100%;height:100%;touch-action:none}.rp-detail h4{margin:0 0 4px;font:600 15px Georgia,serif}
 .rp-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.rp-row .gm-btn{flex:1;min-width:110px;width:auto!important;padding:9px!important}
 .rp-cls{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0 12px}
 .rp-cls button{text-align:left;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#fff;padding:10px;cursor:pointer;font-family:inherit}
@@ -277,7 +277,18 @@ export function createUI(o){
         s.querySelectorAll('[data-slot]').forEach(t => t.onclick = () => { const it = P.eq[t.dataset.slot]; sel = it ? { it, slot: t.dataset.slot } : null; render(); });
         const toyButton=s.querySelector('[data-toy-preview]'); if(toyButton) toyButton.onclick=async()=>{
           const host=s.querySelector('[data-toy-host]'), reviewed=REVIEW_EQUIPMENT_BY_ID[sel.it.reviewAsset], model=reviewed?.asset||RPG.MATERIALS[sel.it.id]?.model; toyButton.disabled=true; host.style.height='220px'; host.textContent='Завантаження 3D…';
-          try{const {mountReviewViewer}=await import('./client/review-viewer.js'); if(!host.isConnected)return; host.textContent=''; const viewer=mountReviewViewer(host,{kind:'archive',url:'./models/'+model,components:reviewed?.components,embedded:true},(clips)=>{host.dataset.modelReady='true';host.dataset.clipCount=String(clips.length);},e=>{host.dataset.modelError=String(e);host.textContent='Не вдалося завантажити модель: '+e;}); const observer=new MutationObserver(()=>{if(!host.isConnected||!host.querySelector('canvas')||!s.classList.contains('on')){observer.disconnect();viewer.dispose();if(host.isConnected)host.replaceChildren();}}); if(host.querySelector('canvas')){observer.observe(document.body,{childList:true,subtree:true});observer.observe(s,{attributes:true,attributeFilter:['class']});}else viewer.dispose();}catch(e){if(host.isConnected){host.dataset.modelError=String(e.message||e);host.textContent='3D недоступне';toyButton.disabled=false;}}
+          let viewer=null,closed=false;
+          const dispose=()=>{if(closed)return;closed=true;s.removeEventListener('fantes-sheet-dispose',dispose);viewer?.dispose();viewer=null;};
+          s.addEventListener('fantes-sheet-dispose',dispose,{once:true});
+          try{
+            const {mountReviewViewer}=await import('./client/review-viewer.js');
+            if(closed||!host.isConnected||!s.classList.contains('on')){dispose();return;}
+            host.textContent='';
+            viewer=mountReviewViewer(host,{kind:'archive',url:'./models/'+model,components:reviewed?.components,embedded:true},(clips)=>{
+              if(closed)return;host.dataset.modelReady='true';host.dataset.clipCount=String(clips.length);toyButton.disabled=false;toyButton.textContent='Закрити 3D';toyButton.onclick=()=>{dispose();render();};
+            },e=>{if(closed)return;host.dataset.modelError=String(e);host.textContent='Не вдалося завантажити модель: '+e;toyButton.disabled=false;dispose();});
+            if(closed)viewer?.dispose();
+          }catch(e){dispose();if(host.isConnected){host.dataset.modelError=String(e.message||e);host.textContent='3D недоступне';toyButton.disabled=false;}}
         };
         s.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
           const a = b.dataset.a, it = sel.it;

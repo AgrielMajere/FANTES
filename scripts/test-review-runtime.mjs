@@ -181,6 +181,8 @@ try{
    if(await page.locator('[data-toy-host]').getAttribute('data-model-ready')!=='true')throw Error('Equipment preview failed '+item.id);
    if(item.components&&Number(await page.locator('[data-toy-host]').getAttribute('data-component-count'))!==item.components.length)throw Error('Incorrect extracted equipment parts '+item.id);
    console.log('PASS reviewed equipment purchased and previewed',item.id);
+   await page.locator('[data-toy-preview]').click({timeout:45000});
+   await page.waitForFunction(()=>!document.querySelector('[data-toy-host] canvas'),{},{timeout:10000});
  }
  await page.getByRole('button',{name:'Закрити',exact:true}).click();
  const potionMerchant=await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='r_potion_merchant');if(!n)throw Error('Potion merchant absent');g.teleport(n.a.x+2,n.a.z+2);g.P.gold=10000;return g.life.talk(n);});
