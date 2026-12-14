@@ -88,13 +88,20 @@ export function createCombat(o){
     monsters.push({ i, type: s.type, eventId:s.eventId||null, def, lvl, hp: st.hp, atk: st.atk, arm: st.def, maxHp: st.hp, sx: s.x, sz: s.z, wander: s.wander, passive: !!s.passive, horde: s.horde || null, lord: !!s.lord, x: s.x, z: s.z, heading: s.dungeon != null ? Math.PI + (Math.random() - .5) : Math.random()*6.28, state: 'idle', t: Math.random()*3, fig: null, loading: false, dead: !!s.dormant, dormant: !!s.dormant, atkCd: 1 + Math.random(), deadT: s.dormant ? 99 : 0, slow: 0, dots: [], rad: def.marine ? def.fig.length*.3 : def.slime ? def.slime.size*.42 : (def.fig.width || 1)*.42*(def.fig.height || 1.8)/1.8 + .1, home: true, spCd: 4 });
   });
   async function ensureFig(m){
-    if(m.fig || m.loading) return; m.loading = true;
-    const def = m.def;
-    const f = def.slime ? F.makeSlime(def.slime) : await F.make(def.fig);
-    m.fig = f; f.obj.position.set(m.x, monsterGround(m), m.z); f.obj.rotation.y = m.heading; scene.add(f.obj);
-    if(m.dead) f.obj.visible = false;
-    const proxy = new THREE.Mesh(new THREE.CylinderGeometry(Math.max(.5, m.rad + .2), Math.max(.5, m.rad + .2), (f.height || 1.8) + .4, 8), new THREE.MeshBasicMaterial({ visible: false }));
-    proxy.position.y = ((f.height || 1.8) + .4)/2; proxy.userData.mon = m; f.obj.add(proxy); m.proxy = proxy;
+    if(m.fig)return m.fig;if(m.loadingPromise)return m.loadingPromise;if((m.figureRetryAt||0)>Date.now())return null;
+    m.loading=true;
+    const task=(async()=>{
+      const def=m.def;
+      try{
+        const f=def.slime?F.makeSlime(def.slime):await F.make(def.fig);
+        m.fig=f;f.obj.position.set(m.x,monsterGround(m),m.z);f.obj.rotation.y=m.heading;scene.add(f.obj);
+        if(m.dead)f.obj.visible=false;
+        const proxy=new THREE.Mesh(new THREE.CylinderGeometry(Math.max(.5,m.rad+.2),Math.max(.5,m.rad+.2),(f.height||1.8)+.4,8),new THREE.MeshBasicMaterial({visible:false}));
+        proxy.position.y=((f.height||1.8)+.4)/2;proxy.userData.mon=m;f.obj.add(proxy);m.proxy=proxy;m.figureError=null;return f;
+      }catch(e){m.figureError=String(e.message||e);m.figureRetryAt=Date.now()+5000;console.warn('Monster figure load failed',m.type,m.figureError);return null;}
+      finally{m.loading=false;m.loadingPromise=null;}
+    })();
+    m.loadingPromise=task;return task;
   }
   function pickables(){ return monsters.filter(m => m.proxy && validTarget(m,heroPos(),40)).map(m => {m.fig.obj.updateMatrixWorld(true);return m.proxy;}); }
 
@@ -737,7 +744,7 @@ export function createCombat(o){
   }
   if(net) net.listeners.snap.push(applySnap);
   return {
-    update, stopMoon, monsters, pickables, summonedAllies:()=>allies.map(a=>({kind:a.kind,body:a.fig.body,obj:a.fig.obj,x:a.x,z:a.z,t:a.t,hits:a.hits})), lootBags:()=>bags, setTarget, useSkill, usePotion, consume, H, get D(){ return D; }, recalc(){ D = RPG.derived(P, o.appStats); H.hp = Math.min(H.hp, D.maxHp); H.mp = Math.min(H.mp, D.maxMp); },
+    update, stopMoon, monsters, pickables, ensureFigure:async i=>{const m=monsters.find(x=>x.i===i);return m?!!(await ensureFig(m)):false;}, summonedAllies:()=>allies.map(a=>({kind:a.kind,body:a.fig.body,obj:a.fig.obj,x:a.x,z:a.z,t:a.t,hits:a.hits})), lootBags:()=>bags, setTarget, useSkill, usePotion, consume, H, get D(){ return D; }, recalc(){ D = RPG.derived(P, o.appStats); H.hp = Math.min(H.hp, D.maxHp); H.mp = Math.min(H.mp, D.maxMp); },
     eventMonster(m,active){if(!m?.eventId)return false;m.net=null;m.netAt=0;m.seen=false;m.dots=[];m.tgtKey=null;m.enraged=false;m.addsDone=false;m.spCd=4;if(m.sp){m.sp.dec?.dispose();m.sp=null;}if(m.csp){m.csp.dec?.dispose();m.csp=null;}m.dormant=!active;if(active){m.hitByMe=0;m.atkCd=1;revive(m,m.sx,m.sz);}else{m.dead=true;m.hp=0;m.deadT=99;m.active=false;if(H.target===m)setTarget(null);if(m.fig)m.fig.obj.visible=false;}return true;},
     gainXp, damage: damageMonster, absorbHits, hitOut, isHost, cycleTarget, shake: () => shake, fullHeal(){ H.hp = D.maxHp; H.mp = D.maxMp; ui.hud(); }, nearestMonster, emit, ring, pillar,
     proj(from, m, color, arrow){ spawnProj(from, m, color, arrow ? 30 : 22, arrow, () => {}, false, false); }

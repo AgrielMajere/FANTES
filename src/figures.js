@@ -9,6 +9,7 @@ import {prepareMinotaur} from './minotaur-rig.mjs';
 import {fitDruidGloves,updateDruidGloves} from './druid-hands.mjs';
 import {inPlaceLocomotion,closeLocomotionLoop} from './animation-motion.mjs';
 import {isolateElemental} from './elemental-variants.mjs';
+import {wolfAction} from './wolf-action.mjs';
 import { buildWeapon, buildCape, buildWizardHat, buildHood, buildCrown } from './weapons.js';
 
 // Figures: realistic humans, armoured soldiers, procedural skeletons and slimes,
@@ -65,6 +66,7 @@ function clipFrom(R, name){
     if(name==='Idle'&&def.idleFrame){const tracks=clip.tracks.map(t=>{const values=Array.from(t.createInterpolant().evaluate(0));const k=t.clone();k.times=new Float32Array([0]);k.values=new Float32Array(values);return k;});R.clips[name]=new THREE.AnimationClip('Idle',1,tracks);return R.clips[name];}
     R.clips[name]=name==='Walk'?closeLocomotionLoop(inPlaceLocomotion(clip,g.scene,findBone(g.scene,'Hips'))):clip;return R.clips[name];
   }
+  if(R.body==='nm_alpha_wolf'){R.clips[name]=wolfAction(g.animations||[],g.scene,findBone(g.scene,'Hips'),R.h,name);return R.clips[name];}
   if(def.own && !def.npcNative){ R.clips[name] = ownClip(g.animations || [], name); return R.clips[name]; }
   if(def.npcNative && (name==='Walk'||name==='Run')){const native=(g.animations||[]).find(c=>c.name.toLowerCase()===name.toLowerCase())||null;R.clips[name]=closeLocomotionLoop(inPlaceLocomotion(native,g.scene,findBone(g.scene,'Hips')));return R.clips[name];}
   const direct = (src, cn) => {
@@ -390,7 +392,7 @@ export async function make(spec){
     reviewAnimations(){
       const list=[];
       if(def.npcNative){for(const name of ['Idle','Walk','Run','Nod','Shake',...(def.heroNative?Object.keys(K):def.combatNative?['Punch','Kick','Attack1H','Attack2H','Slash','Hit','Death']:[])])if(clipFrom(R,name))list.push({id:'game:'+name,name,source:'Ігрова'});}
-      if(!def.static&&!def.npcNative){const names=['Idle','Walk','Run','Nod','Shake','Sad','Sneak',...Object.keys(K)];for(const name of names){if(def.own){const clip=clipFrom(R,name);if(clip)list.push({id:'game:'+name,name,source:'Ігрова · '+clip.name});}else list.push({id:'game:'+name,name,source:'Ігрова'});}}
+      if(!def.static&&!def.npcNative){const names=['Idle','Walk','Run','Nod','Shake','Sad','Sneak',...Object.keys(K)];for(const name of names){if(def.own){const clip=clipFrom(R,name);if(clip)list.push({id:'game:'+name,name,source:(clip.name.startsWith('Derived wolf')?'Адаптована · ':'Ігрова · ')+clip.name});}else list.push({id:'game:'+name,name,source:'Ігрова'});}}
       for(const [i,c] of (R.g.animations||[]).entries())list.push({id:'raw:'+i,name:c.name||'Animation '+(i+1),source:'Оригінальна'});
       return list;
     },

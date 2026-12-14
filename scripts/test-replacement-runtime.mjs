@@ -32,14 +32,15 @@ try{
  await page.waitForFunction(()=>window.__gm?.isReady(),{},{timeout:240000});
  await page.locator('.gm-load').waitFor({state:'detached',timeout:60000});
 
- await page.evaluate(()=>window.__gm.pause(false));
- const replacementRoster=await page.evaluate(entries=>{const g=window.__gm;return entries.map(([type,body])=>{const ms=g.combat().monsters.filter(m=>m.type===type);return {type,body,count:ms.length,wrong:ms.filter(m=>m.def.fig.body!==body).length};});},Object.entries(REPLACEMENT_AUDIT));if(replacementRoster.some(x=>x.wrong))throw Error('Reviewed replacement roster '+JSON.stringify(replacementRoster));console.log('PASS reviewed replacement model identities',JSON.stringify(replacementRoster));
+ await page.evaluate(()=>window.__gm.pause(true));
+ const replacementRoster=await page.evaluate(entries=>{const g=window.__gm;return entries.map(([type,body])=>{const ms=g.combat().monsters.filter(m=>m.type===type);return {type,body,count:ms.length,wrong:ms.filter(m=>m.def.fig.body!==body).length};});},Object.entries(REPLACEMENT_AUDIT));if(replacementRoster.some(x=>x.wrong||!x.count))throw Error('Reviewed replacement roster '+JSON.stringify(replacementRoster));console.log('PASS reviewed replacement model identities',JSON.stringify(replacementRoster));
  // Observe real clips for loaded world replacements. No pass is claimed for missing or repeated clips.
  for(const x of replacementRoster.filter(x=>x.count)){
-   const idx=await page.evaluate(type=>{const g=window.__gm,m=g.combat().monsters.find(m=>m.type===type&&!m.dead);if(!m)return null;g.teleport(m.sx+3,m.sz+3);return m.i;},x.type);
-   if(idx===null)continue;
-   await page.waitForFunction(i=>!!window.__gm.combat().monsters.find(m=>m.i===i)?.fig,idx,{timeout:150000});
-   const evidence=await page.evaluate(i=>{const m=window.__gm.combat().monsters.find(m=>m.i===i),f=m.fig,clips=[];for(const name of [...new Set(['Idle','Walk','Run',...m.def.atk_anim,'Hit','Death'])]){const a=f.reviewPlay('game:'+name),c=a?.getClip?.();clips.push({name,available:!!a,clip:c?.name||null,tracks:c?.tracks?.length||0,procedural:!!a?.procedural});}f.reviewPlay('game:Idle');return {type:m.type,body:f.body,clips};},idx);
+   const idx=await page.evaluate(type=>{const g=window.__gm,m=g.combat().monsters.find(m=>m.type===type);return m?.i??null;},x.type);
+   if(idx===null)throw Error('Missing replacement '+x.type);
+   const loaded=await page.evaluate(i=>window.__gm.combat().ensureFigure(i),idx);
+   if(!loaded){const error=await page.evaluate(i=>window.__gm.combat().monsters.find(m=>m.i===i)?.figureError,idx);throw Error('Failed exact model '+x.type+': '+error);}
+   const evidence=await page.evaluate(i=>{const m=window.__gm.combat().monsters.find(m=>m.i===i),f=m.fig,clips=[];for(const name of [...new Set(['Idle','Walk','Run',...m.def.atk_anim,'Hit','Death'])]){const a=f.reviewPlay('game:'+name),c=a?.getClip?.();clips.push({name,available:!!a,clip:c?.name||null,tracks:c?.tracks?.length||0,procedural:!!a?.procedural,derived:!!c?.name?.startsWith('Derived wolf')});}f.reviewPlay('game:Idle');return {type:m.type,body:f.body,clips,original:f.reviewAnimations().filter(x=>x.id.startsWith('raw:')).map(x=>x.name)};},idx);
    console.log('REPLACEMENT CLIP AUDIT',JSON.stringify(evidence));
  }
 
