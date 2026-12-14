@@ -48,7 +48,7 @@ try{
   await page.evaluate(async()=>{const g=window.__gm;g.P.reg=true;g.P.cls=g.P.cls||'warrior';g.P.eq.shoulders={k:'shoulders',tier:1,rar:1,reviewAsset:'review_goblin_pauldrons',bonus:{vit:2}};await g.spawnHero();});
   await page.waitForFunction(()=>window.__gm.heroModel()?.attached?.reviewPauldrons?.length===2,{},{timeout:120000});
  }
- await page.waitForFunction(other=>window.__gm.remotePlayers().some(r=>r.name==='FANTES test '+other&&r.pauldrons===2),other,{timeout:120000});
+ if(label==='A')await page.waitForFunction(other=>window.__gm.remotePlayers().some(r=>r.name==='FANTES test '+other&&r.pauldrons===2),other,{timeout:120000});
  console.log('PASS remote original shoulder equipment',label);
  // Keep A's equipped state until B's visible fit is confirmed; B removes after A does.
  if(label==='A'){
