@@ -57,3 +57,16 @@ jobs:
           name: FANTES-dragon-components-staging
           path: dragon-components/
           if-no-files-found: error
+  check-shoulder-fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - name: Verify original shoulder components on two hero skeletons
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/test-pauldron-source.mjs

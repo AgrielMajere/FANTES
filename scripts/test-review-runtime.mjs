@@ -20,7 +20,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
 const page=await browser.newPage({viewport:{width:1100,height:760}}),errors=[];
 page.on('pageerror',e=>{errors.push(e.message);console.error('GAME ERROR',e.message);});
-page.on('console',m=>{if(m.type()==='warning'&&m.text().includes('FANTES WebRTC'))console.log(m.text());});
+page.on('console',m=>{if(m.type()==='warning'&&/FANTES WebRTC|Goblin pauldrons fit/.test(m.text()))console.log(m.text());});
 try{
  await page.addInitScript(()=>localStorage.setItem('fantes-game-quality-v2','low'));
  await page.goto('http://127.0.0.1:'+server.address().port+'/');
@@ -165,8 +165,8 @@ try{
  await page.evaluate(()=>{const g=window.__gm;g.pause(true);g.ui.inventory();});
  await page.locator('.gm-sheet.on .rp-tile[data-item-id="review_goblin_pauldrons"]').click({timeout:45000});
  await page.locator('[data-a=equip]').click({timeout:45000});
- await page.waitForFunction(()=>{const g=window.__gm,h=g.heroModel();return g.P.eq.shoulders?.reviewAsset==='review_goblin_pauldrons'&&h?.attached?.reviewPauldrons?.length===2;},{},{timeout:120000});
- const fit=await page.evaluate(()=>{const h=window.__gm.heroModel();return h.attached.reviewPauldrons.map(m=>({name:m.name,bone:m.parent?.isBone,vertices:m.geometry.attributes.position.count,source:m.userData.reviewComponent}));});
+ await page.waitForFunction(()=>{const g=window.__gm,h=g.heroModel();return g.P.eq.shoulders?.reviewAsset==='review_goblin_pauldrons'&&(h?.attached?.reviewPauldrons?.length===2||!!h?.attached?.reviewPauldronsError);},{},{timeout:120000});
+ const fit=await page.evaluate(()=>{const h=window.__gm.heroModel();if(h.attached.reviewPauldronsError)throw Error(h.attached.reviewPauldronsError);return h.attached.reviewPauldrons.map(m=>({name:m.name,bone:m.parent?.isBone,vertices:m.geometry.attributes.position.count,source:m.userData.reviewComponent}));});
  if(fit.some(x=>!x.bone||x.vertices!==560)||new Set(fit.map(x=>x.source)).size!==2)throw Error('Pauldron fit '+JSON.stringify(fit));
  console.log('PASS original shoulder equipment attached to both hero arms',JSON.stringify(fit));
  await page.locator('.gm-sheet.on [data-slot=shoulders]').click({timeout:45000});await page.locator('[data-a=unequip]').click({timeout:45000});
