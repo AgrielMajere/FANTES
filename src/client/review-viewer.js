@@ -79,7 +79,7 @@ export function mountReviewViewer(host,model,onClips,onError){
  let renderer;
  try{renderer=new THREE.WebGLRenderer({antialias:!model.embedded,alpha:false,powerPreference:model.embedded?'low-power':'high-performance'});}catch(e){onError('3D недоступне в браузері');return {dispose(){},select(){},pause(){},speed(){},spin(){}};}
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,model.embedded?1:1.6));host.append(renderer.domElement);const ctx=setup(renderer),controls=new OrbitControls(ctx.camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minPolarAngle=.1;controls.maxPolarAngle=Math.PI*.9;controls.autoRotateSpeed=1.6;
- let disposed=false,raf=0,last=performance.now(),lastDraw=0,modelObj=null,paused=false,speed=1,action=null,wrapper=null,dirty=true;
+ let disposed=false,raf=0,last=performance.now(),lastDraw=0,modelObj=null,paused=!!model.embedded,speed=1,action=null,wrapper=null,dirty=true;
  const schedule=()=>{if(!disposed&&!raf)raf=requestAnimationFrame(draw);};
  const invalidate=()=>{dirty=true;schedule();};controls.addEventListener('change',invalidate);
  const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);const scale=model.embedded?Math.min(1,420/w,240/h):1;renderer.setSize(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),false);renderer.domElement.style.width=w+'px';renderer.domElement.style.height=h+'px';ctx.camera.aspect=w/h;ctx.camera.updateProjectionMatrix();invalidate();};const ro=new ResizeObserver(resize);ro.observe(host);resize();

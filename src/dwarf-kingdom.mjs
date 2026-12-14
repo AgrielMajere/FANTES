@@ -37,3 +37,19 @@ export function claimMine(nodes,id,add,now=Date.now()){
  if(!add({k:'mat',id:node.item,q:node.q}))return {ok:false,reason:'full'};
  nodes[id]=now+MINE_RESPAWN_MS;return {ok:true,item:node.item,q:node.q};
 }
+
+ // Select a walkable approach on either side of the lift, never through its pillars.
+export function liftApproach(hero,link,routeTo,clear){
+ const candidates=[[link.x,link.z-2],[link.x,link.z+2],[link.x-.65,link.z-2],[link.x+.65,link.z-2]];
+ let best=null;
+ for(const [x,z] of candidates){
+  const close=Math.hypot(hero.x-x,hero.z-z)<.15;
+  const route=close?[]:routeTo(x,z);
+  if(!close&&(!route||!route.length))continue;
+  const last=route?.at(-1)||[hero.x,hero.z];
+  if(Math.hypot(last[0]-x,last[1]-z)>.15||!clear(x,z,link.x,link.z))continue;
+  let dist=0,p=[hero.x,hero.z];for(const q of route||[]){dist+=Math.hypot(q[0]-p[0],q[1]-p[1]);p=q;}
+  if(!best||dist<best.dist)best={x,z,route:route||[],dist};
+ }
+ return best;
+}
