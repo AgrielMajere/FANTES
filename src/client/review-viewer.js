@@ -75,8 +75,8 @@ export function createThumbnailService(){
 }
 export function mountReviewViewer(host,model,onClips,onError){
  let renderer;
- try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}catch(e){onError('3D недоступне в браузері');return {dispose(){},select(){},pause(){},speed(){},spin(){}};}
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));host.append(renderer.domElement);const ctx=setup(renderer),controls=new OrbitControls(ctx.camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minPolarAngle=.1;controls.maxPolarAngle=Math.PI*.9;controls.autoRotateSpeed=1.6;
+ try{renderer=new THREE.WebGLRenderer({antialias:!model.embedded,alpha:false,powerPreference:model.embedded?'low-power':'high-performance'});}catch(e){onError('3D недоступне в браузері');return {dispose(){},select(){},pause(){},speed(){},spin(){}};}
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,model.embedded?1:1.6));host.append(renderer.domElement);const ctx=setup(renderer),controls=new OrbitControls(ctx.camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minPolarAngle=.1;controls.maxPolarAngle=Math.PI*.9;controls.autoRotateSpeed=1.6;
  let disposed=false,raf=0,last=performance.now(),modelObj=null,paused=false,speed=1,action=null,wrapper=null,dirty=true;
  const invalidate=()=>{dirty=true;};controls.addEventListener('change',invalidate);
  const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);ctx.camera.aspect=w/h;ctx.camera.updateProjectionMatrix();invalidate();};const ro=new ResizeObserver(resize);ro.observe(host);resize();

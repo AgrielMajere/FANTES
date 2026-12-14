@@ -163,6 +163,14 @@ try{
  for(const item of REVIEW_EQUIPMENT)await page.locator('.gm-sheet.on button[data-item-id="'+item.id+'"]').click();
  await page.getByRole('button',{name:'Закрити',exact:true}).click();
  await page.evaluate(()=>{const g=window.__gm;g.pause(true);g.ui.inventory();});
+ await page.locator('.gm-sheet.on .rp-tile[data-item-id="review_goblin_pauldrons"]').click({timeout:45000});
+ await page.locator('[data-a=equip]').click({timeout:45000});
+ await page.waitForFunction(()=>{const g=window.__gm,h=g.heroModel();return g.P.eq.shoulders?.reviewAsset==='review_goblin_pauldrons'&&h?.attached?.reviewPauldrons?.length===2;},{},{timeout:120000});
+ const fit=await page.evaluate(()=>{const h=window.__gm.heroModel();return h.attached.reviewPauldrons.map(m=>({name:m.name,bone:m.parent?.isBone,vertices:m.geometry.attributes.position.count,source:m.userData.reviewComponent}));});
+ if(fit.some(x=>!x.bone||x.vertices!==560)||new Set(fit.map(x=>x.source)).size!==2)throw Error('Pauldron fit '+JSON.stringify(fit));
+ console.log('PASS original shoulder equipment attached to both hero arms',JSON.stringify(fit));
+ await page.locator('.gm-sheet.on [data-slot=shoulders]').click({timeout:45000});await page.locator('[data-a=unequip]').click({timeout:45000});
+ await page.waitForFunction(()=>!window.__gm.P.eq.shoulders&&!window.__gm.heroModel()?.attached?.reviewPauldrons?.length,{},{timeout:120000});
  for(const item of REVIEW_EQUIPMENT){
    const actual=await page.evaluate(id=>window.__gm.P.inv.find(it=>it.reviewAsset===id),item.id);
    if(!actual||actual.k!==(item.kind==='sword'?'weapon':item.kind))throw Error('Equipment purchase failed '+item.id);

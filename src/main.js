@@ -428,12 +428,13 @@ export function open(ctx){
     const look = Object.assign({ hat: false }, chosen || (C ? { top: C.look.top, bottom: C.look.bottom, shoes: '#2a201a' } : OUTFITS[0]));
     if(kind === 'soldier') look.armor = C && C.look.armor ? C.look.armor : (chosen ? chosen.top : undefined);
     const gear = Object.assign({}, P.reg ? weaponGear(P.eq.weapon) : {});
+    if(P.reg&&P.eq.shoulders?.reviewAsset==='review_goblin_pauldrons')gear.reviewPauldrons=true;
     if(P.reg && P.eq.shield && C.off) gear.left = { type: 'shield', kite: P.cls === 'paladin' };
     if(C){ gear.cape = C.look.cape; if(C.look.hat){ gear.hat = C.look.hat; gear.hatColor = C.look.hatColor; } }
     if(C) await F.preload([kind], C.atk.concat(C.skills.map(s => s.anim), ['Hit', 'Death', 'Interact', 'Cheer']));
     const inst = await F.make({ body: kind, look, gear, height: kind === 'woman' ? 1.68 : kind.startsWith('nm_') ? F.BODIES[kind].height : 1.8 });
-    if(seq !== spawnSeq) return;
-    if(heroInst){ heroObj.remove(heroInst.obj); }
+    if(seq !== spawnSeq){F.disposeGoblinPauldrons(inst);return;}
+    if(heroInst){F.disposeGoblinPauldrons(heroInst);heroObj.remove(heroInst.obj);}
     heroInst = inst; heroObj.add(inst.obj); inst.obj.rotation.y = agent.heading;
     const os = inst.oneShot; inst.oneShot = (name, o) => { myAct = [(myAct[0] + 1) % 1000, name, (o && o.speed) || 1]; return os(name, o); };
   }

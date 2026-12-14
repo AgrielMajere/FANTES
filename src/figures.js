@@ -1,4 +1,6 @@
 import {applyReviewPalette} from './review-palettes.mjs';
+import {fitGoblinPauldrons,disposeGoblinPauldrons} from './review-pauldrons.mjs';
+export {disposeGoblinPauldrons};
 import * as THREE from 'three';
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { loadModel, softSprite } from './assets.js';
@@ -267,6 +269,7 @@ export async function make(spec){
   }
   // pose the figure in its idle frame so grips match how weapons are held at rest
   play(spec.idle || 'Idle', { fade: 0 }); mixer.update(0); wrap.updateMatrixWorld(true);
+  if(gear.reviewPauldrons){try{const source=await loadModel('review_69074228e33e10592821');attached.reviewPauldrons=fitGoblinPauldrons(source.scene,obj,findBone,H);}catch(e){attached.reviewPauldrons=[];console.warn('Goblin pauldrons fit:',e.message);}}
   if(def.own){ // own clips may move/rotate the root: put the posed creature back on the ground, centred
     const bb = new THREE.Box3().setFromObject(obj, true); if(!bb.isEmpty()){ const c = bb.getCenter(new THREE.Vector3()); inner.position.y -= bb.min.y; inner.position.x -= c.x; inner.position.z -= c.z; wrap.updateMatrixWorld(true); } }
   // Small detachable national insignia: fit against the posed sleeve, without changing the original GLB.
