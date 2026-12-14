@@ -531,14 +531,14 @@ export function open(ctx){
     if(!net.room) return;
     const S = saveGet(), C = P.reg ? RPG.CLASSES[P.cls] : null, w = P.eq && P.eq.weapon;
     const pr = { g: 1, n: cleanText(myName()).slice(0, 24), c: P.reg ? P.cls : '', l: P.lvl, r: P.rank || 0,
-      k: moonOriginal?MOON_FORM.id:((S.look3d && S.look3d.kind) || 'man'), o: S.look3d && S.look3d.outfit != null ? S.look3d.outfit : -1, w: w ? w.w + ':' + w.tier : '', sh: P.eq && P.eq.shield && C && C.off ? 1 : 0,
+      k: moonOriginal?MOON_FORM.id:((S.look3d && S.look3d.kind) || 'man'), o: S.look3d && S.look3d.outfit != null ? S.look3d.outfit : -1, w: w ? w.w + ':' + w.tier : '', sh: P.eq && P.eq.shield && C && C.off ? 1 : 0, pa: !moonOriginal&&P.reg&&P.eq?.shoulders?.reviewAsset==='review_goblin_pauldrons'?1:0,
       x: Math.round(agent.x*10), z: Math.round(agent.z*10), hd: Math.round(agent.heading*100), mv: agent.moving ? (agent.run ? 2 : 1) : 0, fol: myFol,
       d: combat && combat.H.dead ? 1 : 0, hp: combat ? Math.round(combat.H.hp/Math.max(1, combat.D.maxHp)*100) : 100,
       a: myAct, hits: combat && !combat.isHost() ? combat.hitOut : [], say: mySay };
     Object.assign(pr, life.presence());
     net.self(pr, now);
   }
-  function lookOf(p){ return [p.k, p.o, p.c, p.w, p.sh].join('|'); }
+  function lookOf(p){ return [p.k, p.o, p.c, p.w, p.sh,p.pa===1?1:0].join('|'); }
   async function buildRemote(r, p){
     const key = lookOf(p); if(r.building || r.key === key) return; r.building = true; r.key = key;
     const active=p.k===MOON_FORM.id&&p.c==='mage'?MOON_FORM.id:activeHeroBody(p.k),kind = F.BODIES[active] ? active : 'man', C = RPG.CLASSES[p.c] || null;
@@ -547,12 +547,13 @@ export function open(ctx){
     if(kind === 'soldier') look.armor = C && C.look.armor ? C.look.armor : (outfit ? outfit.top : undefined);
     let gear = {}; if(p.w){ const [wk, tr] = String(p.w).split(':'); if(RPG.WEAPONS[wk]) gear = weaponGear({ w: wk, tier: Math.max(0, Math.min(4, +tr || 0)) }); }
     if(p.sh && C && C.off) gear.left = { type: 'shield', kite: p.c === 'paladin' };
+    if(p.pa===1&&C&&kind!==MOON_FORM.id)gear.reviewPauldrons=true;
     if(C){ gear.cape = C.look.cape; if(C.look.hat){ gear.hat = C.look.hat; gear.hatColor = C.look.hatColor; } }
     try{
       if(C) await F.preload([kind], C.atk.concat(C.skills.map(s2 => s2.anim), ['Hit', 'Death', 'Cheer']));
       const inst = await F.make({ body: kind, look, gear, height: kind === 'woman' ? 1.68 : kind.startsWith('nm_') ? F.BODIES[kind].height : 1.8 });
-      if(!remotes.has(r.peer)){ return; }
-      if(r.inst) r.obj.remove(r.inst.obj);
+      if(!remotes.has(r.peer)){F.disposeGoblinPauldrons(inst);r.building=false;return;}
+      if(r.inst){F.disposeGoblinPauldrons(r.inst);r.obj.remove(r.inst.obj);}
       r.inst = inst; r.obj.add(inst.obj);
     }catch(e){ console.warn('remote figure', e); r.key=null; r.retryAt=performance.now()+3000; }
     r.building = false;
@@ -587,7 +588,7 @@ export function open(ctx){
       if(Array.isArray(p.say) && p.say[0] !== r.sayT && typeof p.say[1] === 'string'){ const t = cleanText(p.say[1]); if(t && (r.sayT !== 0 || Math.abs(Date.now()-Number(p.say[0]))<15000)) { logChat(r.name, t); bubbleFor(r, t); } r.sayT = p.say[0]; }
       if(combat && combat.isHost() && Array.isArray(p.hits)) combat.absorbHits(o2.peer, p.hits);
     });
-    remotes.forEach((r, peer) => { if(!seen.has(peer)){ life.gone(peer); scene.remove(r.obj); r.label.remove(); remotes.delete(peer); logChat('', '🚪 ' + (r.name || 'Гравець') + ' виходить', true); } });
+    remotes.forEach((r, peer) => { if(!seen.has(peer)){ life.gone(peer);F.disposeGoblinPauldrons(r.inst);scene.remove(r.obj); r.label.remove(); remotes.delete(peer); logChat('', '🚪 ' + (r.name || 'Гравець') + ' виходить', true); } });
     refreshOnlineUI();
     // labels & bubbles over remote players
     const w2 = root.clientWidth, h2 = root.clientHeight;
@@ -1046,7 +1047,7 @@ export function open(ctx){
   state = { T3: THREE, life, nav: () => nav, goTo, pause(v){ if(paused===v)return; paused=v; if(v)cancelAnimationFrame(raf); else{clock.getDelta();frame();} }, step(n, d){ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); }, sim(n, d){ skipRender = true; try{ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); } finally { skipRender = false; } }, setTime(h){ sky.setTime(h, true); }, root, renderer, raf: () => raf, resize, scene, town, agent, npcs, cam, camera, heroObj, sky, setQuality, kd, ku, isReady: () => ready, combat: () => combat, ui, P, spawnHero: () => spawnHero(), teleport: (x, z) => { agent.x = x; agent.z = z; agent.path = []; camSmooth.set(0, 0, 0); }, enterFloor, toSurface, dun, dungeonSheet, under: () => under };
   const networkTimer=setInterval(()=>{presenceOut(performance.now());refreshOnlineUI(true);},1000);
   const onPageShow=e=>{if(e.persisted)location.reload();};window.addEventListener('pageshow',onPageShow);
-  state.stamina=()=>({...stamina});state.heroModel=()=>heroInst;state.persist=persist;state.cursor=gameCursor;state.cursorAt=cursorAt;state.forestStats=()=>forest?.stats();state.pickTarget=(x,y)=>pick(x,y)?.mon||null;state.net=net;state.remotePlayers=()=>[...remotes.values()].map(r=>({peer:r.peer,name:r.name,x:r.x,z:r.z,modelReady:!!r.inst,visible:r.obj.visible}));state.disconnect=()=>{clearInterval(networkTimer);net.close();};state.pageShow=onPageShow;window.addEventListener('pagehide',state.disconnect);window.__gm = state;
+  state.stamina=()=>({...stamina});state.heroModel=()=>heroInst;state.persist=persist;state.cursor=gameCursor;state.cursorAt=cursorAt;state.forestStats=()=>forest?.stats();state.pickTarget=(x,y)=>pick(x,y)?.mon||null;state.net=net;state.remotePlayers=()=>[...remotes.values()].map(r=>({peer:r.peer,name:r.name,x:r.x,z:r.z,modelReady:!!r.inst,visible:r.obj.visible,pauldrons:r.inst?.attached?.reviewPauldrons?.length||0}));state.disconnect=()=>{clearInterval(networkTimer);net.close();};state.pageShow=onPageShow;window.addEventListener('pagehide',state.disconnect);window.__gm = state;
 }
 
 function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; }; }

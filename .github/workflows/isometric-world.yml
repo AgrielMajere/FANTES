@@ -159,3 +159,18 @@ jobs:
       - run: npm run build
       - run: npx playwright-core install --with-deps chromium
       - run: node scripts/test-review-gallery.mjs
+
+  replacement-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run assets
+      - run: npm run build
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-replacement-runtime.mjs

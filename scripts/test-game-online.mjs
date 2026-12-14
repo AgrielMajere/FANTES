@@ -38,6 +38,27 @@ try{
  console.log('PASS full game sees remote peer',await page.evaluate(()=>({net:window.__gm.net.diagnostics(),remotes:window.__gm.remotePlayers()})));
  await page.waitForFunction(other=>window.__gm.remotePlayers().some(r=>r.name==='FANTES test '+other&&r.modelReady&&r.visible),other,{timeout:120000});
  console.log('PASS remote 3D model is visible');
+ // Both peers must see the exact two attached shoulder parts, and their removal.
+ if(label==='A'){
+  await page.evaluate(async()=>{const g=window.__gm;g.P.reg=true;g.P.cls=g.P.cls||'warrior';g.P.eq.shoulders={k:'shoulders',tier:1,rar:1,reviewAsset:'review_goblin_pauldrons',bonus:{vit:2}};await g.spawnHero();});
+  await page.waitForFunction(()=>window.__gm.heroModel()?.attached?.reviewPauldrons?.length===2,{},{timeout:120000});
+  await page.waitForFunction(()=>window.__gm.net.others().some(r=>r.presence?.pa===1),{},{timeout:120000});
+ }else{
+  await page.waitForFunction(()=>window.__gm.remotePlayers().some(r=>r.name==='FANTES test A'&&r.pauldrons===2),{},{timeout:120000});
+  await page.evaluate(async()=>{const g=window.__gm;g.P.reg=true;g.P.cls=g.P.cls||'warrior';g.P.eq.shoulders={k:'shoulders',tier:1,rar:1,reviewAsset:'review_goblin_pauldrons',bonus:{vit:2}};await g.spawnHero();});
+  await page.waitForFunction(()=>window.__gm.heroModel()?.attached?.reviewPauldrons?.length===2,{},{timeout:120000});
+ }
+ await page.waitForFunction(other=>window.__gm.remotePlayers().some(r=>r.name==='FANTES test '+other&&r.pauldrons===2),other,{timeout:120000});
+ console.log('PASS remote original shoulder equipment',label);
+ // Keep A's equipped state until B's visible fit is confirmed; B removes after A does.
+ if(label==='A'){
+  await page.evaluate(async()=>{const g=window.__gm;g.P.eq.shoulders=null;await g.spawnHero();});
+ }else{
+  await page.waitForFunction(()=>window.__gm.net.others().some(r=>r.presence?.n==='FANTES test A'&&r.presence.pa===0)&&window.__gm.remotePlayers().some(r=>r.name==='FANTES test A'&&r.pauldrons===0),{},{timeout:120000});
+  await page.evaluate(async()=>{const g=window.__gm;g.P.eq.shoulders=null;await g.spawnHero();});
+ }
+ await page.waitForFunction(other=>window.__gm.net.others().some(r=>r.presence?.n==='FANTES test '+other&&r.presence.pa===0)&&window.__gm.remotePlayers().some(r=>r.name==='FANTES test '+other&&r.pauldrons===0),other,{timeout:120000});
+ console.log('PASS remote shoulder equipment removal',label);
  await page.waitForFunction(()=>window.__gm.isReady(),{},{timeout:120000});
  if(errors.length)throw Error('Game errors: '+errors.join('; '));
  // Hold both sessions long enough for the independent runner to finish checking.
