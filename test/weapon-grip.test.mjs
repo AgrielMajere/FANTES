@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import * as THREE from 'three';import {weaponGripFrame} from '../src/weapon-grip.mjs';
+const v=(...a)=>new THREE.Vector3(...a);
+test('grip orientation is finite even with parallel wrist and forward axes',()=>{for(const vertical of [false,true])for(const side of ['Left','Right']){const f=weaponGripFrame({wrist:v(0,0,0),finger:v(0,0,.08),forward:v(0,0,1),height:1.8,vertical,side});assert.ok(f.quaternion.toArray().every(Number.isFinite));assert.ok(Math.abs(f.quaternion.length()-1)<1e-7);assert.ok(f.position.length()<.2);}});
+test('missing digit uses the actual forearm instead of the arbitrary global hand axis',()=>{const f=weaponGripFrame({wrist:v(0,1,0),elbow:v(0,.7,0),forward:v(0,0,1),height:1.8,off:0});assert.ok(f.position.y>1);assert.ok(Math.abs(f.position.x)<1e-7);});
+test('palm offsets adapt to the size of the original hand',()=>{const build=h=>weaponGripFrame({wrist:v(0,0,0),finger:v(h*.06,0,0),forward:v(0,0,1),height:h,off:0});assert.ok(build(2).palmLength>build(1.4).palmLength);});

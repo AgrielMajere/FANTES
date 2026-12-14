@@ -1047,7 +1047,23 @@ export function open(ctx){
   state = { T3: THREE, life, nav: () => nav, goTo, pause(v){ if(paused===v)return; paused=v; if(v)cancelAnimationFrame(raf); else{clock.getDelta();frame();} }, step(n, d){ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); }, sim(n, d){ skipRender = true; try{ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); } finally { skipRender = false; } }, setTime(h){ sky.setTime(h, true); }, root, renderer, raf: () => raf, resize, scene, town, agent, npcs, cam, camera, heroObj, sky, setQuality, kd, ku, isReady: () => ready, combat: () => combat, ui, P, spawnHero: () => spawnHero(), teleport: (x, z) => { agent.x = x; agent.z = z; agent.path = []; camSmooth.set(0, 0, 0); }, enterFloor, toSurface, dun, dungeonSheet, under: () => under };
   const networkTimer=setInterval(()=>{presenceOut(performance.now());refreshOnlineUI(true);},1000);
   const onPageShow=e=>{if(e.persisted)location.reload();};window.addEventListener('pageshow',onPageShow);
-  state.stamina=()=>({...stamina});state.heroModel=()=>heroInst;state.persist=persist;state.cursor=gameCursor;state.cursorAt=cursorAt;state.forestStats=()=>forest?.stats();state.pickTarget=(x,y)=>pick(x,y)?.mon||null;state.net=net;state.remotePlayers=()=>[...remotes.values()].map(r=>({peer:r.peer,name:r.name,x:r.x,z:r.z,modelReady:!!r.inst,visible:r.obj.visible,pauldrons:r.inst?.attached?.reviewPauldrons?.length||0}));state.disconnect=()=>{clearInterval(networkTimer);net.close();};state.pageShow=onPageShow;window.addEventListener('pagehide',state.disconnect);window.__gm = state;
+  state.stamina=()=>({...stamina});state.heroModel=()=>heroInst;state.auditHeroGear=async body=>{
+ const def=F.BODIES[body];if(!def?.heroNative)throw Error('Not reviewed playable hero '+body);
+ const inst=await F.make({body,height:def.height,look:{hat:false},gear:{right:{type:'sword'},left:{type:'shield'}}});
+ const entries=['right','left'].map(key=>{
+  const holder=inst.attached[key],bone=holder?.parent;
+  const finite=!!holder&&[...holder.position.toArray(),...holder.quaternion.toArray(),...holder.scale.toArray()].every(Number.isFinite);
+  return {key,bone:bone?.name||null,attached:!!bone?.isBone,finite,offset:holder?holder.getWorldPosition(new THREE.Vector3()).distanceTo(bone.getWorldPosition(new THREE.Vector3())):null};
+ });
+ const clips=['Idle','Walk','Run','Attack1H','Slash','Hit','Death'].map(name=>{const action=inst.reviewPlay('game:'+name),clip=action?.getClip?.();return {name,clip:clip?.name||null,tracks:clip?.tracks?.length||0};});
+ const moved=[];inst.reviewPlay('game:Attack1H');inst.obj.updateMatrixWorld(true);
+ const before=['right','left'].map(k=>inst.attached[k]?.getWorldPosition(new THREE.Vector3()));
+ inst.update(.25,false);inst.obj.updateMatrixWorld(true);
+ for(const [i,k] of ['right','left'].entries()){const holder=inst.attached[k];moved.push(!!holder&&!!before[i]&&holder.getWorldPosition(new THREE.Vector3()).distanceTo(before[i])>1e-4);}
+ inst.mixer?.stopAllAction();const materials=new Set();inst.obj.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)materials.add(m);}); // source textures/geometry are shared with cached rigs
+ // Do not dispose procedural weapon materials shared across figures.
+ return {body,entries,clips,moved};
+};state.persist=persist;state.cursor=gameCursor;state.cursorAt=cursorAt;state.forestStats=()=>forest?.stats();state.pickTarget=(x,y)=>pick(x,y)?.mon||null;state.net=net;state.remotePlayers=()=>[...remotes.values()].map(r=>({peer:r.peer,name:r.name,x:r.x,z:r.z,modelReady:!!r.inst,visible:r.obj.visible,pauldrons:r.inst?.attached?.reviewPauldrons?.length||0}));state.disconnect=()=>{clearInterval(networkTimer);net.close();};state.pageShow=onPageShow;window.addEventListener('pagehide',state.disconnect);window.__gm = state;
 }
 
 function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; }; }

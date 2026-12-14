@@ -10,6 +10,7 @@ import {fitDruidGloves,updateDruidGloves} from './druid-hands.mjs';
 import {inPlaceLocomotion,closeLocomotionLoop} from './animation-motion.mjs';
 import {isolateElemental} from './elemental-variants.mjs';
 import {wolfAction} from './wolf-action.mjs';
+import {weaponGripFrame} from './weapon-grip.mjs';
 import { buildWeapon, buildCape, buildWizardHat, buildHood, buildCrown } from './weapons.js';
 
 // Figures: realistic humans, armoured soldiers, procedural skeletons and slimes,
@@ -247,26 +248,18 @@ export async function make(spec){
   // grip computed in the rest pose: weapon +Y along the fist axis (world forward, tilted up by `lift`),
   // weapon +X along the fingers, offset into the palm.
   function grip(side, w, lift, roll, off){
-    const b = findBone(obj, side + 'Hand'); const kids = b && b.children.filter(c => /Hand(Middle|Index)1$/.test(c.name));
-    if(!b) return null;
-    const bp = b.getWorldPosition(new THREE.Vector3());
-    const tip = kids && kids.length ? kids[0].getWorldPosition(new THREE.Vector3()) : bp.clone().add(new THREE.Vector3(side === 'Right' ? -.08 : .08, 0, 0));
-    const along = tip.clone().sub(bp).normalize();
-    const fwd = new THREE.Vector3(0, lift || 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), def.yaw).normalize();
-    let x, y;
-    if(VERT[w.userData.type]){ y = fwd.clone(); x = along.clone().sub(y.clone().multiplyScalar(along.dot(y))).normalize(); }
-    else { y = fwd.clone().sub(along.clone().multiplyScalar(fwd.dot(along))).normalize(); x = along.clone(); }
-    const z = new THREE.Vector3().crossVectors(x, y);
-    const wq = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
-    if(roll) wq.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), roll));
-    const palm = new THREE.Vector3().crossVectors(side === 'Right' ? fwd : along, side === 'Right' ? along : fwd).normalize();
-    const wpos = bp.clone().addScaledVector(along, .085).addScaledVector(palm, (off == null ? .03 : off)*H/1.8);
-    const holder = new THREE.Group(); b.add(holder);
-    const bq = b.getWorldQuaternion(new THREE.Quaternion());
-    holder.quaternion.copy(bq.clone().invert().multiply(wq));
-    holder.position.copy(b.worldToLocal(wpos));
-    b.getWorldScale(_s); holder.scale.setScalar(1/_s.x*Math.max(1, H/1.8));
-    holder.add(w); w.traverse(o => { if(o.isMesh) o.castShadow = true; });
+    const b=findBone(obj,side+'Hand');if(!b)return null;
+    const wrist=b.getWorldPosition(new THREE.Vector3()),elbow=findBone(obj,side+'ForeArm')?.getWorldPosition(new THREE.Vector3());
+    const digit=b.children.find(c=>/HandMiddle1$/.test(c.name))||b.children.find(c=>/HandIndex1$/.test(c.name));
+    const finger=digit?.getWorldPosition(new THREE.Vector3());
+    const forward=new THREE.Vector3(0,lift||0,1).applyAxisAngle(new THREE.Vector3(0,1,0),def.yaw);
+    const {position,quaternion}=weaponGripFrame({wrist,finger,elbow,forward,height:H,vertical:!!VERT[w.userData.type],side,off:off??.03});
+    if(roll)quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),roll));
+    const holder=new THREE.Group();b.add(holder);
+    holder.quaternion.copy(b.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(quaternion));
+    holder.position.copy(b.worldToLocal(position));
+    b.getWorldScale(_s);holder.scale.set(1/_s.x,1/_s.y,1/_s.z).multiplyScalar(Math.max(1,H/1.8));
+    holder.add(w);w.traverse(o=>{if(o.isMesh)o.castShadow=true;});
     return holder;
   }
   // pose the figure in its idle frame so grips match how weapons are held at rest
@@ -301,13 +294,15 @@ export async function make(spec){
     if(w){ w.userData.type = gear.left.type;
       if(gear.left.type === 'shield'){ const sc = (gear.left.kite ? .85 : .9)*Math.max(1, H/1.8); w.scale.setScalar(sc); attached.left = attach('LeftForeArm', w, [0, 0, 0], [0, 0, 0]);
         // orient the shield face outward from the forearm in rest pose
-        const fa = findBone(obj, 'LeftForeArm');
+        const fa = findBone(obj, 'LeftForeArm'),hand=findBone(obj,'LeftHand');
+        if(fa&&hand&&attached.left){
         const fq = fa.getWorldQuaternion(new THREE.Quaternion()); const out = new THREE.Vector3(.35, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), def.yaw).normalize();
         const up = new THREE.Vector3(0, 1, 0); const xx = new THREE.Vector3().crossVectors(up, out).normalize(); const yy = new THREE.Vector3().crossVectors(out, xx);
         const wq = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xx, yy, out));
         attached.left.quaternion.copy(fq.clone().invert().multiply(wq));
-        const hand = findBone(obj, 'LeftHand'); const mid = fa.getWorldPosition(new THREE.Vector3()).lerp(hand.getWorldPosition(new THREE.Vector3()), .55).addScaledVector(out, .07*H/1.8);
+        const mid = fa.getWorldPosition(new THREE.Vector3()).lerp(hand.getWorldPosition(new THREE.Vector3()), .55).addScaledVector(out, .07*H/1.8);
         attached.left.position.copy(fa.worldToLocal(mid));
+        }
       }
       else attached.left = grip('Left', w, LIFT[gear.left.type], gear.left.type === 'bow' ? Math.PI/2 : 0, gear.left.type === 'bow' ? .02 : .03);
       attached.leftObj = w;
