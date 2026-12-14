@@ -244,8 +244,9 @@ export function createNav(o){
     pois().forEach(p => { if(p.way && !P.ways[p.way.id] && view.s < 1.1) return; const [px, py] = w2s(p.x, p.z); const d = Math.hypot(px - sx, py - sy); if(d < bd){ bd = d; best = { ...p, known: p.always || p.way || p.id === 'dun' ? true : known(p.id) }; } });
     const npc=selectedNPC();if(npc){const [nx,nz]=w2s(npc.a.x,npc.a.z);if(Math.hypot(nx-sx,nz-sy)<26*dpr)return showPop({n:npc.def.name,x:npc.a.x,z:npc.a.z,rank:npc.def.place||npcPlace(npc)},nx,nz);}
     if(best) return showPop(best, sx, sy);
-    const [wx, wz] = s2w(sx, sy); if(landDist(wx, wz) < 1 && Math.hypot(wx - CITY2.x, wz - CITY2.z) > CITY2.R + 2 && Math.hypot(wx, wz) > WALL_R + 2) { hidePop(); return; }
-    showPop({ n: 'Ця точка', x: wx, z: wz }, sx, sy);
+    const [wx, wz] = s2w(sx, sy); const navigableSea=seaContains(wx,wz)&&seaWeight(wx,wz)>.05&&heightAt(wx,wz)<-.55;
+    if(!navigableSea && landDist(wx, wz) < 1 && Math.hypot(wx - CITY2.x, wz - CITY2.z) > CITY2.R + 2 && Math.hypot(wx, wz) > WALL_R + 2) { hidePop(); return; }
+    showPop({ n: navigableSea?'Західне море':'Ця точка', x: wx, z: wz }, sx, sy);
   }
   npcSelect.onchange=()=>{hidePop();const n=selectedNPC();if(!n){drawMap();return;}view.x=n.a.x;view.z=n.a.z;view.s=Math.min(6,Math.max(2.5,view.s));drawMap();const [sx,sy]=w2s(n.a.x,n.a.z);showPop({n:n.def.name,x:n.a.x,z:n.a.z,rank:n.def.place||npcPlace(n)},sx,sy);};
   map.querySelector('[data-n=close]').onclick = e => { e.stopPropagation(); closeMap(); };
