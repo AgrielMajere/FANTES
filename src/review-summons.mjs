@@ -44,22 +44,33 @@ export function moonRemaining(left,dt,valid=true){return valid?Math.max(0,left-M
 
 // Collision-aware companion movement with bounded route recalculation.
 export function companionLineClear(from,to,free){
- const dx=to.x-from.x,dz=to.z-from.z,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.3));
+ const dx=to.x-from.x,dz=to.z-from.z,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.08));
  for(let i=1;i<=n;i++)if(!free(from.x+dx*i/n,from.z+dz*i/n))return false;
  return true;
 }
 export function moveCompanion(a,to,dt,speed,free,findPath){
- a.routeCooldown=Math.max(0,(a.routeCooldown||0)-dt);
+ const elapsed=Number.isFinite(dt)?Math.max(0,dt):0;
+ a.routeCooldown=Math.max(0,(a.routeCooldown||0)-elapsed);
  a.moving=false;
- if(companionLineClear(a,to,free)){a.path=[[to.x,to.z]];a.routeGoal=null;}
- else if(a.routeCooldown<=0&&(!a.path?.length||!a.routeGoal||Math.hypot(to.x-a.routeGoal.x,to.z-a.routeGoal.z)>1.5)){
+ if(!Number.isFinite(to.x)||!Number.isFinite(to.z))return false;
+ if(Math.hypot(to.x-a.x,to.z-a.z)<1e-5){a.path=[];a.routeGoal=null;return false;}
+ // Keep an established detour until its waypoints are reached. A coarse
+ // line-of-sight shortcut near a convex corner can strand the companion.
+ const detour=!!a.routeGoal&&!!a.path?.length;
+ if(!detour&&companionLineClear(a,to,free)){a.path=[[to.x,to.z]];a.routeGoal=null;}
+ else if(a.routeCooldown<=0&&(!detour||Math.hypot(to.x-a.routeGoal.x,to.z-a.routeGoal.z)>1.5)){
   a.routeCooldown=.65;
   const path=findPath(a.x,a.z,to.x,to.z);
-  a.path=Array.isArray(path)?path.filter(q=>Array.isArray(q)&&q.length===2&&q.every(Number.isFinite)):[];
-  a.routeGoal={...to};
+  const points=Array.isArray(path)&&path.every(q=>Array.isArray(q)&&q.length===2&&q.every(Number.isFinite))?path:[];
+  a.path=[];let from={x:a.x,z:a.z};
+  for(const [x,z] of points){
+   if(!companionLineClear(from,{x,z},free))break;
+   a.path.push([x,z]);from={x,z};
+  }
+  a.routeGoal=a.path.length?{x:to.x,z:to.z}:null;
  }
  if(!a.path?.length)return false;
- const moved=advancePath(a,Math.max(0,dt)*speed,(x,z)=>free(x,z)?[x,z]:[a.x,a.z]);
- if(moved<1e-7){a.path=[];a.routeGoal=null;}
+ const moved=advancePath(a,elapsed*Math.max(0,speed),(x,z)=>companionLineClear(a,{x,z},free)?[x,z]:[a.x,a.z]);
+ if(moved<1e-7||!a.path.length){a.path=[];a.routeGoal=null;}
  return moved>1e-7;
 }

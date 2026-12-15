@@ -16,3 +16,20 @@ test('companion cannot move through a blocked route or attack through a wall',()
  for(let i=0;i<30;i++)moveCompanion(a,goal,.1,3,free,()=>[[3,0]]);
  assert.ok(a.x<1);assert.equal(companionLineClear(a,goal,free),false);
 });
+
+test('an established detour is retained even when a direct shortcut appears clear',()=>{
+ const a={x:0,z:0,heading:0},goal={x:4,z:0};
+ const free=(x,z)=>!(x>=1.5&&x<=2.5&&Math.abs(z)<1);
+ let plans=0;const path=()=>{plans++;return [[1,1.5],[3,1.5],[4,0]];};
+ for(let i=0;i<100;i++)moveCompanion(a,goal,.05,3.2,free,path);
+ assert.equal(plans,1);assert.ok(Math.hypot(a.x-4,a.z)<1e-5);assert.equal(a.routeGoal,null);
+ assert.equal(moveCompanion(a,goal,.05,3.2,free,path),false);assert.equal(plans,1);
+});
+test('invalid or blocked route segments cannot replace a safe detour with an unsafe shortcut',()=>{
+ const a={x:0,z:0,heading:0},goal={x:4,z:0};
+ const free=(x,z)=>x<1||z>1;
+ moveCompanion(a,goal,.1,3.2,free,()=>[[.5,0],[4,0]]);
+ assert.ok(a.x<=.5);assert.ok(a.path.every(([x,z])=>free(x,z)));
+ for(let i=0;i<40;i++)moveCompanion(a,goal,.05,3.2,free,()=>[[NaN,1],[4,0]]);
+ assert.ok(a.x<=.5);assert.ok(Number.isFinite(a.x)&&Number.isFinite(a.z));
+});
