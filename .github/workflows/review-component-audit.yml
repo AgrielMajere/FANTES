@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [development/isometric-world]
-    paths: ['.github/workflows/review-component-audit.yml','scripts/prepare-dragon-components.mjs','scripts/prepare-hero-rigging.mjs','scripts/hero-rig-geometry.mjs','scripts/hero-pilot-skin.mjs','scripts/build-hero-rig-pilot.mjs','scripts/audit-hero-deformation.mjs','scripts/hero-blade-topology.mjs','scripts/prepare-hero-blade-split.mjs','scripts/hero-seam-closure.mjs','scripts/prepare-hero-blade-closure.mjs','src/pilot-equipment.mjs']
+    paths: ['.github/workflows/review-component-audit.yml','scripts/prepare-dragon-components.mjs','scripts/prepare-hero-rigging.mjs','scripts/hero-rig-geometry.mjs','scripts/hero-pilot-skin.mjs','scripts/build-hero-rig-pilot.mjs','scripts/audit-hero-deformation.mjs','scripts/hero-blade-topology.mjs','scripts/prepare-hero-blade-split.mjs','scripts/hero-seam-closure.mjs','scripts/prepare-hero-blade-closure.mjs','src/pilot-equipment.mjs','scripts/hero-blade-grip-cut.mjs','scripts/prepare-hero-equipment-body.mjs']
 permissions:
   contents: read
 jobs:
@@ -121,4 +121,11 @@ jobs:
         with:
           name: FANTES-dark-elf-blade-closure
           path: hero-blade-closure/
+          if-no-files-found: error
+      - name: Export compact grip-adjacent blade and body components
+        run: node scripts/prepare-hero-equipment-body.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FANTES-dark-elf-equipment-body
+          path: hero-equipment-body/
           if-no-files-found: error
