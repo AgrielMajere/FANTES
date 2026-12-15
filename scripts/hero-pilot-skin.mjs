@@ -91,20 +91,30 @@ export function skinPilot(doc,joints,{rigidFor=()=>null}={}){
  meshNode.setSkin(skin);
  return {bones,skin,vertices,rigid,influenced:influenced.size,maxWeightError};
 }
+// Five-key pose profiles. These remain experimental until visual and gameplay approval.
+export const PILOT_MOTION_PROFILES=Object.freeze([
+ {name:'PilotHit',duration:.54,loop:false,tracks:[
+ ['Spine1',[1,0,0],[0,-.12,.04,0,0]],['Head',[1,0,0],[0,-.15,.06,0,0]],['LeftArm',[0,0,1],[0,-.10,.03,0,0]],['RightArm',[0,0,1],[0,.10,-.03,0,0]],['LeftLeg',[1,0,0],[0,.08,.02,0,0]],['RightLeg',[1,0,0],[0,.08,.02,0,0]]].map(([n,a,v])=>[n,a,v.map(x=>x*.6)])},
+ {name:'PilotAttack',duration:.92,loop:false,tracks:[
+ ['Hips',[0,1,0],[0,-.16,.28,.08,0]],['Spine1',[0,1,0],[0,-.04,.07,.02,0]],['Spine2',[0,1,0],[0,-.05,.08,.02,0]],['RightArm',[0,1,0],[0,-.12,.20,.06,0]],['RightForeArm',[1,0,0],[0,-.04,.08,.03,0]],['LeftArm',[0,1,0],[0,.06,-.07,-.01,0]],['Head',[0,1,0],[0,.04,-.05,-.02,0]]].map(([n,a,v])=>[n,a,v.map(x=>x*.58)])},
+ {name:'PilotRun',duration:.64,loop:true,tracks:[
+ ['LeftUpLeg',[1,0,0],[0,.26,0,-.26,0]],['RightUpLeg',[1,0,0],[0,-.26,0,.26,0]],['LeftLeg',[1,0,0],[.04,.04,.04,-.04,.04]],['RightLeg',[1,0,0],[.04,-.04,.04,.04,.04]],['LeftArm',[1,0,0],[0,-.04,0,.04,0]],['RightArm',[1,0,0],[0,.04,0,-.04,0]],['Spine1',[0,1,0],[0,.025,0,-.025,0]]]}
+]);
 export function addPilotAnimations(doc,bones){
  const buffer=doc.getRoot().listBuffers()[0];
  const make=(name,duration,tracks)=>{
   const anim=doc.createAnimation(name),times=[0,duration/4,duration/2,duration*3/4,duration];
   const input=doc.createAccessor(name+'-time').setType('SCALAR').setArray(new Float32Array(times)).setBuffer(buffer);
-  for(const [joint,axis,amplitude,phase] of tracks){
-   const values=[];for(let i=0;i<times.length;i++){
-    const angle=amplitude*Math.sin(i*Math.PI/2+phase),q=new Quaternion().setFromAxisAngle(new Vector3(...axis),angle);values.push(...q.toArray());
-   }
+  for(const [joint,axis,angles] of tracks){
+   if(!bones.has(joint)||angles.length!==5||!angles.every(Number.isFinite))throw Error('Invalid pilot track '+joint);
+   const values=[];for(const angle of angles){const q=new Quaternion().setFromAxisAngle(new Vector3(...axis),angle);values.push(...q.toArray());}
    const output=doc.createAccessor(name+'-'+joint).setType('VEC4').setArray(new Float32Array(values)).setBuffer(buffer);
    const sampler=doc.createAnimationSampler().setInput(input).setOutput(output).setInterpolation('LINEAR');
    anim.addSampler(sampler).addChannel(doc.createAnimationChannel().setTargetNode(bones.get(joint)).setTargetPath('rotation').setSampler(sampler));
   }
  };
- make('PilotIdle',2.4,[['Spine1',[1,0,0],.035,0],['Head',[0,1,0],.05,0]]);
- make('PilotWalk',1.1,[['LeftUpLeg',[1,0,0],.25,0],['RightUpLeg',[1,0,0],.25,Math.PI],['LeftLeg',[1,0,0],.12,Math.PI/2],['RightLeg',[1,0,0],.12,-Math.PI/2],['LeftArm',[1,0,0],.10,Math.PI],['RightArm',[1,0,0],.10,0],['Spine1',[0,1,0],.04,0]]);
+ const harmonic=(tracks)=>tracks.map(([n,a,amplitude,phase])=>[n,a,Array.from({length:5},(_,i)=>amplitude*Math.sin(i*Math.PI/2+phase))]);
+ make('PilotIdle',2.4,harmonic([['Spine1',[1,0,0],.035,0],['Head',[0,1,0],.05,0]]));
+ make('PilotWalk',1.1,harmonic([['LeftUpLeg',[1,0,0],.25,0],['RightUpLeg',[1,0,0],.25,Math.PI],['LeftLeg',[1,0,0],.12,Math.PI/2],['RightLeg',[1,0,0],.12,-Math.PI/2],['LeftArm',[1,0,0],.10,Math.PI],['RightArm',[1,0,0],.10,0],['Spine1',[0,1,0],.04,0]]));
+ for(const p of PILOT_MOTION_PROFILES)make(p.name,p.duration,p.tracks);
 }
