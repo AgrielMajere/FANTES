@@ -55,7 +55,7 @@ try{
    await c.ensureFigure(target.i);
    g.teleport(spot.x,spot.z);g.sim(2,1/30);
    c.H.atkCd=0;c.setTarget(target);const before=target.hp;
-   const clips=['Idle','Walk','Run','Attack1H','Slash','SlashH','Hit','Death'].map(name=>{const a=h.reviewPlay('game:'+name);return [name,a?.getClip?.().name||null];});
+   const clips=['Idle','Walk','Run','Attack1H','Slash','SlashH','Hit','Death','Attack2H','Cheer','Spin'].map(name=>{const a=h.reviewPlay('game:'+name);return [name,a?.getClip?.().name||null];});
    h.resetPilotMotion();
    let attackStarted=false,damageBeforeImpact=false,hitFrame=-1;
    for(let i=0;i<35;i++){
@@ -64,10 +64,30 @@ try{
     if(target.hp<before){hitFrame=i;damageBeforeImpact=i<5;break;}
    }
    const after=target.hp;c.setTarget(null);g.sim(30,1/30);
-   return {body,bones,clips,before,after,attackStarted,hitFrame,damageBeforeImpact,target:target.type,returned:h.current()==='Idle'};
+   const returned=h.current()==='Idle',oldMp=c.H.mp,oldBuffs=c.H.buffs.slice(),oldSkillCd={...c.H.cd},skills=[];
+   try{
+    // Exercise the actual combat skill path, including mana, cooldown and buff.
+    for(const [idx,action,id] of [[1,'Cheer','cry'],[0,'Attack2H','power'],[2,'Spin','whirl']]){
+     if(action!=='Cheer'){
+      if(target.dead||Math.hypot(target.x-g.agent.x,target.z-g.agent.z)>2.4){
+       let found=false;
+       for(const m of c.monsters.filter(m=>!m.dead&&!m.dormant&&!m.def.passive&&!m.passive&&!m.def.aquatic&&!m.def.boss&&!m.horde&&Math.hypot(m.x,m.z)>130&&m.x<2500&&m.hp>c.D.atk*2)){
+        for(let i=0;i<8;i++){const a=i*Math.PI/4,x=m.x+Math.cos(a)*1.45,z=m.z+Math.sin(a)*1.45;if(!g.town.blocked(x,z,.45)){target=m;spot={x,z};found=true;break;}}if(found)break;
+       }
+       if(!found)throw Error('No skill target');await c.ensureFigure(target.i);g.teleport(spot.x,spot.z);g.sim(2,1/30);
+      }
+      c.setTarget(target);
+     }else c.setTarget(null);
+     c.H.atkCd=30;c.H.mp=c.D.maxMp;c.H.cd[id]=0;const hp0=target.hp,mp0=c.H.mp;
+     c.useSkill(idx);const started=h.current()===action,spent=mp0-c.H.mp,cd=c.H.cd[id];
+     c.setTarget(null);g.sim(40,1/30);
+     skills.push({id,action,started,spent,cd,damage:hp0-target.hp,buff:c.H.buffs.some(b=>b.id===id)});
+    }
+   }finally{c.setTarget(null);c.H.mp=oldMp;c.H.buffs=oldBuffs;c.H.cd=oldSkillCd;}
+   return {body,bones,clips,before,after,attackStarted,hitFrame,damageBeforeImpact,target:target.type,returned,skills};
   }finally{c.setTarget(null);c.H.atkCd=oldCd;g.teleport(start.x,start.z);await g.testPilotAppearance(false);g.sim(2,1/30);}
  });
- if(pilotWorld.bones!==22||pilotWorld.clips.some(x=>!x[1])||!pilotWorld.attackStarted||pilotWorld.after>=pilotWorld.before||pilotWorld.damageBeforeImpact||!pilotWorld.returned)throw Error('Pilot actual combat '+JSON.stringify(pilotWorld));
+ if(pilotWorld.bones!==22||pilotWorld.clips.some(x=>!x[1])||!pilotWorld.attackStarted||pilotWorld.after>=pilotWorld.before||pilotWorld.damageBeforeImpact||!pilotWorld.returned||pilotWorld.skills.length!==3||pilotWorld.skills.some(s=>!s.started||s.spent<=0||s.cd<=0||(s.id==='cry'?!s.buff:s.damage<=0)))throw Error('Pilot actual combat '+JSON.stringify(pilotWorld));
  console.log('PASS pilot real world monster damage with native attack and return to idle',JSON.stringify(pilotWorld));
  const roles=await page.evaluate(()=>{const g=window.__gm,ms=g.combat().monsters;const vets=ms.filter(m=>m.type==='veteran_bandit').map(m=>({body:m.def.fig.body,aggro:m.def.aggro,x:m.sx,z:m.sz}));const mutants=ms.filter(m=>m.type==='ghoul').map(m=>({body:m.def.fig.body,name:m.def.n}));const humans=['merchant','receptionist'].map(id=>{const n=g.npcs.find(n=>n.def.id===id);return {id,body:n?.def.body,loaded:n?.inst?.body,service:n?.def.service};});return {vets,mutants,humans,peacefulVet:g.npcs.some(n=>n.def.body==='nm_mx_ch05')};});if(roles.vets.length!==2||roles.vets.some(m=>m.body!=='nm_mx_ch05'||m.aggro<=0||Math.hypot(m.x-205,m.z+50)>58)||roles.peacefulVet||!roles.mutants.length||roles.mutants.some(m=>m.body!=='nm_mx_ch30'||m.name!=='Мутант')||roles.humans[0].loaded!=='man'||roles.humans[0].service!=='shop'||roles.humans[1].loaded!=='woman'||roles.humans[1].service!=='guild')throw Error('Reviewed human roles '+JSON.stringify(roles));console.log('PASS reviewed human roles and mutant',JSON.stringify(roles));
 

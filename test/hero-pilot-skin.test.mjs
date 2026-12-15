@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {Document,NodeIO} from '@gltf-transform/core';
-import {darkElfLandmarks,darkElfBladeBlend,vertexWeights,skinPilot,addPilotAnimations,PILOT_MOTION_PROFILES} from '../scripts/hero-pilot-skin.mjs';
+import {darkElfLandmarks,darkElfBladeBlend,vertexWeights,skinPilot,addPilotAnimations,PILOT_MOTION_PROFILES,PILOT_WARRIOR_PROFILES} from '../scripts/hero-pilot-skin.mjs';
 import {PILOT_SOCKETS,socketFrame} from '../src/pilot-equipment.mjs';
 import {auditHeroDeformation} from '../scripts/audit-hero-deformation.mjs';
 import {REQUIRED_JOINTS} from '../scripts/hero-rig-geometry.mjs';
@@ -10,12 +10,12 @@ test('pilot uses 22 distinct anatomical landmarks and normalized weights',()=>{
  for(const p of Object.values(joints)){const w=vertexWeights(p,joints);assert.equal(w.indices.length,4);assert.equal(new Set(w.indices).size,4);assert.ok(Math.abs(w.weights.reduce((a,b)=>a+b,0)-1)<1e-8);}
  const w=vertexWeights([-.5,0,0],joints,'RightHand');assert.equal(w.indices[0],REQUIRED_JOINTS.indexOf('RightHand'));assert.equal(w.weights[0],1);
 });
-test('pilot skin exports real joints weights and six skeletal clips preserving mesh positions',async()=>{
+test('pilot skin exports real joints weights and nine skeletal clips preserving mesh positions',async()=>{
  const d=new Document(),buf=d.createBuffer(),p=d.createAccessor().setType('VEC3').setArray(new Float32Array([-.3,0,0,.3,0,0,0,.8,0])).setBuffer(buf);
  const m=d.createMesh().addPrimitive(d.createPrimitive().setAttribute('POSITION',p)),n=d.createNode().setMesh(m),s=d.createScene().addChild(n);d.getRoot().setDefaultScene(s);
  const res=skinPilot(d,darkElfLandmarks(b));addPilotAnimations(d,res.bones);assert.equal(res.vertices,3);assert.ok(res.maxWeightError<1e-5);
  const io=new NodeIO(),out=await io.readBinary(await io.writeBinary(d)),root=out.getRoot();
- assert.equal(root.listSkins()[0].listJoints().length,22);assert.equal(root.listAnimations().length,6);
+ assert.equal(root.listSkins()[0].listJoints().length,22);assert.equal(root.listAnimations().length,9);
  assert.deepEqual([...root.listMeshes()[0].listPrimitives()[0].getAttribute('POSITION').getArray()],[...p.getArray()]);
  assert.equal(root.listMeshes()[0].listPrimitives()[0].getAttribute('WEIGHTS_0').getCount(),3);
  for(const s of PILOT_SOCKETS){const bone=root.listSkins()[0].listJoints().find(n=>n.getName()===s.bone);const socket=bone.listChildren().find(n=>n.getName()===s.name);assert.ok(socket);assert.equal(socket.getMesh(),null);assert.ok(Math.abs(Math.hypot(...socket.getRotation())-1)<1e-6);const before=socket.getWorldMatrix().slice();bone.setTranslation(bone.getTranslation().map((x,i)=>x+(i===0?.1:0)));assert.ok(Math.abs(socket.getWorldMatrix()[12]-before[12]-.1)<1e-6);bone.setTranslation(bone.getTranslation().map((x,i)=>x-(i===0?.1:0)));}
@@ -42,3 +42,9 @@ test('new pilot motion profiles are distinct, finite and return to their initial
 });
 
 test('provisional socket frames follow forearms and reject invalid landmarks',()=>{const joints=darkElfLandmarks(b);for(const s of PILOT_SOCKETS){const f=socketFrame(s.name,joints);assert.ok(f.offset.every(Number.isFinite));assert.ok(Math.abs(Math.hypot(...f.direction)-1)<1e-8);}assert.throws(()=>socketFrame('missing',joints));assert.throws(()=>socketFrame(PILOT_SOCKETS[0].name,{LeftHand:[0,0,0],LeftForeArm:[0,0,0]}));});
+
+test('warrior skills use distinct profiles and a complete spin rather than aliasing basic attack',()=>{
+ assert.deepEqual(PILOT_WARRIOR_PROFILES.map(p=>p.name),['PilotPower','PilotCry','PilotSpin']);
+ const spin=PILOT_WARRIOR_PROFILES.find(p=>p.name==='PilotSpin').tracks.find(([n])=>n==='Hips');assert.deepEqual(spin[2],[0,Math.PI/2,Math.PI,3*Math.PI/2,2*Math.PI]);
+ for(const p of PILOT_WARRIOR_PROFILES){assert.ok(p.duration>0&&p.tracks.length>=6);for(const [n,a,v] of p.tracks){assert.ok(REQUIRED_JOINTS.includes(n));assert.equal(v.length,5);assert.ok(v.every(Number.isFinite));assert.equal(Math.hypot(...a),1);}}
+});

@@ -6,7 +6,7 @@ import {KHRDracoMeshCompression,EXTMeshoptCompression,KHRMeshQuantization} from 
 import {dequantize} from '@gltf-transform/functions';
 import draco3d from 'draco3dgltf';
 import {MeshoptDecoder} from 'meshoptimizer';
-import {REVIEW_HERO_CANDIDATES} from '../src/review-heroes.mjs';
+import {REVIEW_HERO_CANDIDATES,PILOT_HERO} from '../src/review-heroes.mjs';
 import {auditHeroDeformation} from './audit-hero-deformation.mjs';
 import {verifyReviewAsset} from './verify-review-asset.mjs';
 import {analyzeRigGeometry,boundsOf} from './hero-rig-geometry.mjs';
@@ -30,12 +30,12 @@ const glb=await io.writeBinary(doc),check=await io.readBinary(glb),after=analyze
 if(after.points.length!==before.points.length||JSON.stringify(after.bounds)!==JSON.stringify(before.bounds)){
  const b=boundsOf(after.points);if(after.points.length!==before.points.length||b.min.some((x,i)=>Math.abs(x-bounds.min[i])>1e-5)||b.max.some((x,i)=>Math.abs(x-bounds.max[i])>1e-5))throw Error('Rest geometry changed');
 }
-if(check.getRoot().listSkins().length!==1||check.getRoot().listSkins()[0].listJoints().length!==22||result.maxWeightError>1e-5||after.animations.length!==6)throw Error('Pilot output integrity failed');
+if(check.getRoot().listSkins().length!==1||check.getRoot().listSkins()[0].listJoints().length!==22||result.maxWeightError>1e-5||after.animations.length!==PILOT_HERO.clips.length)throw Error('Pilot output integrity failed');
 const verifiedSockets=result.sockets.map(s=>{const n=check.getRoot().listNodes().find(n=>n.getName()===s.name);const bone=check.getRoot().listSkins()[0].listJoints().find(n=>n.getName()===s.bone);if(!n||!bone||!bone.listChildren().includes(n)||n.getMesh()||n.getTranslation().some((v,i)=>Math.abs(v-s.offset[i])>1e-6)||n.getRotation().some((v,i)=>Math.abs(v-s.rotation[i])>1e-6))throw Error('Invalid socket '+s.name);return s;});
 const deformation=auditHeroDeformation(check,41);
-if(deformation.clips.length!==6||deformation.clips.some(c=>c.maxOverDouble!==0||c.maxUnderHalf!==0))throw Error('Motion deformation threshold exceeded '+JSON.stringify(deformation));
+if(deformation.clips.length!==PILOT_HERO.clips.length||PILOT_HERO.clips.some(n=>!deformation.clips.some(c=>c.name===n))||deformation.clips.some(c=>c.maxOverDouble!==0||c.maxUnderHalf!==0))throw Error('Motion deformation threshold exceeded '+JSON.stringify(deformation));
 const death=deformation.clips.find(c=>c.name==='PilotDeath');
 if(!death||Math.abs(death.minFloorError)>.005||Math.abs(death.maxFloorError)>.005||death.finalHeight/death.restHeight>.4)throw Error('Death ground contact or final pose failed '+JSON.stringify(death));
 if(deformation.restMaxDrift>1e-5||deformation.clips.some(c=>c.maxStretch>2.05))throw Error('Deformation regression '+JSON.stringify(deformation));
-const report={deformation,sockets:verifiedSockets,stage:'experimental-rig-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,rigidBladeCandidateVertices:result.rigid,influencedJoints:result.influenced,joints,weightError:result.maxWeightError,animations:after.animations,sourceGeometryPreserved:true,warning:'Continuous rank-boundary weights and smooth provisional blade masks; six pilot clips, sampled edge and death ground-contact audit; visual deformation, collision, combat and gear not certified.'};
+const report={deformation,sockets:verifiedSockets,stage:'experimental-rig-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,rigidBladeCandidateVertices:result.rigid,influencedJoints:result.influenced,joints,weightError:result.maxWeightError,animations:after.animations,sourceGeometryPreserved:true,warning:'Continuous rank-boundary weights and smooth provisional blade masks; nine pilot clips, sampled edge and death ground-contact audit; visual deformation, collision, combat and gear not certified.'};
 await writeFile(join(out,'dark-elf-warrior-pilot.glb'),glb);await writeFile(join(out,'manifest.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));

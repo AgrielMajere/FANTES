@@ -1,3 +1,4 @@
+import {PILOT_HERO} from '../src/review-heroes.mjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {NodeIO} from '@gltf-transform/core';
@@ -21,7 +22,7 @@ for(let i=1;i<3;i++){
 }
 node.setName('BodyWithGripsAndOpenSeams');primitive.setIndices(makeIndices(0));
 const glb=await io.writeBinary(doc),check=await io.readBinary(glb),meshes=check.getRoot().listNodes().filter(n=>n.getMesh()&&n.getSkin());
-if(meshes.length!==3||check.getRoot().listSkins().length!==1||check.getRoot().listAnimations().length!==6)throw Error('Split export integrity');
+if(meshes.length!==3||check.getRoot().listSkins().length!==1||check.getRoot().listAnimations().length!==PILOT_HERO.clips.length)throw Error('Split export integrity');
 const count=meshes.reduce((s,n)=>s+n.getMesh().listPrimitives()[0].getIndices().getCount()/3,0);
 if(count!==report.triangles)throw Error('Lost triangles');
 const reportOut={...report,stage:'diagnostic-not-playable',originalFacesPreserved:true,warning:'Outer blades only. Grips remain fused; open seams need reconstruction. Do not use as an unarmed model.'};

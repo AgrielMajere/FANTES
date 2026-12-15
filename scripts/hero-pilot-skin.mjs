@@ -102,6 +102,15 @@ export const PILOT_MOTION_PROFILES=Object.freeze([
  {name:'PilotRun',duration:.64,loop:true,tracks:[
  ['LeftUpLeg',[1,0,0],[0,.26,0,-.26,0]],['RightUpLeg',[1,0,0],[0,-.26,0,.26,0]],['LeftLeg',[1,0,0],[.04,.04,.04,-.04,.04]],['RightLeg',[1,0,0],[.04,-.04,.04,.04,.04]],['LeftArm',[1,0,0],[0,-.04,0,.04,0]],['RightArm',[1,0,0],[0,.04,0,-.04,0]],['Spine1',[0,1,0],[0,.025,0,-.025,0]]]}
 ]);
+// Individually deformation-tested warrior abilities, preserving baked original blades.
+export const PILOT_WARRIOR_PROFILES=Object.freeze([
+ {name:'PilotPower',duration:1.04,tracks:[
+ ['Hips',[1,0,0],[0,-.12,.24,.08,0]],['Spine1',[1,0,0],[0,-.05,.10,.03,0]],['Spine2',[1,0,0],[0,-.04,.07,.02,0]],['RightArm',[1,0,0],[0,-.06,.08,.03,0]],['LeftArm',[1,0,0],[0,-.06,.08,.03,0]],['Head',[1,0,0],[0,-.04,.05,.02,0]]].map(([n,a,v])=>[n,a,v.map(x=>x*.4)])},
+ {name:'PilotCry',duration:1.15,tracks:[
+ ['Hips',[1,0,0],[0,-.035,-.06,-.035,0]],['Spine1',[1,0,0],[0,-.04,-.08,-.04,0]],['Head',[1,0,0],[0,-.08,-.15,-.08,0]],['LeftArm',[0,0,1],[0,.04,.08,.04,0]],['RightArm',[0,0,1],[0,-.04,-.08,-.04,0]],['LeftForeArm',[1,0,0],[0,-.04,-.06,-.04,0]],['RightForeArm',[1,0,0],[0,-.04,-.06,-.04,0]]].map(([n,a,v])=>[n,a,v.map(x=>x*.8)])},
+ {name:'PilotSpin',duration:1.1,tracks:[
+ ['Hips',[0,1,0],[0,Math.PI/2,Math.PI,3*Math.PI/2,2*Math.PI]],['Spine1',[0,1,0],[0,.025,0,-.025,0]],['LeftArm',[0,0,1],[0,.025,.04,.025,0]],['RightArm',[0,0,1],[0,-.025,-.04,-.025,0]],['LeftUpLeg',[1,0,0],[0,.08,0,-.08,0]],['RightUpLeg',[1,0,0],[0,-.08,0,.08,0]]]}
+]);
 export function addPilotAnimations(doc,bones){
  const buffer=doc.getRoot().listBuffers()[0];
  const make=(name,duration,tracks)=>{
@@ -118,7 +127,7 @@ export function addPilotAnimations(doc,bones){
  const harmonic=(tracks)=>tracks.map(([n,a,amplitude,phase])=>[n,a,Array.from({length:5},(_,i)=>amplitude*Math.sin(i*Math.PI/2+phase))]);
  make('PilotIdle',2.4,harmonic([['Spine1',[1,0,0],.035,0],['Head',[0,1,0],.05,0]]));
  make('PilotWalk',1.1,harmonic([['LeftUpLeg',[1,0,0],.25,0],['RightUpLeg',[1,0,0],.25,Math.PI],['LeftLeg',[1,0,0],.12,Math.PI/2],['RightLeg',[1,0,0],.12,-Math.PI/2],['LeftArm',[1,0,0],.04,Math.PI],['RightArm',[1,0,0],.04,0],['Spine1',[0,1,0],.04,0]]));
- for(const p of PILOT_MOTION_PROFILES)make(p.name,p.duration,p.tracks);
+ for(const p of [...PILOT_MOTION_PROFILES,...PILOT_WARRIOR_PROFILES])make(p.name,p.duration,p.tracks);
  addPilotDeath(doc,bones);
 }
 

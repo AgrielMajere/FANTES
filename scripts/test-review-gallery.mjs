@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {REVIEW_GROUPS} from '../src/review-sources.mjs';
-import {REVIEW_HEROES} from '../src/review-heroes.mjs';
+import {REVIEW_HEROES,PILOT_HERO} from '../src/review-heroes.mjs';
 import {REVIEW_DECISIONS} from '../src/review-decisions.mjs';
 const root=resolve('dist'),types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.glb':'application/octet-stream','.wasm':'application/wasm','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.json':'application/json'};
 const server=createServer(async(req,res)=>{try{let path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(path!==root&&!path.startsWith(root+sep))throw Error('unsafe');if((await stat(path)).isDirectory())path=resolve(path,'index.html');res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream'});res.end(await readFile(path));}catch{res.writeHead(404);res.end('not found');}});
@@ -49,8 +49,8 @@ try{
   if(await host.getAttribute('data-pilot-sockets')!=='3')throw Error('Pilot socket count');
   await card.locator('.pilot-sockets-toggle').check();if(await host.getAttribute('data-pilot-sockets-visible')!=='true')throw Error('Pilot socket toggle');
   await card.locator('.pilot-sockets-toggle').uncheck();if(await host.getAttribute('data-pilot-sockets-visible')!=='false')throw Error('Pilot socket hide');
-  const select=card.locator('.clip');await select.locator('option').nth(5).waitFor({state:'attached',timeout:60000});
-  const clips=await select.locator('option').allTextContents();if(clips.length!==6||!clips.some(s=>s.includes('PilotDeath')))throw Error('Pilot clips '+clips);
+  const select=card.locator('.clip');await select.locator('option').nth(PILOT_HERO.clips.length-1).waitFor({state:'attached',timeout:60000});
+  const clips=await select.locator('option').allTextContents();if(clips.length!==PILOT_HERO.clips.length||PILOT_HERO.clips.some(n=>!clips.some(s=>s.startsWith(n+' ·'))))throw Error('Pilot clips '+clips);
   await select.selectOption({label:clips.find(s=>s.includes('PilotDeath'))});
   await page.waitForFunction(()=>{const d=document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset;return d?.pilotClip==='PilotDeath'&&d.pilotFinished==='true';},{},{timeout:90000});
   await card.locator('.restart-preview').click();if(await host.getAttribute('data-pilot-finished')!=='false')throw Error('Pilot restart failed');
@@ -59,13 +59,14 @@ try{
   await page.waitForFunction(()=>document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset.pilotEngine==='ready',{},{timeout:120000});
   await select.locator('option[value="Attack1H"]').waitFor({state:'attached',timeout:60000});await select.selectOption('Attack1H');
   await page.waitForFunction(()=>{const d=document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset;return d?.pilotEngineAction==='Attack1H'&&d.pilotEngineHits==='1'&&d.pilotEngineCompleted==='1';},{},{timeout:90000});
+  for(const action of ['Attack2H','Cheer','Spin']){await select.selectOption(action);await page.waitForFunction(action=>{const d=document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset;return d?.pilotEngineAction===action&&d.pilotEngineCompleted==='1'&&d.pilotEngineHits===(action==='Cheer'?'0':'1');},action,{timeout:90000});}
   await select.selectOption('Death');await page.waitForFunction(()=>{const d=document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset;return d?.pilotEngineAction==='Death'&&d.pilotEngineDead==='true'&&d.pilotEngineCompleted==='1';},{},{timeout:90000});
   await select.selectOption('Walk');await page.waitForFunction(()=>{const d=document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset;return d?.pilotEngineAction==='Walk'&&d.pilotEngineDead==='false';},{},{timeout:90000});
   await card.locator('.pilot-engine-toggle').uncheck();await page.waitForFunction(()=>document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset.pilotBones==='22',{},{timeout:120000});
   await card.locator('.open-preview').click({timeout:60000});
  }
  console.log('PASS pilot engine attack callback, death and reset to walk');
- console.log('PASS exact dark elf pilot 22 bones, six clips, one-shot death, restart and walk');
+ console.log('PASS exact dark elf pilot 22 bones, nine clips, one-shot death, restart and walk');
  await page.locator('#review-search').fill('nm_review_elf_warrior_cc');
  {const card=page.locator('#current-row [data-model-id="game:nm_review_elf_warrior_cc"]'),host=card.locator('.preview-host');
   if(await card.count()!==1)throw Error('Recolored elf card missing');

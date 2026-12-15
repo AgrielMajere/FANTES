@@ -1,3 +1,4 @@
+import {PILOT_HERO} from '../src/review-heroes.mjs';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -8,7 +9,7 @@ const dir=process.argv[2]||'hero-blade-split',out=process.argv[3]||'hero-blade-c
 await mkdir(out,{recursive:true});
 const io=new NodeIO().registerExtensions([KHRMeshQuantization]),bytes=await readFile(join(dir,'dark-elf-blade-split.glb')),doc=await io.readBinary(new Uint8Array(bytes));
 const root=doc.getRoot(),nodes=root.listNodes().filter(n=>n.getMesh()&&n.getSkin());
-if(nodes.length!==3||root.listSkins().length!==1||root.listAnimations().length!==6)throw Error('Unexpected split layout');
+if(nodes.length!==3||root.listSkins().length!==1||root.listAnimations().length!==PILOT_HERO.clips.length)throw Error('Unexpected split layout');
 const expected={BodyWithGripsAndOpenSeams:[18445,27],RightBladeOuter:[408,14],LeftBladeOuter:[385,13]},regions=[];
 for(const n of nodes){
  const name=n.getName(),e=expected[name];if(!e)throw Error('Unexpected part '+name);
@@ -21,7 +22,7 @@ for(const n of nodes){
 }
 const glb=await io.writeBinary(doc),check=await io.readBinary(glb);
 const meshes=check.getRoot().listNodes().filter(n=>n.getMesh()&&n.getSkin());
-if(meshes.length!==3||check.getRoot().listAnimations().length!==6||check.getRoot().listSkins()[0].listJoints().length!==22)throw Error('Export integrity');
+if(meshes.length!==3||check.getRoot().listAnimations().length!==PILOT_HERO.clips.length||check.getRoot().listSkins()[0].listJoints().length!==22)throw Error('Export integrity');
 for(const n of meshes){const p=n.getMesh().listPrimitives()[0];if(meshEdges(p.getAttribute('POSITION').getArray(),p.getIndices().getArray()).some(e=>e.length!==2||e[0].ka===e[1].ka))throw Error('Export reopened seam');}
 const triangles=meshes.reduce((s,n)=>s+n.getMesh().listPrimitives()[0].getIndices().getCount()/3,0);
 if(triangles!==19292)throw Error('Unexpected triangle count '+triangles);
