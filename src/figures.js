@@ -1,4 +1,5 @@
 import {applyReviewPalette} from './review-palettes.mjs';
+import {sasquatchToneRGB} from './sasquatch-settlement.mjs';
 import {fitGoblinPauldrons,disposeGoblinPauldrons} from './review-pauldrons.mjs';
 export {disposeGoblinPauldrons};
 import * as THREE from 'three';
@@ -182,6 +183,7 @@ export async function make(spec){
     const nm = mats.map(src => {
       const mt = src.clone();
       if(def.palette)applyReviewPalette(mt,def.palette);
+      if(body==='nm_review_sasquatch'&&look.sasquatchTone&&mt.color){const c=mt.color;c.setRGB(...sasquatchToneRGB([c.r,c.g,c.b],look.sasquatchTone));mt.userData={...mt.userData,sasquatchTone:[...look.sasquatchTone]};}
       const n = (src.name || '') + ' ' + (m.name || '');
       if(/Outfit_Top/.test(n) && look.top) mt.color.set(look.top);
       if(/Outfit_Bottom/.test(n) && look.bottom) mt.color.set(look.bottom);
