@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {Document,NodeIO} from '@gltf-transform/core';
-import {darkElfLandmarks,vertexWeights,skinPilot,addPilotAnimations} from '../scripts/hero-pilot-skin.mjs';
+import {darkElfLandmarks,darkElfBladeBlend,vertexWeights,skinPilot,addPilotAnimations} from '../scripts/hero-pilot-skin.mjs';
 import {REQUIRED_JOINTS} from '../scripts/hero-rig-geometry.mjs';
 const b={min:[-.66,-.958,-.293],max:[.646,.949,.292],center:[-.007,-.0045,-.0005],size:[1.306,1.907,.585]};
 test('pilot uses 22 distinct anatomical landmarks and normalized weights',()=>{
@@ -16,4 +16,12 @@ test('pilot skin exports real joints weights and two skeletal clips preserving m
  assert.equal(root.listSkins()[0].listJoints().length,22);assert.equal(root.listAnimations().length,2);
  assert.deepEqual([...root.listMeshes()[0].listPrimitives()[0].getAttribute('POSITION').getArray()],[...p.getArray()]);
  assert.equal(root.listMeshes()[0].listPrimitives()[0].getAttribute('WEIGHTS_0').getCount(),3);
+});
+
+test('blade transition and centerline weights remain continuous and normalized',()=>{
+ const j=darkElfLandmarks(b);const dense=p=>{const r=vertexWeights(p,j,darkElfBladeBlend(p));const d=Array(22).fill(0);r.indices.forEach((i,k)=>d[i]+=r.weights[k]);return d;};
+ for(const x of [-.045,.045,.28,.42,-.28,-.42]){
+  const a=dense([x-1e-6,.06,.12]),b=dense([x+1e-6,.06,.12]);assert.ok(a.reduce((s,v,i)=>s+Math.abs(v-b[i]),0)<.01);
+ }
+ assert.equal(darkElfBladeBlend([.55,-.15,0]).amount,1);assert.equal(darkElfBladeBlend([.1,-.15,0]),null);
 });

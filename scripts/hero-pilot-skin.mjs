@@ -4,18 +4,40 @@ import {REQUIRED_JOINTS} from './hero-rig-geometry.mjs';
 export const PARENTS=Object.freeze({Hips:null,Spine:'Hips',Spine1:'Spine',Spine2:'Spine1',Neck:'Spine2',Head:'Neck',LeftShoulder:'Spine2',LeftArm:'LeftShoulder',LeftForeArm:'LeftArm',LeftHand:'LeftForeArm',RightShoulder:'Spine2',RightArm:'RightShoulder',RightForeArm:'RightArm',RightHand:'RightForeArm',LeftUpLeg:'Hips',LeftLeg:'LeftUpLeg',LeftFoot:'LeftLeg',LeftToeBase:'LeftFoot',RightUpLeg:'Hips',RightLeg:'RightUpLeg',RightFoot:'RightLeg',RightToeBase:'RightFoot'});
 const endJoint={Hips:'Spine',Spine:'Spine1',Spine1:'Spine2',Spine2:'Neck',Neck:'Head',LeftShoulder:'LeftArm',LeftArm:'LeftForeArm',LeftForeArm:'LeftHand',RightShoulder:'RightArm',RightArm:'RightForeArm',RightForeArm:'RightHand',LeftUpLeg:'LeftLeg',LeftLeg:'LeftFoot',LeftFoot:'LeftToeBase',RightUpLeg:'RightLeg',RightLeg:'RightFoot',RightFoot:'RightToeBase'};
 const distance=(p,a,b)=>{const d=b.clone().sub(a),t=d.lengthSq()?Math.max(0,Math.min(1,p.clone().sub(a).dot(d)/d.lengthSq())):0;return p.distanceToSquared(a.clone().addScaledVector(d,t));};
+const clamp=x=>Math.max(0,Math.min(1,x));
+const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
+// Subtract the fifth-largest influence before normalization. This makes the
+// entering/leaving fourth influence fade to zero at the rank boundary.
+function sparseWeights(raw){
+ const ranked=raw.map((w,i)=>({w,i})).sort((a,b)=>b.w-a.w||a.i-b.i);
+ const threshold=ranked[4]?.w||0,top=ranked.slice(0,4);
+ let weights=top.map(r=>Math.max(0,r.w-threshold)),total=weights.reduce((a,b)=>a+b,0);
+ if(total<1e-20){weights=top.map(r=>r.w);total=weights.reduce((a,b)=>a+b,0);}
+ return {indices:top.map(r=>r.i),weights:weights.map(w=>w/total)};
+}
+export function darkElfBladeBlend([x,y]){
+ const hand=x>=0?'LeftHand':'RightHand',amount=smooth((Math.abs(x)-.28)/.14)*smooth((.14-y)/.10)*smooth((y+.45)/.10);
+ return amount>0?{hand,amount}:null;
+}
 export function vertexWeights(point,joints,rigidHand=null){
- if(rigidHand)return {indices:[REQUIRED_JOINTS.indexOf(rigidHand),0,0,0],weights:[1,0,0,0]};
+ if(typeof rigidHand==='string')return {indices:[REQUIRED_JOINTS.indexOf(rigidHand),0,0,0],weights:[1,0,0,0]};
  const p=new Vector3(...point),vectors=Object.fromEntries(REQUIRED_JOINTS.map(n=>[n,new Vector3(...joints[n])]));
- const ranked=REQUIRED_JOINTS.map((n,i)=>{
+ const raw=REQUIRED_JOINTS.map(n=>{
   const a=vectors[n],b=vectors[endJoint[n]]||a;
   let d=distance(p,a,b);
-  // Restrict cross-body influence away from the centreline.
-  if((n.startsWith('Left')&&p.x<-.045)||(n.startsWith('Right')&&p.x>.045))d+=.12;
-  return {i,d};
- }).sort((a,b)=>a.d-b.d||a.i-b.i).slice(0,4);
- const w=ranked.map(r=>1/Math.pow(r.d+.0012,2)),total=w.reduce((a,b)=>a+b,0);
- return {indices:ranked.map(r=>r.i),weights:w.map(x=>x/total)};
+  const side=n.startsWith('Left')?1:n.startsWith('Right')?-1:0;
+  if(side)d+=.12*Math.pow(clamp((-side*p.x+.025)/.15),2);
+  return 1/Math.pow(d+.0012,1.5);
+ });
+ const first=sparseWeights(raw),dense=Array(REQUIRED_JOINTS.length).fill(0);
+ first.indices.forEach((i,k)=>dense[i]=first.weights[k]);
+ if(rigidHand){
+  const i=REQUIRED_JOINTS.indexOf(rigidHand.hand),amount=clamp(rigidHand.amount);
+  if(i<0||!Number.isFinite(amount))throw Error('Invalid blade blend');
+  for(let k=0;k<dense.length;k++)dense[k]*=1-amount;
+  dense[i]+=amount;
+ }
+ return sparseWeights(dense);
 }
 // Landmark coordinates are based on the actual three-view projection from audit 49539352252.
 // Pixel space has identical orthographic scale in all views. Left/right are anatomical.

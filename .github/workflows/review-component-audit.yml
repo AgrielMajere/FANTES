@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [development/isometric-world]
-    paths: ['.github/workflows/review-component-audit.yml','scripts/prepare-dragon-components.mjs','scripts/prepare-hero-rigging.mjs','scripts/hero-rig-geometry.mjs','scripts/hero-pilot-skin.mjs','scripts/build-hero-rig-pilot.mjs']
+    paths: ['.github/workflows/review-component-audit.yml','scripts/prepare-dragon-components.mjs','scripts/prepare-hero-rigging.mjs','scripts/hero-rig-geometry.mjs','scripts/hero-pilot-skin.mjs','scripts/build-hero-rig-pilot.mjs','scripts/audit-hero-deformation.mjs']
 permissions:
   contents: read
 jobs:
