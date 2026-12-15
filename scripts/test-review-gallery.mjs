@@ -4,6 +4,7 @@ import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {REVIEW_GROUPS} from '../src/review-sources.mjs';
 import {REVIEW_HEROES} from '../src/review-heroes.mjs';
+import {REVIEW_DECISIONS} from '../src/review-decisions.mjs';
 const root=resolve('dist'),types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.glb':'application/octet-stream','.wasm':'application/wasm','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.json':'application/json'};
 const server=createServer(async(req,res)=>{try{let path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(path!==root&&!path.startsWith(root+sep))throw Error('unsafe');if((await stat(path)).isDirectory())path=resolve(path,'index.html');res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream'});res.end(await readFile(path));}catch{res.writeHead(404);res.end('not found');}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -28,6 +29,10 @@ try{
  await page.locator('#show-excluded').check();await page.locator('[data-model-id="game:gen_berserker"] .excluded-mark').waitFor({state:'attached'});
  await page.locator('#show-excluded').uncheck();if(await page.locator('[data-model-id="game:gen_berserker"]').count())throw Error('Rejected filter failed');
  console.log('PASS two horizontal rows, canonical bodies, rejected filter and best archive variants',counts);
+ {const totals=Object.values(REVIEW_DECISIONS);const summary=await page.locator('#review-progress').innerText();if(!summary.includes('Зауваження: '+totals.length)||!summary.includes('Виконано: '+totals.filter(d=>d.state==='applied').length))throw Error('Live review progress '+summary);}
+ await page.locator('#review-search').fill('Ганфаул');
+ {const card=page.locator('#current-row [data-model-id="game:nm_mx_ganfaul"]');if(await card.count()!==1||await card.getAttribute('data-review-state')!=='applied'||!(await card.locator('.model-meta').innerText()).includes('Руїни мертвих')||!(await card.locator('.notes-list').innerText()).includes('Виконано'))throw Error('Ganfaul completion not visible in library');}
+ console.log('PASS live review counts and Ganfaul completed card');
  for(const [id,name,place] of [['nm_review_boxer','Боєць Остап','Брама Випробувань'],['nm_review_cyberpunk_character','Кіборг Пайк','Місто Шляху'],['nm_review_cyborg','Кіборг Бені','Залізний Кряж'],['nm_review_dragonkin','Ящеролюд Сарек','Пухнасті Пагорби']]){await page.locator('#review-search').fill(name);const card=page.locator('#current-row [data-model-id="game:'+id+'"]');if(await card.count()!==1||!(await card.locator('.card-title').innerText()).includes(name)||!(await card.locator('.model-meta').innerText()).includes(place)||await card.getAttribute('data-review-state')!=='applied')throw Error('Integrated NPC search/status '+id);}
  await page.locator('#review-search').fill('');
  for(const [id,name,place] of [['nm_review_skeleton_warrior','Скелет-воїн','Руїни мертвих'],['nm_review_forest_troll','Лісовий троль','Темний ліс']]){await page.locator('#review-search').fill(name);const card=page.locator('#current-row [data-model-id="game:'+id+'"]');if(await card.count()!==1||!(await card.locator('.model-meta').innerText()).includes(place)||await card.getAttribute('data-review-state')!=='applied')throw Error('Integrated creature gallery '+id);}
