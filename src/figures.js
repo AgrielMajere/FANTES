@@ -11,6 +11,7 @@ import {inPlaceLocomotion,closeLocomotionLoop} from './animation-motion.mjs';
 import {isolateElemental} from './elemental-variants.mjs';
 import {wolfAction} from './wolf-action.mjs';
 import {weaponGripFrame} from './weapon-grip.mjs';
+import {fitIronSword} from './review-iron-sword.mjs';
 import { buildWeapon, buildCape, buildWizardHat, buildHood, buildCrown } from './weapons.js';
 
 // Figures: realistic humans, armoured soldiers, procedural skeletons and slimes,
@@ -298,7 +299,15 @@ export async function make(spec){
   }
   const VERT = { staff: 1, scepter: 1, bow: 1 };
   const LIFT = { staff: 4, scepter: .6, sword: -.15, greatsword: -.1, axe: -.1, mace: -.1, club: -.1, dagger: -.3, bow: 5 };
-  if(gear.right){ const w = buildWeapon(gear.right.type, gear.right); if(w){ w.userData.type = gear.right.type; attached.right = grip('Right', w, LIFT[gear.right.type]); attached.rightObj = w; } }
+  if(gear.right){
+    let w;
+    if(gear.right.reviewAsset==='review_iron_sword'&&gear.right.type==='sword'){
+      try{const archive=await loadModel('review_c1fae0ac3bd61c751b09');w=fitIronSword(archive.scene,1.1);}
+      catch(e){attached.reviewSwordError=String(e.message||e);console.warn('Iron sword fit',e.message);}
+    }
+    if(!w)w=buildWeapon(gear.right.type,gear.right);
+    if(w){w.userData.type=gear.right.type;attached.right=grip('Right',w,LIFT[gear.right.type]);attached.rightObj=w;if(attached.right&&w.userData.reviewAsset==='review_iron_sword')attached.reviewSword=w;}
+  }
   if(gear.left){
     const w = buildWeapon(gear.left.type, gear.left);
     if(w){ w.userData.type = gear.left.type;

@@ -46,6 +46,11 @@ try{
    }else if(result.flag)failed.push(hero.id+':unexpected flag');
   }catch(e){failed.push(hero.id);console.log('HERO GEAR ERROR',hero.id,String(e));}
  }
+ for(const id of ['nm_review_armored_knight','nm_review_female_knight']){
+ const result=await page.evaluate(id=>window.__gm.auditHeroGear(id,true),id);
+ console.log('EXACT IRON SWORD AUDIT',JSON.stringify(result));
+ if(!result.sword||result.swordError||result.sword.vertices<12||result.sword.meshes<1||!result.entries[0].attached||!result.moved[0])failed.push(id+':iron-sword');
+ }
  if(errors.length||failed.length)throw Error('Hero gear failures: '+JSON.stringify({failed,errors}));
  console.log('PASS all reviewed hero weapons, shield attachment and combat motion');
 }catch(e){console.error('FAIL',String(e));throw e;}finally{await browser.close();server.close();}

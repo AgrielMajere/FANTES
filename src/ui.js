@@ -246,7 +246,7 @@ export function createUI(o){
     Object.entries(it.bonus || {}).forEach(([k, v]) => h += '<div style="color:#8fd88f">+' + v + ' ' + RPG.BONUS_N[k] + '</div>');
     if(it.k === 'weapon'){ const W = RPG.WEAPONS[it.w]; const ok = W.cls.includes(P.cls); h += '<div style="opacity:.75;font-size:11.5px;margin-top:3px">Для класів: ' + W.cls.map(c => RPG.CLASSES[c].n).join(', ') + (ok ? '' : ' — <span style="color:#ff7a6a">не для вашого класу</span>') + '</div>'; }
     if(it.k === 'shield' && !RPG.CLASSES[P.cls].off) h += '<div style="color:#ff7a6a;font-size:11.5px">Ваш клас не носить щит</div>';
-    const reviewed=REVIEW_EQUIPMENT_BY_ID[it.reviewAsset]; if(reviewed?.components)h+='<div style="font-size:11px;opacity:.75">Автор: '+esc(reviewed.author)+' · '+esc(reviewed.license)+' · адаптовані оригінальні деталі</div>'; if(reviewed)h+='<button class="gm-btn" data-toy-preview>Переглянути 3D</button><div data-toy-host></div>';
+    const reviewed=REVIEW_EQUIPMENT_BY_ID[it.reviewAsset]; if(reviewed?.author)h+='<div style="font-size:11px;opacity:.75">Автор: '+esc(reviewed.author)+' · '+esc(reviewed.license)+' · оригінальна модель</div>'; if(reviewed)h+='<button class="gm-btn" data-toy-preview>Переглянути 3D</button><div data-toy-host></div>';
     return h;
   };
   const slotOf = it => it.k === 'weapon' ? 'weapon' : it.k;

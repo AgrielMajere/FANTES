@@ -93,7 +93,7 @@ export function createCombat(o){
     const task=(async()=>{
       const def=m.def;
       try{
-        const f=def.slime?F.makeSlime(def.slime):await F.make(def.fig);
+        const f=await (def.slime?F.makeSlime(def.slime):F.make(def.fig));
         m.fig=f;f.obj.position.set(m.x,monsterGround(m),m.z);f.obj.rotation.y=m.heading;scene.add(f.obj);
         if(m.dead)f.obj.visible=false;
         const proxy=new THREE.Mesh(new THREE.CylinderGeometry(Math.max(.5,m.rad+.2),Math.max(.5,m.rad+.2),(f.height||1.8)+.4,8),new THREE.MeshBasicMaterial({visible:false}));
