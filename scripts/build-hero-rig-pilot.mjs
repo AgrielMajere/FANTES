@@ -28,10 +28,11 @@ const glb=await io.writeBinary(doc),check=await io.readBinary(glb),after=analyze
 if(after.points.length!==before.points.length||JSON.stringify(after.bounds)!==JSON.stringify(before.bounds)){
  const b=boundsOf(after.points);if(after.points.length!==before.points.length||b.min.some((x,i)=>Math.abs(x-bounds.min[i])>1e-5)||b.max.some((x,i)=>Math.abs(x-bounds.max[i])>1e-5))throw Error('Rest geometry changed');
 }
-if(check.getRoot().listSkins().length!==1||check.getRoot().listSkins()[0].listJoints().length!==22||result.maxWeightError>1e-5||after.animations.length!==5)throw Error('Pilot output integrity failed');
+if(check.getRoot().listSkins().length!==1||check.getRoot().listSkins()[0].listJoints().length!==22||result.maxWeightError>1e-5||after.animations.length!==6)throw Error('Pilot output integrity failed');
 const deformation=auditHeroDeformation(check,41);
-const newClips=new Set(['PilotHit','PilotAttack','PilotRun']);
-if(deformation.clips.filter(c=>newClips.has(c.name)).length!==3||deformation.clips.some(c=>newClips.has(c.name)&&(c.maxOverDouble!==0||c.maxUnderHalf!==0)))throw Error('New motion deformation threshold exceeded '+JSON.stringify(deformation));
+if(deformation.clips.length!==6||deformation.clips.some(c=>c.maxOverDouble!==0||c.maxUnderHalf!==0))throw Error('Motion deformation threshold exceeded '+JSON.stringify(deformation));
+const death=deformation.clips.find(c=>c.name==='PilotDeath');
+if(!death||Math.abs(death.minFloorError)>.005||Math.abs(death.maxFloorError)>.005||death.finalHeight/death.restHeight>.4)throw Error('Death ground contact or final pose failed '+JSON.stringify(death));
 if(deformation.restMaxDrift>1e-5||deformation.clips.some(c=>c.maxStretch>2.05))throw Error('Deformation regression '+JSON.stringify(deformation));
-const report={deformation,stage:'experimental-rig-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,rigidBladeCandidateVertices:result.rigid,influencedJoints:result.influenced,joints,weightError:result.maxWeightError,animations:after.animations,sourceGeometryPreserved:true,warning:'Continuous rank-boundary weights and smooth provisional blade masks; five pilot clips, sampled edge audit; visual deformation, collision, combat and gear not certified.'};
+const report={deformation,stage:'experimental-rig-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,rigidBladeCandidateVertices:result.rigid,influencedJoints:result.influenced,joints,weightError:result.maxWeightError,animations:after.animations,sourceGeometryPreserved:true,warning:'Continuous rank-boundary weights and smooth provisional blade masks; six pilot clips, sampled edge and death ground-contact audit; visual deformation, collision, combat and gear not certified.'};
 await writeFile(join(out,'dark-elf-warrior-pilot.glb'),glb);await writeFile(join(out,'manifest.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));

@@ -27,24 +27,26 @@ export function auditHeroDeformation(doc,samples=41){
   });
  };
  let restMaxDrift=0;const clips=[];
+ const bounds=poses=>{let min=Infinity,max=-Infinity;const v=new Vector3();for(const a of poses)for(let i=0;i<a.length;i+=3){v.fromArray(a,i).applyMatrix4(meshWorld);min=Math.min(min,v.y);max=Math.max(max,v.y);}return {min,max,height:max-min};};
  try{
-  const base=frame();for(let p=0;p<prims.length;p++){const a=prims[p].pos,b=base[p];for(let i=0;i<a.length;i+=3)restMaxDrift=Math.max(restMaxDrift,Math.hypot(a[i]-b[i],a[i+1]-b[i+1],a[i+2]-b[i+2]));}
+  const base=frame(),restBounds=bounds(base);for(let p=0;p<prims.length;p++){const a=prims[p].pos,b=base[p];for(let i=0;i<a.length;i+=3)restMaxDrift=Math.max(restMaxDrift,Math.hypot(a[i]-b[i],a[i+1]-b[i+1],a[i+2]-b[i+2]));}
   for(const animation of root.listAnimations()){
    const tracks=animation.listChannels().filter(c=>jointSet.has(c.getTargetNode())).map(c=>{
-    if(c.getTargetPath()!=='rotation'||c.getSampler().getInterpolation()!=='LINEAR')throw Error('Unsupported audit animation channel');
-    return {node:c.getTargetNode(),times:c.getSampler().getInput().getArray(),values:c.getSampler().getOutput().getArray()};
+    if(!['rotation','translation'].includes(c.getTargetPath())||c.getSampler().getInterpolation()!=='LINEAR')throw Error('Unsupported audit animation channel');
+    return {node:c.getTargetNode(),path:c.getTargetPath(),times:c.getSampler().getInput().getArray(),values:c.getSampler().getOutput().getArray()};
    });
    if(!tracks.length)continue;
    const duration=Math.max(...tracks.map(t=>t.times.at(-1))),q0=new Quaternion(),q1=new Quaternion();
-   let maxStretch=1,minRatio=1,maxOverDouble=0,maxUnderHalf=0;
-   for(let sample=0;sample<samples;sample++){
-    restore();const time=duration*sample/(samples-1);
-    for(const t of tracks){let i=0;while(i<t.times.length-2&&t.times[i+1]<time)i++;const f=Math.max(0,Math.min(1,(time-t.times[i])/(t.times[i+1]-t.times[i])));q0.fromArray(t.values,i*4);q1.fromArray(t.values,(i+1)*4);t.node.setRotation(q0.slerp(q1,f).toArray());}
-    const poses=frame();let over=0,under=0;
+   let maxStretch=1,minRatio=1,maxOverDouble=0,maxUnderHalf=0,minFloorError=Infinity,maxFloorError=-Infinity,finalHeight=restBounds.height;
+   const frameCount=animation.getName()==='PilotDeath'?Math.max(samples,121):samples;
+   for(let sample=0;sample<frameCount;sample++){
+    restore();const time=duration*sample/(frameCount-1);
+    for(const t of tracks){let i=0;while(i<t.times.length-2&&t.times[i+1]<time)i++;const f=Math.max(0,Math.min(1,(time-t.times[i])/(t.times[i+1]-t.times[i])));if(t.path==='rotation'){q0.fromArray(t.values,i*4);q1.fromArray(t.values,(i+1)*4);t.node.setRotation(q0.slerp(q1,f).toArray());}else t.node.setTranslation([0,1,2].map(k=>t.values[i*3+k]*(1-f)+t.values[(i+1)*3+k]*f));}
+    const poses=frame(),b=bounds(poses),floorError=b.min-restBounds.min;minFloorError=Math.min(minFloorError,floorError);maxFloorError=Math.max(maxFloorError,floorError);finalHeight=b.height;let over=0,under=0;
     for(let p=0;p<prims.length;p++){const a=poses[p];for(const [i,j,d] of prims[p].edges){const ratio=Math.hypot(a[i*3]-a[j*3],a[i*3+1]-a[j*3+1],a[i*3+2]-a[j*3+2])/d;if(!Number.isFinite(ratio))throw Error('Non-finite skin deformation');maxStretch=Math.max(maxStretch,ratio);minRatio=Math.min(minRatio,ratio);if(ratio>2)over++;if(ratio<.5)under++;}}
     maxOverDouble=Math.max(maxOverDouble,over);maxUnderHalf=Math.max(maxUnderHalf,under);
    }
-   clips.push({name:animation.getName(),samples,maxStretch,minRatio,maxOverDouble,maxUnderHalf});
+   clips.push({name:animation.getName(),samples:frameCount,maxStretch,minRatio,maxOverDouble,maxUnderHalf,minFloorError,maxFloorError,finalHeight,restHeight:restBounds.height});
   }
  }finally{restore();}
  return {restMaxDrift,clips};

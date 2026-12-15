@@ -115,6 +115,46 @@ export function addPilotAnimations(doc,bones){
  };
  const harmonic=(tracks)=>tracks.map(([n,a,amplitude,phase])=>[n,a,Array.from({length:5},(_,i)=>amplitude*Math.sin(i*Math.PI/2+phase))]);
  make('PilotIdle',2.4,harmonic([['Spine1',[1,0,0],.035,0],['Head',[0,1,0],.05,0]]));
- make('PilotWalk',1.1,harmonic([['LeftUpLeg',[1,0,0],.25,0],['RightUpLeg',[1,0,0],.25,Math.PI],['LeftLeg',[1,0,0],.12,Math.PI/2],['RightLeg',[1,0,0],.12,-Math.PI/2],['LeftArm',[1,0,0],.10,Math.PI],['RightArm',[1,0,0],.10,0],['Spine1',[0,1,0],.04,0]]));
+ make('PilotWalk',1.1,harmonic([['LeftUpLeg',[1,0,0],.25,0],['RightUpLeg',[1,0,0],.25,Math.PI],['LeftLeg',[1,0,0],.12,Math.PI/2],['RightLeg',[1,0,0],.12,-Math.PI/2],['LeftArm',[1,0,0],.04,Math.PI],['RightArm',[1,0,0],.04,0],['Spine1',[0,1,0],.04,0]]));
  for(const p of PILOT_MOTION_PROFILES)make(p.name,p.duration,p.tracks);
+ addPilotDeath(doc,bones);
+}
+
+// Death is a one-shot backward collapse, not a looping action. Each key is
+// grounded using the actual weighted vertex positions, not a guessed pivot.
+export function addPilotDeath(doc,bones){
+ const root=doc.getRoot(),buffer=root.listBuffers()[0],meshNode=root.listNodes().find(n=>n.getMesh()&&n.getSkin());
+ if(!meshNode)throw Error('Missing pilot skin');
+ const skin=meshNode.getSkin(),joints=skin.listJoints(),ib=skin.getInverseBindMatrices().getArray(),bind=joints.map((_,i)=>new Matrix4().fromArray(ib,i*16));
+ const meshWorld=new Matrix4().fromArray(meshNode.getWorldMatrix()),data=meshNode.getMesh().listPrimitives().map(p=>({pos:p.getAttribute('POSITION').getArray(),ids:p.getAttribute('JOINTS_0').getArray(),w:p.getAttribute('WEIGHTS_0').getArray()}));
+ const v=new Vector3(),sum=new Vector3(),up=new Vector3(1,0,0),q=new Quaternion();
+ let floor=Infinity;
+ for(const {pos} of data)for(let i=0;i<pos.length;i+=3){v.fromArray(pos,i).applyMatrix4(meshWorld);floor=Math.min(floor,v.y);}
+ const names=['Hips','LeftLeg','RightLeg','Head','LeftArm','RightArm'],hip=bones.get('Hips'),hipRest=hip.getTranslation().slice(),rest=names.map(n=>[bones.get(n),bones.get(n).getRotation().slice()]);
+ const count=61,duration=1.35,times=[],translation=[],rotations=Object.fromEntries(names.map(n=>[n,[]]));
+ try{
+  for(let i=0;i<count;i++){
+   const t=i/(count-1),f=Math.max(0,Math.min(1,(t-.10)/.65)),s=f*f*(3-2*f),k=.06*Math.sin(Math.PI*f);
+   const angles=[-Math.PI/2*s,k,k,-.05*s,.035*s,-.035*s];
+   times.push(t*duration);
+   for(const [index,n] of names.entries()){q.setFromAxisAngle(up,angles[index]);bones.get(n).setRotation(q.toArray());rotations[n].push(...q.toArray());}
+   const p=[hipRest[0],hipRest[1],hipRest[2]-.5*s];hip.setTranslation(p);
+   const transforms=joints.map((n,i)=>new Matrix4().fromArray(n.getWorldMatrix()).multiply(bind[i]));
+   let minY=Infinity;
+   for(const {pos,ids,w} of data)for(let i=0;i<pos.length/3;i++){
+    sum.set(0,0,0);
+    for(let k=0;k<4;k++)if(w[i*4+k]){v.fromArray(pos,i*3).applyMatrix4(transforms[ids[i*4+k]]);sum.addScaledVector(v,w[i*4+k]);}
+    minY=Math.min(minY,sum.y);
+   }
+   p[1]+=floor-minY;translation.push(...p);
+  }
+ }finally{hip.setTranslation(hipRest);for(const [n,r] of rest)n.setRotation(r);}
+ const anim=doc.createAnimation('PilotDeath'),input=doc.createAccessor('death-time').setType('SCALAR').setArray(new Float32Array(times)).setBuffer(buffer);
+ const track=(node,path,type,values)=>{
+  const output=doc.createAccessor('death-'+node.getName()+'-'+path).setType(type).setArray(new Float32Array(values)).setBuffer(buffer);
+  const sampler=doc.createAnimationSampler().setInput(input).setOutput(output).setInterpolation('LINEAR');
+  anim.addSampler(sampler).addChannel(doc.createAnimationChannel().setTargetNode(node).setTargetPath(path).setSampler(sampler));
+ };
+ for(const n of names)track(bones.get(n),'rotation','VEC4',rotations[n]);
+ track(hip,'translation','VEC3',translation);
 }
