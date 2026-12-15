@@ -7,6 +7,9 @@ import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import {make,makeSlime} from '../figures.js';
 import '../newmodels.js';
 import {recolorTiltWerewolf} from '../review-werewolf-color.mjs';
+import {applyReviewPalette} from '../review-palettes.mjs';
+function colorArchive(obj,palette){const mats=new Set();obj.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)mats.add(m);});for(const m of mats)applyReviewPalette(m,palette);}
+function countPalette(obj,palette){let count=0;obj.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m?.userData?.reviewPalette===palette)count++;});return count;}
 
 function resources(obj,disposeGeometry=true){
  const geometries=new Set(),materials=new Set(),textures=new Set();
@@ -55,6 +58,7 @@ async function load(model,ctx,thumb=false){
  if(model.kind==='archive'||(thumb&&model.file&&model.body!=='bones'&&model.body!=='nm_druid'&&!model.spec&&!model.slime)){
   const gltf=await ctx.loader.loadAsync(model.url||'./models/'+model.file+'.glb'),obj=gltf.scene;
   if(model.werewolfColor){try{obj.userData.werewolfColor=recolorTiltWerewolf(obj);}catch(e){resources(obj);throw e;}}
+  if(model.reviewPalette&&!model.originalColor)colorArchive(obj,model.reviewPalette);
   if(model.components?.length){let extracted;try{extracted=extractComponents(obj,model.components);}catch(e){resources(obj);throw e;}return {obj:extracted.group,clips:[],select(){return null;},tick(){},dispose(){extracted.dispose();resources(obj);}};}
   const mixer=new THREE.AnimationMixer(obj);
   const clips=gltf.animations.map((c,i)=>({id:String(i),name:c.name||'Animation '+(i+1),source:'Оригінальна'}));
@@ -66,7 +70,7 @@ async function load(model,ctx,thumb=false){
  if(model.slime){const inst=makeSlime(model.slime);let mode='Idle';
   return {obj:inst.obj,clips:['Idle','Walk','Attack','Hit','Death'].map(name=>({id:name,name,source:'Процедурна'})),select(id){mode=id;if(['Attack','Hit','Death'].includes(id))inst.oneShot(id);return null;},tick:dt=>inst.update(dt,mode==='Walk'),dispose(){resources(inst.obj);}};
  }
- const inst=await make(model.spec||{body:model.body,height:model.height,look:{hat:false},gear:{}});
+ const inst=await make({... (model.spec||{body:model.body,height:model.height,look:{hat:false},gear:{}}),originalColor:!!model.originalColor});
  const clips=inst.reviewAnimations?.()||[];let moving=false;
  return {obj:inst.obj,clips,select(id){const result=inst.reviewPlay(id);moving=!!result&&/^game:(Walk|Run)$/.test(id);return result;},tick:dt=>{inst.update(dt,moving);inst.tick?.(dt);},dispose(){inst.mixer?.stopAllAction();resources(inst.obj,false);}};
 }
@@ -88,6 +92,7 @@ function acquirePreviewRenderer(embedded){
  return entry;
 }
 export function mountReviewViewer(host,model,onClips,onError){
+ delete host.dataset.paletteMaterials;delete host.dataset.paletteMode;
  let entry;
  try{entry=acquirePreviewRenderer(!!model.embedded);}catch(e){onError('3D недоступне в браузері');return {dispose(){},select(){},pause(){},speed(){},spin(){}};}
  const {renderer,ctx}=entry;
@@ -99,7 +104,7 @@ export function mountReviewViewer(host,model,onClips,onError){
  const api={select(id){if(!modelObj)return false;if(model.slime&&id==='Death'&&action==='Death')return false;action=modelObj.select(id);invalidate();return model.slime||!!action;},pause(v){paused=v;invalidate();},speed(v){speed=Math.max(.1,Math.min(2,+v||1));},spin(v){controls.autoRotate=v;invalidate();},reset(){controls.reset();},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);ro.disconnect();controls.removeEventListener('change',invalidate);controls.dispose();if(wrapper)ctx.scene.remove(wrapper);renderer.domElement.remove();const oldModel=modelObj;modelObj=null;entry.busy=false;
  // Detach first so close is immediate, then release owned model resources outside the click handler.
  if(entry.pooled){setTimeout(()=>{oldModel?.dispose();},0);}else{oldModel?.dispose();ctx.dispose();renderer.dispose();renderer.forceContextLoss();}}};
- load(model,ctx).then(m=>{if(disposed){if(entry.pooled)setTimeout(()=>m.dispose(),0);else m.dispose();return;}modelObj=m;wrapper=ctx.frame(m.obj,controls);invalidate();if(model.body==='nm_druid'){let hands=0,digits=0;m.obj.traverse(o=>{if(/^druid-glove-/.test(o.name))hands++;if(/^digit-/.test(o.name))digits++;});host.dataset.fittedHands=String(hands);host.dataset.fittedDigits=String(digits);}if(model.components?.length)host.dataset.componentCount=String(m.obj.children.length);if(m.obj.userData.werewolfColor)host.dataset.recoloredVertices=String(m.obj.userData.werewolfColor.vertices);else delete host.dataset.recoloredVertices;renderer.render(ctx.scene,ctx.camera);dirty=false;lastDraw=performance.now();onClips(m.clips,api);}).catch(e=>{if(!disposed)onError(String(e.message||e));});
+ load(model,ctx).then(m=>{if(disposed){if(entry.pooled)setTimeout(()=>m.dispose(),0);else m.dispose();return;}modelObj=m;if(model.reviewPalette){host.dataset.paletteMaterials=String(countPalette(m.obj,model.reviewPalette));host.dataset.paletteMode=model.originalColor?'original':'game';}wrapper=ctx.frame(m.obj,controls);invalidate();if(model.body==='nm_druid'){let hands=0,digits=0;m.obj.traverse(o=>{if(/^druid-glove-/.test(o.name))hands++;if(/^digit-/.test(o.name))digits++;});host.dataset.fittedHands=String(hands);host.dataset.fittedDigits=String(digits);}if(model.components?.length)host.dataset.componentCount=String(m.obj.children.length);if(m.obj.userData.werewolfColor)host.dataset.recoloredVertices=String(m.obj.userData.werewolfColor.vertices);else delete host.dataset.recoloredVertices;renderer.render(ctx.scene,ctx.camera);dirty=false;lastDraw=performance.now();onClips(m.clips,api);}).catch(e=>{if(!disposed)onError(String(e.message||e));});
  function draw(now){
   raf=0;if(disposed)return;
   const animated=!!modelObj&&!paused&&(model.kind!=='archive'||modelObj.clips.length>0);

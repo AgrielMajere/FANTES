@@ -183,7 +183,7 @@ export async function make(spec){
     const mats = Array.isArray(m.material) ? m.material : [m.material];
     const nm = mats.map(src => {
       const mt = src.clone();
-      if(def.palette)applyReviewPalette(mt,def.palette);
+      if(def.palette&&!spec.originalColor)applyReviewPalette(mt,def.palette);
       if(body==='nm_review_sasquatch'&&look.sasquatchTone&&mt.color){const c=mt.color;c.setRGB(...sasquatchToneRGB([c.r,c.g,c.b],look.sasquatchTone));mt.userData={...mt.userData,sasquatchTone:[...look.sasquatchTone]};}
       const n = (src.name || '') + ' ' + (m.name || '');
       if(/Outfit_Top/.test(n) && look.top) mt.color.set(look.top);
@@ -449,7 +449,7 @@ export async function make(spec){
  function makeSoftCreature(R,spec){
    let H=spec.height||R.def.height;const mode=R.def.procedural,wrap=new THREE.Group(),motion=new THREE.Group(),model=R.def.palette==='werewolf_fur'?skClone(R.g.scene):R.g.scene.clone(true);wrap.add(motion);motion.add(model);
    if(R.def.length){model.updateMatrixWorld(true);const sz=new THREE.Box3().setFromObject(model,true).getSize(new THREE.Vector3());model.scale.multiplyScalar(R.def.length/Math.max(sz.x,sz.y,sz.z));}else model.scale.setScalar(H/R.h);model.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(model,true),center=box.getCenter(new THREE.Vector3());if(R.def.length)H=box.max.y-box.min.y;model.position.set(-center.x,-box.min.y,-center.z);
-   const mats=[];model.traverse(o=>{if(!o.isMesh)return;o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();for(const m of Array.isArray(o.material)?o.material:[o.material]){if(R.def.palette)applyReviewPalette(m,R.def.palette);mats.push({m,opacity:m.opacity,transparent:m.transparent,depthWrite:m.depthWrite,emissive:m.emissive?.clone(),ei:m.emissiveIntensity});}o.castShadow=mode!=='jellyfish';o.receiveShadow=false;o.frustumCulled=false;});
+   const mats=[];model.traverse(o=>{if(!o.isMesh)return;o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();for(const m of Array.isArray(o.material)?o.material:[o.material]){if(R.def.palette&&!spec.originalColor)applyReviewPalette(m,R.def.palette);mats.push({m,opacity:m.opacity,transparent:m.transparent,depthWrite:m.depthWrite,emissive:m.emissive?.clone(),ei:m.emissiveIntensity});}o.castShadow=mode!=='jellyfish';o.receiveShadow=false;o.frustumCulled=false;});
    const awil=mode==='archive_werewolf'&&R.body==='nm_review_awil_werewolf'?createAwilMotion(model):null;
    let t=0,action='Idle',one=null,dead=false,flash=0,phase=0,awilGait=AWIL_GAIT_REST;
    const inst={obj:wrap,inner:motion,body:R.body,height:H,attached:{},current:()=>action,busy:()=>!!one,play(name,o={}){if(dead&&o.restart){dead=false;one=null;awilGait=AWIL_GAIT_REST;awil?.reset();motion.scale.set(1,1,1);motion.position.set(0,0,0);motion.rotation.set(0,0,0);inst.setOpacity(1);}if(!one&&!dead)action=name;return {procedural:true,name:action};},talk(){},smile(){},oneShot(name,o={}){name=proceduralShotName(name);if(dead||one?.name==='Death')return 0;const dur=mode==='mint_minotaur_creature'?minotaurShotDuration(name,o):name==='Death'?.85:.65;const hitAt=Math.max(.08,Math.min(.99,Number.isFinite(o.hitAt)?o.hitAt:.42));action=name;one={name,t:0,dur,hitAt:dur*hitAt,hit:false,o};return dur;},update(dt,moving){t+=dt;phase+=dt*(moving?3:1.4);

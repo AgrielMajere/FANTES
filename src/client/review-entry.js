@@ -20,6 +20,9 @@ const integratedDecor=new Map([...REVIEW_STATUES,...REVIEW_BUILDINGS].map(s=>[s.
 import {REVIEW_MINOTAUR} from '../review-minotaur.mjs';
 const integratedCreatures=new Map([...REVIEW_CREATURES,REVIEW_MINOTAUR].map(n=>[n.id,n]));
 const integratedNPCs=new Map([...REVIEW_NPCS,...REVIEW_NPC_OUTFITS].map(n=>[n.id,n]));
+const paletteModels=[...REVIEW_CREATURES,...REVIEW_NPCS].filter(n=>n.palette);
+const paletteById=new Map(paletteModels.flatMap(n=>[[n.id,n.palette],[n.modelId,n.palette]]));
+function modelPalette(m){return paletteById.get(m.body||m.spec?.body)||[m.id,...(m.aliases||[])].map(id=>paletteById.get(id)).find(Boolean);}
 import {NEW_MODELS,GROUPS} from '../newmodels.js';
 import {MODELS} from '../model-catalog.mjs';
 import {MONSTERS} from '../rpg.js';
@@ -151,7 +154,8 @@ function selectCard(el,model,force=false){
  host.hidden=false;thumb.hidden=true;controls.hidden=false;select.replaceChildren();select.disabled=true;status.textContent='Завантаження 3D…';el.querySelector('.open-preview').textContent='Закрити 3D';
  const loading=el.querySelector('.loading');loading.hidden=false;
  const armed=!!el.querySelector('.weapon-toggle')?.checked;
- const previewModel=armed&&model.weaponGear?{...model,spec:{body:model.body,height:model.height,look:{hat:false},gear:model.weaponGear}}:{...model,werewolfColor:model.werewolfColor&&!el.querySelector('.original-color-toggle')?.checked};
+ const originalColor=!!el.querySelector('.original-color-toggle')?.checked;
+ const previewModel=armed&&model.weaponGear?{...model,spec:{body:model.body,height:model.height,look:{hat:false},gear:model.weaponGear},originalColor}:{...model,originalColor,werewolfColor:model.werewolfColor&&!originalColor};
  viewer=mountReviewViewer(host,previewModel,(clips,api)=>{
   if(active?.model.id!==model.id)return;loading.hidden=true;
   select.replaceChildren();for(const c of clips){const opt=document.createElement('option');opt.value=c.id;opt.textContent=c.name+' · '+c.source;select.append(opt);}
@@ -161,11 +165,11 @@ function selectCard(el,model,force=false){
  el.querySelector('.pause-preview').textContent='Пауза';el.querySelector('.spin-preview').setAttribute('aria-pressed','false');el.querySelector('.speed-preview').value='1';
 }
 function createCard(model,row){
- model={...model,name:reviewedName(model),werewolfColor:isTiltWerewolf(model)};const role=reviewRole(model);
+ model={...model,name:reviewedName(model),werewolfColor:isTiltWerewolf(model),reviewPalette:modelPalette(model)};const role=reviewRole(model);
  const el=document.createElement('article');el.className='model-card'+(excludedReviewModel(model)?' excluded':'');el.dataset.modelId=model.id;
  el.innerHTML=`<div class="card-title"><span class="category">${esc(role?ROLE_LABELS[role.role]:model.category)}</span><h3 title="${esc(model.name)}">${esc(model.name)}</h3>${excludedReviewModel(model)?'<small class="excluded-mark">Відхилено · архів</small>':''}<small>${esc(model.source)}${model.mergedVariants?' · обрано найкращий варіант':model.variant?' · '+esc(model.variant):''}${model.preview?' · preview':''}</small></div>
  <div class="model-stage"><button class="thumb" aria-label="Переглянути ${esc(model.name)}"><span class="thumb-placeholder">◇<small>3D-модель</small></span><img alt="" hidden></button><div class="preview-host" hidden></div><div class="loading" hidden>Завантаження…</div></div>
- <button class="open-preview">3D · анімації</button>${model.werewolfColor?'<label class="weapon-setting"><input class="original-color-toggle" type="checkbox">Оригінальне забарвлення</label>':''}${model.weaponGear?'<label class="weapon-setting"><input class="weapon-toggle" type="checkbox">Показати зі зброєю</label>':''}<div class="animation-controls" hidden><label>Анімація<select class="clip" disabled></select></label><div class="play-controls"><button class="pause-preview">Пауза</button><button class="restart-preview">Повторити</button><button class="spin-preview" aria-pressed="false">360°</button><button class="reset-preview">Камера</button></div><label>Швидкість<select class="speed-preview"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><p class="clip-status muted"></p></div>
+ <button class="open-preview">3D · анімації</button>${(model.werewolfColor||model.reviewPalette)?'<label class="weapon-setting"><input class="original-color-toggle" type="checkbox">Оригінальне забарвлення</label>':''}${model.weaponGear?'<label class="weapon-setting"><input class="weapon-toggle" type="checkbox">Показати зі зброєю</label>':''}<div class="animation-controls" hidden><label>Анімація<select class="clip" disabled></select></label><div class="play-controls"><button class="pause-preview">Пауза</button><button class="restart-preview">Повторити</button><button class="spin-preview" aria-pressed="false">360°</button><button class="reset-preview">Камера</button></div><label>Швидкість<select class="speed-preview"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><p class="clip-status muted"></p></div>
  <div class="model-meta">${model.kind==='archive'?esc((model.animations?.length??0)+' анімацій · '+(model.skins?'зі скелетом':'без скелета')+(model.license?' · '+model.license:'')):'Ігрова модель'}${model.author?' · '+esc(model.author):''}${model.worldLocation?'<br><strong>У світі: '+esc(model.worldLocation)+'</strong>':''}</div>
  <details class="notes" open><summary>Зауваження <span class="notes-count"></span></summary><div class="notes-list"></div></details><textarea maxlength="1500" rows="2" placeholder="Зауваження до цієї моделі…" aria-label="Зауваження до ${esc(model.name)}"></textarea><p class="draft-status muted"></p>`;
  if(model.kind==='archive'&&/^https:\/\//.test(model.origin||'')){const a=document.createElement('a');a.href=model.origin;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Джерело моделі';a.className='model-source-link';el.querySelector('.model-meta').append(document.createElement('br'),a);}
@@ -173,6 +177,7 @@ function createCard(model,row){
  if(!field.value){for(const alias of model.aliases||[]){const old=readDraft(alias);if(old.text){field.value=old.text;el.querySelector('.draft-status').textContent='Відновлено чернетку попереднього варіанта';break;}}}
  if(!field.value){const saved=[model.id,...(model.aliases||[])].map(id=>savedNotes.get(id)).find(Boolean);if(saved){field.value=saved.comment;el.querySelector('.draft-status').textContent='Відновлено з GitHub';}}
  const toggle=el.querySelector('.weapon-toggle');if(toggle)toggle.onchange=()=>selectCard(el,model,true);const original=el.querySelector('.original-color-toggle');if(original)original.onchange=()=>selectCard(el,model,true);if(model.werewolfColor)el.querySelector('.model-meta').append(document.createElement('br'),document.createTextNode('Пробне природне забарвлення · без скелета та готових рухів · не додано до світу'));
+ if(model.reviewPalette)el.querySelector('.model-meta').append(document.createElement('br'),document.createTextNode('Ігрове забарвлення · порівняйте з оригіналом перемикачем вище'));
  if(model.selectionReason)el.querySelector('.model-meta').append(document.createElement('br'),document.createTextNode(model.selectionReason));
  field.addEventListener('input',()=>{
   const text=field.value,old=readDraft(model.id),clip=el.querySelector('.clip'),status=el.querySelector('.draft-status');

@@ -40,6 +40,18 @@ try{
  await page.locator('#review-search').fill('Ганфаул');
  {const card=page.locator('#current-row [data-model-id="game:nm_mx_ganfaul"]');if(await card.count()!==1||await card.getAttribute('data-review-state')!=='applied'||!(await card.locator('.model-meta').innerText()).includes('Руїни мертвих')||!(await card.locator('.notes-list').innerText()).includes('Виконано'))throw Error('Ganfaul completion not visible in library');}
  console.log('PASS live review counts and Ganfaul completed card');
+ await page.locator('#review-search').fill('nm_review_elf_warrior_cc');
+ {const card=page.locator('#current-row [data-model-id="game:nm_review_elf_warrior_cc"]'),host=card.locator('.preview-host');
+  if(await card.count()!==1)throw Error('Recolored elf card missing');
+  await card.locator('.open-preview').click({timeout:60000});
+  await page.waitForFunction(()=>{const h=document.querySelector('#current-row [data-model-id="game:nm_review_elf_warrior_cc"] .preview-host');return h?.dataset.paletteMode==='game'&&Number(h.dataset.paletteMaterials)>0;},{},{timeout:120000});
+  await card.locator('.original-color-toggle').check({timeout:60000});
+  await page.waitForFunction(()=>{const h=document.querySelector('#current-row [data-model-id="game:nm_review_elf_warrior_cc"] .preview-host');return h?.dataset.paletteMode==='original'&&h.dataset.paletteMaterials==='0';},{},{timeout:120000});
+  await card.locator('.original-color-toggle').uncheck({timeout:60000});
+  await page.waitForFunction(()=>{const h=document.querySelector('#current-row [data-model-id="game:nm_review_elf_warrior_cc"] .preview-host');return h?.dataset.paletteMode==='game'&&Number(h.dataset.paletteMaterials)>0;},{},{timeout:120000});
+  await card.locator('.open-preview').click({timeout:60000});
+ }
+ console.log('PASS game palette original/recolored comparison on exact elf model');
  for(const [id,name,place] of [['nm_review_boxer','Боєць Остап','Брама Випробувань'],['nm_review_cyberpunk_character','Кіборг Пайк','Місто Шляху'],['nm_review_cyborg','Кіборг Бені','Залізний Кряж'],['nm_review_dragonkin','Ящеролюд Сарек','Пухнасті Пагорби']]){await page.locator('#review-search').fill(name);const card=page.locator('#current-row [data-model-id="game:'+id+'"]');if(await card.count()!==1||!(await card.locator('.card-title').innerText()).includes(name)||!(await card.locator('.model-meta').innerText()).includes(place)||await card.getAttribute('data-review-state')!=='applied')throw Error('Integrated NPC search/status '+id);}
  await page.locator('#review-search').fill('');
  for(const [id,name,place] of [['nm_review_skeleton_warrior','Скелет-воїн','Руїни мертвих'],['nm_review_forest_troll','Лісовий троль','Темний ліс']]){await page.locator('#review-search').fill(name);const card=page.locator('#current-row [data-model-id="game:'+id+'"]');if(await card.count()!==1||!(await card.locator('.model-meta').innerText()).includes(place)||await card.getAttribute('data-review-state')!=='applied')throw Error('Integrated creature gallery '+id);}
