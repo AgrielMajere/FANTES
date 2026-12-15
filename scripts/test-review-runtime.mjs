@@ -104,8 +104,17 @@ try{
   const place=await page.evaluate(ids=>{const g=window.__gm;const n=g.npcs.find(n=>n.def.id===ids[0]);g.teleport(n.a.x+2,n.a.z+2);return ids.map(id=>{const n=g.npcs.find(n=>n.def.id===id);return n?{id,x:n.a.x,z:n.a.z,free:!g.town.blocked(n.a.x,n.a.z,.35),name:n.def.name}:null;});},residents);
   if(place.some(n=>!n||!n.free||Math.hypot(n.x+108,n.z+493)>48)||new Set(place.map(n=>n.name)).size!==6)throw Error('Sasquatch settlement layout '+JSON.stringify(place));
   for(const id of residents){
-   await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);g.teleport(n.a.x+2,n.a.z+2);},id);
-   await page.waitForFunction(id=>!!window.__gm.npcs.find(n=>n.def.id===id)?.inst,id,{timeout:120000});
+   await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);g.pause(true);g.teleport(n.a.x+2,n.a.z+2);g.sim(2,1/30);},id);
+   // NPC loading is driven by the simulation, which is paused by the preceding checks.
+   // Advance deterministic frames and allow asynchronous asset requests to settle.
+   const deadline=Date.now()+120000;
+   let loading;
+   do{
+    loading=await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);if(!n.inst&&!n.reviewLoadError)g.sim(1,1/30);return {loaded:!!n.inst,error:n.reviewLoadError?String(n.reviewLoadError):null};},id);
+    if(loading.loaded||loading.error)break;
+    await new Promise(r=>setTimeout(r,250));
+   }while(Date.now()<deadline);
+   if(!loading.loaded||loading.error)throw Error('Sasquatch resident loading '+id+' '+JSON.stringify(loading));
    const result=await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);g.sim(2,1/30);return {body:n.inst.body,visible:n.obj.visible,talk:g.life.talk(n)};},id);
    if(result.body!=='nm_review_sasquatch'||!result.visible||!result.talk)throw Error('Sasquatch resident '+id+' '+JSON.stringify(result));
    await page.getByRole('button',{name:'Бувай.',exact:true}).click({timeout:60000});
