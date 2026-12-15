@@ -63,7 +63,10 @@ try{
     if(['Attack1H','Slash','SlashH'].includes(h.current()))attackStarted=true;
     if(target.hp<before){hitFrame=i;damageBeforeImpact=i<5;break;}
    }
-   const after=target.hp;c.setTarget(null);g.sim(30,1/30);
+   const after=target.hp;c.setTarget(null);c.H.atkCd=30;
+   // Move out of attack range before checking the recovery pose. Monster Hit
+   // reactions are valid gameplay, not failed Idle transitions.
+   g.teleport(start.x,start.z);for(let i=0;i<120;i++){g.sim(1,1/30);if(!h.busy()&&h.current()==='Idle')break;}
    const returned=h.current()==='Idle',oldMp=c.H.mp,oldBuffs=c.H.buffs.slice(),oldSkillCd={...c.H.cd},skills=[];
    try{
     // Exercise the actual combat skill path, including mana, cooldown and buff.
@@ -78,7 +81,10 @@ try{
       }
       c.setTarget(target);
      }else c.setTarget(null);
-     c.H.atkCd=30;c.H.mp=c.D.maxMp;c.H.cd[id]=0;const hp0=target.hp,mp0=c.H.mp;
+     c.H.atkCd=30;c.H.mp=c.D.maxMp;c.H.cd[id]=0;
+     for(let i=0;i<90&&h.busy();i++)g.sim(1,1/30);
+     if(h.busy())throw Error('Pilot still busy before '+id);
+     const hp0=target.hp,mp0=c.H.mp;
      c.useSkill(idx);const started=h.current()===action,spent=mp0-c.H.mp,cd=c.H.cd[id];
      c.setTarget(null);g.sim(40,1/30);
      skills.push({id,action,started,spent,cd,damage:hp0-target.hp,buff:c.H.buffs.some(b=>b.id===id)});
