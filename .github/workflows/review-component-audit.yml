@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [development/isometric-world]
-    paths: ['.github/workflows/review-component-audit.yml','scripts/prepare-dragon-components.mjs']
+    paths: ['.github/workflows/review-component-audit.yml','scripts/prepare-dragon-components.mjs','scripts/prepare-hero-rigging.mjs','scripts/hero-rig-geometry.mjs']
 permissions:
   contents: read
 jobs:
@@ -70,3 +70,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/test-pauldron-source.mjs
+  prepare-hero-rigging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Verify geometry and prepare exact hero landmarks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/prepare-hero-rigging.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FANTES-hero-rigging-reference
+          path: hero-rigging/
+          if-no-files-found: error

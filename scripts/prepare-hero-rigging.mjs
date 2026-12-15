@@ -1,0 +1,31 @@
+// Prepare the exact nine approved hero assets for manual landmark placement.
+// Run: GH_TOKEN=... node scripts/prepare-hero-rigging.mjs [output-dir]
+import {mkdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {NodeIO} from '@gltf-transform/core';
+import {KHRDracoMeshCompression,EXTMeshoptCompression,KHRMeshQuantization} from '@gltf-transform/extensions';
+import draco3d from 'draco3dgltf';
+import {MeshoptDecoder} from 'meshoptimizer';
+import {REVIEW_HERO_CANDIDATES} from '../src/review-heroes.mjs';
+import {verifyReviewAsset} from './verify-review-asset.mjs';
+import {analyzeRigGeometry,boundsOf,rigLandmarkTemplate,rigReferenceSVG} from './hero-rig-geometry.mjs';
+const out=process.argv[2]||'hero-rigging';
+await mkdir(out,{recursive:true});
+await MeshoptDecoder.ready;
+const io=new NodeIO().registerExtensions([KHRDracoMeshCompression,EXTMeshoptCompression,KHRMeshQuantization]).registerDependencies({'draco3d.decoder':await draco3d.createDecoderModule(),'meshopt.decoder':MeshoptDecoder});
+const reports=[];
+for(const h of REVIEW_HERO_CANDIDATES){
+ const url='https://api.github.com/repos/AgrielMajere/FANTES/contents/'+h.sourcePath+'?ref='+h.sourceCommit;
+ const response=await fetch(url,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'},signal:AbortSignal.timeout(60000)});
+ if(!response.ok)throw Error(h.id+' HTTP '+response.status);
+ const bytes=Buffer.from(await response.arrayBuffer());
+ if(!verifyReviewAsset(bytes,h))throw Error(h.id+' source integrity mismatch');
+ const doc=await io.readBinary(new Uint8Array(bytes)),g=analyzeRigGeometry(doc),bounds=boundsOf(g.points),template=rigLandmarkTemplate(h.id,bounds,h.h);
+ const refs=h.id+'.svg',landmarks=h.id+'.landmarks.json';
+ await writeFile(join(out,refs),rigReferenceSVG(g.points,h.name));
+ await writeFile(join(out,landmarks),JSON.stringify(template,null,2));
+ const report={id:h.id,modelId:h.modelId,name:h.name,sourceSha:h.gitBlobSha,license:h.license,sourceVerified:true,vertices:g.points.length,triangles:g.meshes.reduce((n,m)=>n+m.triangles,0),meshes:g.meshes,skins:g.skins,animations:g.animations,bounds,refs,landmarks,playable:false};
+ reports.push(report);console.log(JSON.stringify(report));
+}
+await writeFile(join(out,'manifest.json'),JSON.stringify({stage:'landmark-preparation',warning:'No rig, weights, or playable animation created. Inspect projections and fill landmarks before rigging.',models:reports},null,2));
+console.log('Prepared '+reports.length+' exact source models for landmark placement.');
