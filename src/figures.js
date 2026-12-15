@@ -8,7 +8,7 @@ import { loadModel, softSprite } from './assets.js';
 import { bakeRetarget, snapshotRest, findBone } from './retarget.js';
 import {prepareMinotaur} from './minotaur-rig.mjs';
 import {minotaurPose} from './minotaur-boss-motion.mjs';
-import {awilPose,createAwilMotion} from './awil-motion.mjs';
+import {awilPose,createAwilMotion,advanceAwilGait,AWIL_GAIT_REST} from './awil-motion.mjs';
 import {fitDruidGloves,updateDruidGloves} from './druid-hands.mjs';
 import {inPlaceLocomotion,closeLocomotionLoop} from './animation-motion.mjs';
 import {isolateElemental} from './elemental-variants.mjs';
@@ -451,12 +451,13 @@ export async function make(spec){
    if(R.def.length){model.updateMatrixWorld(true);const sz=new THREE.Box3().setFromObject(model,true).getSize(new THREE.Vector3());model.scale.multiplyScalar(R.def.length/Math.max(sz.x,sz.y,sz.z));}else model.scale.setScalar(H/R.h);model.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(model,true),center=box.getCenter(new THREE.Vector3());if(R.def.length)H=box.max.y-box.min.y;model.position.set(-center.x,-box.min.y,-center.z);
    const mats=[];model.traverse(o=>{if(!o.isMesh)return;o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();for(const m of Array.isArray(o.material)?o.material:[o.material]){if(R.def.palette)applyReviewPalette(m,R.def.palette);mats.push({m,opacity:m.opacity,transparent:m.transparent,depthWrite:m.depthWrite,emissive:m.emissive?.clone(),ei:m.emissiveIntensity});}o.castShadow=mode!=='jellyfish';o.receiveShadow=false;o.frustumCulled=false;});
    const awil=mode==='archive_werewolf'&&R.body==='nm_review_awil_werewolf'?createAwilMotion(model):null;
-   let t=0,action='Idle',one=null,dead=false,flash=0,phase=0;
-   const inst={obj:wrap,inner:motion,body:R.body,height:H,attached:{},current:()=>action,busy:()=>!!one,play(name,o={}){if(dead&&o.restart){dead=false;one=null;motion.scale.set(1,1,1);motion.position.set(0,0,0);motion.rotation.set(0,0,0);inst.setOpacity(1);}if(!one&&!dead)action=name;return {procedural:true,name:action};},talk(){},smile(){},oneShot(name,o={}){if(dead)return 0;const dur=name==='Death'?.85:.65;action=name;one={name,t:0,dur,hitAt:dur*(o.hitAt??.42),hit:false,o};return dur;},update(dt,moving){t+=dt;phase+=dt*(moving?3:1.4);
+   let t=0,action='Idle',one=null,dead=false,flash=0,phase=0,awilGait=AWIL_GAIT_REST;
+   const inst={obj:wrap,inner:motion,body:R.body,height:H,attached:{},current:()=>action,busy:()=>!!one,play(name,o={}){if(dead&&o.restart){dead=false;one=null;awilGait=AWIL_GAIT_REST;awil?.reset();motion.scale.set(1,1,1);motion.position.set(0,0,0);motion.rotation.set(0,0,0);inst.setOpacity(1);}if(!one&&!dead)action=name;return {procedural:true,name:action};},talk(){},smile(){},oneShot(name,o={}){if(dead)return 0;const dur=name==='Death'?.85:.65;action=name;one={name,t:0,dur,hitAt:dur*(o.hitAt??.42),hit:false,o};return dur;},update(dt,moving){t+=dt;phase+=dt*(moving?3:1.4);
      if(awil){
        if(dead)return;
        const a=one;if(a)a.t+=dt;
-       const p=awilPose(t,phase,moving,action,a?{name:a.name,progress:a.t/a.dur,hitFraction:a.hitAt/a.dur}:null);
+       awilGait=advanceAwilGait(awilGait,dt,moving&&!a,action==='Run');
+       const p=awilPose(t,phase,moving,action,a?{name:a.name,progress:a.t/a.dur,hitFraction:a.hitAt/a.dur}:null,awilGait);
        awil.apply(p);motion.scale.set(1,1,1);motion.position.set(0,H*p.lift,0);motion.rotation.set(p.tilt,0,p.roll);
        if(a?.name==='Death')inst.setOpacity(p.opacity);
        if(a){if(!a.hit&&a.t>=a.hitAt){a.hit=true;a.o.onHit?.();}if(a.t>=a.dur){one=null;if(a.name==='Death')dead=true;else action=a.o.back||'Idle';a.o.onDone?.();}}
