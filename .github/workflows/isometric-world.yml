@@ -189,6 +189,12 @@ jobs:
       - run: npm run build
       - run: npx playwright-core install --with-deps chromium
       - run: node scripts/test-hero-gear-runtime.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: FANTES-reviewed-hero-hand-surfaces
+          path: hero-hand-surfaces/
+          if-no-files-found: warn
 
   creature-catalogue-audit:
     runs-on: ubuntu-latest

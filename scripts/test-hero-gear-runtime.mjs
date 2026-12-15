@@ -13,7 +13,7 @@ import {REVIEW_SUMMONS} from '../src/review-summons.mjs';
 import {REVIEW_INTERIOR_DECOR} from '../src/review-interior-decor.mjs';
 import {REVIEW_EVENTS} from '../src/review-events.mjs';
 import {createServer} from 'node:http';
-import {createReadStream,statSync} from 'node:fs';
+import {createReadStream,statSync,mkdirSync,writeFileSync} from 'node:fs';
 import {resolve,extname,sep} from 'node:path';
 const label='hero-gear-audit',root=resolve('dist'),types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.glb':'model/gltf-binary','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.svg':'image/svg+xml'};
 const server=createServer((req,res)=>{try{const url=new URL(req.url,'http://localhost'),p=resolve(root,'.'+(url.pathname==='/'?'/index.html':decodeURIComponent(url.pathname)));if(!p.startsWith(root+sep)||!statSync(p).isFile()){res.writeHead(404).end();return;}res.setHeader('Content-Type',types[extname(p)]||'application/octet-stream');createReadStream(p).pipe(res);}catch{res.writeHead(404).end();}});
@@ -34,11 +34,15 @@ try{
 
 
  await page.evaluate(()=>window.__gm.pause(true));
- let failed=[];
+ let failed=[];mkdirSync('hero-hand-surfaces',{recursive:true});
  for(const hero of REVIEW_HEROES){
   try{
-   const result=await page.evaluate(id=>window.__gm.auditHeroGear(id),hero.id);
+   const result=await page.evaluate(id=>window.__gm.auditHeroGear(id,false,undefined,true),hero.id);
+   const surfaces=result.handSurfaces;delete result.handSurfaces;
+   if(!surfaces?.Left?.parts.length||!surfaces?.Right?.parts.length)failed.push(hero.id+':hand-surface');
+   writeFileSync('hero-hand-surfaces/'+hero.id+'.json',JSON.stringify({id:hero.id,sourceSha:hero.gitBlobSha,height:hero.h,surfaces}));
    console.log('HERO GEAR AUDIT',JSON.stringify(result));
+   if(result.handAudit.every(h=>h.digitBones===15)&&result.handClips.some(c=>c.digitTracks!==30))failed.push(hero.id+':digit-tracks');
    if(result.entries.some(x=>!x.attached||!x.finite||x.offset>hero.h*.25)||result.clips.some(x=>!x.clip||!x.tracks)||result.moved.some(x=>!x)||result.handAudit?.some(h=>!h.wrist||!h.finite||h.palmFit?.localCenter?.some(v=>!Number.isFinite(v)))||result.handClips?.some(h=>!h.finite))failed.push(hero.id);
    if(hero.id.includes('ukrainian')){
     const f=result.flag;console.log('UKRAINE FLAG AUDIT',hero.id,JSON.stringify(f));

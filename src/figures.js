@@ -1,3 +1,5 @@
+import {fillHeroFingerTracks} from './hero-finger-clips.mjs';
+import {exportHeroHandSurfaces} from './hero-hand-surface.mjs';
 import {measureHeroPalms} from './hero-palm-fit.mjs';
 import {createPilotBladeController} from './pilot-blade-variants.mjs';
 import {applyReviewPalette} from './review-palettes.mjs';
@@ -106,6 +108,7 @@ function clipFrom(R, name){
     if(c && ref && idle){const restore=kobold?snapshotRest(g.scene):null;try{out = bakeRetarget(c, A.k.scene, g.scene, { name,hands:!!def.heroNative, srcRef: { clip: ref, time: 0 }, tgtRef: { clip: idle, time: 0 } });}catch(e){if(!kobold)throw e;console.warn('Kobold combat retarget failed',R.body,name,e.message);}finally{A.rest.k();restore?.();} }
   }
   if(out&&(name==='Walk'||name==='Run'))out=closeLocomotionLoop(out);
+  if(out&&def.heroNative)out=fillHeroFingerTracks(out,g.scene,g.animations||[],name);
   R.clips[name] = out;
   return out;
 }
@@ -413,6 +416,7 @@ export async function make(spec){
   let talkT = 0, smile = 0, capeT = Math.random()*10;
   const inst = {
     obj: wrap, inner, body, mixer, play, oneShot, attached, height: H,pilotBlades,handFit,
+    auditHandSurfaces(){if(!def.heroNative)throw Error('Not reviewed hero');return exportHeroHandSurfaces(R.g.scene,findBone);},
     resetPilotMotion(){if(!def.pilotEngine)throw Error('Not a pilot body');mixer.stopAllAction();cur=null;curName='';onceCb=null;locked=0;play('Idle',{fade:0,restart:true});mixer.update(0);},
     reviewAnimations(){
       const list=[];

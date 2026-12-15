@@ -2,10 +2,10 @@ import {Vector3} from 'three';
 // Measure the existing skinned hand, rather than inventing a fingertip or
 // assuming that the local bone axis is aligned to the actual palm.
 // The gate rejects weak/ambiguous clouds, weapons and long wrist cuffs.
-export function estimatePalm(points,wrist,elbow){
+export function estimatePalm(points,wrist,elbow,{proximalOnly=false}={}){
  const arm=wrist.clone().sub(elbow),length=arm.length();if(length<1e-6)return null;arm.normalize();
  const unique=new Map();
- for(const p of points){const d=p.clone().sub(wrist),r=d.length();if(r<length*.09||r>length*.85||d.dot(arm)<length*.045)continue;unique.set(p.toArray().map(x=>Math.round(x/length*1e5)).join(','),d);}
+ for(const p of points){const d=p.clone().sub(wrist),r=d.length();if(r<length*.09||r>length*(proximalOnly?.58:.85)||d.dot(arm)<length*.045)continue;unique.set(p.toArray().map(x=>Math.round(x/length*1e5)).join(','),d);}
  if(unique.size<12)return null;
  const values=[...unique.values()],distance=values.map(d=>d.length()).sort((a,b)=>a-b),median=distance[Math.floor(distance.length*.5)];
  // Use the proximal-to-middle hand region, not the fingertips or weapon tips.
@@ -43,8 +43,9 @@ export function measureHeroPalms(root,findBone){
   }
  });
  for(const [side,t] of Object.entries(targets)){
-  const fit=estimatePalm(t.points,t.hand.getWorldPosition(new Vector3()),t.elbow.getWorldPosition(new Vector3()));
-  if(fit)result[side]={localCenter:t.hand.worldToLocal(fit.center.clone()).toArray(),samples:fit.samples,proximal:fit.proximal,relativeExtent:fit.relativeExtent,relativeSpread:fit.relativeSpread};
+  const wrist=t.hand.getWorldPosition(new Vector3()),elbow=t.elbow.getWorldPosition(new Vector3());
+  const primary=estimatePalm(t.points,wrist,elbow),fit=primary||estimatePalm(t.points,wrist,elbow,{proximalOnly:true});
+  if(fit)result[side]={localCenter:t.hand.worldToLocal(fit.center.clone()).toArray(),method:primary?'standard':'proximal-only',samples:fit.samples,proximal:fit.proximal,relativeExtent:fit.relativeExtent,relativeSpread:fit.relativeSpread};
   else result[side]={localCenter:null,samples:t.points.length,reason:'insufficient or ambiguous hand surface'};
  }
  cache.set(root,result);return result;

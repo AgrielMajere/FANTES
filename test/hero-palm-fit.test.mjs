@@ -10,3 +10,5 @@ test('weighted surface measurement uses the actual hand vertices and caches loca
  const mesh=new SkinnedMesh(g,new MeshBasicMaterial());root.add(mesh);root.updateMatrixWorld(true);mesh.bind(new Skeleton([elbow,hand]));
  const f=measureHeroPalms(root,(r,k)=>r.getObjectByName(k));assert.ok(f.Left.localCenter);assert.ok(f.Left.localCenter[0]>.035&&f.Left.localCenter[0]<.08);assert.equal(measureHeroPalms(root,()=>null),f);
 });
+
+test('proximal-only fit ignores long distal geometry while retaining the original quality gates',()=>{const p=cloud();for(let i=0;i<80;i++)p.push(v(.145+i*.00025,(i%5-2)*.002,0));const f=estimatePalm(p,v(0,0,0),v(-.2,0,0),{proximalOnly:true});assert.ok(f);assert.equal(f.samples,40);assert.ok(f.relativeExtent<.5);});
