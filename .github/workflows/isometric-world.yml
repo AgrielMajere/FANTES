@@ -189,3 +189,22 @@ jobs:
       - run: npm run build
       - run: npx playwright-core install --with-deps chromium
       - run: node scripts/test-hero-gear-runtime.mjs
+
+  creature-catalogue-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run assets
+      - run: npm run build
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-creature-catalogue.mjs ${{ matrix.shard }}

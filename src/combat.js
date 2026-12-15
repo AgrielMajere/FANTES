@@ -431,7 +431,7 @@ export function createCombat(o){
     P.hp = Math.round(H.hp); P.mp = Math.round(H.mp);
 
     // lazy monster creation when the hero approaches
-    lazyT -= dt; if(lazyT <= 0){ lazyT = .5; monsters.forEach(m => { if(!m.fig && !m.loading && !(m.eventId&&m.dormant) && Math.hypot(m.sx - p.x, m.sz - p.z) < (m.def.calamity ? 140 : 65)) ensureFig(m); }); }
+    lazyT -= dt; if(lazyT <= 0){ lazyT = .5; monsters.forEach(m => { if(!m.fig && !m.loading && !(m.eventId&&m.dormant) && Math.min(Math.hypot(m.sx-p.x,m.sz-p.z),Math.hypot(m.x-p.x,m.z-p.z)) < (m.def.calamity ? 140 : 65)) ensureFig(m); }); }
 
     // Keep lock while moving manually; do not fight the movement input.
     if(H.target&&!validTarget(H.target,p,40))setTarget(null);
