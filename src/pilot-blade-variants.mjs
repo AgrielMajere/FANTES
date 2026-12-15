@@ -30,6 +30,9 @@ export function reshapeBlade(positions,normals,frame,factor){
  }
  return {positions:p,normals:n,length:length*factor};
 }
+// InterleavedBufferAttribute.array contains other vertex attributes too.
+export function readBladeAttribute(a){const out=new Float32Array(a.count*3);for(let i=0;i<a.count;i++){out[3*i]=a.getX(i);out[3*i+1]=a.getY(i);out[3*i+2]=a.getZ(i);}return out;}
+export function writeBladeAttribute(a,values){if(values.length!==a.count*3)throw Error('Invalid blade attribute size');for(let i=0;i<a.count;i++)a.setXYZ(i,values[3*i],values[3*i+1],values[3*i+2]);a.needsUpdate=true;}
 export function createPilotBladeController(root,{cloneGeometry=false}={}){
  const state={},sides={};
  for(const [side,spec] of Object.entries(frames)){
@@ -42,8 +45,8 @@ export function createPilotBladeController(root,{cloneGeometry=false}={}){
   if(meshes.length!==2||!surface||!cap)throw Error('Invalid blade surfaces '+spec.node+' '+JSON.stringify(meshes.map(m=>({name:m.name,vertices:m.geometry?.attributes.position?.count,cap:m.material?.userData?.fantesPilotCap}))));
   if(cloneGeometry){surface.geometry=surface.geometry.clone();surface.userData.ownedGeometry=true;}
   const p=surface.geometry.attributes.position,n=surface.geometry.attributes.normal,cp=cap.geometry.attributes.position;
-  const positions=new Float32Array(p.array),normals=new Float32Array(n.array),frame=bladeFrame(positions,cp.array,spec.axis);
-  if(frame.seamVertices!==(side==='right'?17:19))throw Error('Unexpected seam');
+  const positions=readBladeAttribute(p),normals=readBladeAttribute(n),frame=bladeFrame(positions,readBladeAttribute(cp),spec.axis);
+  if(frame.seamVertices!==(side==='right'?17:19))throw Error('Unexpected '+side+' seam: '+frame.seamVertices);
   // Cap positions are deliberately unchanged. Shared boundary vertices
   // retain the exact original skin indices and weights in every variant.
   sides[side]={group,surface,p,n,positions,normals,frame};
@@ -52,7 +55,7 @@ export function createPilotBladeController(root,{cloneGeometry=false}={}){
  return {state,dispose(){if(cloneGeometry)for(const s of Object.values(sides))s.surface.geometry.dispose();},select(side,mode){
   const s=sides[side],factor=PILOT_BLADE_MODES[mode];if(!s||!Object.hasOwn(PILOT_BLADE_MODES,mode))return false;
   if(mode==='hidden'){s.group.visible=false;state[side]={mode,length:0};return true;}
-  const r=reshapeBlade(s.positions,s.normals,s.frame,factor);s.p.array.set(r.positions);s.n.array.set(r.normals);s.p.needsUpdate=true;s.n.needsUpdate=true;
+  const r=reshapeBlade(s.positions,s.normals,s.frame,factor);writeBladeAttribute(s.p,r.positions);writeBladeAttribute(s.n,r.normals);
   s.surface.geometry.computeBoundingBox();s.surface.geometry.computeBoundingSphere();s.surface.frustumCulled=false;
   s.group.visible=true;state[side]={mode,length:r.length};return true;
  }};

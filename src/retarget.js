@@ -59,19 +59,40 @@ function findBones(root){
 }
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
 
-function restInfo(root){
+// Finger channels are opt-in for reviewed humanoids. Never synthesize missing
+// phalanges or map an unrelated node merely because its name contains "Hand".
+const DIGITS=['Thumb','Index','Middle','Ring','Pinky'];
+export function handDigitBones(root,side){
+ const out=new Map();const prefix=side.toLowerCase()+'hand';
+ root.traverse(o=>{if(!o.isBone)return;const n=normName(o.name);for(const d of DIGITS)for(let i=1;i<=3;i++){if(n===prefix+d.toLowerCase()+i)out.set(d+i,o);}});
+ return out;
+}
+export function palmFrame(wrist,index,middle,pinky){
+ if(!wrist||!index||!middle||!pinky)return null;
+ const y=middle.clone().sub(wrist),x=index.clone().sub(pinky);
+ if(y.lengthSq()<1e-12||x.lengthSq()<1e-12)return null;y.normalize();x.addScaledVector(y,-x.dot(y));
+ if(x.lengthSq()<1e-12)return null;x.normalize();const z=new THREE.Vector3().crossVectors(x,y).normalize();x.crossVectors(y,z).normalize();
+ return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z)).normalize();
+}
+function restInfo(root,hands=false){
   root.updateMatrixWorld(true);
   const map = findBones(root), info = new Map();
+  if(hands)for(const side of ['Left','Right'])for(const [key,b] of handDigitBones(root,side))map.set(side+'Hand'+key,b);
   map.forEach((o, k) => info.set(k, { o, wq: o.getWorldQuaternion(new THREE.Quaternion()), wp: o.getWorldPosition(new THREE.Vector3()) }));
-  info.forEach((v, k) => { const c = DIR[k]; if(c && info.has(c)){ const d = info.get(c).wp.clone().sub(v.wp); v.dir = d.lengthSq() > 1e-12 ? d.normalize() : null; } });
+  info.forEach((v, k) => { const digit=k.match(/^(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)([12])$/),c=DIR[k]||(digit?digit[1]+'Hand'+digit[2]+(Number(digit[3])+1):null); if(c && info.has(c)){ const d = info.get(c).wp.clone().sub(v.wp); v.dir = d.lengthSq() > 1e-12 ? d.normalize() : null; } });
+  if(hands)for(const side of ['Left','Right']){const h=info.get(side+'Hand');if(h)h.palm=palmFrame(h.wp,info.get(side+'HandIndex1')?.wp,info.get(side+'HandMiddle1')?.wp,info.get(side+'HandPinky1')?.wp);}
   return info;
 }
 
 export function bakeRetarget(clip, sourceRoot, targetRoot, opts){
   opts = opts || {};
   const fps = opts.fps || 30;
-  const S = restInfo(sourceRoot), T = restInfo(targetRoot);
+  const S = restInfo(sourceRoot,!!opts.hands), T = restInfo(targetRoot,!!opts.hands);
   const keys = [...T.keys()].filter(k => S.has(k));
+  // Finger rotations are transferred relative to the animated parent, so
+  // shoulder/forearm motion cannot introduce an extra world-space twist.
+  const fingerKeys=new Set(keys.filter(k=>/Hand(?:Thumb|Index|Middle|Ring|Pinky)[123]$/.test(k)));
+  const fingerRest=new Map();for(const k of fingerKeys){const s=S.get(k),t=T.get(k);const alignment=s.dir&&t.dir?new THREE.Quaternion().setFromUnitVectors(t.dir,s.dir):new THREE.Quaternion();const basis=t.wq.clone().invert().multiply(alignment.clone().invert()).multiply(s.wq);fingerRest.set(k,{source:s.o.quaternion.clone(),target:t.o.quaternion.clone(),basis});}
   const tT = new Map();
   if(opts.srcRef && opts.tgtRef){
     // reference-pose mode: source pose `srcRef` corresponds to target pose `tgtRef`
@@ -80,11 +101,15 @@ export function bakeRetarget(clip, sourceRoot, targetRoot, opts){
     const sr = poseWorld(sourceRoot, opts.srcRef.clip, opts.srcRef.time, S); restS();
     const tr = poseWorld(targetRoot, opts.tgtRef.clip, opts.tgtRef.time, T); restT(); targetRoot.updateMatrixWorld(true); sourceRoot.updateMatrixWorld(true);
     keys.forEach(k => { S.get(k).wq = sr.get(k).wq; tT.set(k, tr.get(k).wq); });
+    // Reference-pose combat retargeting uses the reference world delta; do not
+    // mix bind-pose finger deltas with a different reference frame.
+    fingerRest.clear();
     S.get('Hips').wp = sr.get('Hips').wp; T.get('Hips').wpRef = tr.get('Hips').wp;
   } else keys.forEach(k => {
     const s = S.get(k), t = T.get(k);
     let q = t.wq.clone();
-    if(s.dir && t.dir){ q = new THREE.Quaternion().setFromUnitVectors(t.dir, s.dir).multiply(q); }
+    if(s.palm&&t.palm){q=s.palm.clone().multiply(t.palm.clone().invert()).multiply(q);}
+    else if(s.dir && t.dir){ q = new THREE.Quaternion().setFromUnitVectors(t.dir, s.dir).multiply(q); }
     tT.set(k, q);
   });
   // every target bone in hierarchy order (mapped or not)
@@ -111,7 +136,8 @@ export function bakeRetarget(clip, sourceRoot, targetRoot, opts){
       const pw = o === tHips ? hipsParentW : world.get(o.parent);
       let w;
       const k = keyOf.get(o);
-      if(k && tT.has(k)){ const s = S.get(k); s.o.getWorldQuaternion(_q); _q2.copy(s.wq).invert(); w = _q.clone().multiply(_q2).multiply(tT.get(k)); }
+      if(k&&fingerRest.has(k)){const f=fingerRest.get(k),s=S.get(k);const delta=f.source.clone().invert().multiply(s.o.quaternion);const local=f.target.clone().multiply(f.basis.clone().multiply(delta).multiply(f.basis.clone().invert())).normalize();w=pw.clone().multiply(local);}
+      else if(k && tT.has(k)){ const s = S.get(k); s.o.getWorldQuaternion(_q); _q2.copy(s.wq).invert(); w = _q.clone().multiply(_q2).multiply(tT.get(k)); }
       else w = pw.clone().multiply(o.quaternion);
       world.set(o, w);
       if(k && qv.has(k)) pw.clone().invert().multiply(w).toArray(qv.get(k), i*4);

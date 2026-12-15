@@ -1,3 +1,4 @@
+import {handDigitBones} from './retarget.js';
 import {PILOT_ENGINE_BODY} from './pilot-combat.mjs';
 import {seaContains} from './marine-zone.mjs';
 import {MOON_FORM} from './review-summons.mjs';
@@ -1063,6 +1064,8 @@ export function open(ctx){
   return {key,bone:bone?.name||null,attached:!!bone?.isBone,finite,offset:holder?holder.getWorldPosition(new THREE.Vector3()).distanceTo(bone.getWorldPosition(new THREE.Vector3())):null};
  });
  const clips=['Idle','Walk','Run','Attack1H','Slash','Hit','Death'].map(name=>{const action=inst.reviewPlay('game:'+name),clip=action?.getClip?.();return {name,clip:clip?.name||null,tracks:clip?.tracks?.length||0};});
+ const handAudit=['Left','Right'].map(side=>{const digits=handDigitBones(inst.obj,side),wrist=F.findBoneOf(inst,side+'Hand');return {side,wrist:!!wrist?.isBone,digitBones:digits.size,finite:[...digits.values()].every(b=>[...b.position.toArray(),...b.quaternion.toArray()].every(Number.isFinite))};});
+ const handClips=['Idle','Walk','Run','Attack1H','Slash','Hit','Death'].map(name=>{const a=inst.reviewPlay('game:'+name),clip=a?.getClip();let finite=true;const tracks=clip?.tracks.filter(t=>/Hand(?:Thumb|Index|Middle|Ring|Pinky)[123].quaternion$/i.test(t.name))||[];for(const t of tracks)for(const v of t.values)if(!Number.isFinite(v))finite=false;return {name,digitTracks:tracks.length,finite};});
  const flag=inst.attached.ukrainePatch,patch=flag?.getObjectByName('ukraine-shoulder-flag');
  const flagAudit=flag&&patch?{bone:flag.parent?.name,attached:!!flag.parent?.isBone,surfaceFit:patch.userData.surfaceFit,colors:patch.children.map(o=>o.material.color.getHexString()),width:patch.children[0]?.geometry.parameters.width,height:patch.children.reduce((sum,o)=>sum+o.geometry.parameters.height,0),finite:[...flag.position.toArray(),...flag.quaternion.toArray(),...flag.scale.toArray()].every(Number.isFinite)}:null;
  const moved=[];inst.reviewPlay('game:Attack1H');inst.obj.updateMatrixWorld(true);
@@ -1074,7 +1077,7 @@ export function open(ctx){
  if(flagAudit){flagAudit.moved=flag.getWorldPosition(new THREE.Vector3()).distanceTo(flagBefore)>1e-4;flagAudit.offset=flag.getWorldPosition(new THREE.Vector3()).distanceTo(flag.parent.getWorldPosition(new THREE.Vector3()));}
  inst.mixer?.stopAllAction();const materials=new Set();inst.obj.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)materials.add(m);}); // source textures/geometry are shared with cached rigs
  // Do not dispose procedural weapon materials shared across figures.
- return {body,entries,clips,moved,flag:flagAudit,helm:helm?{...helm.userData.sourceGeometry,id:helm.userData.reviewAsset,bone:helm.parent?.name,attached:!!helm.parent?.isBone,moved:helm.getWorldPosition(new THREE.Vector3()).distanceTo(helmBefore)>1e-5}:null,helmError:inst.attached.reviewHelmError||null,sword:inst.attached.reviewSword?.userData.sourceGeometry||null,swordError:inst.attached.reviewSwordError||null};
+ return {body,entries,clips,moved,handAudit,handClips,flag:flagAudit,helm:helm?{...helm.userData.sourceGeometry,id:helm.userData.reviewAsset,bone:helm.parent?.name,attached:!!helm.parent?.isBone,moved:helm.getWorldPosition(new THREE.Vector3()).distanceTo(helmBefore)>1e-5}:null,helmError:inst.attached.reviewHelmError||null,sword:inst.attached.reviewSword?.userData.sourceGeometry||null,swordError:inst.attached.reviewSwordError||null};
 };state.persist=persist;state.cursor=gameCursor;state.cursorAt=cursorAt;state.forestStats=()=>forest?.stats();state.pickTarget=(x,y)=>pick(x,y)?.mon||null;state.net=net;state.remotePlayers=()=>[...remotes.values()].map(r=>({peer:r.peer,name:r.name,x:r.x,z:r.z,modelReady:!!r.inst,visible:r.obj.visible,pauldrons:r.inst?.attached?.reviewPauldrons?.length||0,ironSword:!!r.inst?.attached?.reviewSword}));state.disconnect=()=>{clearInterval(networkTimer);net.close();};state.pageShow=onPageShow;window.addEventListener('pagehide',state.disconnect);window.__gm = state;
 }
 

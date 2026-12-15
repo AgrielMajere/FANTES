@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {Group,SkinnedMesh,BufferGeometry,Float32BufferAttribute,MeshStandardMaterial} from 'three';
-import {bladeFrame,reshapeBlade,createPilotBladeController} from '../src/pilot-blade-variants.mjs';
+import {InterleavedBuffer,InterleavedBufferAttribute} from 'three';
+import {bladeFrame,reshapeBlade,createPilotBladeController,readBladeAttribute,writeBladeAttribute} from '../src/pilot-blade-variants.mjs';
 test('blade length variants preserve all seam vertices and original input',()=>{
  const p=new Float32Array([0,0,0,0,.1,0,0,0,.1,.5,0,0,1,0,0]),n=new Float32Array([0,1,0,0,1,0,0,1,0,0,1,0,0,1,0]);
  const f=bladeFrame(p,p.slice(0,9),[1,0,0]);assert.equal(f.length,1);
@@ -16,3 +17,5 @@ test('tagged blade groups ignore renamed objects and isolate cloned weapon geome
  }
  const ctl=createPilotBladeController(root,{cloneGeometry:true});assert.ok(ctl.select('right','long'));assert.ok(ctl.select('left','short'));assert.equal(ctl.state.right.mode,'long');assert.equal(ctl.state.left.mode,'short');for(const [m,g,p] of originals){assert.notEqual(m.geometry,g);assert.deepEqual(g.attributes.position.array,p);}assert.equal(ctl.select('right','toString'),false);ctl.dispose();
 });
+
+test('interleaved blade attributes read only position and preserve neighboring attributes',()=>{const b=new InterleavedBuffer(new Float32Array([1,2,3,99,4,5,6,88]),4),a=new InterleavedBufferAttribute(b,3,0);assert.deepEqual([...readBladeAttribute(a)],[1,2,3,4,5,6]);writeBladeAttribute(a,new Float32Array([7,8,9,10,11,12]));assert.deepEqual([...b.array],[7,8,9,99,10,11,12,88]);});
