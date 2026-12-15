@@ -1,0 +1,32 @@
+import {mkdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {createHash} from 'node:crypto';
+import {NodeIO} from '@gltf-transform/core';
+import {KHRDracoMeshCompression,EXTMeshoptCompression,KHRMeshQuantization} from '@gltf-transform/extensions';
+import {dequantize} from '@gltf-transform/functions';
+import draco3d from 'draco3dgltf';
+import {MeshoptDecoder} from 'meshoptimizer';
+import {REVIEW_HERO_CANDIDATES} from '../src/review-heroes.mjs';
+import {verifyReviewAsset} from './verify-review-asset.mjs';
+import {analyzeRigGeometry,boundsOf} from './hero-rig-geometry.mjs';
+import {darkElfLandmarks,skinPilot,addPilotAnimations} from './hero-pilot-skin.mjs';
+const out=process.argv[2]||'hero-rig-pilot';
+await mkdir(out,{recursive:true});await MeshoptDecoder.ready;
+const io=new NodeIO().registerExtensions([KHRDracoMeshCompression,EXTMeshoptCompression,KHRMeshQuantization]).registerDependencies({'draco3d.decoder':await draco3d.createDecoderModule(),'meshopt.decoder':MeshoptDecoder});
+const h=REVIEW_HERO_CANDIDATES.find(h=>h.id==='nm_review_mint_dark_elf_warrior');
+const r=await fetch('https://api.github.com/repos/AgrielMajere/FANTES/contents/'+h.sourcePath+'?ref='+h.sourceCommit,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github.raw+json'},signal:AbortSignal.timeout(60000)});
+if(!r.ok)throw Error('Source HTTP '+r.status);
+const bytes=Buffer.from(await r.arrayBuffer());if(!verifyReviewAsset(bytes,h))throw Error('Original source mismatch');
+const doc=await io.readBinary(new Uint8Array(bytes));
+await doc.transform(dequantize());
+for(const e of doc.getRoot().listExtensionsUsed())if(['KHR_draco_mesh_compression','EXT_meshopt_compression'].includes(e.extensionName))e.dispose();
+const before=analyzeRigGeometry(doc),bounds=boundsOf(before.points),joints=darkElfLandmarks(bounds);
+const result=skinPilot(doc,joints,{rigidFor:([x,y])=>x<-.36&&y<.10&&y>-.40?'RightHand':x>.31&&y<.10&&y>-.29?'LeftHand':null});
+addPilotAnimations(doc,result.bones);
+const glb=await io.writeBinary(doc),check=await io.readBinary(glb),after=analyzeRigGeometry(check);
+if(after.points.length!==before.points.length||JSON.stringify(after.bounds)!==JSON.stringify(before.bounds)){
+ const b=boundsOf(after.points);if(after.points.length!==before.points.length||b.min.some((x,i)=>Math.abs(x-bounds.min[i])>1e-5)||b.max.some((x,i)=>Math.abs(x-bounds.max[i])>1e-5))throw Error('Rest geometry changed');
+}
+if(check.getRoot().listSkins().length!==1||check.getRoot().listSkins()[0].listJoints().length!==22||result.maxWeightError>1e-5||after.animations.length!==2)throw Error('Pilot output integrity failed');
+const report={stage:'experimental-rig-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,rigidBladeCandidateVertices:result.rigid,influencedJoints:result.influenced,joints,weightError:result.maxWeightError,animations:after.animations,sourceGeometryPreserved:true,warning:'Approximate distance weights and provisional blade masks; visual deformation, collision, combat and gear not certified.'};
+await writeFile(join(out,'dark-elf-warrior-pilot.glb'),glb);await writeFile(join(out,'manifest.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));

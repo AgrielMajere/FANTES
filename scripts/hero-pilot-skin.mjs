@@ -1,0 +1,88 @@
+// Experimental geometry-preserving skinning; not approved for character creation.
+import {Matrix4,Quaternion,Vector3} from 'three';
+import {REQUIRED_JOINTS} from './hero-rig-geometry.mjs';
+export const PARENTS=Object.freeze({Hips:null,Spine:'Hips',Spine1:'Spine',Spine2:'Spine1',Neck:'Spine2',Head:'Neck',LeftShoulder:'Spine2',LeftArm:'LeftShoulder',LeftForeArm:'LeftArm',LeftHand:'LeftForeArm',RightShoulder:'Spine2',RightArm:'RightShoulder',RightForeArm:'RightArm',RightHand:'RightForeArm',LeftUpLeg:'Hips',LeftLeg:'LeftUpLeg',LeftFoot:'LeftLeg',LeftToeBase:'LeftFoot',RightUpLeg:'Hips',RightLeg:'RightUpLeg',RightFoot:'RightLeg',RightToeBase:'RightFoot'});
+const endJoint={Hips:'Spine',Spine:'Spine1',Spine1:'Spine2',Spine2:'Neck',Neck:'Head',LeftShoulder:'LeftArm',LeftArm:'LeftForeArm',LeftForeArm:'LeftHand',RightShoulder:'RightArm',RightArm:'RightForeArm',RightForeArm:'RightHand',LeftUpLeg:'LeftLeg',LeftLeg:'LeftFoot',LeftFoot:'LeftToeBase',RightUpLeg:'RightLeg',RightLeg:'RightFoot',RightFoot:'RightToeBase'};
+const distance=(p,a,b)=>{const d=b.clone().sub(a),t=d.lengthSq()?Math.max(0,Math.min(1,p.clone().sub(a).dot(d)/d.lengthSq())):0;return p.distanceToSquared(a.clone().addScaledVector(d,t));};
+export function vertexWeights(point,joints,rigidHand=null){
+ if(rigidHand)return {indices:[REQUIRED_JOINTS.indexOf(rigidHand),0,0,0],weights:[1,0,0,0]};
+ const p=new Vector3(...point),vectors=Object.fromEntries(REQUIRED_JOINTS.map(n=>[n,new Vector3(...joints[n])]));
+ const ranked=REQUIRED_JOINTS.map((n,i)=>{
+  const a=vectors[n],b=vectors[endJoint[n]]||a;
+  let d=distance(p,a,b);
+  // Restrict cross-body influence away from the centreline.
+  if((n.startsWith('Left')&&p.x<-.045)||(n.startsWith('Right')&&p.x>.045))d+=.12;
+  return {i,d};
+ }).sort((a,b)=>a.d-b.d||a.i-b.i).slice(0,4);
+ const w=ranked.map(r=>1/Math.pow(r.d+.0012,2)),total=w.reduce((a,b)=>a+b,0);
+ return {indices:ranked.map(r=>r.i),weights:w.map(x=>x/total)};
+}
+// Landmark coordinates are based on the actual three-view projection from audit 49539352252.
+// Pixel space has identical orthographic scale in all views. Left/right are anatomical.
+export function darkElfLandmarks(bounds){
+ const scale=300/Math.max(...bounds.size);
+ const p=(frontX,y,sideX)=>[bounds.center[0]+(frontX-180)/scale,bounds.center[1]+(238-y)/scale,bounds.center[2]+(540-sideX)/scale];
+ return Object.fromEntries(Object.entries({
+ Hips:[180,222,542],Spine:[180,202,542],Spine1:[180,181,542],Spine2:[181,155,542],Neck:[181,132,540],Head:[181,110,537],
+ LeftShoulder:[198,141,541],LeftArm:[212,151,541],LeftForeArm:[233,186,537],LeftHand:[213,210,511],
+ RightShoulder:[163,141,541],RightArm:[149,151,541],RightForeArm:[138,187,539],RightHand:[129,229,518],
+ LeftUpLeg:[194,235,544],LeftLeg:[215,301,544],LeftFoot:[225,370,552],LeftToeBase:[233,384,526],
+ RightUpLeg:[166,235,544],RightLeg:[150,301,544],RightFoot:[140,370,552],RightToeBase:[133,384,526]
+ }).map(([n,v])=>[n,p(...v)]));
+}
+export function skinPilot(doc,joints,{rigidFor=()=>null}={}){
+ const root=doc.getRoot(),scene=root.getDefaultScene()||root.listScenes()[0],buffer=root.listBuffers()[0]||doc.createBuffer();
+ if(root.listSkins().length)throw Error('Source already skinned');
+ for(const n of REQUIRED_JOINTS)if(!Array.isArray(joints[n])||joints[n].length!==3||!joints[n].every(Number.isFinite))throw Error('Invalid joint '+n);
+ const meshNodes=root.listNodes().filter(n=>n.getMesh());if(meshNodes.length!==1)throw Error('Pilot requires one mesh node');
+ const meshNode=meshNodes[0],mesh=meshNode.getMesh(),meshWorld=new Matrix4().fromArray(meshNode.getWorldMatrix());
+ const bones=new Map(),skin=doc.createSkin('FANTES-pilot');
+ for(const name of REQUIRED_JOINTS){
+  const parent=PARENTS[name],position=new Vector3(...joints[name]),local=parent?position.clone().sub(new Vector3(...joints[parent])):position;
+  const bone=doc.createNode(name).setTranslation(local.toArray());bones.set(name,bone);
+  if(parent)bones.get(parent).addChild(bone);else scene.addChild(bone);
+  skin.addJoint(bone);
+ }
+ skin.setSkeleton(bones.get('Hips'));
+ const ibm=new Float32Array(16*REQUIRED_JOINTS.length);
+ for(const [i,name] of REQUIRED_JOINTS.entries()){
+  const inv=new Matrix4().fromArray(bones.get(name).getWorldMatrix()).invert().multiply(meshWorld);
+  ibm.set(inv.elements,i*16);
+ }
+ skin.setInverseBindMatrices(doc.createAccessor('inverse-bind').setType('MAT4').setArray(ibm).setBuffer(buffer));
+ let vertices=0,rigid=0,maxWeightError=0;const influenced=new Set();
+ for(const prim of mesh.listPrimitives()){
+  const positions=prim.getAttribute('POSITION'),a=positions.getArray(),n=positions.getCount(),indices=new Uint16Array(n*4),weights=new Float32Array(n*4),v=new Vector3();
+  if(positions.getNormalized())throw Error('Unexpected quantized positions');
+  for(let i=0;i<n;i++){
+   v.fromArray(a,i*3).applyMatrix4(meshWorld);
+   const hand=rigidFor(v.toArray());if(hand)rigid++;
+   const r=vertexWeights(v.toArray(),joints,hand);
+   indices.set(r.indices,i*4);weights.set(r.weights,i*4);
+   for(let k=0;k<4;k++)if(r.weights[k]>.001)influenced.add(r.indices[k]);
+   maxWeightError=Math.max(maxWeightError,Math.abs(weights.slice(i*4,i*4+4).reduce((s,x)=>s+x,0)-1));
+  }
+  prim.setAttribute('JOINTS_0',doc.createAccessor('joint-indices').setType('VEC4').setArray(indices).setBuffer(buffer));
+  prim.setAttribute('WEIGHTS_0',doc.createAccessor('joint-weights').setType('VEC4').setArray(weights).setBuffer(buffer));
+  vertices+=n;
+ }
+ meshNode.setSkin(skin);
+ return {bones,skin,vertices,rigid,influenced:influenced.size,maxWeightError};
+}
+export function addPilotAnimations(doc,bones){
+ const buffer=doc.getRoot().listBuffers()[0];
+ const make=(name,duration,tracks)=>{
+  const anim=doc.createAnimation(name),times=[0,duration/4,duration/2,duration*3/4,duration];
+  const input=doc.createAccessor(name+'-time').setType('SCALAR').setArray(new Float32Array(times)).setBuffer(buffer);
+  for(const [joint,axis,amplitude,phase] of tracks){
+   const values=[];for(let i=0;i<times.length;i++){
+    const angle=amplitude*Math.sin(i*Math.PI/2+phase),q=new Quaternion().setFromAxisAngle(new Vector3(...axis),angle);values.push(...q.toArray());
+   }
+   const output=doc.createAccessor(name+'-'+joint).setType('VEC4').setArray(new Float32Array(values)).setBuffer(buffer);
+   const sampler=doc.createAnimationSampler().setInput(input).setOutput(output).setInterpolation('LINEAR');
+   anim.addSampler(sampler).addChannel(doc.createAnimationChannel().setTargetNode(bones.get(joint)).setTargetPath('rotation').setSampler(sampler));
+  }
+ };
+ make('PilotIdle',2.4,[['Spine1',[1,0,0],.035,0],['Head',[0,1,0],.05,0]]);
+ make('PilotWalk',1.1,[['LeftUpLeg',[1,0,0],.25,0],['RightUpLeg',[1,0,0],.25,Math.PI],['LeftLeg',[1,0,0],.12,Math.PI/2],['RightLeg',[1,0,0],.12,-Math.PI/2],['LeftArm',[1,0,0],.10,Math.PI],['RightArm',[1,0,0],.10,0],['Spine1',[0,1,0],.04,0]]);
+}
