@@ -98,6 +98,21 @@ try{
   console.log('PASS Mint medieval NPC visible and dialogue',n.npcId);
  }
  {const initial=await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='r_wandering_mage');g.teleport(n.a.x+2,n.a.z+2);g.P.inv=g.P.inv.filter(i=>i.id!=='herb');g.P.inv.push({k:'mat',id:'herb',q:3});return {gold:g.P.gold,talk:g.life.talk(n)};});if(!initial.talk)throw Error('Mage quest dialogue');await page.getByRole('button',{name:'Здати три болотяні трави.',exact:true}).click({timeout:60000});const done=await page.evaluate(()=>{const g=window.__gm;return {gold:g.P.gold,herbs:g.P.inv.filter(i=>i.id==='herb').reduce((a,i)=>a+(i.q||1),0),done:g.life.state().L.mageHerbsDone};});if(!done.done||done.gold!==initial.gold+120||done.herbs!==0)throw Error('Mage quest reward '+JSON.stringify(done));await page.evaluate(()=>{window.__gm.P.inv.push({k:'mat',id:'herb',q:3});});await page.getByRole('button',{name:'Здати три болотяні трави.',exact:true}).click({timeout:60000});const repeated=await page.evaluate(()=>{const g=window.__gm;return {gold:g.P.gold,herbs:g.P.inv.filter(i=>i.id==='herb').reduce((a,i)=>a+(i.q||1),0)};});if(repeated.gold!==done.gold||repeated.herbs!==3)throw Error('Mage quest duplicate reward');await page.getByRole('button',{name:'Бувай.',exact:true}).click({timeout:60000});console.log('PASS mage quest reward and duplicate protection');}
+ // Verify the full northern settlement, not just the elder's catalogue card.
+ {
+  const residents=['r_sasquatch_elder','r_sasquatch_guard','r_sasquatch_builder','r_sasquatch_healer','r_sasquatch_hunter','r_sasquatch_trader'];
+  const place=await page.evaluate(ids=>{const g=window.__gm;const n=g.npcs.find(n=>n.def.id===ids[0]);g.teleport(n.a.x+2,n.a.z+2);return ids.map(id=>{const n=g.npcs.find(n=>n.def.id===id);return n?{id,x:n.a.x,z:n.a.z,free:!g.town.blocked(n.a.x,n.a.z,.35),name:n.def.name}:null;});},residents);
+  if(place.some(n=>!n||!n.free||Math.hypot(n.x+108,n.z+493)>48)||new Set(place.map(n=>n.name)).size!==6)throw Error('Sasquatch settlement layout '+JSON.stringify(place));
+  for(const id of residents){
+   await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);g.teleport(n.a.x+2,n.a.z+2);},id);
+   await page.waitForFunction(id=>!!window.__gm.npcs.find(n=>n.def.id===id)?.inst,id,{timeout:120000});
+   const result=await page.evaluate(id=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id===id);g.sim(2,1/30);return {body:n.inst.body,visible:n.obj.visible,talk:g.life.talk(n)};},id);
+   if(result.body!=='nm_review_sasquatch'||!result.visible||!result.talk)throw Error('Sasquatch resident '+id+' '+JSON.stringify(result));
+   await page.getByRole('button',{name:'Бувай.',exact:true}).click({timeout:60000});
+  }
+  console.log('PASS six original peaceful sasquatch residents',JSON.stringify(place));
+ }
+
  {const lure=await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='r_forest_lure');return {x:n.a.x,z:n.a.z,hostiles:g.combat().monsters.filter(m=>['bandit','bandit_ar'].includes(m.type)&&m.sx>n.a.x&&Math.hypot(m.sx-199,m.sz+46)<28).length};});if(lure.hostiles<4)throw Error('Forest lure does not lead toward hostile camp '+JSON.stringify(lure));console.log('PASS forest lure points toward hostile camp',JSON.stringify(lure));}
  {const r=await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='r_forest_lure');g.teleport(n.a.x-22,n.a.z);g.sim(1,1/30);const before=g.life.state().forestLureCalls;g.teleport(n.a.x-8,n.a.z);g.sim(60,1/30);const after=g.life.state().forestLureCalls;g.sim(60,1/30);return {before,after,repeat:g.life.state().forestLureCalls,bubble:document.querySelector('.gm-bubble.on')?.textContent||''};});if(r.repeat!==r.after||r.after<1||r.after>r.before+1)throw Error('Forest lure auto-call '+JSON.stringify(r));console.log('PASS forest lure calls once on approach',JSON.stringify(r));}
 
