@@ -30,13 +30,17 @@ export function reshapeBlade(positions,normals,frame,factor){
  }
  return {positions:p,normals:n,length:length*factor};
 }
-export function createPilotBladeController(root){
+export function createPilotBladeController(root,{cloneGeometry=false}={}){
  const state={},sides={};
  for(const [side,spec] of Object.entries(frames)){
-  const group=root.getObjectByName(spec.node);if(!group)throw Error('Missing separated '+spec.node);
+  const groups=[];root.traverse(o=>{if(o.userData?.fantesPilotPart===side)groups.push(o);});
+  if(groups.length!==1)throw Error('Expected one tagged '+side+' blade, got '+groups.length);const group=groups[0];
   const meshes=[];group.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o);});
-  const cap=meshes.find(m=>String(m.material?.name).includes('Diagnostic dark grip closure')),surface=meshes.find(m=>m!==cap);
-  if(meshes.length!==2||!surface||!cap)throw Error('Invalid blade surfaces '+spec.node);
+  const capCount=side==='right'?45:51,surfaceCount=side==='right'?399:458;
+  const cap=meshes.find(m=>m.geometry?.attributes.position?.count===capCount&&m.material?.userData?.fantesPilotCap===true),surface=meshes.find(m=>m.geometry?.attributes.position?.count===surfaceCount);
+  // Use the exported node/material extras and exact counts, not loader-generated names.
+  if(meshes.length!==2||!surface||!cap)throw Error('Invalid blade surfaces '+spec.node+' '+JSON.stringify(meshes.map(m=>({name:m.name,vertices:m.geometry?.attributes.position?.count,cap:m.material?.userData?.fantesPilotCap}))));
+  if(cloneGeometry){surface.geometry=surface.geometry.clone();surface.userData.ownedGeometry=true;}
   const p=surface.geometry.attributes.position,n=surface.geometry.attributes.normal,cp=cap.geometry.attributes.position;
   const positions=new Float32Array(p.array),normals=new Float32Array(n.array),frame=bladeFrame(positions,cp.array,spec.axis);
   if(frame.seamVertices!==(side==='right'?17:19))throw Error('Unexpected seam');
@@ -45,8 +49,8 @@ export function createPilotBladeController(root){
   sides[side]={group,surface,p,n,positions,normals,frame};
   state[side]={mode:'original',length:frame.length};
  }
- return {state,select(side,mode){
-  const s=sides[side],factor=PILOT_BLADE_MODES[mode];if(!s||factor===undefined)return false;
+ return {state,dispose(){if(cloneGeometry)for(const s of Object.values(sides))s.surface.geometry.dispose();},select(side,mode){
+  const s=sides[side],factor=PILOT_BLADE_MODES[mode];if(!s||!Object.hasOwn(PILOT_BLADE_MODES,mode))return false;
   if(mode==='hidden'){s.group.visible=false;state[side]={mode,length:0};return true;}
   const r=reshapeBlade(s.positions,s.normals,s.frame,factor);s.p.array.set(r.positions);s.n.array.set(r.normals);s.p.needsUpdate=true;s.n.needsUpdate=true;
   s.surface.geometry.computeBoundingBox();s.surface.geometry.computeBoundingSphere();s.surface.frustumCulled=false;

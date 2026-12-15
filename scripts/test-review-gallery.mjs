@@ -64,7 +64,8 @@ try{
   await select.selectOption('Walk');await page.waitForFunction(()=>{const d=document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset;return d?.pilotEngineAction==='Walk'&&d.pilotEngineDead==='false';},{},{timeout:90000});
   await card.locator('.pilot-engine-toggle').uncheck();await page.waitForFunction(()=>document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset.pilotBones==='22',{},{timeout:120000});
   await card.locator('.pilot-equipment-toggle').check();
-  await page.waitForFunction(()=>document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset.pilotEquipment==='ready',{},{timeout:120000});
+  await page.waitForFunction(()=>{const d=document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset;return d?.pilotEquipment==='ready'||!!d?.pilotError;},{},{timeout:120000});
+  if(await host.getAttribute('data-pilot-error'))throw Error('Equipment preview: '+await host.getAttribute('data-pilot-error'));
   const right=Number(await host.getAttribute('data-pilot-right-length')),left=Number(await host.getAttribute('data-pilot-left-length'));
   if(!(right>.5&&left>.6))throw Error('Separated blade lengths');
   await select.selectOption({label:clips.find(s=>s.includes('PilotWalk'))});
@@ -73,7 +74,13 @@ try{
   if(Math.abs(Number(await host.getAttribute('data-pilot-right-length'))/right-.8)>1e-5||Math.abs(Number(await host.getAttribute('data-pilot-left-length'))/left-1.2)>1e-5||await host.getAttribute('data-pilot-clip')!=='PilotWalk')throw Error('Independent blade change');
   await card.locator('.pilot-right-blade').selectOption('hidden');if(await host.getAttribute('data-pilot-right-blade')!=='hidden'||await host.getAttribute('data-pilot-left-blade')!=='long')throw Error('Independent blade removal');
   await card.locator('.pilot-right-blade').selectOption('original');await card.locator('.pilot-left-blade').selectOption('original');
-  await card.locator('.pilot-equipment-toggle').uncheck();
+  await card.locator('.pilot-engine-toggle').check();
+  await page.waitForFunction(()=>{const d=document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset;return (d?.pilotEngine==='ready'&&d?.pilotEquipment==='ready')||!!d?.pilotError;},{},{timeout:120000});
+  if(await host.getAttribute('data-pilot-error'))throw Error('Equipment combat: '+await host.getAttribute('data-pilot-error'));
+  await card.locator('.pilot-right-blade').selectOption('long');await card.locator('.pilot-left-blade').selectOption('short');
+  await select.selectOption('Attack1H');await page.waitForFunction(()=>{const d=document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset;return d?.pilotEngineAction==='Attack1H'&&d.pilotEngineHits==='1'&&d.pilotEngineCompleted==='1';},{},{timeout:90000});
+  if(await host.getAttribute('data-pilot-right-blade')!=='long'||await host.getAttribute('data-pilot-left-blade')!=='short')throw Error('Blade selection changed during combat');
+  await card.locator('.pilot-engine-toggle').uncheck();await card.locator('.pilot-equipment-toggle').uncheck();
   await page.waitForFunction(()=>document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset.pilotBones==='22',{},{timeout:120000});
   await card.locator('.open-preview').click({timeout:60000});
  }

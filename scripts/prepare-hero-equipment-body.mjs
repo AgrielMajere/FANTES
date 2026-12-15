@@ -14,7 +14,7 @@ if(!node||!scene.listChildren().includes(node)||node.getMesh().listPrimitives().
 const mesh=node.getMesh(),source=mesh.listPrimitives()[0],pos=source.getAttribute('POSITION').getArray(),idx=source.getIndices().getArray();
 const {parts,report}=splitAtGrips(pos,idx),expected=[18172,503,563],seams=[36,17,19];
 if(report.some((r,i)=>r.triangles!==expected[i]||r.seamEdges!==seams[i]))throw Error('Unexpected exact cut '+JSON.stringify(report));
-const buffer=root.listBuffers()[0],skin=node.getSkin(),results=[],capMaterial=doc.createMaterial('Diagnostic dark grip closure').setBaseColorFactor([.045,.055,.065,1]).setMetallicFactor(.15).setRoughnessFactor(.82);
+const buffer=root.listBuffers()[0],skin=node.getSkin(),results=[],capMaterial=doc.createMaterial('Diagnostic dark grip closure').setBaseColorFactor([.045,.055,.065,1]).setMetallicFactor(.15).setRoughnessFactor(.82).setExtras({fantesPilotCap:true});
 function compact(indices,material,cap=false){
  const p=doc.createPrimitive().setMaterial(material).setMode(4),map=new Map(),vertices=[],remapped=[];
  for(const i of indices){let j=cap?undefined:map.get(i);if(j===undefined){j=vertices.length;vertices.push(i);if(!cap)map.set(i,j);}remapped.push(j);}
@@ -30,13 +30,14 @@ function compact(indices,material,cap=false){
 for(let i=0;i<parts.length;i++){
  const r=closeSeams(pos,parts[i]),m=doc.createMesh(report[i].name).addPrimitive(compact(parts[i],source.getMaterial())).addPrimitive(compact(r.caps,capMaterial,true));
  const n=i===0?node:doc.createNode(report[i].name).setSkin(skin).setTranslation(node.getTranslation()).setRotation(node.getRotation()).setScale(node.getScale());
- n.setName(report[i].name).setMesh(m);if(i>0)scene.addChild(n);
+ n.setName(report[i].name).setMesh(m).setExtras({...n.getExtras(),fantesPilotPart:['body','right','left'][i]});if(i>0)scene.addChild(n);
  results.push({...report[i],capTriangles:r.report.capTriangles,loops:r.loops,renderVertices:m.listPrimitives().reduce((s,p)=>s+p.getAttribute('POSITION').getCount(),0)});
 }
 mesh.dispose();source.dispose();
 const glb=await io.writeBinary(doc),check=await io.readBinary(glb),nodes=check.getRoot().listNodes().filter(n=>n.getMesh()&&n.getSkin());
 if(nodes.length!==3||check.getRoot().listSkins()[0].listJoints().length!==22||check.getRoot().listAnimations().length!==PILOT_HERO.clips.length)throw Error('Export integrity');
 for(const n of nodes){
+ if(!['body','right','left'].includes(n.getExtras().fantesPilotPart)||n.getMesh().listPrimitives().filter(p=>p.getMaterial()?.getExtras().fantesPilotCap===true).length!==1)throw Error('Missing component metadata');
  const positions=[],indices=[];for(const p of n.getMesh().listPrimitives()){const offset=positions.length/3;positions.push(...p.getAttribute('POSITION').getArray());for(const v of p.getIndices().getArray())indices.push(v+offset);}
  if(meshEdges(positions,indices).some(e=>e.length!==2||e[0].ka===e[1].ka))throw Error('Export reopened seam '+n.getName());
 }

@@ -1,3 +1,4 @@
+import {createPilotBladeController} from './pilot-blade-variants.mjs';
 import {applyReviewPalette} from './review-palettes.mjs';
 import {sasquatchToneRGB} from './sasquatch-settlement.mjs';
 import {fitGoblinPauldrons,disposeGoblinPauldrons} from './review-pauldrons.mjs';
@@ -247,6 +248,7 @@ export async function make(spec){
     return a;
   }
   // gear
+  const pilotBlades=def.pilotEquipment?createPilotBladeController(obj,{cloneGeometry:true}):null;
   const gear = def.pilotEngine?{}:(spec.gear || {});
   const attached = {};
   const druidGloves=body==='nm_druid'?fitDruidGloves(obj,findBone,H):[];
@@ -408,7 +410,7 @@ export async function make(spec){
   }
   let talkT = 0, smile = 0, capeT = Math.random()*10;
   const inst = {
-    obj: wrap, inner, body, mixer, play, oneShot, attached, height: H,
+    obj: wrap, inner, body, mixer, play, oneShot, attached, height: H,pilotBlades,
     resetPilotMotion(){if(!def.pilotEngine)throw Error('Not a pilot body');mixer.stopAllAction();cur=null;curName='';onceCb=null;locked=0;play('Idle',{fade:0,restart:true});mixer.update(0);},
     reviewAnimations(){
       const list=[];
