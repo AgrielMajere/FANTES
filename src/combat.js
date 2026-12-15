@@ -1,3 +1,4 @@
+import {minotaurSlamTiming} from './minotaur-boss-motion.mjs';
 import {MOON_SKILL,MOON_COMBAT,moonRemaining} from './review-summons.mjs';
 import {effectiveSkill} from './progression.mjs';
 import {validTarget,nearbyTargets,nextTarget,chasePoint} from './targeting.mjs';
@@ -592,7 +593,9 @@ export function createCombat(o){
     if(def.slam && dh < def.slam.r + 1.2){
       const sl = def.slam; m.spId = (m.spId || 0) + 1;
       m.sp = { id: m.spId, kind: 'slam', t: 0, tele: sl.tele*(m.enraged ? .85 : 1), r: sl.r, mult: sl.mult, dec: decalCircle(m.x, m.z, sl.r) };
-      m.state = 'attack'; fx.oneShot(def.atk_anim.includes('Attack2H') ? 'Attack2H' : 'Attack1H', { speed: .5, hitAt: .9, lockFrac: .4 });
+      m.state = 'attack';
+      if(m.type==='minotaur')fx.oneShot('Slam',minotaurSlamTiming(m.sp.tele));
+      else fx.oneShot(def.atk_anim.includes('Attack2H') ? 'Attack2H' : 'Attack1H', { speed: .5, hitAt: .9, lockFrac: .4 });
       return true;
     }
     return false;
@@ -723,7 +726,10 @@ export function createCombat(o){
         else { m.csp = { kind: 'charge', left: e[11]/100, ang: e[12]/100, len: e[13]/10, w: e[14]/10, mult: e[15]/10, dec: kind === 2 ? decalLane(nx, nz, e[12]/100, e[13]/10, e[14]/10) : null, dashT: kind === 3 ? 0 : -1 };
           if(Math.hypot(heroPos().x - nx, heroPos().z - nz) < 30) ui.toast('⚠️ ' + m.def.n + ' готується до ривка!'); }
         if(m.csp) m.csp.tele = m.csp.left;
-        if(f && kind === 1) f.oneShot(m.def.atk_anim.includes('Attack2H') ? 'Attack2H' : 'Attack1H', { speed: .5, hitAt: .9, lockFrac: .4 });
+        if(f && kind === 1){
+          if(m.type==='minotaur')f.oneShot('Slam',minotaurSlamTiming(m.csp.left));
+          else f.oneShot(m.def.atk_anim.includes('Attack2H') ? 'Attack2H' : 'Attack1H', { speed: .5, hitAt: .9, lockFrac: .4 });
+        }
       }
     }
     const c = m.csp;
