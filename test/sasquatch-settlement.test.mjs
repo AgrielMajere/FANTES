@@ -2,3 +2,6 @@ import test from 'node:test';import assert from 'node:assert/strict';import {SAS
 
 import {SASQUATCH_TONES,sasquatchToneRGB} from '../src/sasquatch-settlement.mjs';
 test('all six residents have distinct stable color variants without altering shared source',()=>{assert.deepEqual(Object.keys(SASQUATCH_TONES).sort(),residents.map(r=>r[0]).sort());assert.equal(new Set(Object.values(SASQUATCH_TONES).map(v=>v.join(','))).size,6);for(const tone of Object.values(SASQUATCH_TONES)){assert.ok(tone.every(v=>v>=.60&&v<=1));const source=[.8,.5,.3];const result=sasquatchToneRGB(source,tone);assert.deepEqual(source,[.8,.5,.3]);assert.ok(result.every((v,i)=>v<=source[i]&&v>=source[i]*.60));}assert.match(read('src/roster.js'),/sasquatchTone:SASQUATCH_TONES\[id\]/);assert.match(read('src/figures.js'),/body==='nm_review_sasquatch'&&look.sasquatchTone/);});
+
+import {SHOPS,DIALOGS} from '../src/life_data.js';
+test('peaceful northern settlement has a working caravan shop and distinct communal buildings',()=>{const shop=SHOPS.sasquatch;assert.equal(shop.goods.length,6);assert.ok(shop.goods.every(g=>g.price>0&&(g.mat||g.use)));assert.ok(DIALOGS.r_sasquatch_trader.s.a.some(a=>a.fx?.shop==='sasquatch'));assert.equal(buildings.filter(b=>b.kind==='home').length,8);for(const kind of ['hall','workshop','store'])assert.equal(buildings.filter(b=>b.kind===kind).length,1);});

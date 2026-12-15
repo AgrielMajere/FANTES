@@ -556,11 +556,17 @@ export function buildWild(ctx){
 
   // ---- Північний притулок: original large-scale peaceful sasquatch settlement ----
   { const Zn=zone('sasquatch');
-    for(const r of SASQUATCH_BUILDINGS){const x=Zn.x+r.dx,z=Zn.z+r.dz;if(!inWild(x,z,5))continue;const wide=r.kind==='hall'?12:r.kind==='workshop'?10:8,depth=r.kind==='hall'?9:7,h=r.kind==='hall'?5.6:4.3,ry=facing(Zn,x,z);const g=new THREE.Group();
+    for(const [index,r] of SASQUATCH_BUILDINGS.entries()){const x=Zn.x+r.dx,z=Zn.z+r.dz;if(!inWild(x,z,5))continue;const wide=r.kind==='hall'?12:r.kind==='workshop'?10:8,depth=r.kind==='hall'?9:7,h=r.kind==='hall'?5.6:4.3,ry=facing(Zn,x,z);const g=new THREE.Group();
       g.add(boxM(wide+.6,1.4,depth+.6,M.stoneDark,0,-.5,0));g.add(boxM(wide,h,depth,M.wood,0,h/2,0));
       const rh=wide*.33;for(const side of [-1,1]){const roof=boxM(Math.hypot(wide/2+.45,rh),.3,depth+1,M.slate,side*wide/4,h+rh/2,0);roof.rotation.z=-side*Math.atan2(rh,wide/2+.45);g.add(roof);}
       for(const side of [-1,1]){g.add(gableTri(wide,rh,M.planks,side*(depth/2-.05)));for(let i=0;i<4;i++)g.add(boxM(.32,h,.32,M.beam,side*(wide/2-.12),h/2,-depth/2+i*depth/3));g.add(boxM(1.2,1.1,.09,M.glass,side*(wide/2-1.4),2.4,depth/2+.05));}
-      g.add(boxM(2.15,3.55,.14,M.planks,0,1.775,depth/2+.09));g.add(boxM(2.5,.32,.3,M.beam,0,3.7,depth/2+.12));g.add(boxM(.8,2.5,.8,M.stone,wide*.28,h+rh*.6,-depth*.22));place(g,x,z,ry);colliders.push({type:'rect',x,z,hw:wide/2+.3,hd:depth/2+.3,ang:ry,wild:true,h:h+rh});res(x,z,Math.max(wide,depth)*.78+2);
+      g.add(boxM(2.15,3.55,.14,M.planks,0,1.775,depth/2+.09));g.add(boxM(2.5,.32,.3,M.beam,0,3.7,depth/2+.12));g.add(boxM(.8,2.5,.8,M.stone,wide*.28,h+rh*.6,-depth*.22));
+      // Distinguish communal buildings with details kept inside their existing collision footprint.
+      if(r.kind==='hall'){for(const side of [-1,1]){g.add(boxM(.46,3.6,.42,M.beam,side*2.05,1.8,depth/2+.08));g.add(boxM(1.25,.22,.4,M.beam,side*2.05,3.7,depth/2+.1));}g.add(boxM(4.8,.32,.3,M.beam,0,4.1,depth/2+.12));}
+      if(r.kind==='workshop'){for(let k=0;k<3;k++)g.add(boxM(.95,.32,.15,M.beam,-wide/2+.85,1.15+k*.42,depth/2+.11));g.add(boxM(2.3,.5,.3,M.stoneDark,wide/2-1.5,.25,depth/2+.1));}
+      if(r.kind==='store'){for(const side of [-1,1])for(let k=0;k<2;k++)g.add(boxM(1.3,.24,.15,M.beam,side*(wide/2-1.35),1.1+k*.65,depth/2+.1));}
+      g.name='sasquatch-building-'+index;g.userData.sasquatchKind=r.kind;
+      place(g,x,z,ry);colliders.push({type:'rect',x,z,hw:wide/2+.3,hd:depth/2+.3,ang:ry,wild:true,h:h+rh,sasquatchKind:r.kind});res(x,z,Math.max(wide,depth)*.78+2);
     }
     res(Zn.x,Zn.z,25);campfire(Zn.x,Zn.z);for(const r of SASQUATCH_RESIDENTS)res(Zn.x+r[2],Zn.z+r[3],2.5);
     for(const side of [-1,1]){const x=Zn.x+29,z=Zn.z+side*5;const g=new THREE.Group();g.add(cylM(.38,.45,5.3,8,M.wood,0,2.65,0));g.add(boxM(1.1,.4,1.1,M.beam,0,5.25,0));place(g,x,z);circ(x,z,.55);res(x,z,1.2);}

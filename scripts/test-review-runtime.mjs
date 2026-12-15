@@ -149,6 +149,17 @@ try{
    await page.getByRole('button',{name:'Бувай.',exact:true}).click({timeout:60000});
   }
   console.log('PASS six original peaceful sasquatch residents',JSON.stringify(place));
+  const structures=await page.evaluate(()=>window.__gm.town.colliders.filter(c=>c.sasquatchKind).map(c=>({kind:c.sasquatchKind,x:c.x,z:c.z,height:c.h})));
+  if(structures.length!==11||structures.filter(c=>c.kind==='home').length!==8||['hall','store','workshop'].some(kind=>structures.filter(c=>c.kind===kind).length!==1))throw Error('Sasquatch buildings '+JSON.stringify(structures));
+  const purchase=await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='r_sasquatch_trader');g.teleport(n.a.x+2,n.a.z+2);g.sim(2,1/30);const old=g.P.gold;g.P.gold=10000;return {old,count:g.P.inv.filter(i=>i.id==='chamomile').reduce((a,i)=>a+(i.q||1),0),talk:g.life.talk(n)};});
+  if(!purchase.talk)throw Error('Sasquatch caravan dialogue');
+  await page.getByRole('button',{name:'Покажи товари каравану.',exact:true}).click();
+  const buy=page.locator('[data-b][data-item-id="chamomile"]');await buy.waitFor({state:'visible'});const cost=Number((await buy.innerText()).match(/\d+/)?.[0]);await buy.click();
+  const purchased=await page.evaluate(()=>{const g=window.__gm;return {gold:g.P.gold,count:g.P.inv.filter(i=>i.id==='chamomile').reduce((a,i)=>a+(i.q||1),0)};});
+  if(!cost||purchased.gold!==10000-cost||purchased.count!==purchase.count+5)throw Error('Sasquatch caravan purchase '+JSON.stringify(purchased));
+  await page.getByRole('button',{name:'Закрити',exact:true}).click();
+  await page.evaluate(({old,cost})=>{const g=window.__gm;g.P.gold=old;}, {old:purchase.old,cost});
+  console.log('PASS eleven Sasquatch structures and caravan purchase',JSON.stringify(structures));
  }
 
  {const lure=await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='r_forest_lure');return {x:n.a.x,z:n.a.z,hostiles:g.combat().monsters.filter(m=>['bandit','bandit_ar'].includes(m.type)&&m.sx>n.a.x&&Math.hypot(m.sx-199,m.sz+46)<28).length};});if(lure.hostiles<4)throw Error('Forest lure does not lead toward hostile camp '+JSON.stringify(lure));console.log('PASS forest lure points toward hostile camp',JSON.stringify(lure));}
