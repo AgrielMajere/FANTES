@@ -1,3 +1,4 @@
+import {routeSegmentClear} from './path-clearance.mjs';
 import * as THREE from 'three';
 import { rng } from './util.js';
 import { pbr, tex, boxM, cylM, mesh, uvBox, uvCyl, canvasTexture, softSprite, rot } from './assets.js';
@@ -647,16 +648,30 @@ export function buildTown(opts){
     return out;
   }
   // general A* outside the walls (capital streets, villages, forests): local grid around start/target, lazily sampled
-  function findPathWild(sx, sz, tx, tz){
-    if(lineClear(sx, sz, tx, tz) && !blocked(tx, tz, .42)) return [[tx, tz]];
-    const dist = Math.hypot(tx - sx, tz - sz); if(dist > 420) return [[tx, tz]];
-    const cs = dist < 120 ? 1 : dist < 240 ? 1.5 : 2.2, pad = 30;
+  function findPathWild(sx, sz, tx, tz, walkable){
+    // Strict NPC routes use one predicate during direct search, A*, smoothing
+    // and endpoint checks. Existing hero/companion callers keep their behavior.
+    const strict=typeof walkable==='function';
+    const point=(x,z)=>!blocked(x,z,.42)&&(!strict||walkable(x,z));
+    const clear=(ax,az,bx,bz)=>lineClear(ax,az,bx,bz)&&(!strict||routeSegmentClear(ax,az,bx,bz,point));
+    if(strict&&(!point(sx,sz)||!point(tx,tz)))return [];
+    if(clear(sx, sz, tx, tz) && point(tx,tz)) return [[tx, tz]];
+    const dist = Math.hypot(tx - sx, tz - sz); if(dist > 420) return strict?[]:[[tx, tz]];
+    const cs = dist < 120 ? 1 : dist < 240 ? 1.5 : 2.2, pad = strict?70:30;
     const x0 = Math.min(sx, tx) - pad, z0 = Math.min(sz, tz) - pad, NX = Math.ceil((Math.abs(tx - sx) + pad*2)/cs), NZ = Math.ceil((Math.abs(tz - sz) + pad*2)/cs), NN = NX*NZ;
     const st = new Uint8Array(NN); // 0 unknown, 1 free, 2 blocked
-    const free = k => { if(!st[k]){ const i = k % NX, j = (k - i)/NX; st[k] = blocked(x0 + (i + .5)*cs, z0 + (j + .5)*cs, .5) ? 2 : 1; } return st[k] === 1; };
+    const free = k => { if(!st[k]){ const i = k % NX, j = (k - i)/NX; const x=x0+(i+.5)*cs,z=z0+(j+.5)*cs;st[k] = blocked(x,z,.5)||(strict&&!walkable(x,z)) ? 2 : 1; } return st[k] === 1; };
     const cell = (x, z) => { const i = Math.max(0, Math.min(NX - 1, Math.floor((x - x0)/cs))), j = Math.max(0, Math.min(NZ - 1, Math.floor((z - z0)/cs))); return j*NX + i; };
     const nearF = k => { if(free(k)) return k; const ci = k % NX, cj = (k - ci)/NX; for(let rr = 1; rr < 10; rr++) for(let dj = -rr; dj <= rr; dj++) for(let di = -rr; di <= rr; di++){ const i = ci + di, j = cj + dj; if(i >= 0 && j >= 0 && i < NX && j < NZ && free(j*NX + i)) return j*NX + i; } return k; };
-    const s0 = nearF(cell(sx, sz)), goal = nearF(cell(tx, tz)); const ti = goal % NX, tj = (goal - ti)/NX;
+    const center=k=>[x0+((k%NX)+.5)*cs,z0+(Math.floor(k/NX)+.5)*cs];
+    const nearConnected=(x,z)=>{const k=cell(x,z),ci=k%NX,cj=Math.floor(k/NX);let best=-1,dist=Infinity;
+      for(let rr=0;rr<=8;rr++){for(let dj=-rr;dj<=rr;dj++)for(let di=-rr;di<=rr;di++){
+        if(Math.max(Math.abs(di),Math.abs(dj))!==rr)continue;const i=ci+di,j=cj+dj;if(i<0||i>=NX||j<0||j>=NZ)continue;
+        const n=j*NX+i;if(!free(n))continue;const [px,pz]=center(n),d=Math.hypot(px-x,pz-z);
+        if(d<dist&&clear(x,z,px,pz)){best=n;dist=d;}
+      }if(best>=0)return best;}return -1;};
+    const s0 = strict?nearConnected(sx,sz):nearF(cell(sx, sz)), goal = strict?nearConnected(tx,tz):nearF(cell(tx, tz));if(s0<0||goal<0)return [];
+    const ti = goal % NX, tj = (goal - ti)/NX;
     const gS = new Float32Array(NN).fill(1e9), from = new Int32Array(NN).fill(-1), closed = new Uint8Array(NN);
     const heap = []; const push = (k, p) => { heap.push([p, k]); let i = heap.length - 1; while(i > 0){ const pa = (i - 1) >> 1; if(heap[pa][0] <= heap[i][0]) break; [heap[pa], heap[i]] = [heap[i], heap[pa]]; i = pa; } };
     const pop = () => { const top = heap[0], last = heap.pop(); if(heap.length){ heap[0] = last; let i = 0; for(;;){ const l = i*2 + 1, r = l + 1; let m = i; if(l < heap.length && heap[l][0] < heap[m][0]) m = l; if(r < heap.length && heap[r][0] < heap[m][0]) m = r; if(m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
@@ -664,13 +679,16 @@ export function buildTown(opts){
     while(heap.length && it++ < 60000){ const [, k] = pop(); if(closed[k]) continue; closed[k] = 1; if(k === goal){ found = true; break; }
       const ci = k % NX, cj = (k - ci)/NX; const h0 = Math.hypot(ci - ti, cj - tj); if(h0 < bestH){ bestH = h0; best = k; }
       for(let dj = -1; dj <= 1; dj++) for(let di = -1; di <= 1; di++){ if(!di && !dj) continue; const ni = ci + di, nj = cj + dj; if(ni < 0 || nj < 0 || ni >= NX || nj >= NZ) continue; const nk = nj*NX + ni; if(closed[nk] || !free(nk)) continue; if(di && dj && (!free(cj*NX + ni) || !free(nj*NX + ci))) continue;
+        if(strict&&!routeSegmentClear(...center(k),...center(nk),point))continue;
         const ng = gS[k] + (di && dj ? 1.414 : 1); if(ng < gS[nk]){ gS[nk] = ng; from[nk] = k; push(nk, ng + Math.hypot(ni - ti, nj - tj)*1.05); } } }
-    const end = found ? goal : best; if(end === s0) return found ? [[tx, tz]] : [];
+    if(strict&&!found)return [];
+    const end = found ? goal : best; if(end === s0&&!strict) return found ? [[tx, tz]] : [];
     const cells = []; for(let k = end; k !== s0 && k !== -1; k = from[k]) cells.push(k); cells.reverse();
-    const pts = cells.map(c => [x0 + ((c % NX) + .5)*cs, z0 + (Math.floor(c/NX) + .5)*cs]);
+    const pts = (strict?[s0,...cells]:cells).map(center);
     const out = []; let ax = sx, az = sz, idx = 0;
-    while(idx < pts.length){ let far = idx; for(let j = Math.min(pts.length - 1, idx + 60); j >= idx; j--){ if(lineClear(ax, az, pts[j][0], pts[j][1])){ far = j; break; } } out.push(pts[far]); ax = pts[far][0]; az = pts[far][1]; idx = far + 1; }
-    if(found && !blocked(tx, tz, .42)) out.push([tx, tz]);
+    while(idx < pts.length){ let far = strict?-1:idx; for(let j = Math.min(pts.length - 1, idx + 60); j >= idx; j--){ if(clear(ax, az, pts[j][0], pts[j][1])){ far = j; break; } } if(far<0)return [];out.push(pts[far]); ax = pts[far][0]; az = pts[far][1]; idx = far + 1; }
+    if(strict){if(!clear(ax,az,tx,tz))return [];out.push([tx,tz]);}
+    else if(found && !blocked(tx, tz, .42)) out.push([tx, tz]);
     return out;
   }
   function randomFree(cx, cz, rad){ for(let k = 0; k < 40; k++){ const a = Math.random()*Math.PI*2, d = Math.random()*rad; const x = cx + Math.cos(a)*d, z = cz + Math.sin(a)*d; if(!blocked(x, z, .6) && where(x, z) === where(cx, cz)) return [x, z]; } return [cx, cz]; }

@@ -1,3 +1,4 @@
+import {routeSegmentClear} from './path-clearance.mjs';
 import {advancePath} from './movement.mjs';
 // Travel uses collision-checked world routes; the original archive remains unrigged.
 export const MAGE_STOPS=Object.freeze([
@@ -36,8 +37,7 @@ export function mageTravel(s,dt,from,hero,valid,route,paused=false){
   if(Math.hypot(last[0]-p.x,last[1]-p.z)>.05)continue;
   let x=from.x,z=from.z,clear=true;
   for(const [tx,tz] of path){
-   const samples=Math.max(1,Math.ceil(Math.hypot(tx-x,tz-z)/.4));
-   for(let n=1;n<=samples;n++)if(!valid({x:x+(tx-x)*n/samples,z:z+(tz-z)*n/samples})){clear=false;break;}
+   if(!routeSegmentClear(x,z,tx,tz,(px,pz)=>valid({x:px,z:pz}))){clear=false;break;}
    if(!clear)break;x=tx;z=tz;
   }
   if(!clear)continue;
