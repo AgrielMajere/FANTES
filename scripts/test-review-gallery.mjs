@@ -29,6 +29,13 @@ try{
  await page.locator('#show-excluded').check();await page.locator('[data-model-id="game:gen_berserker"] .excluded-mark').waitFor({state:'attached'});
  await page.locator('#show-excluded').uncheck();if(await page.locator('[data-model-id="game:gen_berserker"]').count())throw Error('Rejected filter failed');
  console.log('PASS two horizontal rows, canonical bodies, rejected filter and best archive variants',counts);
+ await page.locator('#review-search').fill('game:bones');
+ if(await page.locator('#current-row [data-model-id="game:bones"]').count())throw Error('Retired base skeleton exposed');
+ await page.locator('#show-excluded').check();
+ {const card=page.locator('#current-row [data-model-id="game:bones"]');if(await card.count()!==1||await card.getAttribute('data-review-state')!=='applied'||!(await card.locator('.notes-list').innerText()).includes('Виконано'))throw Error('Retired skeleton archive decision missing');}
+ await page.locator('#show-excluded').uncheck();
+ for(const id of ['skeleton','skeleton_ar','minerghost','wraith','bone_knight']){await page.locator('#review-search').fill('game:monster:'+id);const card=page.locator('#current-row [data-model-id="game:monster:'+id+'"]');if(await card.count()!==1||await card.getAttribute('data-review-state')!=='applied')throw Error('Retained undead review missing '+id);}
+ console.log('PASS rejected base skeleton archived and five retained undead cards visible');
  {const totals=Object.values(REVIEW_DECISIONS);const summary=await page.locator('#review-progress').innerText();if(!summary.includes('Зауваження: '+totals.length)||!summary.includes('Виконано: '+totals.filter(d=>d.state==='applied').length))throw Error('Live review progress '+summary);}
  await page.locator('#review-search').fill('Ганфаул');
  {const card=page.locator('#current-row [data-model-id="game:nm_mx_ganfaul"]');if(await card.count()!==1||await card.getAttribute('data-review-state')!=='applied'||!(await card.locator('.model-meta').innerText()).includes('Руїни мертвих')||!(await card.locator('.notes-list').innerText()).includes('Виконано'))throw Error('Ganfaul completion not visible in library');}
