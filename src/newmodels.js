@@ -3,7 +3,8 @@ import { BODIES } from './figures.js';
 import { REVIEW_STATUES, REVIEW_BUILDINGS } from './review-statues.mjs';
 import { REVIEW_NPCS, REVIEW_NPC_OUTFITS } from './review-npcs.mjs';
 import { REVIEW_CREATURES } from './review-creatures.mjs';
-import { REVIEW_HEROES, REVIEW_HERO_CANDIDATES } from './review-heroes.mjs';
+import { REVIEW_HEROES, REVIEW_HERO_CANDIDATES, PILOT_HERO } from './review-heroes.mjs';
+import {PILOT_ENGINE_BODY,PILOT_NATIVE_CLIPS} from './pilot-combat.mjs';
 import { REVIEW_SUMMONS,MOON_FORM } from './review-summons.mjs';
 import { REVIEW_INTERIOR_DECOR } from './review-interior-decor.mjs';
 import { REVIEW_EVENTS } from './review-events.mjs';
@@ -31,3 +32,6 @@ import {REVIEW_MINOTAUR} from './review-minotaur.mjs';
 BODIES[REVIEW_MINOTAUR.id]={file:REVIEW_MINOTAUR.asset.replace(/\.glb$/,''),height:REVIEW_MINOTAUR.height,yaw:0,bbox:true,minotaurRig:true,walk:['x','walk'],run:['x','run']};
 
 for(const h of REVIEW_HERO_CANDIDATES) BODIES[h.id]={file:h.asset.replace(/\.glb$/,''),height:h.h,yaw:0,bbox:true,own:true,static:true,centerStatic:true,npcNative:true,previewOnly:true};
+
+// Deliberately absent from NEW_MODELS and the selectable/persistent hero catalog.
+BODIES[PILOT_ENGINE_BODY]={file:PILOT_HERO.asset.replace(/\.glb$/,''),height:1.85,yaw:0,bbox:true,nativeClips:PILOT_NATIVE_CLIPS,pilotEngine:true,previewOnly:true};

@@ -55,8 +55,16 @@ try{
   await page.waitForFunction(()=>{const d=document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset;return d?.pilotClip==='PilotDeath'&&d.pilotFinished==='true';},{},{timeout:90000});
   await card.locator('.restart-preview').click();if(await host.getAttribute('data-pilot-finished')!=='false')throw Error('Pilot restart failed');
   await select.selectOption({label:clips.find(s=>s.includes('PilotWalk'))});if(await host.getAttribute('data-pilot-clip')!=='PilotWalk')throw Error('Pilot clip change failed');
+  await card.locator('.pilot-engine-toggle').check();
+  await page.waitForFunction(()=>document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset.pilotEngine==='ready',{},{timeout:120000});
+  await select.locator('option[value="Attack1H"]').waitFor({state:'attached',timeout:60000});await select.selectOption('Attack1H');
+  await page.waitForFunction(()=>{const d=document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset;return d?.pilotEngineAction==='Attack1H'&&d.pilotEngineHits==='1'&&d.pilotEngineCompleted==='1';},{},{timeout:90000});
+  await select.selectOption('Death');await page.waitForFunction(()=>{const d=document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset;return d?.pilotEngineAction==='Death'&&d.pilotEngineDead==='true'&&d.pilotEngineCompleted==='1';},{},{timeout:90000});
+  await select.selectOption('Walk');await page.waitForFunction(()=>{const d=document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset;return d?.pilotEngineAction==='Walk'&&d.pilotEngineDead==='false';},{},{timeout:90000});
+  await card.locator('.pilot-engine-toggle').uncheck();await page.waitForFunction(()=>document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset.pilotBones==='22',{},{timeout:120000});
   await card.locator('.open-preview').click({timeout:60000});
  }
+ console.log('PASS pilot engine attack callback, death and reset to walk');
  console.log('PASS exact dark elf pilot 22 bones, six clips, one-shot death, restart and walk');
  await page.locator('#review-search').fill('nm_review_elf_warrior_cc');
  {const card=page.locator('#current-row [data-model-id="game:nm_review_elf_warrior_cc"]'),host=card.locator('.preview-host');

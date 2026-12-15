@@ -47,7 +47,7 @@ async function rig(body){
   if(rigs.has(body)) return rigs.get(body);
   const p = (async () => {
     const def = BODIES[body];
-    const A = await sources();
+    const A = def.pilotEngine?null:await sources();
     let g = body === 'bones' ? { scene: A.x.scene.clone(true) } : await loadModel(def.file);
     if(def.isolateNode)g=isolateElemental(g,def.isolateNode,def.removeSibling);
     if(def.minotaurRig){prepareMinotaur(g.scene);}
@@ -70,7 +70,7 @@ function clipFrom(R, name){
     const source=def.nativeClips[name],clip=source&&(g.animations||[]).find(c=>c.name===source);
     if(!clip){R.clips[name]=null;return null;}
     if(name==='Idle'&&def.idleFrame){const tracks=clip.tracks.map(t=>{const values=Array.from(t.createInterpolant().evaluate(0));const k=t.clone();k.times=new Float32Array([0]);k.values=new Float32Array(values);return k;});R.clips[name]=new THREE.AnimationClip('Idle',1,tracks);return R.clips[name];}
-    R.clips[name]=name==='Walk'?closeLocomotionLoop(inPlaceLocomotion(clip,g.scene,findBone(g.scene,'Hips'))):clip;return R.clips[name];
+    R.clips[name]=name==='Walk'&&!def.pilotEngine?closeLocomotionLoop(inPlaceLocomotion(clip,g.scene,findBone(g.scene,'Hips'))):clip;return R.clips[name];
   }
   if(R.body==='nm_alpha_wolf'){R.clips[name]=wolfAction(g.animations||[],g.scene,findBone(g.scene,'Hips'),R.h,name);return R.clips[name];}
   const kobold=R.body==='nm_kobold'||R.body==='nm_kobold2';
@@ -216,7 +216,7 @@ export async function make(spec){
   wrap.updateMatrixWorld(true);
   if(def.isolateNode||def.centerStatic){const bb=new THREE.Box3().setFromObject(wrap,true),center=bb.getCenter(new THREE.Vector3());inner.position.x-=center.x;inner.position.z-=center.z;inner.position.y+=(def.hoverHeight||0)-bb.min.y;wrap.updateMatrixWorld(true);}
   // body build: proportions on top of the overall height/width (bone scaling; clips only key rotations + hips position)
-  const BLD = spec.build;
+  const BLD = def.pilotEngine?null:spec.build;
   if(BLD && body !== 'bones'){
     const fb = k => findBone(obj, k), _w = new THREE.Vector3();
     const footY = () => { const f = fb('LeftFoot') || fb('LeftToeBase'); return f ? f.getWorldPosition(_w).y : 0; };
@@ -247,7 +247,7 @@ export async function make(spec){
     return a;
   }
   // gear
-  const gear = spec.gear || {};
+  const gear = def.pilotEngine?{}:(spec.gear || {});
   const attached = {};
   const druidGloves=body==='nm_druid'?fitDruidGloves(obj,findBone,H):[];
   if(druidGloves.length)updateDruidGloves(druidGloves,'Idle',1,gear);
@@ -409,6 +409,7 @@ export async function make(spec){
   let talkT = 0, smile = 0, capeT = Math.random()*10;
   const inst = {
     obj: wrap, inner, body, mixer, play, oneShot, attached, height: H,
+    resetPilotMotion(){if(!def.pilotEngine)throw Error('Not a pilot body');mixer.stopAllAction();cur=null;curName='';onceCb=null;locked=0;play('Idle',{fade:0,restart:true});mixer.update(0);},
     reviewAnimations(){
       const list=[];
       if(def.npcNative){for(const name of ['Idle','Walk','Run','Nod','Shake',...(def.heroNative?Object.keys(K):def.combatNative?['Punch','Kick','Attack1H','Attack2H','Slash','Hit','Death']:[])])if(clipFrom(R,name))list.push({id:'game:'+name,name,source:'Ігрова'});}
