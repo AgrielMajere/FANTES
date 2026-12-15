@@ -160,6 +160,14 @@ try{
   await page.getByRole('button',{name:'Закрити',exact:true}).click();
   await page.evaluate(({old,cost})=>{const g=window.__gm;g.P.gold=old;}, {old:purchase.old,cost});
   console.log('PASS eleven Sasquatch structures and caravan purchase',JSON.stringify(structures));
+  for(const [id,expected] of [['sasquatch_hall',['council-table','hearth','benches']],['sasquatch_workshop',['workbench','tool-rack','timber']],['sasquatch_store',['crates','shelves','barrels']]]){
+   const entrance=await page.evaluate(id=>{const g=window.__gm,b=g.town.interactives.find(v=>v.id===id);if(!b||g.town.blocked(b.door.x,b.door.z,.35))throw Error('Blocked Sasquatch door '+id);g.teleport(b.door.x,b.door.z);if(!g.life.building(b))throw Error('Sasquatch building interaction '+id);return {x:b.door.x,z:b.door.z};},id);
+   await page.waitForFunction(id=>window.__gm.life.interiorDetails()?.id===id,id,{timeout:30000});
+   const room=await page.evaluate(()=>window.__gm.life.interiorDetails().publicRoom);
+   if(!room?.entranceClear||JSON.stringify(room.fixtures.map(f=>f.name))!==JSON.stringify(expected))throw Error('Sasquatch interior '+JSON.stringify(room));
+   await page.keyboard.press('Escape');await page.waitForFunction(()=>!window.__gm.life.inInterior(),{},{timeout:30000});
+   console.log('PASS Sasquatch public interior',id,JSON.stringify({entrance,room}));
+  }
  }
 
  {const lure=await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='r_forest_lure');return {x:n.a.x,z:n.a.z,hostiles:g.combat().monsters.filter(m=>['bandit','bandit_ar'].includes(m.type)&&m.sx>n.a.x&&Math.hypot(m.sx-199,m.sz+46)<28).length};});if(lure.hostiles<4)throw Error('Forest lure does not lead toward hostile camp '+JSON.stringify(lure));console.log('PASS forest lure points toward hostile camp',JSON.stringify(lure));}

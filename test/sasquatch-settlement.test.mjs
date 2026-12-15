@@ -5,3 +5,19 @@ test('all six residents have distinct stable color variants without altering sha
 
 import {SHOPS,DIALOGS} from '../src/life_data.js';
 test('peaceful northern settlement has a working caravan shop and distinct communal buildings',()=>{const shop=SHOPS.sasquatch;assert.equal(shop.goods.length,6);assert.ok(shop.goods.every(g=>g.price>0&&(g.mat||g.use)));assert.ok(DIALOGS.r_sasquatch_trader.s.a.some(a=>a.fx?.shop==='sasquatch'));assert.equal(buildings.filter(b=>b.kind==='home').length,8);for(const kind of ['hall','workshop','store'])assert.equal(buildings.filter(b=>b.kind===kind).length,1);});
+
+import {SASQUATCH_INTERIORS,sasquatchDoor} from '../src/sasquatch-settlement.mjs';
+test('all three communal rooms have distinct interiors and approach points outside the building collision',()=>{
+ assert.deepEqual(Object.keys(SASQUATCH_INTERIORS).sort(),['hall','store','workshop']);
+ for(const b of buildings.filter(b=>b.kind!=='home')){
+  const room=SASQUATCH_INTERIORS[b.kind],depth=b.kind==='hall'?9:7;
+  const x=z.x+b.dx,zz=z.z+b.dz,yaw=Math.atan2(z.x-x,z.z-zz);
+  const p=sasquatchDoor(x,zz,yaw,depth);
+  assert.ok(Math.abs(Math.hypot(p.x-x,p.z-zz)-(depth/2+1.7))<1e-9);
+  assert.ok(Math.hypot(p.x-z.x,p.z-z.z)<z.r);
+  assert.equal(room.fixtures.length,3);assert.ok(room.d<depth);
+ }
+ assert.equal(new Set(Object.values(SASQUATCH_INTERIORS).flatMap(s=>s.fixtures)).size,9);
+ assert.match(read('src/wild.js'),/interactives.push\(\{id:interior.id/);
+ assert.match(read('src/life.js'),/SASQUATCH_INTERIORS\).some/);
+});

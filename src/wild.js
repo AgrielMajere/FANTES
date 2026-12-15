@@ -1,5 +1,5 @@
 import {SEA,MARINE_SPAWNS} from './marine-zone.mjs';
-import {SASQUATCH_BUILDINGS,SASQUATCH_RESIDENTS} from './sasquatch-settlement.mjs';
+import {SASQUATCH_BUILDINGS,SASQUATCH_RESIDENTS,SASQUATCH_INTERIORS,sasquatchDoor} from './sasquatch-settlement.mjs';
 import * as THREE from 'three';
 import { boxM, cylM, mesh, uvBox, tex, canvasTexture, softSprite, rot } from './assets.js';
 import { heightAt, ZONES, inWild, fbm2 } from './nature.js';
@@ -567,6 +567,12 @@ export function buildWild(ctx){
       if(r.kind==='store'){for(const side of [-1,1])for(let k=0;k<2;k++)g.add(boxM(1.3,.24,.15,M.beam,side*(wide/2-1.35),1.1+k*.65,depth/2+.1));}
       g.name='sasquatch-building-'+index;g.userData.sasquatchKind=r.kind;
       place(g,x,z,ry);colliders.push({type:'rect',x,z,hw:wide/2+.3,hd:depth/2+.3,ang:ry,wild:true,h:h+rh,sasquatchKind:r.kind});res(x,z,Math.max(wide,depth)*.78+2);
+      const interior=SASQUATCH_INTERIORS[r.kind];
+      if(interior){const door=sasquatchDoor(x,z,ry,depth);res(door.x,door.z,2.6);
+        interactives.push({id:interior.id,name:interior.n,desc:'Громадська споруда Північного притулку',door,group:g,labelY:Y(x,z)+h+rh+.6,pos:new THREE.Vector3(x,Y(x,z),z)});
+        const sign=canvasTexture(512,100,(c,w,h)=>{c.fillStyle='#39281b';c.fillRect(0,0,w,h);c.strokeStyle='#c3a472';c.lineWidth=5;c.strokeRect(4,4,w-8,h-8);c.fillStyle='#f5dfb4';c.font='bold 30px Georgia';c.textAlign='center';c.textBaseline='middle';c.fillText(({hall:'ГРОМАДСЬКА ЗАЛА',workshop:'МАЙСТЕРНЯ',store:'КАРАВАННИЙ СКЛАД'})[r.kind],w/2,h/2);});
+        const plaque=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.66),new THREE.MeshStandardMaterial({map:sign,roughness:.9}));plaque.position.set(0,3.95,depth/2+.18);plaque.userData.keep=true;g.add(plaque);
+      }
     }
     res(Zn.x,Zn.z,25);campfire(Zn.x,Zn.z);for(const r of SASQUATCH_RESIDENTS)res(Zn.x+r[2],Zn.z+r[3],2.5);
     for(const side of [-1,1]){const x=Zn.x+29,z=Zn.z+side*5;const g=new THREE.Group();g.add(cylM(.38,.45,5.3,8,M.wood,0,2.65,0));g.add(boxM(1.1,.4,1.1,M.beam,0,5.25,0));place(g,x,z);circ(x,z,.55);res(x,z,1.2);}

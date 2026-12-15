@@ -8,3 +8,14 @@ export const SASQUATCH_RESIDENTS=Object.freeze([["r_sasquatch_elder","Старі
 // Subtle per-resident coloration; shared geometry and original textures remain untouched.
 export const SASQUATCH_TONES=Object.freeze(Object.fromEntries(Object.entries({"r_sasquatch_elder":[0.89,0.92,0.97],"r_sasquatch_guard":[0.73,0.67,0.6],"r_sasquatch_builder":[0.95,0.82,0.7],"r_sasquatch_healer":[1,0.96,0.89],"r_sasquatch_hunter":[0.83,0.74,0.66],"r_sasquatch_trader":[0.94,0.88,0.82]}).map(([id,rgb])=>[id,Object.freeze(rgb)])));
 export function sasquatchToneRGB(rgb,tone){return rgb.map((v,i)=>v*tone[i]);}
+
+// Public interiors retain the exterior footprint; private dwellings are not public services.
+export const SASQUATCH_INTERIORS=Object.freeze({
+ hall:Object.freeze({id:'sasquatch_hall',n:'Громадська зала сасквочів',w:11,d:8,music:'town',h:5.6,fixtures:['council-table','hearth','benches']}),
+ workshop:Object.freeze({id:'sasquatch_workshop',n:'Майстерня сасквочів',w:9,d:6,music:'town',h:4.3,fixtures:['workbench','tool-rack','timber']}),
+ store:Object.freeze({id:'sasquatch_store',n:'Караванний склад сасквочів',w:7,d:6,music:'town',h:4.3,fixtures:['crates','shelves','barrels']})
+});
+export function sasquatchDoor(x,z,yaw,depth){
+ const offset=depth/2+1.7;
+ return {x:x+Math.sin(yaw)*offset,z:z+Math.cos(yaw)*offset};
+}

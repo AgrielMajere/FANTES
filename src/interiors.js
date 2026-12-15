@@ -1,3 +1,4 @@
+import {SASQUATCH_INTERIORS} from './sasquatch-settlement.mjs';
 // =====================================================================================
 //  Enterable interiors as separate small scenes: tavern, royal throne hall, dwarven hall.
 //  Built procedurally (no downloads); NPCs are regular figures.
@@ -12,6 +13,7 @@ import {installTownOcclusion} from './town-occlusion.mjs';
 
 import {KINGDOM_SIZE,KINGDOM_DISTRICTS,kingdomRoute,MINE_SIZE,KINGDOM_LIFTS,MINE_NODES} from './dwarf-kingdom.mjs';
 export const INTERIORS = {
+  ...Object.fromEntries(Object.values(SASQUATCH_INTERIORS).map(s=>[s.id,s])),
   dwarfkingdom:{n:'Підгірне царство Залізного Кряжу',...KINGDOM_SIZE,music:'dungeon'},
   dwarfmines:{n:'Глибокі шахти Залізного Кряжу',...MINE_SIZE,music:'dungeon'},
   minotaur_labyrinth:{n:'Лабіринт мінотавра',w:MAZE_WIDTH,d:MAZE_WIDTH,music:'dungeon'},
@@ -85,6 +87,8 @@ export function buildInterior(id, opts){
   }
   const hero = { x: 0, z: D/2 - 4.2, heading: Math.PI, target: null };
   let music = I.music, camDist = 6.5, maze=null;
+  const sasquatch=Object.values(SASQUATCH_INTERIORS).find(s=>s.id===id);
+  const publicFixtures=[];
 
   if(id === 'tavern'||id==='drunk_troll'){
     const troll=id==='drunk_troll';
@@ -142,6 +146,28 @@ export function buildInterior(id, opts){
     npc({body:lord.id,height:lord.h},0,-7.25,0,{id:'medusa_gorgon',name:lord.name,line:'Ти зайшов до моєї зали. Не торкайся скам’янілих.',reviewRecord:person});
     const light=new THREE.PointLight('#b1d7b1',14,30,2);light.position.set(0,6,-3);scene.add(light);
     door(0,D/2-.1,Math.PI);camDist=9.5;
+  }
+  else if(sasquatch){
+    room(canvasTex(512,512,planks('#654b35'),[3,3]),canvasTex(512,512,stones('#766b5b'),[3,2]),I.h,'#251d16');
+    const wood=mat('#543b26'),lightWood=mat('#8b6844'),stone=mat('#514b43'),metal=mat('#44464a',{metalness:.7,roughness:.45}),cloth=mat('#596b58');
+    const fixture=(name,x,z,w,d,make)=>{make();solid(x,z,w,d);publicFixtures.push({name,x,z,w,d});};
+    const table=(x,z,w,d,h)=>{box(w,.18,d,lightWood,x,h,z);for(const s of [-1,1])box(.23,h,.23,wood,x+s*(w/2-.22),h/2,z);};
+    const crate=(x,z,w,h,d)=>{box(w,h,d,wood,x,h/2,z);for(const s of [-1,1])box(w+.04,.12,d+.04,lightWood,x,h/2+s*(h/2-.09),z);};
+    if(id==='sasquatch_hall'){
+      fixture('council-table',0,-2.25,4.2,1.5,()=>{table(0,-2.25,4.2,1.5,1.2);for(const x of [-1.4,0,1.4])candle(x,1.3,-2.25);});
+      fixture('hearth',-4.25,-.5,1.5,2.0,()=>{box(1.3,.4,1.8,stone,-4.25,.2,-.5);box(.45,2.8,1.8,stone,-4.8,1.4,-.5);fire(-4.15,.35,-.5,1.1);});
+      fixture('benches',3.9,-.5,1.1,3.1,()=>{box(.85,.2,3,lightWood,3.9,.78,-.5);box(.7,.75,.3,wood,3.9,.375,-1.7);box(.7,.75,.3,wood,3.9,.375,.7);});
+    }else if(id==='sasquatch_workshop'){
+      fixture('workbench',-2.8,-1.7,2.1,1.3,()=>{table(-2.8,-1.7,2.1,1.3,1.2);box(.45,.25,.3,metal,-2.8,1.42,-1.7);box(.14,.12,.85,wood,-3.35,1.37,-1.7);});
+      fixture('tool-rack',2.8,-2,2.0,.7,()=>{box(2,.2,.6,wood,2.8,1.4,-2);for(const x of [2.15,2.8,3.45]){box(.12,1.1,.12,wood,x,2,-2);box(.42,.18,.18,metal,x,2.45,-2);}});
+      fixture('timber',3.1,.45,1.6,2.2,()=>{for(let i=0;i<3;i++)for(let j=0;j<2;j++){const log=cyl(.19,.23,2.1,wood,2.65+i*.4,.24+j*.4,.45,10);log.rotation.x=Math.PI/2;}});
+    }else{
+      fixture('crates',-2.05,-1.7,1.8,1.65,()=>{crate(-2.45,-1.7,.8,1,.95);crate(-1.65,-1.7,.75,.8,.95);});
+      fixture('shelves',2.05,-1.7,1.55,1.5,()=>{for(const y of [.3,1.2,2.1])box(1.4,.16,1.3,lightWood,2.05,y,-1.7);for(const x of [1.4,2.7])box(.12,2.5,1.3,wood,x,1.25,-1.7);for(const y of [.65,1.55])box(.65,.6,.65,cloth,2.05,y,-1.7);});
+      fixture('barrels',-2.1,.55,1.8,1.3,()=>{for(const x of [-2.55,-1.65]){cyl(.38,.42,1.15,wood,x,.575,.55,14);for(const y of [.2,.92])cyl(.43,.43,.09,metal,x,y,.55,14);}});
+    }
+    for(const x of [-W/2+.65,W/2-.65]){const L=new THREE.PointLight('#ffd1a0',6,10,2);L.position.set(x,3.0,0);scene.add(L);}
+    hero.x=0;hero.z=D/2-1.6;door(0,D/2-.1,Math.PI);camDist=7;
   }
   else if(id==='dreyar_home'){
     room(canvasTex(512,512,planks('#62452c'),[3,3]),canvasTex(512,512,stones('#8a8071'),[3,1]),4.6,'#2a1c12');
@@ -250,7 +276,7 @@ export function buildInterior(id, opts){
   const kingdom=id==='dwarfkingdom'||id==='dwarfmines';
   const kingdomPath=(x,z)=>kingdomRoute([hero.x,hero.z],[x,z],(a,b,c,d)=>clearLine(a,b,c,d,.42),(a,b)=>Math.hypot(...clamp(a,b).map((v,i)=>v-[a,b][i]))<.02,W,D);
   const it = {
-    scene, camera, heroHolder, heroState: hero, pickables, clamp, clearLine, encounters,treasures,mazeMap:()=>maze?{walls:maze.walls,start:maze.startPoint,goal:maze.goalPoint,hero:{x:hero.x,z:hero.z,heading:hero.heading},enemies:encounters.filter(m=>!m.dead).map(m=>({x:m.x,z:m.z,boss:!!m.def.boss})),chests:treasures.filter(t=>!t.opened).map(t=>({x:t.x,z:t.z}))}:null, updateCut(){viewCut.cam.value.copy(camera.position);viewCut.hero.value.set(hero.x,.75,hero.z);}, music, id, mazeInfo:()=>maze?{width:W,depth:D,cells:maze.adj.length,walls:maze.walls.length,distance:maze.distance,goal:maze.goalPoint,start:maze.startPoint,route:mazeRoute(maze,...maze.startPoint,...maze.goalPoint),blocked:maze.walls.every(([x,z])=>Math.hypot(...clamp(x,z).map((v,i)=>v-[x,z][i]))>.1)}:null, routeTo:maze?routeTo:kingdom?kingdomPath:null,kingdomLinks,oreNodes,kingdomInfo:()=>kingdom?{width:W,depth:D,level:id==='dwarfmines'?2:1,districts:id==='dwarfkingdom'?KINGDOM_DISTRICTS.map(d=>({...d})):[],residents:npcs.map(n=>({id:n.id,name:n.name,loaded:!!n.inst})),links:kingdomLinks.map(({id,target,x,z})=>({id,target,x,z})),ore:oreNodes.map(({id,x,z,cluster})=>({id,x,z,ready:cluster.visible}))}:null,walkTarget:maze?(x,z)=>mazeWalkTarget(maze,x,z,hero.x,hero.z):clamp,move:maze?(x,z,tx,tz)=>mazeMove(maze,x,z,tx,tz):(x,z,tx,tz)=>clamp(tx,tz), decorStatus:()=>decorStatus.map(r=>({...r})), camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: (id === 'tavern'||id==='drunk_troll') ? 3.7 : id === 'throne' ? 6.5 : 5.5,
+    scene, camera, heroHolder, heroState: hero, pickables, clamp, clearLine, encounters,treasures,mazeMap:()=>maze?{walls:maze.walls,start:maze.startPoint,goal:maze.goalPoint,hero:{x:hero.x,z:hero.z,heading:hero.heading},enemies:encounters.filter(m=>!m.dead).map(m=>({x:m.x,z:m.z,boss:!!m.def.boss})),chests:treasures.filter(t=>!t.opened).map(t=>({x:t.x,z:t.z}))}:null, updateCut(){viewCut.cam.value.copy(camera.position);viewCut.hero.value.set(hero.x,.75,hero.z);}, music, id, mazeInfo:()=>maze?{width:W,depth:D,cells:maze.adj.length,walls:maze.walls.length,distance:maze.distance,goal:maze.goalPoint,start:maze.startPoint,route:mazeRoute(maze,...maze.startPoint,...maze.goalPoint),blocked:maze.walls.every(([x,z])=>Math.hypot(...clamp(x,z).map((v,i)=>v-[x,z][i]))>.1)}:null, routeTo:maze?routeTo:(kingdom||sasquatch)?kingdomPath:null,publicRoomInfo:()=>sasquatch?{width:W,depth:D,fixtures:publicFixtures.map(f=>({...f})),entranceClear:Math.hypot(...clamp(0,D/2-1.6).map((v,i)=>v-[0,D/2-1.6][i]))<.02}:null,kingdomLinks,oreNodes,kingdomInfo:()=>kingdom?{width:W,depth:D,level:id==='dwarfmines'?2:1,districts:id==='dwarfkingdom'?KINGDOM_DISTRICTS.map(d=>({...d})):[],residents:npcs.map(n=>({id:n.id,name:n.name,loaded:!!n.inst})),links:kingdomLinks.map(({id,target,x,z})=>({id,target,x,z})),ore:oreNodes.map(({id,x,z,cluster})=>({id,x,z,ready:cluster.visible}))}:null,walkTarget:maze?(x,z)=>mazeWalkTarget(maze,x,z,hero.x,hero.z):clamp,move:maze?(x,z,tx,tz)=>mazeMove(maze,x,z,tx,tz):(x,z,tx,tz)=>clamp(tx,tz), decorStatus:()=>decorStatus.map(r=>({...r})), camDist, camYaw: 0, camYawT: 0, roomW: W, roomD: D, camH: (id === 'tavern'||id==='drunk_troll') ? 3.7 : id === 'throne' ? 6.5 : 5.5,
     update(dt){if(maze){const nearby=encounters.filter(m=>!m.dead&&Math.hypot(m.x-hero.x,m.z-hero.z)<32).sort((a,b)=>Math.hypot(a.x-hero.x,a.z-hero.z)-Math.hypot(b.x-hero.x,b.z-hero.z));const next=nearby.find(m=>!m.inst&&!m.loading&&!m.error);if(next&&!loadingEnemy){loadingEnemy=true;next.loading=true;opts.F.make(next.def.fig).then(inst=>{if(disposed)return;next.inst=inst;inst.obj.userData.sharedAsset=true;next.obj.add(inst.obj);inst.play('Idle');}).catch(e=>{next.error=String(e.message||e);}).finally(()=>{loadingEnemy=false;});}for(const m of encounters){const near=!m.dead&&Math.hypot(m.x-hero.x,m.z-hero.z)<38;m.obj.visible=near&&!!m.inst;if(m.inst&&near){m.inst.update(dt,!!m.moving);m.inst.tick(dt);}}}anim.forEach(f => f(dt)); npcs.forEach(n => { if(n.inst){ n.inst.update(dt, false); n.inst.tick(dt); } }); },
     dispose(){ disposed=true;const shared=[];scene.traverse(o=>{if(o.userData.sharedAsset)shared.push(o);});for(const asset of shared){asset.removeFromParent();asset.traverse(o=>{if(o.isMesh){for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose();}});}scene.traverse(o => { if(o.geometry) o.geometry.dispose(); if(o.material && o.material.map && o.material.map.isCanvasTexture) o.material.map.dispose(); });scene.environment?.dispose();pm.dispose(); }
   };
