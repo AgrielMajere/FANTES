@@ -1,4 +1,5 @@
-// Static archive: off-screen itinerary changes, never visible teleportation.
+import {advancePath} from './movement.mjs';
+// Travel uses collision-checked world routes; the original archive remains unrigged.
 export const MAGE_STOPS=Object.freeze([
  {x:118,z:-207,place:'Святилище Велеса · місце перепочинку'},
  {x:143,z:45,place:'Хутір Вербівка · західна дорога'},
@@ -7,12 +8,42 @@ export const MAGE_STOPS=Object.freeze([
 ]);
 export const MAGE_TRAVEL_INTERVAL=240;
 export const MAGE_HELP_CHANCE=.04;
-export function createMageState(){return {stop:0,travel:0,cooldown:0,encounter:false,helps:0,visits:0};}
-export function mageTravel(s,dt,from,hero,valid){
- s.travel=Math.min(MAGE_TRAVEL_INTERVAL,s.travel+Math.max(0,dt));
- if(s.travel<MAGE_TRAVEL_INTERVAL||Math.hypot(from.x-hero.x,from.z-hero.z)<90)return null;
- for(let k=1;k<MAGE_STOPS.length;k++){const i=(s.stop+k)%MAGE_STOPS.length,p=MAGE_STOPS[i];if(Math.hypot(p.x-hero.x,p.z-hero.z)<90||!valid(p))continue;s.stop=i;s.travel=0;s.visits++;return p;}
- return null;
+export function createMageState(){return {stop:0,travel:0,cooldown:0,encounter:false,helps:0,visits:0,journey:null,retry:0,stuck:0};}
+export function mageTravel(s,dt,from,hero,valid,route,paused=false){
+ const elapsed=Number.isFinite(dt)?Math.max(0,dt):0;
+ from.moving=false;
+ if(paused)return null;
+ if(s.journey){
+  const j=s.journey;
+  const a={x:from.x,z:from.z,heading:from.heading,path:j.path,moving:false};
+  const moved=advancePath(a,Math.min(elapsed,.25)*1.45,(x,z)=>valid({x,z})?[x,z]:[a.x,a.z]);
+  from.x=a.x;from.z=a.z;from.heading=a.heading;from.moving=a.moving;
+  s.stuck=moved>1e-6?0:s.stuck+elapsed;
+  if(Math.hypot(from.x-j.goal.x,from.z-j.goal.z)<.05){s.stop=j.index;s.visits++;s.travel=0;s.journey=null;s.stuck=0;return j.goal;}
+  if(!j.path.length||s.stuck>2){s.journey=null;s.retry=20;s.stuck=0;}
+  return null;
+ }
+ s.travel=Math.min(MAGE_TRAVEL_INTERVAL,s.travel+elapsed);
+ s.retry=Math.max(0,s.retry-elapsed);
+ if(s.travel<MAGE_TRAVEL_INTERVAL||s.retry>0||Math.hypot(from.x-hero.x,from.z-hero.z)<8)return null;
+ // Reject incomplete routes and every blocked/water segment; never fall back to teleporting.
+ for(let k=1;k<MAGE_STOPS.length;k++){
+  const i=(s.stop+k)%MAGE_STOPS.length,p=MAGE_STOPS[i];
+  if(!valid(p))continue;
+  const path=route(from,p);
+  if(!Array.isArray(path)||!path.length||!path.every(q=>Array.isArray(q)&&q.length===2&&q.every(Number.isFinite)))continue;
+  const last=path.at(-1);
+  if(Math.hypot(last[0]-p.x,last[1]-p.z)>.05)continue;
+  let x=from.x,z=from.z,clear=true;
+  for(const [tx,tz] of path){
+   const samples=Math.max(1,Math.ceil(Math.hypot(tx-x,tz-z)/.4));
+   for(let n=1;n<=samples;n++)if(!valid({x:x+(tx-x)*n/samples,z:z+(tz-z)*n/samples})){clear=false;break;}
+   if(!clear)break;x=tx;z=tz;
+  }
+  if(!clear)continue;
+  s.journey={index:i,goal:p,path:path.map(q=>q.slice())};s.stuck=0;return null;
+ }
+ s.retry=20;return null;
 }
 export function mageHelp(s,dt,eligible,enemy,roll=Math.random){
  s.cooldown=Math.max(0,s.cooldown-Math.max(0,dt));

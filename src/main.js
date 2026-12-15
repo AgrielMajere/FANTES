@@ -974,7 +974,8 @@ export function open(ctx){
       }
       const far = dA > 46; n.obj.visible = !far;
       if(far && !a.path.length) return;
-      stepAgent(a, dt);
+      // The wandering mage has one movement owner, including off-screen travel.
+      if(n.def.id!=='r_wandering_mage')stepAgent(a, dt);
       n.obj.position.set(a.x, heightAt(a.x, a.z), a.z);
       n.obj.rotation.y = lerpAngle(n.obj.rotation.y, a.heading, Math.min(1, dt*6));
       if(n.inst && !far){const shadows=!inCity||cityNPCs.has(n);if(n.shadowOn!==shadows){n.shadowOn=shadows;n.inst.obj.traverse(o=>{if(o.isMesh)o.castShadow=shadows;});}if(!n.inst.busy())n.inst.play(a.moving?'Walk':'Idle',{speed:a.moving?.95:1});advanceVisibleAnimation(n.inst,dt,a.moving,true);}
