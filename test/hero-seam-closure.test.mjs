@@ -14,3 +14,10 @@ test('rejects inconsistent face winding and branched boundaries',()=>{
  const p=new Float32Array([0,0,0,1,0,0,0,1,0,0,0,1]);
  assert.throws(()=>closeSeams(p,new Uint32Array([0,1,2,0,1,3])),/winding/);
 });
+
+test('a warped concave seam is closed without duplicate mesh edges',()=>{
+ const p=new Float32Array([0,0,0,2,0,.1,2,2,-.1,1,1,.4,0,2,.2,1,1,2]);
+ const f=new Uint32Array([0,1,5,1,2,5,2,3,5,3,4,5,4,0,5]),r=closeSeams(p,f);
+ assert.equal(r.report.capTriangles,3);assert.ok(meshEdges(p,r.indices).every(e=>e.length===2&&e[0].ka!==e[1].ka));
+ assert.ok(r.loops[0].normal.every(Number.isFinite));
+});
