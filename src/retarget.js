@@ -1,3 +1,4 @@
+import {measureHeroPalms} from './hero-palm-fit.mjs';
 import * as THREE from 'three';
 
 // World-space retargeting between humanoid skeletons.
@@ -80,7 +81,7 @@ function restInfo(root,hands=false){
   if(hands)for(const side of ['Left','Right'])for(const [key,b] of handDigitBones(root,side))map.set(side+'Hand'+key,b);
   map.forEach((o, k) => info.set(k, { o, wq: o.getWorldQuaternion(new THREE.Quaternion()), wp: o.getWorldPosition(new THREE.Vector3()) }));
   info.forEach((v, k) => { const digit=k.match(/^(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)([12])$/),c=DIR[k]||(digit?digit[1]+'Hand'+digit[2]+(Number(digit[3])+1):null); if(c && info.has(c)){ const d = info.get(c).wp.clone().sub(v.wp); v.dir = d.lengthSq() > 1e-12 ? d.normalize() : null; } });
-  if(hands)for(const side of ['Left','Right']){const h=info.get(side+'Hand');if(h)h.palm=palmFrame(h.wp,info.get(side+'HandIndex1')?.wp,info.get(side+'HandMiddle1')?.wp,info.get(side+'HandPinky1')?.wp);}
+  if(hands){const measured=measureHeroPalms(root,findBone);for(const side of ['Left','Right']){const h=info.get(side+'Hand');if(!h)continue;h.palm=palmFrame(h.wp,info.get(side+'HandIndex1')?.wp,info.get(side+'HandMiddle1')?.wp,info.get(side+'HandPinky1')?.wp);const mid=info.get(side+'HandMiddle1')?.wp,fit=measured[side];const point=mid||(fit?.localCenter?h.o.localToWorld(new THREE.Vector3(...fit.localCenter)):null);if(point&&point.distanceToSquared(h.wp)>1e-12)h.dir=point.clone().sub(h.wp).normalize();}}
   return info;
 }
 

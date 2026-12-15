@@ -1,3 +1,4 @@
+import {measureHeroPalms} from './hero-palm-fit.mjs';
 import {createPilotBladeController} from './pilot-blade-variants.mjs';
 import {applyReviewPalette} from './review-palettes.mjs';
 import {sasquatchToneRGB} from './sasquatch-settlement.mjs';
@@ -210,6 +211,7 @@ export async function make(spec){
     m.material = Array.isArray(m.material) ? nm : nm[0];
     if(m.morphTargetDictionary && m.morphTargetInfluences){ const k = m.morphTargetDictionary.mouthOpen, s = m.morphTargetDictionary.mouthSmile; if(k != null || s != null) morphs.push({ m, open: k, smile: s }); }
   });
+  const handFit=def.heroNative?measureHeroPalms(R.g.scene,findBone):null;
   const H = spec.height || def.height;
   const scale = H/R.h;
   const inner = new THREE.Group(); inner.add(obj); inner.scale.set(scale*(spec.width || 1), scale, scale*(spec.width || 1)); inner.rotation.y = def.yaw; if(R.y0) inner.position.y = -R.y0*scale;
@@ -269,7 +271,7 @@ export async function make(spec){
     const b=findBone(obj,side+'Hand');if(!b)return null;
     const wrist=b.getWorldPosition(new THREE.Vector3()),elbow=findBone(obj,side+'ForeArm')?.getWorldPosition(new THREE.Vector3());
     const digit=b.children.find(c=>/HandMiddle1$/.test(c.name))||b.children.find(c=>/HandIndex1$/.test(c.name));
-    const finger=digit?.getWorldPosition(new THREE.Vector3());
+    const fit=handFit?.[side],finger=digit?.getWorldPosition(new THREE.Vector3())||(fit?.localCenter?b.localToWorld(new THREE.Vector3(...fit.localCenter)):undefined);
     const forward=new THREE.Vector3(0,lift||0,1).applyAxisAngle(new THREE.Vector3(0,1,0),def.yaw);
     const {position,quaternion}=weaponGripFrame({wrist,finger,elbow,forward,height:H,vertical:!!VERT[w.userData.type],side,off:off??.03});
     if(roll)quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),roll));
@@ -410,7 +412,7 @@ export async function make(spec){
   }
   let talkT = 0, smile = 0, capeT = Math.random()*10;
   const inst = {
-    obj: wrap, inner, body, mixer, play, oneShot, attached, height: H,pilotBlades,
+    obj: wrap, inner, body, mixer, play, oneShot, attached, height: H,pilotBlades,handFit,
     resetPilotMotion(){if(!def.pilotEngine)throw Error('Not a pilot body');mixer.stopAllAction();cur=null;curName='';onceCb=null;locked=0;play('Idle',{fade:0,restart:true});mixer.update(0);},
     reviewAnimations(){
       const list=[];
