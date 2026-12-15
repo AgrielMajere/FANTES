@@ -5,10 +5,18 @@ import {NEW_MODELS} from '../newmodels.js';
 import {DEFAULT_MODELS} from '../profiles.mjs';
 import {MODELS} from '../model-catalog.mjs';
 import {baseCatalog} from '../model-variants.mjs';
+import {PILOT_HERO,pilotPreviewModel} from '../review-heroes.mjs';
+import {mountReviewViewer} from './review-viewer.js';
 export { MODELS };
 export const defaultModel=id=>{const list=baseCatalog(MODELS),preferred=DEFAULT_MODELS[id];return list.some(m=>m.id===preferred)?preferred:(id==='thinker'&&list.some(m=>m.id==='nm_kyra')?'nm_kyra':id==='ascetic'&&list.some(m=>m.id==='nm_mx_dreyar')?'nm_mx_dreyar':list[0]?.id||'soldier');};
 export const resolveModel=(id,cls)=>BODIES[id]?id:defaultModel(cls);
 export function mountViewer(host,id){
+ if(id===PILOT_HERO.id){
+  const bar=document.createElement('div');bar.className='viewer-controls';const select=document.createElement('select');select.setAttribute('aria-label','Пробна анімація');select.disabled=true;bar.append(select);host.append(bar);
+  const status=document.createElement('div');status.className='viewer-status';status.textContent='Завантаження пробного скелета…';host.append(status);
+  const preview=mountReviewViewer(host,pilotPreviewModel(),(clips,api)=>{select.replaceChildren(...clips.map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name.replace(/^Pilot/,'');return o;}));select.disabled=false;select.onchange=()=>api.select(select.value);const idle=clips.find(c=>c.name==='PilotIdle');if(idle){select.value=idle.id;api.select(idle.id);}status.textContent='Пробні анімації · герой ще заблокований';},e=>{status.textContent='Помилка 3D: '+e;});
+  return ()=>{preview.dispose();bar.remove();status.remove();};
+ }
  let renderer;try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});}catch(e){host.parentElement?.classList.add('viewer-failed');host.textContent='3D недоступне в цьому браузері';return ()=>{};}
  renderer.setPixelRatio(Math.min(1.5,devicePixelRatio||1));renderer.setClearColor(0,0);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;host.append(renderer.domElement);
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.01,60),controls=new OrbitControls(camera,renderer.domElement);

@@ -8,6 +8,7 @@ import {make,makeSlime} from '../figures.js';
 import '../newmodels.js';
 import {recolorTiltWerewolf} from '../review-werewolf-color.mjs';
 import {applyReviewPalette} from '../review-palettes.mjs';
+import {PILOT_HERO} from '../review-heroes.mjs';
 function colorArchive(obj,palette){const mats=new Set();obj.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)mats.add(m);});for(const m of mats)applyReviewPalette(m,palette);}
 function countPalette(obj,palette){let count=0;obj.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m?.userData?.reviewPalette===palette)count++;});return count;}
 
@@ -61,9 +62,10 @@ async function load(model,ctx,thumb=false){
   if(model.reviewPalette&&!model.originalColor)colorArchive(obj,model.reviewPalette);
   if(model.components?.length){let extracted;try{extracted=extractComponents(obj,model.components);}catch(e){resources(obj);throw e;}return {obj:extracted.group,clips:[],select(){return null;},tick(){},dispose(){extracted.dispose();resources(obj);}};}
   const mixer=new THREE.AnimationMixer(obj);
-  const clips=gltf.animations.map((c,i)=>({id:String(i),name:c.name||'Animation '+(i+1),source:'Оригінальна'}));
+  const clips=gltf.animations.map((c,i)=>({id:String(i),name:c.name||'Animation '+(i+1),source:model.pilot?'Пробна скелетна':'Оригінальна'}));
+  if(model.pilot){const bones=new Set();obj.traverse(o=>{if(o.isSkinnedMesh)for(const b of o.skeleton.bones)bones.add(b);});if(bones.size!==PILOT_HERO.joints||PILOT_HERO.clips.some(n=>!clips.some(c=>c.name===n))||clips.length!==PILOT_HERO.clips.length){resources(obj);throw Error('Неповний пробний риг');}obj.userData.pilotBones=bones.size;}
   let action=null;
-  const select=id=>{mixer.stopAllAction();const clip=gltf.animations[+id];if(!clip)return null;action=mixer.clipAction(clip).reset().setLoop(THREE.LoopRepeat,Infinity).play();mixer.update(0);return action;};
+  const select=id=>{mixer.stopAllAction();const clip=gltf.animations[+id];if(!clip)return null;const once=!!model.pilot&&/Pilot(Attack|Hit|Death)$/.test(clip.name);action=mixer.clipAction(clip).reset().setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,once?1:Infinity);action.clampWhenFinished=once;action.play();mixer.update(0);return action;};
   if(clips.length)select(clips.find(c=>/idle|stand|breath/i.test(c.name))?.id||clips[0].id);
   return {obj,clips,select,tick:dt=>mixer.update(dt),dispose(){mixer.stopAllAction();mixer.uncacheRoot(obj);resources(obj);}};
  }
@@ -92,7 +94,7 @@ function acquirePreviewRenderer(embedded){
  return entry;
 }
 export function mountReviewViewer(host,model,onClips,onError){
- delete host.dataset.paletteMaterials;delete host.dataset.paletteMode;
+ delete host.dataset.paletteMaterials;delete host.dataset.paletteMode;delete host.dataset.pilotBones;delete host.dataset.pilotClip;delete host.dataset.pilotFinished;
  let entry;
  try{entry=acquirePreviewRenderer(!!model.embedded);}catch(e){onError('3D недоступне в браузері');return {dispose(){},select(){},pause(){},speed(){},spin(){}};}
  const {renderer,ctx}=entry;
@@ -101,16 +103,16 @@ export function mountReviewViewer(host,model,onClips,onError){
  const schedule=()=>{if(!disposed&&!raf)raf=requestAnimationFrame(draw);};
  const invalidate=()=>{dirty=true;schedule();};controls.addEventListener('change',invalidate);
  const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);const scale=model.embedded?Math.min(1,420/w,240/h):1;renderer.setSize(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),false);renderer.domElement.style.width=w+'px';renderer.domElement.style.height=h+'px';ctx.camera.aspect=w/h;ctx.camera.updateProjectionMatrix();invalidate();};const ro=new ResizeObserver(resize);ro.observe(host);resize();
- const api={select(id){if(!modelObj)return false;if(model.slime&&id==='Death'&&action==='Death')return false;action=modelObj.select(id);invalidate();return model.slime||!!action;},pause(v){paused=v;invalidate();},speed(v){speed=Math.max(.1,Math.min(2,+v||1));},spin(v){controls.autoRotate=v;invalidate();},reset(){controls.reset();},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);ro.disconnect();controls.removeEventListener('change',invalidate);controls.dispose();if(wrapper)ctx.scene.remove(wrapper);renderer.domElement.remove();const oldModel=modelObj;modelObj=null;entry.busy=false;
+ const api={select(id){if(!modelObj)return false;if(model.slime&&id==='Death'&&action==='Death')return false;action=modelObj.select(id);if(model.pilot&&action){host.dataset.pilotClip=action.getClip().name;host.dataset.pilotFinished='false';}invalidate();return model.slime||!!action;},pause(v){paused=v;invalidate();},speed(v){speed=Math.max(.1,Math.min(2,+v||1));},spin(v){controls.autoRotate=v;invalidate();},reset(){controls.reset();},dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(raf);ro.disconnect();controls.removeEventListener('change',invalidate);controls.dispose();if(wrapper)ctx.scene.remove(wrapper);renderer.domElement.remove();const oldModel=modelObj;modelObj=null;entry.busy=false;
  // Detach first so close is immediate, then release owned model resources outside the click handler.
  if(entry.pooled){setTimeout(()=>{oldModel?.dispose();},0);}else{oldModel?.dispose();ctx.dispose();renderer.dispose();renderer.forceContextLoss();}}};
- load(model,ctx).then(m=>{if(disposed){if(entry.pooled)setTimeout(()=>m.dispose(),0);else m.dispose();return;}modelObj=m;if(model.reviewPalette){host.dataset.paletteMaterials=String(countPalette(m.obj,model.reviewPalette));host.dataset.paletteMode=model.originalColor?'original':'game';}wrapper=ctx.frame(m.obj,controls);invalidate();if(model.body==='nm_druid'){let hands=0,digits=0;m.obj.traverse(o=>{if(/^druid-glove-/.test(o.name))hands++;if(/^digit-/.test(o.name))digits++;});host.dataset.fittedHands=String(hands);host.dataset.fittedDigits=String(digits);}if(model.components?.length)host.dataset.componentCount=String(m.obj.children.length);if(m.obj.userData.werewolfColor)host.dataset.recoloredVertices=String(m.obj.userData.werewolfColor.vertices);else delete host.dataset.recoloredVertices;renderer.render(ctx.scene,ctx.camera);dirty=false;lastDraw=performance.now();onClips(m.clips,api);}).catch(e=>{if(!disposed)onError(String(e.message||e));});
+ load(model,ctx).then(m=>{if(disposed){if(entry.pooled)setTimeout(()=>m.dispose(),0);else m.dispose();return;}modelObj=m;if(model.pilot)host.dataset.pilotBones=String(m.obj.userData.pilotBones);if(model.reviewPalette){host.dataset.paletteMaterials=String(countPalette(m.obj,model.reviewPalette));host.dataset.paletteMode=model.originalColor?'original':'game';}wrapper=ctx.frame(m.obj,controls);invalidate();if(model.body==='nm_druid'){let hands=0,digits=0;m.obj.traverse(o=>{if(/^druid-glove-/.test(o.name))hands++;if(/^digit-/.test(o.name))digits++;});host.dataset.fittedHands=String(hands);host.dataset.fittedDigits=String(digits);}if(model.components?.length)host.dataset.componentCount=String(m.obj.children.length);if(m.obj.userData.werewolfColor)host.dataset.recoloredVertices=String(m.obj.userData.werewolfColor.vertices);else delete host.dataset.recoloredVertices;renderer.render(ctx.scene,ctx.camera);dirty=false;lastDraw=performance.now();onClips(m.clips,api);}).catch(e=>{if(!disposed)onError(String(e.message||e));});
  function draw(now){
   raf=0;if(disposed)return;
   const animated=!!modelObj&&!paused&&(model.kind!=='archive'||modelObj.clips.length>0);
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!document.hidden){
-   if(animated)modelObj.tick(dt*speed);
+   if(animated){modelObj.tick(dt*speed);if(model.pilot&&action&&action.clampWhenFinished&&action.paused&&action.time>=action.getClip().duration-1e-4)host.dataset.pilotFinished='true';}
    controls.update();
    if((animated||dirty)&&(!model.embedded||now-lastDraw>=48)){
     renderer.render(ctx.scene,ctx.camera);dirty=false;lastDraw=now;

@@ -4,7 +4,7 @@ import savedReviewBackup from '../../reviews/backups/2026-12-08T21-04-37.json';
 import {REVIEW_DECISIONS,excludedReviewModel,decisionFor} from '../review-decisions.mjs';
 import {BODIES} from '../figures.js';
 import {REVIEW_NPCS,REVIEW_NPC_OUTFITS} from '../review-npcs.mjs';
-import {REVIEW_HEROES} from '../review-heroes.mjs';
+import {REVIEW_HEROES,PILOT_HERO,pilotPreviewModel} from '../review-heroes.mjs';
 import {REVIEW_SUMMONS} from '../review-summons.mjs';
 import {REVIEW_INTERIOR_DECOR} from '../review-interior-decor.mjs';
 import {REVIEW_EVENTS} from '../review-events.mjs';
@@ -45,6 +45,7 @@ current=current.map(m=>{const s=integratedEvents.get(m.body);return s?{...m,name
 current=current.map(m=>{const s=integratedInteriorDecor.get(m.body);return s?{...m,name:s.name,aliases:[...(m.aliases||[]),s.modelId],category:'Оточення',worldLocation:s.place,integrated:true}:m;});
 current=current.map(m=>{const s=integratedSummons.get(m.body);return s?{...m,name:s.name,aliases:[...(m.aliases||[]),s.modelId],category:'Істоти',worldLocation:s.place,integrated:true}:m;});
 current=current.map(m=>{const h=integratedHeroes.get(m.body);return h?{...m,name:h.name,aliases:[...(m.aliases||[]),h.modelId],category:'Герої',worldLocation:'Створення персонажа · Герої',integrated:true}:m;});
+current=current.map(m=>m.body===PILOT_HERO.id?pilotPreviewModel({...m,aliases:[...(m.aliases||[]),PILOT_HERO.modelId],category:'Герої',worldLocation:'Створення персонажа · пробні анімації, не доступний для гри',integrated:true}):m);
 current=current.map(m=>m.id==='game:nm_mx_ganfaul'?{...m,worldLocation:'Руїни мертвих · бос Темного культу'}:m);
 const savedNotes=new Map(savedReviewBackup.drafts.map(x=>[x.modelId,x]));
 const reviewTotals=Object.values(REVIEW_DECISIONS).reduce((a,d)=>{a.total++;a[d.state]=(a[d.state]||0)+1;return a;},{total:0,applied:0,partial:0,hold:0});
@@ -178,6 +179,7 @@ function createCard(model,row){
  if(!field.value){const saved=[model.id,...(model.aliases||[])].map(id=>savedNotes.get(id)).find(Boolean);if(saved){field.value=saved.comment;el.querySelector('.draft-status').textContent='Відновлено з GitHub';}}
  const toggle=el.querySelector('.weapon-toggle');if(toggle)toggle.onchange=()=>selectCard(el,model,true);const original=el.querySelector('.original-color-toggle');if(original)original.onchange=()=>selectCard(el,model,true);if(model.werewolfColor)el.querySelector('.model-meta').append(document.createElement('br'),document.createTextNode('Пробне природне забарвлення · без скелета та готових рухів · не додано до світу'));
  if(model.reviewPalette)el.querySelector('.model-meta').append(document.createElement('br'),document.createTextNode('Ігрове забарвлення · порівняйте з оригіналом перемикачем вище'));
+ if(model.pilot)el.querySelector('.model-meta').append(document.createElement('br'),document.createTextNode('Пробний скелет · 22 суглоби · 6 анімацій · ще не ігровий герой'));
  if(model.selectionReason)el.querySelector('.model-meta').append(document.createElement('br'),document.createTextNode(model.selectionReason));
  field.addEventListener('input',()=>{
   const text=field.value,old=readDraft(model.id),clip=el.querySelector('.clip'),status=el.querySelector('.draft-status');

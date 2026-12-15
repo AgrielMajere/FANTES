@@ -40,6 +40,21 @@ try{
  await page.locator('#review-search').fill('Ганфаул');
  {const card=page.locator('#current-row [data-model-id="game:nm_mx_ganfaul"]');if(await card.count()!==1||await card.getAttribute('data-review-state')!=='applied'||!(await card.locator('.model-meta').innerText()).includes('Руїни мертвих')||!(await card.locator('.notes-list').innerText()).includes('Виконано'))throw Error('Ganfaul completion not visible in library');}
  console.log('PASS live review counts and Ganfaul completed card');
+ await page.locator('#review-search').fill('nm_review_mint_dark_elf_warrior');
+ {const card=page.locator('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"]'),host=card.locator('.preview-host');
+  if(await card.count()!==1||await card.getAttribute('data-review-state')!=='partial')throw Error('Pilot card or status missing');
+  await card.locator('.open-preview').click({timeout:60000});
+  await host.locator('canvas').waitFor({state:'visible',timeout:60000});
+  await page.waitForFunction(()=>document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset.pilotBones==='22',{},{timeout:120000});
+  const select=card.locator('.clip');await select.locator('option').nth(5).waitFor({state:'attached',timeout:60000});
+  const clips=await select.locator('option').allTextContents();if(clips.length!==6||!clips.some(s=>s.includes('PilotDeath')))throw Error('Pilot clips '+clips);
+  await select.selectOption({label:clips.find(s=>s.includes('PilotDeath'))});
+  await page.waitForFunction(()=>{const d=document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset;return d?.pilotClip==='PilotDeath'&&d.pilotFinished==='true';},{},{timeout:90000});
+  await card.locator('.restart-preview').click();if(await host.getAttribute('data-pilot-finished')!=='false')throw Error('Pilot restart failed');
+  await select.selectOption({label:clips.find(s=>s.includes('PilotWalk'))});if(await host.getAttribute('data-pilot-clip')!=='PilotWalk')throw Error('Pilot clip change failed');
+  await card.locator('.open-preview').click({timeout:60000});
+ }
+ console.log('PASS exact dark elf pilot 22 bones, six clips, one-shot death, restart and walk');
  await page.locator('#review-search').fill('nm_review_elf_warrior_cc');
  {const card=page.locator('#current-row [data-model-id="game:nm_review_elf_warrior_cc"]'),host=card.locator('.preview-host');
   if(await card.count()!==1)throw Error('Recolored elf card missing');

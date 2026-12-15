@@ -1,4 +1,4 @@
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {NodeIO} from '@gltf-transform/core';
@@ -15,9 +15,11 @@ const out=process.argv[2]||'hero-rig-pilot';
 await mkdir(out,{recursive:true});await MeshoptDecoder.ready;
 const io=new NodeIO().registerExtensions([KHRDracoMeshCompression,EXTMeshoptCompression,KHRMeshQuantization]).registerDependencies({'draco3d.decoder':await draco3d.createDecoderModule(),'meshopt.decoder':MeshoptDecoder});
 const h=REVIEW_HERO_CANDIDATES.find(h=>h.id==='nm_review_mint_dark_elf_warrior');
-const r=await fetch('https://api.github.com/repos/AgrielMajere/FANTES/contents/'+h.sourcePath+'?ref='+h.sourceCommit,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github.raw+json'},signal:AbortSignal.timeout(60000)});
-if(!r.ok)throw Error('Source HTTP '+r.status);
-const bytes=Buffer.from(await r.arrayBuffer());if(!verifyReviewAsset(bytes,h))throw Error('Original source mismatch');
+const bytes=process.argv[3]?await readFile(process.argv[3]):await (async()=>{
+ const r=await fetch('https://api.github.com/repos/AgrielMajere/FANTES/contents/'+h.sourcePath+'?ref='+h.sourceCommit,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github.raw+json'},signal:AbortSignal.timeout(60000)});
+ if(!r.ok)throw Error('Source HTTP '+r.status);return Buffer.from(await r.arrayBuffer());
+})();
+if(!verifyReviewAsset(bytes,h))throw Error('Original source mismatch');
 const doc=await io.readBinary(new Uint8Array(bytes));
 await doc.transform(dequantize());
 for(const e of doc.getRoot().listExtensionsUsed())if(['KHR_draco_mesh_compression','EXT_meshopt_compression'].includes(e.extensionName))e.dispose();

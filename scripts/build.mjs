@@ -2,7 +2,10 @@ import {build} from 'esbuild';
 import {syncReviewToys} from './sync-review-toys.mjs';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {cpSync,rmSync,mkdirSync,writeFileSync,existsSync} from 'node:fs';
+import {cpSync,rmSync,mkdirSync,writeFileSync,existsSync,mkdtempSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {PILOT_HERO} from '../src/review-heroes.mjs';
 import {execFileSync} from 'node:child_process';
 if(!existsSync('public/models/man.glb')||!existsSync('public/tex/grass.jpg'))throw Error('Run npm run assets first');
 const menuRev='087ad9b8eb5544c13afe8075941806ec59488d4a';
@@ -10,6 +13,9 @@ execFileSync('git',['fetch','--depth=1','origin',menuRev],{stdio:'inherit'});
 const tar=execFileSync('git',['archive',menuRev,'public/fonts','public/favicon.svg'],{maxBuffer:20*1024*1024});
 execFileSync('tar',['-xf','-'],{input:tar});
 await syncReviewToys();
+// Build from the already hash-verified local archive. The pilot's own audit must pass before publication.
+const pilotDir=mkdtempSync(join(tmpdir(),'fantes-hero-pilot-'));
+try{execFileSync(process.execPath,['scripts/build-hero-rig-pilot.mjs',pilotDir,'public/models/'+PILOT_HERO.sourceAsset],{stdio:'inherit'});cpSync(join(pilotDir,'dark-elf-warrior-pilot.glb'),'public/models/'+PILOT_HERO.asset);}finally{rmSync(pilotDir,{recursive:true,force:true});}
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist',{recursive:true});
 const sourceCommit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const opts={bundle:true,format:'iife',loader:{'.jpg':'file','.png':'file'},assetNames:'assets/[name]-[hash]',publicPath:'./',target:'es2019',minify:true,define:{__FANTES_BUILD_COMMIT__:JSON.stringify(sourceCommit),__FANTES_TEST_WORLD__:JSON.stringify(process.env.FANTES_TEST_WORLD||''),__FANTES_RELAY_URL__:JSON.stringify(process.env.FANTES_RELAY_URL||'')},external:['./fonts/*']};
