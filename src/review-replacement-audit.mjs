@@ -1,6 +1,8 @@
 // Exact original review identities; preserve existing quest, combat and spawn records.
 export const REPLACEMENT_AUDIT=Object.freeze({
   "colossus": "nm_stone_monster",
+  "cult_ganfaul": "nm_mx_ganfaul",
+  "lich": "nm_review_mint_skeleton_mage_character",
   "drowner": "nm_mx_zombiegirl",
   "fenrir": "nm_alpha_wolf",
   "goblin": "nm_mx_goblin",

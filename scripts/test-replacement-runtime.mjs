@@ -42,6 +42,11 @@ try{
    if(!loaded){const error=await page.evaluate(i=>window.__gm.combat().monsters.find(m=>m.i===i)?.figureError,idx);throw Error('Failed exact model '+x.type+': '+error);}
    const evidence=await page.evaluate(i=>{const m=window.__gm.combat().monsters.find(m=>m.i===i),f=m.fig,clips=[];for(const name of [...new Set(['Idle','Walk','Run',...m.def.atk_anim,'Hit','Death'])]){const a=f.reviewPlay('game:'+name),c=a?.getClip?.();clips.push({name,available:!!a,clip:c?.name||null,tracks:c?.tracks?.length||0,procedural:!!a?.procedural,derived:!!c?.name?.startsWith('Derived wolf')});}f.reviewPlay('game:Idle');return {type:m.type,body:f.body,clips,original:f.reviewAnimations().filter(x=>x.id.startsWith('raw:')).map(x=>x.name),bones:(()=>{const names=[];f.obj.traverse(o=>{if(o.isBone)names.push(o.name);});return names;})()};},idx);
    console.log('REPLACEMENT CLIP AUDIT',JSON.stringify(evidence));
+   if(x.type==='cult_ganfaul'||x.type==='lich'){
+     const boss=await page.evaluate(type=>{const g=window.__gm,ms=g.combat().monsters.filter(m=>m.type===type);return ms.map(m=>({boss:!!m.def.boss,body:m.fig?.body,x:m.sx,z:m.sz,meshes:(()=>{let n=0;m.fig?.obj.traverse(o=>{if(o.isMesh)n++;});return n;})(),summons:!!m.def.summons,ranged:!!m.def.ranged}));},x.type);
+     if(boss.length!==1||!boss[0].boss||boss[0].body!==x.body||!boss[0].meshes||evidence.clips.some(c=>!c.available)||(x.type==='lich'&&(!boss[0].summons||!boss[0].ranged))||(x.type==='cult_ganfaul'&&Math.hypot(boss[0].x,boss[0].z-262)>40))throw Error('Reviewed boss '+JSON.stringify(boss));
+     console.log('PASS exact reviewed boss',x.type,JSON.stringify(boss));
+   }
    // Previously verified fixes must not regress into a shared idle/dance or absent action.
    if(['kobold','kobold_chief','kobold_sl','titan_guard'].includes(x.type)){
      if(evidence.clips.some(c=>!c.available||!c.tracks||c.procedural||/dance/i.test(c.clip))||new Set(evidence.clips.map(c=>c.clip)).size!==evidence.clips.length)throw Error('Replacement animation regression '+x.type);
