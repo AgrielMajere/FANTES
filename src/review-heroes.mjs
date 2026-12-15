@@ -388,5 +388,5 @@ export const REVIEW_HERO_CANDIDATES = [
 export const HERO_CANDIDATE_IDS = new Set(REVIEW_HERO_CANDIDATES.map(h=>h.id));
 
 // A rigged preview is explicitly separate from the playable catalog and original archive.
-export const PILOT_HERO=Object.freeze({id:'nm_review_mint_dark_elf_warrior',modelId:'mint-creatures:dark-elf-warrior:model',name:'Воїн темних ельфів',sourceAsset:'review_c6ccb67cd0e17862904d.glb',asset:'dark-elf-warrior-pilot.glb',clips:Object.freeze(['PilotIdle','PilotWalk','PilotRun','PilotAttack','PilotHit','PilotDeath','PilotPower','PilotCry','PilotSpin']),joints:22,previewOnly:true});
+export const PILOT_HERO=Object.freeze({id:'nm_review_mint_dark_elf_warrior',modelId:'mint-creatures:dark-elf-warrior:model',name:'Воїн темних ельфів',sourceAsset:'review_c6ccb67cd0e17862904d.glb',asset:'dark-elf-warrior-pilot.glb',equipmentAsset:'dark-elf-equipment-body.glb',clips:Object.freeze(['PilotIdle','PilotWalk','PilotRun','PilotAttack','PilotHit','PilotDeath','PilotPower','PilotCry','PilotSpin']),joints:22,previewOnly:true});
 export function pilotPreviewModel(model={}){return {...model,kind:'archive',body:PILOT_HERO.id,name:PILOT_HERO.name,url:'./models/'+PILOT_HERO.asset,pilot:true,static:false,skins:1,animations:PILOT_HERO.clips,license:'CC0-1.0'};}

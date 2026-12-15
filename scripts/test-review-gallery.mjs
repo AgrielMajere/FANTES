@@ -63,8 +63,21 @@ try{
   await select.selectOption('Death');await page.waitForFunction(()=>{const d=document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset;return d?.pilotEngineAction==='Death'&&d.pilotEngineDead==='true'&&d.pilotEngineCompleted==='1';},{},{timeout:90000});
   await select.selectOption('Walk');await page.waitForFunction(()=>{const d=document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset;return d?.pilotEngineAction==='Walk'&&d.pilotEngineDead==='false';},{},{timeout:90000});
   await card.locator('.pilot-engine-toggle').uncheck();await page.waitForFunction(()=>document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset.pilotBones==='22',{},{timeout:120000});
+  await card.locator('.pilot-equipment-toggle').check();
+  await page.waitForFunction(()=>document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset.pilotEquipment==='ready',{},{timeout:120000});
+  const right=Number(await host.getAttribute('data-pilot-right-length')),left=Number(await host.getAttribute('data-pilot-left-length'));
+  if(!(right>.5&&left>.6))throw Error('Separated blade lengths');
+  await select.selectOption({label:clips.find(s=>s.includes('PilotWalk'))});
+  await card.locator('.pilot-right-blade').selectOption('short');
+  await card.locator('.pilot-left-blade').selectOption('long');
+  if(Math.abs(Number(await host.getAttribute('data-pilot-right-length'))/right-.8)>1e-5||Math.abs(Number(await host.getAttribute('data-pilot-left-length'))/left-1.2)>1e-5||await host.getAttribute('data-pilot-clip')!=='PilotWalk')throw Error('Independent blade change');
+  await card.locator('.pilot-right-blade').selectOption('hidden');if(await host.getAttribute('data-pilot-right-blade')!=='hidden'||await host.getAttribute('data-pilot-left-blade')!=='long')throw Error('Independent blade removal');
+  await card.locator('.pilot-right-blade').selectOption('original');await card.locator('.pilot-left-blade').selectOption('original');
+  await card.locator('.pilot-equipment-toggle').uncheck();
+  await page.waitForFunction(()=>document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset.pilotBones==='22',{},{timeout:120000});
   await card.locator('.open-preview').click({timeout:60000});
  }
+ console.log('PASS pilot independent blade length selection and removal without resetting walk');
  console.log('PASS pilot engine attack callback, death and reset to walk');
  console.log('PASS exact dark elf pilot 22 bones, nine clips, one-shot death, restart and walk');
  await page.locator('#review-search').fill('nm_review_elf_warrior_cc');

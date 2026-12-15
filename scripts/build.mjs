@@ -15,7 +15,7 @@ execFileSync('tar',['-xf','-'],{input:tar});
 await syncReviewToys();
 // Build from the already hash-verified local archive. The pilot's own audit must pass before publication.
 const pilotDir=mkdtempSync(join(tmpdir(),'fantes-hero-pilot-'));
-try{execFileSync(process.execPath,['scripts/build-hero-rig-pilot.mjs',pilotDir,'public/models/'+PILOT_HERO.sourceAsset],{stdio:'inherit'});cpSync(join(pilotDir,'dark-elf-warrior-pilot.glb'),'public/models/'+PILOT_HERO.asset);}finally{rmSync(pilotDir,{recursive:true,force:true});}
+try{execFileSync(process.execPath,['scripts/build-hero-rig-pilot.mjs',pilotDir,'public/models/'+PILOT_HERO.sourceAsset],{stdio:'inherit'});cpSync(join(pilotDir,'dark-elf-warrior-pilot.glb'),'public/models/'+PILOT_HERO.asset);execFileSync(process.execPath,['scripts/prepare-hero-equipment-body.mjs',pilotDir,join(pilotDir,'equipment')],{stdio:'inherit'});cpSync(join(pilotDir,'equipment','dark-elf-equipment-body.glb'),'public/models/'+PILOT_HERO.equipmentAsset);}finally{rmSync(pilotDir,{recursive:true,force:true});}
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist',{recursive:true});
 const sourceCommit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const opts={bundle:true,format:'iife',loader:{'.jpg':'file','.png':'file'},assetNames:'assets/[name]-[hash]',publicPath:'./',target:'es2019',minify:true,define:{__FANTES_BUILD_COMMIT__:JSON.stringify(sourceCommit),__FANTES_TEST_WORLD__:JSON.stringify(process.env.FANTES_TEST_WORLD||''),__FANTES_RELAY_URL__:JSON.stringify(process.env.FANTES_RELAY_URL||'')},external:['./fonts/*']};
