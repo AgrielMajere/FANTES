@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {Document,NodeIO} from '@gltf-transform/core';
 import {darkElfLandmarks,darkElfBladeBlend,vertexWeights,skinPilot,addPilotAnimations,PILOT_MOTION_PROFILES} from '../scripts/hero-pilot-skin.mjs';
+import {PILOT_SOCKETS,socketFrame} from '../src/pilot-equipment.mjs';
 import {auditHeroDeformation} from '../scripts/audit-hero-deformation.mjs';
 import {REQUIRED_JOINTS} from '../scripts/hero-rig-geometry.mjs';
 const b={min:[-.66,-.958,-.293],max:[.646,.949,.292],center:[-.007,-.0045,-.0005],size:[1.306,1.907,.585]};
@@ -17,6 +18,7 @@ test('pilot skin exports real joints weights and six skeletal clips preserving m
  assert.equal(root.listSkins()[0].listJoints().length,22);assert.equal(root.listAnimations().length,6);
  assert.deepEqual([...root.listMeshes()[0].listPrimitives()[0].getAttribute('POSITION').getArray()],[...p.getArray()]);
  assert.equal(root.listMeshes()[0].listPrimitives()[0].getAttribute('WEIGHTS_0').getCount(),3);
+ for(const s of PILOT_SOCKETS){const bone=root.listSkins()[0].listJoints().find(n=>n.getName()===s.bone);const socket=bone.listChildren().find(n=>n.getName()===s.name);assert.ok(socket);assert.equal(socket.getMesh(),null);assert.ok(Math.abs(Math.hypot(...socket.getRotation())-1)<1e-6);const before=socket.getWorldMatrix().slice();bone.setTranslation(bone.getTranslation().map((x,i)=>x+(i===0?.1:0)));assert.ok(Math.abs(socket.getWorldMatrix()[12]-before[12]-.1)<1e-6);bone.setTranslation(bone.getTranslation().map((x,i)=>x-(i===0?.1:0)));}
  const death=root.listAnimations().find(a=>a.getName()==='PilotDeath');assert.ok(death);assert.equal(death.listChannels().length,7);
  const tr=death.listChannels().find(c=>c.getTargetPath()==='translation');assert.equal(tr.getTargetNode().getName(),'Hips');assert.equal(tr.getSampler().getInput().getCount(),61);
  const audit=auditHeroDeformation(out,41).clips.find(c=>c.name==='PilotDeath');assert.equal(audit.samples,121);assert.ok(Math.abs(audit.minFloorError)<.005&&Math.abs(audit.maxFloorError)<.005);
@@ -38,3 +40,5 @@ test('new pilot motion profiles are distinct, finite and return to their initial
  }
  assert.ok(PILOT_MOTION_PROFILES.find(p=>p.name==='PilotAttack').tracks.some(([n])=>n==='Hips'));
 });
+
+test('provisional socket frames follow forearms and reject invalid landmarks',()=>{const joints=darkElfLandmarks(b);for(const s of PILOT_SOCKETS){const f=socketFrame(s.name,joints);assert.ok(f.offset.every(Number.isFinite));assert.ok(Math.abs(Math.hypot(...f.direction)-1)<1e-8);}assert.throws(()=>socketFrame('missing',joints));assert.throws(()=>socketFrame(PILOT_SOCKETS[0].name,{LeftHand:[0,0,0],LeftForeArm:[0,0,0]}));});

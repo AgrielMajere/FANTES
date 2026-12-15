@@ -46,6 +46,9 @@ try{
   await card.locator('.open-preview').click({timeout:60000});
   await host.locator('canvas').waitFor({state:'visible',timeout:60000});
   await page.waitForFunction(()=>document.querySelector('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"] .preview-host')?.dataset.pilotBones==='22',{},{timeout:120000});
+  if(await host.getAttribute('data-pilot-sockets')!=='3')throw Error('Pilot socket count');
+  await card.locator('.pilot-sockets-toggle').check();if(await host.getAttribute('data-pilot-sockets-visible')!=='true')throw Error('Pilot socket toggle');
+  await card.locator('.pilot-sockets-toggle').uncheck();if(await host.getAttribute('data-pilot-sockets-visible')!=='false')throw Error('Pilot socket hide');
   const select=card.locator('.clip');await select.locator('option').nth(5).waitFor({state:'attached',timeout:60000});
   const clips=await select.locator('option').allTextContents();if(clips.length!==6||!clips.some(s=>s.includes('PilotDeath')))throw Error('Pilot clips '+clips);
   await select.selectOption({label:clips.find(s=>s.includes('PilotDeath'))});

@@ -1,3 +1,4 @@
+import {PILOT_SOCKETS,socketFrame} from '../src/pilot-equipment.mjs';
 // Experimental geometry-preserving skinning; not approved for character creation.
 import {Matrix4,Quaternion,Vector3} from 'three';
 import {REQUIRED_JOINTS} from './hero-rig-geometry.mjs';
@@ -89,7 +90,8 @@ export function skinPilot(doc,joints,{rigidFor=()=>null}={}){
   vertices+=n;
  }
  meshNode.setSkin(skin);
- return {bones,skin,vertices,rigid,influenced:influenced.size,maxWeightError};
+ const sockets=PILOT_SOCKETS.map(spec=>{const frame=socketFrame(spec.name,joints),q=new Quaternion().setFromUnitVectors(new Vector3(0,1,0),new Vector3(...frame.direction));const node=doc.createNode(spec.name).setTranslation(frame.offset).setRotation(q.toArray());bones.get(spec.bone).addChild(node);return {name:spec.name,bone:spec.bone,offset:frame.offset,rotation:q.toArray()};});
+ return {bones,skin,vertices,rigid,influenced:influenced.size,maxWeightError,sockets};
 }
 // Five-key pose profiles. These remain experimental until visual and gameplay approval.
 export const PILOT_MOTION_PROFILES=Object.freeze([
