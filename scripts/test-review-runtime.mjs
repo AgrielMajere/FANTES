@@ -28,7 +28,7 @@ try{
  await page.locator('[data-action=play]').click({timeout:60000});
  for(const h of REVIEW_HEROES)if(await page.locator('[data-action=model][data-model="'+h.id+'"]').count()!==1)throw Error('New hero missing from creation catalog '+h.id);
  for(const h of REVIEW_HERO_CANDIDATES){if(await page.locator('[data-action=hero-candidate][data-model="'+h.id+'"]').count()!==1||await page.locator('[data-action=model][data-model="'+h.id+'"]').count())throw Error('Candidate catalog '+h.id);}
- await page.locator('[data-action=hero-candidate][data-model="'+REVIEW_HERO_CANDIDATES[0].id+'"]').click({timeout:60000});await page.locator('#hero-name').fill('Preview only');await page.waitForFunction(()=>document.querySelector('.viewer-status')?.textContent?.includes('Оберніть мишею'),{},{timeout:120000});if(!await page.locator('#create-submit').isDisabled())throw Error('Unrigged hero enabled');console.log('PASS preview-only hero candidates');
+ await page.locator('[data-action=hero-candidate][data-model="'+REVIEW_HERO_CANDIDATES[0].id+'"]').click({timeout:60000});await page.locator('#hero-name').fill('Preview only');await page.waitForFunction(()=>document.querySelector('.viewer-status')?.textContent?.includes('Пробні анімації')&&document.querySelector('.hero-viewer')?.dataset.pilotBones==='22',{},{timeout:120000});if(!await page.locator('#create-submit').isDisabled())throw Error('Unrigged hero enabled');console.log('PASS preview-only hero candidates');
  await page.locator('[data-action=model][data-model="nm_review_armored_knight"]').click({timeout:60000});
  await page.locator('#hero-name').fill('Combat test');
  await page.locator('#create-submit').click();
@@ -37,6 +37,38 @@ try{
  await page.locator('.gm-load').waitFor({state:'detached',timeout:60000});
  const locomotion=await page.evaluate(()=>{const g=window.__gm;const bars=document.querySelectorAll('.fh-xp[aria-label="Витривалість"][role=progressbar]');const entrances=g.town.pickables.filter(p=>p.userData.entranceProxy);return {stamina:g.stamina(),bars:bars.length,entrances:entrances.length,valid:entrances.every(p=>p.geometry.parameters.width<=2.1&&p.geometry.parameters.height<=2.8)};});if(locomotion.stamina.value!==100||locomotion.bars!==1||!locomotion.entrances||!locomotion.valid)throw Error('Locomotion HUD / building entrance proxies '+JSON.stringify(locomotion));console.log('PASS locomotion HUD and precise entrance proxies',JSON.stringify(locomotion));
  const hero=await page.evaluate(()=>{const g=window.__gm,h=g.heroModel();g.pause(true);const clips=['Idle','Walk','Run','Attack1H','Slash','Hit','Death'];const available=clips.map(name=>[name,!!h.reviewPlay('game:'+name)]);h.reviewPlay('game:Idle');let meshes=0;h.obj.traverse(o=>{if(o.isMesh)meshes++;});return {body:h.body,meshes,available};});if(hero.body!=='nm_review_armored_knight'||!hero.meshes||hero.available.some(x=>!x[1]))throw Error('Playable warrior runtime '+JSON.stringify(hero));console.log('PASS selected playable armored knight',JSON.stringify(hero));
+ // Test the exact audited pilot in the actual outdoor world. No persistent
+ // appearance change and no injection of damage: combat.update selects a basic attack.
+ const pilotWorld=await page.evaluate(async()=>{
+  const g=window.__gm,c=g.combat(),start={x:g.agent.x,z:g.agent.z},oldCd=c.H.atkCd;
+  if(!c.isHost())throw Error('Pilot combat requires host in isolated test world');
+  g.pause(true);c.setTarget(null);
+  let target=null,spot=null;
+  try{
+   const body=await g.testPilotAppearance(true),h=g.heroModel();let bones=0;h.obj.traverse(o=>{if(o.isSkinnedMesh)bones=Math.max(bones,o.skeleton.bones.length);});
+   if(body!=='nm_review_mint_dark_elf_engine_pilot'||bones!==22)throw Error('Pilot figure missing');
+   for(const m of c.monsters.filter(m=>!m.dead&&!m.dormant&&!m.def.passive&&!m.passive&&!m.def.aquatic&&!m.def.boss&&!m.horde&&Math.hypot(m.x,m.z)>130&&m.x<2500&&m.hp>c.D.atk*2).sort((a,b)=>Math.hypot(a.x-start.x,a.z-start.z)-Math.hypot(b.x-start.x,b.z-start.z))){
+    for(let i=0;i<8;i++){const a=i*Math.PI/4,x=m.x+Math.cos(a)*1.45,z=m.z+Math.sin(a)*1.45;if(!g.town.blocked(x,z,.45)){target=m;spot={x,z};break;}}
+    if(target)break;
+   }
+   if(!target)throw Error('No safe pilot combat target');
+   await c.ensureFigure(target.i);
+   g.teleport(spot.x,spot.z);g.sim(2,1/30);
+   c.H.atkCd=0;c.setTarget(target);const before=target.hp;
+   const clips=['Idle','Walk','Run','Attack1H','Slash','SlashH','Hit','Death'].map(name=>{const a=h.reviewPlay('game:'+name);return [name,a?.getClip?.().name||null];});
+   h.resetPilotMotion();
+   let attackStarted=false,damageBeforeImpact=false,hitFrame=-1;
+   for(let i=0;i<35;i++){
+    g.sim(1,1/30);
+    if(['Attack1H','Slash','SlashH'].includes(h.current()))attackStarted=true;
+    if(target.hp<before){hitFrame=i;damageBeforeImpact=i<5;break;}
+   }
+   const after=target.hp;c.setTarget(null);g.sim(30,1/30);
+   return {body,bones,clips,before,after,attackStarted,hitFrame,damageBeforeImpact,target:target.type,returned:h.current()==='Idle'};
+  }finally{c.setTarget(null);c.H.atkCd=oldCd;g.teleport(start.x,start.z);await g.testPilotAppearance(false);g.sim(2,1/30);}
+ });
+ if(pilotWorld.bones!==22||pilotWorld.clips.some(x=>!x[1])||!pilotWorld.attackStarted||pilotWorld.after>=pilotWorld.before||pilotWorld.damageBeforeImpact||!pilotWorld.returned)throw Error('Pilot actual combat '+JSON.stringify(pilotWorld));
+ console.log('PASS pilot real world monster damage with native attack and return to idle',JSON.stringify(pilotWorld));
  const roles=await page.evaluate(()=>{const g=window.__gm,ms=g.combat().monsters;const vets=ms.filter(m=>m.type==='veteran_bandit').map(m=>({body:m.def.fig.body,aggro:m.def.aggro,x:m.sx,z:m.sz}));const mutants=ms.filter(m=>m.type==='ghoul').map(m=>({body:m.def.fig.body,name:m.def.n}));const humans=['merchant','receptionist'].map(id=>{const n=g.npcs.find(n=>n.def.id===id);return {id,body:n?.def.body,loaded:n?.inst?.body,service:n?.def.service};});return {vets,mutants,humans,peacefulVet:g.npcs.some(n=>n.def.body==='nm_mx_ch05')};});if(roles.vets.length!==2||roles.vets.some(m=>m.body!=='nm_mx_ch05'||m.aggro<=0||Math.hypot(m.x-205,m.z+50)>58)||roles.peacefulVet||!roles.mutants.length||roles.mutants.some(m=>m.body!=='nm_mx_ch30'||m.name!=='Мутант')||roles.humans[0].loaded!=='man'||roles.humans[0].service!=='shop'||roles.humans[1].loaded!=='woman'||roles.humans[1].service!=='guild')throw Error('Reviewed human roles '+JSON.stringify(roles));console.log('PASS reviewed human roles and mutant',JSON.stringify(roles));
 
  await page.evaluate(()=>window.__gm.pause(true));

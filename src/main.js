@@ -1,3 +1,4 @@
+import {PILOT_ENGINE_BODY} from './pilot-combat.mjs';
 import {seaContains} from './marine-zone.mjs';
 import {MOON_FORM} from './review-summons.mjs';
 import * as THREE from 'three';
@@ -418,12 +419,13 @@ export function open(ctx){
     return {};
   }
   let spawnSeq = 0;
-  async function spawnHero(){
+  async function spawnHero(testBody){
+    if(testBody&&(!(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)||testBody!==PILOT_ENGINE_BODY))throw Error('Pilot body restricted to test builds');
     if(moonOriginal||combat?.H.moonRemaining>0)combat?.stopMoon();
     const seq = ++spawnSeq;
     const S = saveGet();
     if(migrateRetiredAppearance(S))saveCommit();
-    const kind = (S.look3d && F.BODIES[S.look3d.kind]) ? S.look3d.kind : 'man';
+    const kind = testBody||((S.look3d && F.BODIES[S.look3d.kind]) ? S.look3d.kind : 'man');
     const C = P.reg ? RPG.CLASSES[P.cls] : null;
     const chosen = S.look3d && S.look3d.outfit != null ? OUTFITS[S.look3d.outfit] : null;
     const look = Object.assign({ hat: false }, chosen || (C ? { top: C.look.top, bottom: C.look.bottom, shoes: '#2a201a' } : OUTFITS[0]));
@@ -1051,7 +1053,8 @@ export function open(ctx){
   state = { T3: THREE, life, nav: () => nav, goTo, pause(v){ if(paused===v)return; paused=v; if(v)cancelAnimationFrame(raf); else{clock.getDelta();frame();} }, step(n, d){ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); }, sim(n, d){ skipRender = true; try{ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); } finally { skipRender = false; } }, setTime(h){ sky.setTime(h, true); }, root, renderer, raf: () => raf, resize, scene, town, agent, npcs, cam, camera, heroObj, sky, setQuality, kd, ku, isReady: () => ready, combat: () => combat, ui, P, spawnHero: () => spawnHero(), teleport: (x, z) => { agent.x = x; agent.z = z; agent.path = []; camSmooth.set(0, 0, 0); }, enterFloor, toSurface, dun, dungeonSheet, under: () => under };
   const networkTimer=setInterval(()=>{presenceOut(performance.now());refreshOnlineUI(true);},1000);
   const onPageShow=e=>{if(e.persisted)location.reload();};window.addEventListener('pageshow',onPageShow);
-  state.stamina=()=>({...stamina});state.heroModel=()=>heroInst;state.auditHeroGear=async (body,exactSword=false,reviewHelm)=>{
+  state.stamina=()=>({...stamina});state.heroModel=()=>heroInst;
+  if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)state.testPilotAppearance=async enabled=>{if(!paused||P.cls!=='warrior'||combat?.H.dead||life.inInterior()||life.riding())throw Error('Pilot test requires paused outdoor warrior');combat?.setTarget(null);await spawnHero(enabled?PILOT_ENGINE_BODY:undefined);return heroInst.body;};state.auditHeroGear=async (body,exactSword=false,reviewHelm)=>{
  const def=F.BODIES[body];if(!def?.heroNative)throw Error('Not reviewed playable hero '+body);
  const inst=await F.make({body,height:def.height,look:{hat:false},gear:{right:{type:'sword',reviewAsset:exactSword?'review_iron_sword':undefined},left:{type:'shield'},reviewHelm}});
  const entries=['right','left'].map(key=>{

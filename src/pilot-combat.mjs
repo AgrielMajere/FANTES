@@ -1,6 +1,6 @@
 // Internal runtime appearance, not yet a selectable hero.
 export const PILOT_ENGINE_BODY='nm_review_mint_dark_elf_engine_pilot';
-export const PILOT_NATIVE_CLIPS=Object.freeze({Idle:'PilotIdle',Walk:'PilotWalk',Run:'PilotRun',Attack1H:'PilotAttack',Slash:'PilotAttack',Dual:'PilotAttack',Hit:'PilotHit',HitB:'PilotHit',Death:'PilotDeath',DeathB:'PilotDeath'});
+export const PILOT_NATIVE_CLIPS=Object.freeze({Idle:'PilotIdle',Walk:'PilotWalk',Run:'PilotRun',Attack1H:'PilotAttack',Slash:'PilotAttack',SlashH:'PilotAttack',Dual:'PilotAttack',Hit:'PilotHit',HitB:'PilotHit',Death:'PilotDeath',DeathB:'PilotDeath'});
 export const PILOT_ENGINE_ACTIONS=Object.freeze(['Idle','Walk','Run','Attack1H','Hit','Death']);
 export function pilotEngineController(inst){
  const state={action:'Idle',hits:0,completed:0,dead:false,elapsed:0};
