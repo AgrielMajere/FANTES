@@ -1,3 +1,4 @@
+import {advancePath} from './movement.mjs';
 // Reviewed summon assets; original geometry retained.
 export const REVIEW_SUMMONS = [
   {
@@ -40,3 +41,25 @@ export const MOON_FORM=Object.freeze({
 export const MOON_SKILL=Object.freeze({id:'full_moon',n:'Повний місяць',i:'🌕',mp:35,cd:180,kind:'transform',dur:120,anim:'CastLong'});
 export const MOON_COMBAT=Object.freeze({type:'melee',range:2.4,atk:['Attack1H']});
 export function moonRemaining(left,dt,valid=true){return valid?Math.max(0,left-Math.max(0,dt)):0;}
+
+// Collision-aware companion movement with bounded route recalculation.
+export function companionLineClear(from,to,free){
+ const dx=to.x-from.x,dz=to.z-from.z,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.3));
+ for(let i=1;i<=n;i++)if(!free(from.x+dx*i/n,from.z+dz*i/n))return false;
+ return true;
+}
+export function moveCompanion(a,to,dt,speed,free,findPath){
+ a.routeCooldown=Math.max(0,(a.routeCooldown||0)-dt);
+ a.moving=false;
+ if(companionLineClear(a,to,free)){a.path=[[to.x,to.z]];a.routeGoal=null;}
+ else if(a.routeCooldown<=0&&(!a.path?.length||!a.routeGoal||Math.hypot(to.x-a.routeGoal.x,to.z-a.routeGoal.z)>1.5)){
+  a.routeCooldown=.65;
+  const path=findPath(a.x,a.z,to.x,to.z);
+  a.path=Array.isArray(path)?path.filter(q=>Array.isArray(q)&&q.length===2&&q.every(Number.isFinite)):[];
+  a.routeGoal={...to};
+ }
+ if(!a.path?.length)return false;
+ const moved=advancePath(a,Math.max(0,dt)*speed,(x,z)=>free(x,z)?[x,z]:[a.x,a.z]);
+ if(moved<1e-7){a.path=[];a.routeGoal=null;}
+ return moved>1e-7;
+}

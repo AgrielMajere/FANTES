@@ -13,7 +13,7 @@ import { WALL_R, waterLevel, deepWater } from './world.js';
 import {wildlifeFlee} from './wildlife-motion.mjs';
 import {aquaticWater,monsterGround,stayInWater} from './aquatic.mjs';
 import { softSprite } from './assets.js';
-import { REVIEW_SUMMONS, PUPPET_ATTACK_INTERVAL } from './review-summons.mjs';
+import { REVIEW_SUMMONS, PUPPET_ATTACK_INTERVAL, companionLineClear, moveCompanion } from './review-summons.mjs';
 
 // Combat runtime: monsters, hero attacks & skills, projectiles, effects, loot.
 export function createCombat(o){
@@ -539,8 +539,29 @@ export function createCombat(o){
       const nearOwner=m=>validTarget(m,p,16)&&!inTownSafe(m.x,m.z)&&(!m.def.aquatic||a.kind!=='puppet');
       let tgt=a.kind==='puppet'?(inTownSafe(p.x,p.z)?null:(nearOwner(H.target)?H.target:nearbyTargets(monsters,{x:a.x,z:a.z},10).find(m=>nearOwner(m)&&!m.passive&&!m.def.passive))):(H.target&&!H.target.dead?H.target:nearestMonster(10,{x:a.x,z:a.z}));
       let moving = false;
-      if(tgt){ const d = Math.hypot(tgt.x - a.x, tgt.z - a.z); if(d > 1.6 + tgt.rad){ a.x += (tgt.x - a.x)/d*3.2*dt; a.z += (tgt.z - a.z)/d*3.2*dt; moving = true; } else { a.atkCd -= dt; if(a.atkCd <= 0 && !f.busy()){ a.atkCd = a.interval; f.oneShot(a.attack, { onHit: () => { if(a.t>0&&!H.dead&&!tgt.dead&&Math.hypot(tgt.x-a.x,tgt.z-a.z)<2.1+tgt.rad&&(a.kind!=='puppet'||nearOwner(tgt))){hitMonster(tgt,a.mult,{color:a.color});a.hits++;} } }); } } a.heading = Math.atan2(tgt.x - a.x, tgt.z - a.z); }
-      else { const d = Math.hypot(p.x - a.x, p.z - a.z); if(d > 2.5){ a.x += (p.x - a.x)/d*3.6*dt; a.z += (p.z - a.z)/d*3.6*dt; a.heading = Math.atan2(p.x - a.x, p.z - a.z); moving = true; } }
+      const free=(x,z)=>!town.blocked(x,z,.35)&&!deepWater(x,z);
+      const line=m=>companionLineClear(a,m,free);
+      const move=(to,speed)=>moveCompanion(a,to,dt,speed,free,(sx,sz,tx,tz)=>sx>2500?town.dungeon.findPath(sx,sz,tx,tz):town.findPathWild(sx,sz,tx,tz));
+      if(tgt){
+        const d=Math.hypot(tgt.x-a.x,tgt.z-a.z),puppet=a.kind==='puppet';
+        if(d>1.6+tgt.rad||(puppet&&!line(tgt))){
+          if(puppet){if(!f.busy())moving=move(tgt,3.2);}
+          else{a.x+=(tgt.x-a.x)/d*3.2*dt;a.z+=(tgt.z-a.z)/d*3.2*dt;moving=true;}
+        }else{
+          a.path=[];a.routeGoal=null;a.atkCd-=dt;
+          if(a.atkCd<=0&&!f.busy()){
+            a.atkCd=a.interval;
+            f.oneShot(a.attack,{onHit:()=>{if(a.t>0&&!H.dead&&!tgt.dead&&Math.hypot(tgt.x-a.x,tgt.z-a.z)<2.1+tgt.rad&&(!puppet||(nearOwner(tgt)&&!inTownSafe(heroPos().x,heroPos().z)&&line(tgt)))){hitMonster(tgt,a.mult,{color:a.color});a.hits++;}}});
+          }
+        }
+        if(!moving||!puppet)a.heading=Math.atan2(tgt.x-a.x,tgt.z-a.z);
+      }else{
+        const d=Math.hypot(p.x-a.x,p.z-a.z);
+        if(d>2.5){
+          if(a.kind==='puppet'){if(!f.busy())moving=move(p,3.6);}
+          else{a.x+=(p.x-a.x)/d*3.6*dt;a.z+=(p.z-a.z)/d*3.6*dt;a.heading=Math.atan2(p.x-a.x,p.z-a.z);moving=true;}
+        }else{a.path=[];a.routeGoal=null;}
+      }
       const [rx, rz] = town.resolve(a.x, a.z, .35); a.x = rx; a.z = rz;
       f.obj.position.set(a.x, heightAt(a.x, a.z), a.z); f.obj.rotation.y = a.heading;
       if(!f.busy()) f.play(moving ? 'Run' : 'Idle'); f.update(dt, moving);f.tick(dt);
