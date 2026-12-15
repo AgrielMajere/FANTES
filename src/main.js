@@ -430,6 +430,7 @@ export function open(ctx){
     if(kind === 'soldier') look.armor = C && C.look.armor ? C.look.armor : (chosen ? chosen.top : undefined);
     const gear = Object.assign({}, P.reg ? weaponGear(P.eq.weapon) : {});
     if(P.reg&&P.eq.shoulders?.reviewAsset==='review_goblin_pauldrons')gear.reviewPauldrons=true;
+    if(P.reg&&['review_elf_hat','review_spartan_helmet'].includes(P.eq.helm?.reviewAsset))gear.reviewHelm=P.eq.helm.reviewAsset;
     if(P.reg && P.eq.shield && C.off) gear.left = { type: 'shield', kite: P.cls === 'paladin' };
     if(C){ gear.cape = C.look.cape; if(C.look.hat){ gear.hat = C.look.hat; gear.hatColor = C.look.hatColor; } }
     if(C) await F.preload([kind], C.atk.concat(C.skills.map(s => s.anim), ['Hit', 'Death', 'Interact', 'Cheer']));
@@ -532,14 +533,14 @@ export function open(ctx){
     if(!net.room) return;
     const S = saveGet(), C = P.reg ? RPG.CLASSES[P.cls] : null, w = P.eq && P.eq.weapon;
     const pr = { g: 1, n: cleanText(myName()).slice(0, 24), c: P.reg ? P.cls : '', l: P.lvl, r: P.rank || 0,
-      k: moonOriginal?MOON_FORM.id:((S.look3d && S.look3d.kind) || 'man'), o: S.look3d && S.look3d.outfit != null ? S.look3d.outfit : -1, w: w ? w.w + ':' + w.tier + (!moonOriginal&&P.reg&&w.reviewAsset==='review_iron_sword'?':iron':'') : '', sh: P.eq && P.eq.shield && C && C.off ? 1 : 0, pa: !moonOriginal&&P.reg&&P.eq?.shoulders?.reviewAsset==='review_goblin_pauldrons'?1:0,
+      k: moonOriginal?MOON_FORM.id:((S.look3d && S.look3d.kind) || 'man'), o: S.look3d && S.look3d.outfit != null ? S.look3d.outfit : -1, w: w ? w.w + ':' + w.tier + (!moonOriginal&&P.reg&&w.reviewAsset==='review_iron_sword'?':iron':'') : '', sh: P.eq && P.eq.shield && C && C.off ? 1 : 0, pa: !moonOriginal&&P.reg&&P.eq?.shoulders?.reviewAsset==='review_goblin_pauldrons'?1:0, hh:!moonOriginal&&P.reg?(['review_elf_hat','review_spartan_helmet'].indexOf(P.eq?.helm?.reviewAsset)+1):0,
       x: Math.round(agent.x*10), z: Math.round(agent.z*10), hd: Math.round(agent.heading*100), mv: agent.moving ? (agent.run ? 2 : 1) : 0, fol: myFol,
       d: combat && combat.H.dead ? 1 : 0, hp: combat ? Math.round(combat.H.hp/Math.max(1, combat.D.maxHp)*100) : 100,
       a: myAct, hits: combat && !combat.isHost() ? combat.hitOut : [], say: mySay };
     Object.assign(pr, life.presence());
     net.self(pr, now);
   }
-  function lookOf(p){ return [p.k, p.o, p.c, p.w, p.sh,p.pa===1?1:0].join('|'); }
+  function lookOf(p){ return [p.k, p.o, p.c, p.w, p.sh,p.pa===1?1:0,p.hh===1?1:p.hh===2?2:0].join('|'); }
   async function buildRemote(r, p){
     const key = lookOf(p); if(r.building || r.key === key) return; r.building = true; r.key = key;
     const active=p.k===MOON_FORM.id&&p.c==='mage'?MOON_FORM.id:activeHeroBody(p.k),kind = F.BODIES[active] ? active : 'man', C = RPG.CLASSES[p.c] || null;
@@ -549,6 +550,7 @@ export function open(ctx){
     let gear = {}; if(p.w){ const [wk, tr, variant] = String(p.w).split(':'); if(RPG.WEAPONS[wk]) gear = weaponGear({ w: wk, tier: Math.max(0, Math.min(4, +tr || 0)),reviewAsset:wk==='sword'&&variant==='iron'?'review_iron_sword':undefined }); }
     if(p.sh && C && C.off) gear.left = { type: 'shield', kite: p.c === 'paladin' };
     if(p.pa===1&&C&&kind!==MOON_FORM.id)gear.reviewPauldrons=true;
+    if(C&&kind!==MOON_FORM.id&&(p.hh===1||p.hh===2))gear.reviewHelm=['review_elf_hat','review_spartan_helmet'][p.hh-1];
     if(C){ gear.cape = C.look.cape; if(C.look.hat){ gear.hat = C.look.hat; gear.hatColor = C.look.hatColor; } }
     try{
       if(C) await F.preload([kind], C.atk.concat(C.skills.map(s2 => s2.anim), ['Hit', 'Death', 'Cheer']));
@@ -1048,9 +1050,9 @@ export function open(ctx){
   state = { T3: THREE, life, nav: () => nav, goTo, pause(v){ if(paused===v)return; paused=v; if(v)cancelAnimationFrame(raf); else{clock.getDelta();frame();} }, step(n, d){ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); }, sim(n, d){ skipRender = true; try{ for(let i = 0; i < (n || 1); i++) frame(d || 1/30); } finally { skipRender = false; } }, setTime(h){ sky.setTime(h, true); }, root, renderer, raf: () => raf, resize, scene, town, agent, npcs, cam, camera, heroObj, sky, setQuality, kd, ku, isReady: () => ready, combat: () => combat, ui, P, spawnHero: () => spawnHero(), teleport: (x, z) => { agent.x = x; agent.z = z; agent.path = []; camSmooth.set(0, 0, 0); }, enterFloor, toSurface, dun, dungeonSheet, under: () => under };
   const networkTimer=setInterval(()=>{presenceOut(performance.now());refreshOnlineUI(true);},1000);
   const onPageShow=e=>{if(e.persisted)location.reload();};window.addEventListener('pageshow',onPageShow);
-  state.stamina=()=>({...stamina});state.heroModel=()=>heroInst;state.auditHeroGear=async (body,exactSword=false)=>{
+  state.stamina=()=>({...stamina});state.heroModel=()=>heroInst;state.auditHeroGear=async (body,exactSword=false,reviewHelm)=>{
  const def=F.BODIES[body];if(!def?.heroNative)throw Error('Not reviewed playable hero '+body);
- const inst=await F.make({body,height:def.height,look:{hat:false},gear:{right:{type:'sword',reviewAsset:exactSword?'review_iron_sword':undefined},left:{type:'shield'}}});
+ const inst=await F.make({body,height:def.height,look:{hat:false},gear:{right:{type:'sword',reviewAsset:exactSword?'review_iron_sword':undefined},left:{type:'shield'},reviewHelm}});
  const entries=['right','left'].map(key=>{
   const holder=inst.attached[key],bone=holder?.parent;
   const finite=!!holder&&[...holder.position.toArray(),...holder.quaternion.toArray(),...holder.scale.toArray()].every(Number.isFinite);
@@ -1061,13 +1063,14 @@ export function open(ctx){
  const flagAudit=flag&&patch?{bone:flag.parent?.name,attached:!!flag.parent?.isBone,surfaceFit:patch.userData.surfaceFit,colors:patch.children.map(o=>o.material.color.getHexString()),width:patch.children[0]?.geometry.parameters.width,height:patch.children.reduce((sum,o)=>sum+o.geometry.parameters.height,0),finite:[...flag.position.toArray(),...flag.quaternion.toArray(),...flag.scale.toArray()].every(Number.isFinite)}:null;
  const moved=[];inst.reviewPlay('game:Attack1H');inst.obj.updateMatrixWorld(true);
  const flagBefore=flag?.getWorldPosition(new THREE.Vector3());
+ const helm=inst.attached.reviewHelm,helmBefore=helm?.getWorldPosition(new THREE.Vector3());
  const before=['right','left'].map(k=>inst.attached[k]?.getWorldPosition(new THREE.Vector3()));
  inst.update(.25,false);inst.obj.updateMatrixWorld(true);
  for(const [i,k] of ['right','left'].entries()){const holder=inst.attached[k];moved.push(!!holder&&!!before[i]&&holder.getWorldPosition(new THREE.Vector3()).distanceTo(before[i])>1e-4);}
  if(flagAudit){flagAudit.moved=flag.getWorldPosition(new THREE.Vector3()).distanceTo(flagBefore)>1e-4;flagAudit.offset=flag.getWorldPosition(new THREE.Vector3()).distanceTo(flag.parent.getWorldPosition(new THREE.Vector3()));}
  inst.mixer?.stopAllAction();const materials=new Set();inst.obj.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)materials.add(m);}); // source textures/geometry are shared with cached rigs
  // Do not dispose procedural weapon materials shared across figures.
- return {body,entries,clips,moved,flag:flagAudit,sword:inst.attached.reviewSword?.userData.sourceGeometry||null,swordError:inst.attached.reviewSwordError||null};
+ return {body,entries,clips,moved,flag:flagAudit,helm:helm?{...helm.userData.sourceGeometry,id:helm.userData.reviewAsset,bone:helm.parent?.name,attached:!!helm.parent?.isBone,moved:helm.getWorldPosition(new THREE.Vector3()).distanceTo(helmBefore)>1e-5}:null,helmError:inst.attached.reviewHelmError||null,sword:inst.attached.reviewSword?.userData.sourceGeometry||null,swordError:inst.attached.reviewSwordError||null};
 };state.persist=persist;state.cursor=gameCursor;state.cursorAt=cursorAt;state.forestStats=()=>forest?.stats();state.pickTarget=(x,y)=>pick(x,y)?.mon||null;state.net=net;state.remotePlayers=()=>[...remotes.values()].map(r=>({peer:r.peer,name:r.name,x:r.x,z:r.z,modelReady:!!r.inst,visible:r.obj.visible,pauldrons:r.inst?.attached?.reviewPauldrons?.length||0,ironSword:!!r.inst?.attached?.reviewSword}));state.disconnect=()=>{clearInterval(networkTimer);net.close();};state.pageShow=onPageShow;window.addEventListener('pagehide',state.disconnect);window.__gm = state;
 }
 

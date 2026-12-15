@@ -51,6 +51,10 @@ try{
  console.log('EXACT IRON SWORD AUDIT',JSON.stringify(result));
  if(!result.sword||result.swordError||result.sword.vertices<12||result.sword.meshes<1||!result.entries[0].attached||!result.moved[0])failed.push(id+':iron-sword');
  }
+ for(const body of ['nm_review_armored_knight','nm_review_female_knight'])for(const id of ['review_elf_hat','review_spartan_helmet']){
+ const result=await page.evaluate(([body,id])=>window.__gm.auditHeroGear(body,false,id),[body,id]);console.log('EXACT HEADWEAR AUDIT',JSON.stringify(result));
+ const h=result.helm;if(!h||result.helmError||h.id!==id||!h.attached||!/Head/i.test(h.bone)||!h.moved||h.vertices<12||!Number.isFinite(h.height))failed.push(body+':'+id);
+ }
  if(errors.length||failed.length)throw Error('Hero gear failures: '+JSON.stringify({failed,errors}));
  console.log('PASS all reviewed hero weapons, shield attachment and combat motion');
 }catch(e){console.error('FAIL',String(e));throw e;}finally{await browser.close();server.close();}

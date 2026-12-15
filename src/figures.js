@@ -12,6 +12,7 @@ import {isolateElemental} from './elemental-variants.mjs';
 import {wolfAction} from './wolf-action.mjs';
 import {weaponGripFrame} from './weapon-grip.mjs';
 import {fitIronSword} from './review-iron-sword.mjs';
+import {HEADWEAR,fitReviewHeadwear} from './review-headwear.mjs';
 import { buildWeapon, buildCape, buildWizardHat, buildHood, buildCrown } from './weapons.js';
 
 // Figures: realistic humans, armoured soldiers, procedural skeletons and slimes,
@@ -328,7 +329,8 @@ export async function make(spec){
     }
   }
   if(gear.cape){ const c = buildCape(gear.cape, gear.capeLen || (H*.52)); attached.cape = attach('Spine2', c, [0, .16, -.16], [.08, 0, 0]); attached.capeMesh = c; }
-  if(gear.hat === 'wizard'){ attach('Head', buildWizardHat(gear.hatColor || '#2a3a6a'), [0, .16, .01], [-.12, 0, 0]); }
+  if(HEADWEAR[gear.reviewHelm]){try{const archive=await loadModel(HEADWEAR[gear.reviewHelm].file);attached.reviewHelm=fitReviewHeadwear(archive.scene,obj,findBone,H,gear.reviewHelm,def.yaw||0);}catch(e){attached.reviewHelmError=String(e.message||e);console.warn('Reviewed headwear fit',e.message);}}
+  if(!attached.reviewHelm&&gear.hat === 'wizard'){ attach('Head', buildWizardHat(gear.hatColor || '#2a3a6a'), [0, .16, .01], [-.12, 0, 0]); }
   // knightly extras: a crest fin on the helm and a cloth tabard hanging front and back
   if(gear.crest){ const cm = new THREE.MeshStandardMaterial({ color: gear.crest, metalness: 1, roughness: .28 }); const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(.02, .11, .1, .14); sh.quadraticCurveTo(.16, .07, .18, -.05); sh.lineTo(.12, -.06); sh.quadraticCurveTo(.1, .04, 0, .04); sh.closePath();
     const fg = new THREE.ExtrudeGeometry(sh, { depth: .022, bevelEnabled: true, bevelThickness: .006, bevelSize: .006, bevelSegments: 1 }); fg.translate(-.08, 0, -.011); const fin = new THREE.Mesh(fg, cm); fin.rotation.y = -Math.PI/2; attach('Head', fin, [0, .2, .02]); }
