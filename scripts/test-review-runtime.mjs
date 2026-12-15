@@ -98,6 +98,26 @@ try{
   console.log('PASS Mint medieval NPC visible and dialogue',n.npcId);
  }
  {const initial=await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='r_wandering_mage');g.teleport(n.a.x+2,n.a.z+2);g.P.inv=g.P.inv.filter(i=>i.id!=='herb');g.P.inv.push({k:'mat',id:'herb',q:3});return {gold:g.P.gold,talk:g.life.talk(n)};});if(!initial.talk)throw Error('Mage quest dialogue');await page.getByRole('button',{name:'Здати три болотяні трави.',exact:true}).click({timeout:60000});const done=await page.evaluate(()=>{const g=window.__gm;return {gold:g.P.gold,herbs:g.P.inv.filter(i=>i.id==='herb').reduce((a,i)=>a+(i.q||1),0),done:g.life.state().L.mageHerbsDone};});if(!done.done||done.gold!==initial.gold+120||done.herbs!==0)throw Error('Mage quest reward '+JSON.stringify(done));await page.evaluate(()=>{window.__gm.P.inv.push({k:'mat',id:'herb',q:3});});await page.getByRole('button',{name:'Здати три болотяні трави.',exact:true}).click({timeout:60000});const repeated=await page.evaluate(()=>{const g=window.__gm;return {gold:g.P.gold,herbs:g.P.inv.filter(i=>i.id==='herb').reduce((a,i)=>a+(i.q||1),0)};});if(repeated.gold!==done.gold||repeated.herbs!==3)throw Error('Mage quest duplicate reward');await page.getByRole('button',{name:'Бувай.',exact:true}).click({timeout:60000});console.log('PASS mage quest reward and duplicate protection');}
+ // Second commission: reject incomplete stock, consume exact amounts, prevent repeat payout.
+ {
+  const before=await page.evaluate(()=>{const g=window.__gm,n=g.npcs.find(n=>n.def.id==='r_wandering_mage');g.P.inv=g.P.inv.filter(i=>!['ecto','moonstone'].includes(i.id));g.P.inv.push({k:'mat',id:'ecto',q:2});g.life.talk(n);return g.P.gold;});
+  await page.getByRole('button',{name:'Печатка захисту.',exact:true}).click();
+  await page.getByRole('button',{name:'Здати матеріали для печатки.',exact:true}).click();
+  const incomplete=await page.evaluate(()=>{const g=window.__gm;return {gold:g.P.gold,done:!!g.life.state().L.mageWardDone,ecto:g.P.inv.filter(i=>i.id==='ecto').reduce((s,i)=>s+(i.q||1),0)};});
+  if(incomplete.gold!==before||incomplete.done||incomplete.ecto!==2)throw Error('Incomplete mage ward consumed items');
+  await page.evaluate(()=>window.__gm.P.inv.push({k:'mat',id:'moonstone',q:1}));
+  await page.getByRole('button',{name:'Здати матеріали для печатки.',exact:true}).click();
+  const done=await page.evaluate(()=>{const g=window.__gm;return {gold:g.P.gold,done:!!g.life.state().L.mageWardDone,stock:g.P.inv.filter(i=>['ecto','moonstone'].includes(i.id)).length};});
+  if(done.gold!==before+240||!done.done||done.stock)throw Error('Mage ward payout '+JSON.stringify(done));
+  await page.getByRole('button',{name:'Бувай.',exact:true}).click();
+  await page.evaluate(()=>{const g=window.__gm;g.P.inv.push({k:'mat',id:'ecto',q:2},{k:'mat',id:'moonstone',q:1});g.life.talk(g.npcs.find(n=>n.def.id==='r_wandering_mage'));});
+  await page.getByRole('button',{name:'Печатка захисту.',exact:true}).click();
+  await page.getByRole('button',{name:'Здати матеріали для печатки.',exact:true}).click();
+  const repeat=await page.evaluate(()=>{const g=window.__gm;return {gold:g.P.gold,stock:g.P.inv.filter(i=>['ecto','moonstone'].includes(i.id)).reduce((s,i)=>s+(i.q||1),0)};});
+  if(repeat.gold!==done.gold||repeat.stock!==3)throw Error('Duplicate ward commission payout');
+  await page.getByRole('button',{name:'Бувай.',exact:true}).click();
+  console.log('PASS second mage commission and atomic material checks');
+ }
  // Independently validate the actual cult boss before unrelated settlement and maze checks.
  {
   const cult=await page.evaluate(()=>{const g=window.__gm,ms=g.combat().monsters.filter(m=>m.type==='cult_ganfaul');return ms.map(m=>({i:m.i,body:m.def.fig.body,boss:!!m.def.boss,x:m.sx,z:m.sz,name:m.def.n,lvl:m.lvl,hp:m.maxHp,ranged:!!m.def.ranged,range:m.def.range,passive:m.passive}));});

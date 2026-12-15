@@ -26,7 +26,7 @@ import {effectiveSkill} from './progression.mjs';
 import { REVIEW_EVENTS, DEMON_INVASION } from './review-events.mjs';
 import {NFOODIA_PROFILE,tradeDay,tradeRep,canDeliver} from './nfoodia.mjs';
 import {createForestLure,tickForestLure,FOREST_LURE_CALL} from './forest-lure.mjs';
-import {createMageState,mageTravel,mageHelp,mageDamage} from './wandering-mage.mjs';
+import {createMageState,mageTravel,mageHelp,mageDamage,mageWardQuest} from './wandering-mage.mjs';
 import './newmodels.js';   // registers the downloaded bodies (horse, etc.)
 import { rosterSpawns, STATUES as STATUES0, ROSTER_ON } from './roster.js';
 const STATUES = ROSTER_ON ? STATUES0 : [];
@@ -668,6 +668,13 @@ export function createLife(A){
       if(L.mageHerbsDone){ui.toast('Доручення вже виконано');return 'stay';}
       if(have('herb')<3){ui.toast('Потрібно три болотяні трави');return 'stay';}
       RPG.takeItem(P,'herb',3);P.gold+=120;L.mageHerbsDone=true;save();ui.hud();ui.toast('Доручення Ореста виконано · +120 💰');
+    }
+    if(fx.mageWard){
+      if(n.def.id!=='r_wandering_mage')return 'stay';
+      const q=mageWardQuest(L,have);
+      if(q.status!=='ready'){ui.toast(q.status==='locked'?'Спершу виконайте доручення з травами':q.status==='done'?'Доручення вже виконано':'Потрібно дві ектоплазми та один місячний камінь');return 'stay';}
+      for(const [id,qty] of q.items)RPG.takeItem(P,id,qty);
+      P.gold+=q.gold;L.mageWardDone=true;save();ui.hud();ui.toast('Печатка захисту · +'+q.gold+' золота');
     }
     if(fx.sentinelDiscovery){if(n.def.id!==fx.sentinelDiscovery)return 'stay';if(discoverSentinel(L,n.def.id)){save();ui.toast('Досліджено давніх вартових: '+sentinelCount(L)+'/2');}}
     if(fx.santaOutfit){void santaOutfit(n,fx.santaOutfit);return 'stay';}

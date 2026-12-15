@@ -23,3 +23,11 @@ export function mageHelp(s,dt,eligible,enemy,roll=Math.random){
  s.cooldown=300;s.helps++;return true;
 }
 export function mageDamage(hp,maxHp){return Math.max(0,Math.min(hp-1,Math.ceil(maxHp*.18),120));}
+
+export function mageWardQuest(state,count){
+ if(!state.mageHerbsDone)return {status:'locked'};
+ if(state.mageWardDone)return {status:'done'};
+ const items=[['ecto',2],['moonstone',1]];
+ if(items.some(([id,n])=>count(id)<n))return {status:'missing'};
+ return {status:'ready',items,gold:240};
+}
