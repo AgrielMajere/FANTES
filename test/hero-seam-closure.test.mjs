@@ -1,0 +1,16 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {closeSeams,meshEdges} from '../scripts/hero-seam-closure.mjs';
+test('close tetrahedron missing one face without changing original triangles',()=>{
+ const p=new Float32Array([0,0,0,1,0,0,0,1,0,0,0,1]),f=new Uint32Array([0,2,1,0,1,3,0,3,2]),r=closeSeams(p,f);
+ assert.equal(r.report.capTriangles,1);assert.equal(r.loops[0].edges,3);assert.deepEqual([...r.indices.slice(0,f.length)],[...f]);
+ assert.ok(meshEdges(p,r.indices).every(e=>e.length===2&&e[0].ka!==e[1].ka));
+});
+test('concave boundary closes with n minus two faces',()=>{
+ const p=new Float32Array([0,0,0,2,0,0,2,2,0,1,1,0,0,2,0,1,1,1]);
+ const f=new Uint32Array([0,1,5,1,2,5,2,3,5,3,4,5,4,0,5]),r=closeSeams(p,f);
+ assert.equal(r.report.capTriangles,3);assert.equal(r.report.boundaryEdges,0);
+});
+test('rejects inconsistent face winding and branched boundaries',()=>{
+ const p=new Float32Array([0,0,0,1,0,0,0,1,0,0,0,1]);
+ assert.throws(()=>closeSeams(p,new Uint32Array([0,1,2,0,1,3])),/winding/);
+});
