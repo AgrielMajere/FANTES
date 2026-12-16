@@ -1,3 +1,4 @@
+import {GIANT_PREVIEW} from '../src/giant-preview.mjs';
 import {chromium} from 'playwright-core';
 import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
@@ -167,6 +168,20 @@ try{
  await card.locator('.clip option').nth(6).waitFor({state:'attached',timeout:120000});
  await card.locator('.open-preview').click();
  console.log('PASS 22-joint elf mage isolated preview, seven animations and original comparison');
+ }
+ await page.locator('#review-search').fill('Велетень із палицею');{
+ const card=page.locator('#current-row [data-model-id="game:'+GIANT_PREVIEW.body+'"]');
+ if(await card.count()!==1||await card.getAttribute('data-review-state')!=='partial')throw Error('Giant preview card');
+ await card.locator('.open-preview').click();const host=card.locator('.preview-host'),select=card.locator('.clip');
+ await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.giantBones==='22'||!!d?.pilotError;},GIANT_PREVIEW.body,{timeout:120000});
+ if(await host.getAttribute('data-pilot-error'))throw Error('Giant preview '+await host.getAttribute('data-pilot-error'));
+ const opts=await select.locator('option').allTextContents();if(opts.length!==7)throw Error('Giant clip count');
+ for(const name of GIANT_PREVIEW.clips){const i=opts.findIndex(s=>s.startsWith(name+' ·'));if(i<0)throw Error('Missing giant '+name);await select.selectOption(String(i));if(await host.getAttribute('data-giant-clip')!==name)throw Error('Giant clip selection '+name);}
+ await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.giantClip==='PilotDeath'&&d.giantFinished==='true';},GIANT_PREVIEW.body,{timeout:90000});
+ await card.locator('.restart-preview').click();if(await host.getAttribute('data-giant-finished')!=='false')throw Error('Giant death restart');
+ await card.locator('.giant-original-toggle').check();await card.locator('.clip-status').filter({hasText:'Немає вбудованих анімацій'}).or(card.locator('.clip-status').filter({hasText:'Статична ігрова модель'})).waitFor({timeout:120000});
+ await card.locator('.giant-original-toggle').uncheck();await select.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
+ await card.locator('.open-preview').click();console.log('PASS giant isolated 22-joint preview, seven clips, one-shot death, restart and original comparison');
  }
  await page.locator('#review-search').fill('Астерій');{
  const card=page.locator('#current-row [data-model-id="game:nm_review_mint_minotaur_creature"]');

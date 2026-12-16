@@ -1,3 +1,4 @@
+import {GIANT_PREVIEW,giantPreviewQualified} from '../src/giant-preview.mjs';
 import {ELF_MAGE_PREVIEW} from '../src/elf-mage-preview.mjs';
 import {ASTERIUS_PREVIEW} from '../src/asterius-preview.mjs';
 import {build} from 'esbuild';
@@ -34,6 +35,14 @@ try{
  if(!report.qualified||report.influencedJoints!==ELF_MAGE_PREVIEW.activeJoints||Object.keys(report.joints).length!==ELF_MAGE_PREVIEW.joints||report.animations.length!==ELF_MAGE_PREVIEW.clips.length||ELF_MAGE_PREVIEW.clips.some(n=>!report.animations.includes(n))||report.selection.some(s=>s.scale!==1)||report.staffEmission?.count!==153||report.faceTexture?.outputSize?.join('x')!=='4096x4096'||report.faceTexture?.painted<10000||report.diffusion.some(d=>d.rigidCount!==1452||d.rigidError>1e-6)||createHash('sha256').update(readFileSync(file)).digest('hex')!==report.outputSha256)throw Error('Elf mage preview failed audit');
  cpSync(file,'public/models/'+ELF_MAGE_PREVIEW.asset);
 }finally{rmSync(elfMageDir,{recursive:true,force:true});}
+// Publish the isolated giant gallery preview only after an independent GLB audit.
+const giantDir=mkdtempSync(join(tmpdir(),'fantes-giant-'));
+try{
+ execFileSync(process.execPath,['scripts/build-giant-rig-pilot.mjs',giantDir,'public/models/'+GIANT_PREVIEW.sourceAsset],{stdio:'inherit'});
+ const report=JSON.parse(readFileSync(join(giantDir,'report.json'),'utf8')),file=join(giantDir,'giant-pilot.glb');
+ if(!giantPreviewQualified(report)||createHash('sha256').update(readFileSync(file)).digest('hex')!==report.outputSha256)throw Error('Giant preview failed numerical or artifact integrity gate');
+ cpSync(file,'public/models/'+GIANT_PREVIEW.asset);
+}finally{rmSync(giantDir,{recursive:true,force:true});}
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist',{recursive:true});
 const sourceCommit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const opts={bundle:true,format:'iife',loader:{'.jpg':'file','.png':'file'},assetNames:'assets/[name]-[hash]',publicPath:'./',target:'es2019',minify:true,define:{__FANTES_BUILD_COMMIT__:JSON.stringify(sourceCommit),__FANTES_TEST_WORLD__:JSON.stringify(process.env.FANTES_TEST_WORLD||''),__FANTES_RELAY_URL__:JSON.stringify(process.env.FANTES_RELAY_URL||'')},external:['./fonts/*']};
