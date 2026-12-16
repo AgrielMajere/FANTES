@@ -149,7 +149,22 @@ try{
  if(await card.count()!==1)throw Error('Asterius card missing');
  await card.locator('.open-preview').click();
  for(const name of ['Attack1H','Slam','Death']){await card.locator('.clip option[value="game:'+name+'"]').waitFor({state:'attached',timeout:120000});await card.locator('.clip').selectOption('game:'+name);if(!(await card.locator('.clip-status').innerText()).includes(name))throw Error('Asterius preview '+name);}
- await card.locator('.open-preview').click();console.log('PASS Asterius selectable heavy slam');
+ console.log('PASS Asterius selectable heavy slam');
+ await card.locator('.asterius-rig-toggle').check();
+ const host=card.locator('.preview-host');
+ await page.waitForFunction(()=>{const d=document.querySelector('[data-model-id="game:nm_review_mint_minotaur_creature"] .preview-host')?.dataset;return d?.asteriusRigBones==='22'||!!d?.pilotError;},{},{timeout:120000});
+ if(await host.getAttribute('data-pilot-error'))throw Error('Asterius rig preview: '+await host.getAttribute('data-pilot-error'));
+ const opts=await card.locator('.clip option').allTextContents();
+ for(const name of ['AsteriusIdle','AsteriusWalk','AsteriusRun','AsteriusAttack','AsteriusSlam','AsteriusHit','PilotDeath']){
+  const index=opts.findIndex(x=>x.startsWith(name+' ·'));
+  if(index<0)throw Error('Missing Asterius skeletal clip '+name);
+  await card.locator('.clip').selectOption(String(index));
+  if(await host.getAttribute('data-asterius-rig-clip')!==name)throw Error('Asterius skeletal selection '+name);
+ }
+ await card.locator('.asterius-rig-toggle').uncheck();
+ await card.locator('.clip option[value="game:Slam"]').waitFor({state:'attached',timeout:120000});
+ await card.locator('.open-preview').click();
+ console.log('PASS isolated 22-joint Asterius comparison and restoration of original game preview');
  }
  await page.locator('#review-search').fill('Статуя мінотавра');{const card=page.locator('#current-row [data-model-id="game:nm_statue_labyrinth_minotaur"]');if(await card.count()!==1||!(await card.locator('.model-meta').innerText()).includes('Вхід до Лабіринту мінотавра')||await card.getAttribute('data-review-state')!=='applied')throw Error('Labyrinth statue gallery location');}
  await page.locator('#review-search').fill('');

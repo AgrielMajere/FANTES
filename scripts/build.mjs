@@ -1,3 +1,4 @@
+import {ASTERIUS_PREVIEW} from '../src/asterius-preview.mjs';
 import {build} from 'esbuild';
 import {syncReviewToys} from './sync-review-toys.mjs';
 import {createHash} from 'node:crypto';
@@ -16,6 +17,15 @@ await syncReviewToys();
 // Build from the already hash-verified local archive. The pilot's own audit must pass before publication.
 const pilotDir=mkdtempSync(join(tmpdir(),'fantes-hero-pilot-'));
 try{execFileSync(process.execPath,['scripts/build-hero-rig-pilot.mjs',pilotDir,'public/models/'+PILOT_HERO.sourceAsset],{stdio:'inherit'});cpSync(join(pilotDir,'dark-elf-warrior-pilot.glb'),'public/models/'+PILOT_HERO.asset);execFileSync(process.execPath,['scripts/prepare-hero-equipment-body.mjs',pilotDir,join(pilotDir,'equipment')],{stdio:'inherit'});cpSync(join(pilotDir,'equipment','dark-elf-equipment-body.glb'),'public/models/'+PILOT_HERO.equipmentAsset);}finally{rmSync(pilotDir,{recursive:true,force:true});}
+// Reproduce the isolated boss preview from the pinned original source.
+const asteriusDir=mkdtempSync(join(tmpdir(),'fantes-asterius-'));
+try{
+ execFileSync(process.execPath,['scripts/build-asterius-rig-pilot.mjs',asteriusDir,'public/models/'+ASTERIUS_PREVIEW.sourceAsset],{stdio:'inherit'});
+ const report=JSON.parse(readFileSync(join(asteriusDir,'report.json'),'utf8'));
+ const file=join(asteriusDir,'asterius-pilot.glb');
+ if(!report.qualified||report.influencedJoints!==ASTERIUS_PREVIEW.joints||report.diffusion.some(d=>!d.rigidCount||d.rigidError>1e-6)||report.animations.length!==ASTERIUS_PREVIEW.clips.length||ASTERIUS_PREVIEW.clips.some(n=>!report.animations.includes(n))||createHash('sha256').update(readFileSync(file)).digest('hex')!==report.outputSha256)throw Error('Asterius preview failed numerical or artifact integrity gate');
+ cpSync(file,'public/models/'+ASTERIUS_PREVIEW.asset);
+}finally{rmSync(asteriusDir,{recursive:true,force:true});}
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist',{recursive:true});
 const sourceCommit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const opts={bundle:true,format:'iife',loader:{'.jpg':'file','.png':'file'},assetNames:'assets/[name]-[hash]',publicPath:'./',target:'es2019',minify:true,define:{__FANTES_BUILD_COMMIT__:JSON.stringify(sourceCommit),__FANTES_TEST_WORLD__:JSON.stringify(process.env.FANTES_TEST_WORLD||''),__FANTES_RELAY_URL__:JSON.stringify(process.env.FANTES_RELAY_URL||'')},external:['./fonts/*']};
