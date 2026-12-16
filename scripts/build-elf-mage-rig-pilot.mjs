@@ -14,7 +14,7 @@ import {skinPilot,addPilotDeath} from './hero-pilot-skin.mjs';
 import {smoothSurfaceWeights} from './surface-weight-diffusion.mjs';
 import {auditHeroDeformation} from './audit-hero-deformation.mjs';
 import {addAsteriusAnimations,gaitCandidate} from './asterius-pilot-skin.mjs';
-import {elfMageLandmarks,elfMageStaffAnchor,ELF_MAGE_PROFILES,scaledMageProfile} from './elf-mage-rig.mjs';
+import {elfMageLandmarks,elfMageStaffAnchor,ELF_MAGE_PROFILES,scaledMageProfile,fitElfMageRobe} from './elf-mage-rig.mjs';
 const out=process.argv[2]||'elf-mage-rig-pilot';
 await mkdir(out,{recursive:true});await MeshoptDecoder.ready;
 const io=new NodeIO().registerExtensions([KHRDracoMeshCompression,EXTMeshoptCompression,KHRMeshQuantization]).registerDependencies({'draco3d.decoder':await draco3d.createDecoderModule(),'meshopt.decoder':MeshoptDecoder});
@@ -36,9 +36,21 @@ for(const prim of node.getMesh().listPrimitives()){
  const indices=prim.getIndices()?.getArray()||Uint32Array.from({length:pos.getCount()},(_,i)=>i);
  const anchor=i=>elfMageStaffAnchor(bounds,Array.from(xyz.subarray(i*3,i*3+3)));
  const fit=smoothSurfaceWeights(xyz,indices,ja.getArray(),wa.getArray(),22,{iterations:240,anchors:anchor,rankFactor:()=>.65});
+ // Refit the fused garment after surface diffusion. This is a body-specific
+ // calibration, not a generic skin or a substitute for future cloth collision.
+ let robeChanged=0,robeWeightError=0;
+ for(let i=0;i<pos.getCount();i++){
+  const off=i*4,ids=fit.joints.subarray(off,off+4),ws=fit.weights.subarray(off,off+4);
+  const old=new Float64Array(22);for(let k=0;k<4;k++)old[ids[k]]+=ws[k];
+  const r=fitElfMageRobe(bounds,Array.from(xyz.subarray(i*3,i*3+3)),ids,ws);
+  ids.set(r.indices);ws.set(r.weights);
+  for(let k=0;k<4;k++)old[ids[k]]-=ws[k];
+  if(old.reduce((s,v)=>s+Math.abs(v),0)>1e-6)robeChanged++;
+  robeWeightError=Math.max(robeWeightError,Math.abs(ws.reduce((s,w)=>s+w,0)-1));
+ }
  let rigidCount=0,rigidError=0;
  for(let i=0;i<pos.getCount();i++){if(anchor(i)?.amount!==1)continue;rigidCount++;let w=0;for(let k=0;k<4;k++)if(fit.joints[i*4+k]===13)w+=fit.weights[i*4+k];rigidError=Math.max(rigidError,Math.abs(1-w));}
- ja.setArray(fit.joints);wa.setArray(fit.weights);diffusion.push({...fit.report,rigidCount,rigidError});
+ ja.setArray(fit.joints);wa.setArray(fit.weights);diffusion.push({...fit.report,robeChanged,robeWeightError,rigidCount,rigidError});
 }
 const selection=[];
 for(const profile of ELF_MAGE_PROFILES){
@@ -53,7 +65,8 @@ for(const profile of ELF_MAGE_PROFILES){
  if(!accepted)selection.push({name:profile.name,scale:null,attempts});
 }
 addPilotDeath(doc,result.bones);
-const grounding=auditHeroDeformation(doc,61,{recordFloor:true,only:['MageWalk','MageRun']});
+const groundedNames=ELF_MAGE_PROFILES.map(p=>p.name);
+const grounding=auditHeroDeformation(doc,121,{recordFloor:true,only:groundedNames});
 const hip=result.bones.get('Hips'),rest=hip.getTranslation(),buffer=doc.getRoot().listBuffers()[0];
 for(const {name,floorCurve:curve} of grounding.clips){
  const clip=doc.getRoot().listAnimations().find(a=>a.getName()===name),input=doc.createAccessor(name+'-ground-time').setType('SCALAR').setArray(new Float32Array(curve.map(p=>p[0]))).setBuffer(buffer),output=doc.createAccessor(name+'-ground-hips').setType('VEC3').setArray(new Float32Array(curve.flatMap(p=>[rest[0],rest[1]-p[1],rest[2]]))).setBuffer(buffer);
@@ -63,6 +76,7 @@ for(const {name,floorCurve:curve} of grounding.clips){
 const glb=await io.writeBinary(doc),check=await io.readBinary(glb),after=analyzeRigGeometry(check),b=boundsOf(after.points);
 if(after.points.length!==before.points.length||b.min.some((x,i)=>Math.abs(x-bounds.min[i])>1e-5)||b.max.some((x,i)=>Math.abs(x-bounds.max[i])>1e-5))throw Error('Elf mage rest geometry changed');
 const deformation=auditHeroDeformation(check,121);
-const qualified=check.getRoot().listSkins()[0]?.listJoints().length===22&&after.animations.length===7&&selection.every(s=>s.scale!==null)&&diffusion.every(d=>d.rigidCount>0&&d.rigidError<1e-6&&d.maxWeightError<1e-5)&&deformation.restMaxDrift<1e-5&&deformation.clips.length===7&&deformation.clips.every(c=>c.maxOverDouble===0&&c.maxUnderHalf===0)&&deformation.clips.filter(c=>/Mage(Walk|Run)/.test(c.name)).every(c=>Math.abs(c.minFloorError)<.002&&Math.abs(c.maxFloorError)<.002);
-const report={stage:'experimental-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,joints,influencedJoints:result.influenced,animations:after.animations,diffusion,selection,deformation,qualified,warning:'Leg landmarks under robe inferred; staff is fused. Separate garment and equipment collision, visual quality and gameplay not certified. Do not deploy from this report alone.'};
+const qualified=check.getRoot().listSkins()[0]?.listJoints().length===22&&after.animations.length===7&&selection.every(s=>s.scale!==null)&&diffusion.every(d=>d.rigidCount>0&&d.rigidError<1e-6&&d.maxWeightError<1e-5&&d.robeWeightError<1e-5)&&deformation.restMaxDrift<1e-5&&deformation.clips.length===7&&deformation.clips.every(c=>c.maxOverDouble===0&&c.maxUnderHalf===0)&&deformation.clips.filter(c=>groundedNames.includes(c.name)).every(c=>Math.abs(c.minFloorError)<.002&&Math.abs(c.maxFloorError)<.002);
+const activeJoints=new Set();for(const prim of check.getRoot().listNodes().find(n=>n.getSkin()&&n.getMesh()).getMesh().listPrimitives()){const j=prim.getAttribute('JOINTS_0').getArray(),w=prim.getAttribute('WEIGHTS_0').getArray();for(let k=0;k<j.length;k++)if(w[k]>.001)activeJoints.add(j[k]);}
+const report={stage:'experimental-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,joints,influencedJoints:activeJoints.size,initialInfluencedJoints:result.influenced,animations:after.animations,diffusion,selection,deformation,qualified,warning:'Leg landmarks under robe inferred; staff is fused. Separate garment and equipment collision, visual quality and gameplay not certified. Do not deploy from this report alone.'};
 await writeFile(join(out,'elf-mage-pilot.glb'),glb);await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));console.log('ELF MAGE RIG PILOT',JSON.stringify(report));

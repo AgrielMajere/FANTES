@@ -31,3 +31,21 @@ export const ELF_MAGE_PROFILES=[
  {name:'MageHit',duration:.54,tracks:[t('Spine1',X,[0,-.10,.035,0,0]),t('Head',X,[0,-.07,.025,0,0]),t('LeftArm',Z,[0,.06,.02,0,0])]}
 ];
 export function scaledMageProfile(p,scale){return {...p,tracks:p.tracks.map(t=>({...t,angles:t.angles.map(v=>v*scale)}))};}
+
+// The closed robe is a continuous garment, not two exposed trouser legs.
+// Replace abrupt changes of the four strongest influences with a broad,
+// continuous field across both thigh/shin chains. Calibrated and audited on
+// actual exported mesh artifact 17033976366; preserve the staff anchors.
+export function fitElfMageRobe(bounds,point,indices,weights){
+ const [x,y]=point,anchor=elfMageStaffAnchor(bounds,point)?.amount||0;
+ const amount=smooth((-y-.04)/.25)*(1-anchor);
+ if(amount<=0)return {indices:Array.from(indices),weights:Array.from(weights)};
+ const left=smooth((x-.012+.36)/.72),knee=smooth((-y-.22)/.34);
+ const field=new Float64Array(22);
+ for(let i=0;i<4;i++)field[indices[i]]+=weights[i]*(1-amount);
+ field[14]+=amount*left*(1-knee);field[15]+=amount*left*knee;
+ field[18]+=amount*(1-left)*(1-knee);field[19]+=amount*(1-left)*knee;
+ const top=Array.from({length:22},(_,i)=>i).sort((a,b)=>field[b]-field[a]||a-b).slice(0,4);
+ const sum=top.reduce((s,i)=>s+field[i],0);if(!(sum>0))throw Error('Empty robe skin field');
+ return {indices:top,weights:top.map(i=>field[i]/sum)};
+}
