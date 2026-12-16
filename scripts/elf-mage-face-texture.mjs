@@ -31,7 +31,7 @@ export function paintMageFace(rgb,x,y){
  blend([219,173,150],.28*g(x-300,y-349,7,11));
  blend([136,88,77],.72*(g(x-290,y-367,3.0,1.9)+g(x-310,y-367,3.0,1.9)));
  blend([189,139,121],.43*g(x-300,y-405,28,10));
- const dx=x-300,dy=y-405,shape=smooth((23-Math.abs(dx))/7),mid=1.3*Math.cos(dx/5)*Math.exp(-(dx/12)**2);
+ const dx=x-300,dy=y-405,shape=smooth((23-Math.abs(dx))/7),mid=1.3*Math.cos(dx/5)*Math.exp(-((dx/12)**2));
  blend([145,78,72],.75*shape*Math.exp(-.5*((dy-mid)/1.9)**2));
  blend([186,108,101],.5*shape*Math.exp(-.5*((dy-4.5)/2.3)**2));
  blend([222,161,143],.33*shape*Math.exp(-.5*((dy-5)/1)**2));

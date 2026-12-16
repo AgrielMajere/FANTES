@@ -1,6 +1,6 @@
 import {handDigitBones} from './retarget.js';
 import {PILOT_ENGINE_BODY} from './pilot-combat.mjs';
-import {ELF_MAGE_ENGINE_BODY,ELF_MAGE_PREVIEW,elfMageEngineClassCompatible} from './elf-mage-preview.mjs';
+import {ELF_MAGE_ENGINE_BODY,ELF_MAGE_PREVIEW,elfMageEngineClassCompatible,applyElfMageTextureQuality} from './elf-mage-preview.mjs';
 import {seaContains} from './marine-zone.mjs';
 import {MOON_FORM} from './review-summons.mjs';
 import * as THREE from 'three';
@@ -442,6 +442,7 @@ export function open(ctx){
     const inst = await F.make({ body: kind, look, gear, height: kind === 'woman' ? 1.68 : kind.startsWith('nm_') ? F.BODIES[kind].height : 1.8 });
     if(seq !== spawnSeq){F.disposeGoblinPauldrons(inst);return;}
     if(heroInst){F.disposeGoblinPauldrons(heroInst);heroObj.remove(heroInst.obj);}
+    if(kind===ELF_MAGE_PREVIEW.body||kind===ELF_MAGE_ENGINE_BODY)applyElfMageTextureQuality(inst.obj,renderer.capabilities.getMaxAnisotropy());
     heroInst = inst; heroObj.add(inst.obj); inst.obj.rotation.y = agent.heading;
     const os = inst.oneShot; inst.oneShot = (name, o) => { myAct = [(myAct[0] + 1) % 1000, name, (o && o.speed) || 1]; return os(name, o); };
   }
@@ -562,6 +563,7 @@ export function open(ctx){
       const inst = await F.make({ body: kind, look, gear, height: kind === 'woman' ? 1.68 : kind.startsWith('nm_') ? F.BODIES[kind].height : 1.8 });
       if(!remotes.has(r.peer)){F.disposeGoblinPauldrons(inst);r.building=false;return;}
       if(r.inst){F.disposeGoblinPauldrons(r.inst);r.obj.remove(r.inst.obj);}
+      if(kind===ELF_MAGE_PREVIEW.body)applyElfMageTextureQuality(inst.obj,renderer.capabilities.getMaxAnisotropy());
       r.inst = inst; r.obj.add(inst.obj);
     }catch(e){ console.warn('remote figure', e); r.key=null; r.retryAt=performance.now()+3000; }
     r.building = false;

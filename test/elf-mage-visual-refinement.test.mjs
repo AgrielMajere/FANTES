@@ -12,3 +12,14 @@ test('face repaint adds bounded eye detail and preserves unrelated texture',()=>
  const pupil=paintMageFace(source,244,282),sclera=paintMageFace(source,259,282);
  assert.ok(pupil[0]<100&&sclera[0]>190);assert.ok([...pupil,...sclera].every(v=>v>=0&&v<=255));
 });
+
+import {applyElfMageTextureQuality} from '../src/elf-mage-preview.mjs';
+test('mage filtering respects GPU and updates shared textures once',()=>{
+ let updates=0;const shared={anisotropy:1,set needsUpdate(v){if(v)updates++;}};
+ const obj={traverse(fn){fn({isMesh:true,material:[{map:shared,roughnessMap:shared},{normalMap:shared}]});}};
+ assert.deepEqual(applyElfMageTextureQuality(obj,16),{textures:1,anisotropy:8});
+ assert.equal(updates,1);
+ applyElfMageTextureQuality(obj,16);assert.equal(updates,1);
+ assert.deepEqual(applyElfMageTextureQuality(obj,4),{textures:1,anisotropy:4});
+ assert.equal(updates,2);
+});
