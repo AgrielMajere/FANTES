@@ -13,21 +13,39 @@ export function asteriusShotTime(progress,hitFraction,clipName,duration){
 export function createAsteriusMotion(model,clips){
  const mixer=new AnimationMixer(model),byName=new Map(clips.map(c=>[c.name,c]));
  if(Object.values(ASTERIUS_NATIVE).some(n=>!byName.has(n)))throw Error('Missing Asterius native animation');
- let active=null,key=null,shot=null;
- function loop(name,dt,moving){
-  const selected=asteriusClipName(moving?(name==='Run'?'Run':'Walk'):'Idle');
+ let active=null,key=null,shot=null,rate=1;
+ const fading=new Map(),gait=n=>n==='AsteriusWalk'||n==='AsteriusRun';
+ function clear(){mixer.stopAllAction();fading.clear();active=null;key=null;shot=null;rate=1;}
+ function loop(name,dt,moving,{speed=1,fade=.18}={}){
+  dt=Number.isFinite(dt)?Math.max(0,dt):0;
+  // Explicit Idle is important during the boss's charge warning, even
+  // when the combat scheduler calls update(dt,true).
+  const selected=asteriusClipName(moving&&['Walk','Run'].includes(name)?name:'Idle');
+  const requested=gait(selected)&&Number.isFinite(speed)?Math.max(.15,Math.min(3,speed)):1;
   if(key!==selected||shot){
-   const previous=active,wasShot=!!shot;shot=null;key=selected;
-   if(wasShot)mixer.stopAllAction();
-   active=mixer.clipAction(byName.get(selected)).reset().setLoop(LoopRepeat,Infinity);active.clampWhenFinished=false;active.paused=false;active.setEffectiveWeight(1).setEffectiveTimeScale(1).play();
-   if(previous&&previous!==active&&!wasShot){previous.fadeOut(.18);active.fadeIn(.18);}
+   const previous=active,previousKey=key,wasShot=!!shot;
+   const phase=previous&&gait(previousKey)&&gait(selected)?(previous.time/previous.getClip().duration)%1:0;
+   if(wasShot)clear();
+   shot=null;key=selected;
+   active=mixer.clipAction(byName.get(selected)).reset().setLoop(LoopRepeat,Infinity);
+   fading.delete(active);active.clampWhenFinished=false;active.paused=false;active.setEffectiveWeight(1).setEffectiveTimeScale(1).play();
+   active.time=phase*active.getClip().duration;
+   const blend=Number.isFinite(fade)?Math.max(0,Math.min(.5,fade)):.18;
+   if(previous&&previous!==active&&!wasShot){
+    if(blend>0){previous.fadeOut(blend);active.fadeIn(blend);fading.set(previous,mixer.time+blend);}
+    else previous.stop();
+   }
+   if(!previous||wasShot)rate=requested;
   }
-  mixer.update(Math.max(0,dt));
+  rate+=(requested-rate)*(1-Math.exp(-dt*14));
+  active.setEffectiveTimeScale(rate);
+  mixer.update(dt);
+  for(const [action,until] of fading)if(mixer.time>=until){if(action!==active)action.stop();fading.delete(action);}
  }
  function sampleShot(a){
   const selected=asteriusClipName(a.name);
-  if(shot!==a){mixer.stopAllAction();shot=a;key=selected;active=mixer.clipAction(byName.get(selected)).reset().setLoop(LoopOnce,1);active.clampWhenFinished=true;active.setEffectiveWeight(1).setEffectiveTimeScale(1).play();active.paused=true;}
+  if(shot!==a){clear();shot=a;key=selected;active=mixer.clipAction(byName.get(selected)).reset().setLoop(LoopOnce,1);active.clampWhenFinished=true;active.setEffectiveWeight(1).setEffectiveTimeScale(1).play();active.paused=true;}
   active.time=asteriusShotTime(a.t/a.dur,a.hitAt/a.dur,selected,active.getClip().duration);mixer.update(0);
  }
- return {mixer,loop,sampleShot,reset(){mixer.stopAllAction();active=null;key=null;shot=null;},current:()=>key};
+ return {mixer,loop,sampleShot,reset:clear,current:()=>key,phase:()=>active?active.time/active.getClip().duration:0,rate:()=>rate};
 }

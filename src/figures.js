@@ -539,8 +539,8 @@ export async function make(spec){
    const groundSupport=mode==='mint_minotaur_creature'&&!R.asteriusSkeletal?modelGroundSupport(model,motion):null;
    const skeletal=R.asteriusSkeletal?createAsteriusMotion(model,R.g.animations):null;
    const awil=mode==='archive_werewolf'&&R.body==='nm_review_awil_werewolf'?createAwilMotion(model):null;
-   let t=0,action='Idle',one=null,dead=false,flash=0,phase=0,awilGait=AWIL_GAIT_REST;
-   const inst={obj:wrap,inner:motion,body:R.body,height:H,attached:{},groundSupport,asteriusSkeletal:!!skeletal,mixer:skeletal?.mixer,current:()=>action,busy:()=>!!one,play(name,o={}){if(dead&&o.restart){dead=false;one=null;awilGait=AWIL_GAIT_REST;awil?.reset();skeletal?.reset();motion.scale.set(1,1,1);motion.position.set(0,0,0);motion.rotation.set(0,0,0);inst.setOpacity(1);}if(!one&&!dead)action=name;return {procedural:true,name:action};},talk(){},smile(){},oneShot(name,o={}){name=proceduralShotName(name);if(dead||one?.name==='Death')return 0;const dur=mode==='mint_minotaur_creature'?minotaurShotDuration(name,o):name==='Death'?.85:.65;const hitAt=Math.max(.08,Math.min(.99,Number.isFinite(o.hitAt)?o.hitAt:.42));action=name;one={name,t:0,dur,hitAt:dur*hitAt,hit:false,o};return dur;},update(dt,moving){t+=dt;phase+=dt*(moving?3:1.4);
+   let t=0,action='Idle',one=null,dead=false,flash=0,phase=0,awilGait=AWIL_GAIT_REST,locomotionOpts={};
+   const inst={obj:wrap,inner:motion,body:R.body,height:H,attached:{},groundSupport,asteriusSkeletal:!!skeletal,asteriusMotion:skeletal,mixer:skeletal?.mixer,current:()=>action,busy:()=>!!one,play(name,o={}){if(o.restart&&(dead||one?.name==='Death')){dead=false;one=null;awilGait=AWIL_GAIT_REST;awil?.reset();skeletal?.reset();motion.scale.set(1,1,1);motion.position.set(0,0,0);motion.rotation.set(0,0,0);inst.setOpacity(1);}if(!one&&!dead){action=name;locomotionOpts={speed:o.speed,fade:o.fade};}return {procedural:true,name:action};},talk(){},smile(){},oneShot(name,o={}){name=proceduralShotName(name);if(dead||one?.name==='Death')return 0;const dur=mode==='mint_minotaur_creature'?minotaurShotDuration(name,o):name==='Death'?.85:.65;const hitAt=Math.max(.08,Math.min(.99,Number.isFinite(o.hitAt)?o.hitAt:.42));action=name;one={name,t:0,dur,hitAt:dur*hitAt,hit:false,o};return dur;},update(dt,moving){t+=dt;phase+=dt*(moving?3:1.4);
      if(awil){
        if(dead)return;
        const a=one;if(a)a.t+=dt;
@@ -555,7 +555,7 @@ export async function make(spec){
        if(dead)return;
        const a=one;if(a)a.t+=dt;
        if(skeletal){
-        if(a)skeletal.sampleShot(a);else skeletal.loop(action,dt,moving);
+        if(a)skeletal.sampleShot(a);else skeletal.loop(action,dt,moving,locomotionOpts);
         motion.scale.set(1,1,1);motion.position.set(0,0,0);motion.rotation.set(0,0,0);
         if(a?.name==='Death')inst.setOpacity(1-Math.max(0,Math.min(1,a.t/a.dur))**2);
        }else{

@@ -16,3 +16,16 @@ test('native skeletal loop and sampled one-shot move a real bone independently o
  const shot={name:'Slam',t:.5,dur:1,hitAt:.5};ctl.sampleShot(shot);assert.ok(b.quaternion.angleTo(new Quaternion())>.1);assert.equal(g.position.length(),0);
  ctl.reset();ctl.loop('Idle',0,false);assert.ok(b.quaternion.angleTo(new Quaternion())<1e-6);
 });
+
+test('charge warning holds Idle, charge speed is honored, and walk/run preserve stride phase',()=>{
+ const g=new Group(),b=new Bone();b.name='Joint';g.add(b);
+ const q=new Quaternion().setFromAxisAngle(new Vector3(1,0,0),.4);
+ const clips=Object.values(ASTERIUS_NATIVE).map(name=>new AnimationClip(name,1,[new QuaternionKeyframeTrack('Joint.quaternion',[0,.5,1],[0,0,0,1,...q.toArray(),0,0,0,1])]));
+ const ctl=createAsteriusMotion(g,clips);
+ ctl.loop('Idle',.2,true);assert.equal(ctl.current(),'AsteriusIdle');
+ ctl.loop('Walk',.23,true,{fade:0});const phase=ctl.phase();
+ ctl.loop('Run',0,true,{speed:2.4,fade:0});assert.ok(Math.abs(ctl.phase()-phase)<1e-6);
+ ctl.loop('Run',.35,true,{speed:2.4});assert.ok(ctl.rate()>2.35);
+ ctl.loop('Idle',.2,true);assert.equal(ctl.current(),'AsteriusIdle');
+ ctl.reset();assert.equal(ctl.current(),null);
+});
