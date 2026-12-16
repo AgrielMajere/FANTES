@@ -82,3 +82,37 @@ export function gaitCandidate(profile,strength){
  ];
  return {...profile,times:Array.from({length:n+1},(_,i)=>i/n),tracks:[...profile.tracks,...secondary.map(t=>({...t,angles:t.angles.map(v=>v*amp*strength)}))].map(t=>({...t,angles:Array.from({length:n+1},(_,i)=>gaitAngle(t.angles,i/n))}))};
 }
+
+// Nonperiodic monotone Hermite interpolation. The original windup and
+// impact times are retained exactly, even between uniform sampling points.
+export function strikeAngle(times,values,t){
+ if(t<=times[0])return values[0];if(t>=times.at(-1))return values.at(-1);
+ let i=0;while(i<times.length-2&&times[i+1]<t)i++;
+ const h=times[i+1]-times[i],u=(t-times[i])/h;
+ const slope=k=>(values[k+1]-values[k])/(times[k+1]-times[k]);
+ const tangent=k=>{if(k===0||k===values.length-1)return 0;const a=slope(k-1),b=slope(k);return a*b<=0?0:2*a*b/(a+b);};
+ const a=values[i],b=values[i+1],m0=h*tangent(i),m1=h*tangent(i+1);
+ // Nonuniform intervals: bound the interpolation to the authored envelope.
+ return Math.max(Math.min(a,b),Math.min(Math.max(a,b),(2*u**3-3*u*u+1)*a+(u**3-2*u*u+u)*m0+(-2*u**3+3*u*u)*b+(u**3-u*u)*m1));
+}
+export function strikeCandidate(profile,strength){
+ if(!['AsteriusAttack','AsteriusSlam','AsteriusHit'].includes(profile.name)||strength<1||!Number.isFinite(strength))throw Error('Invalid strike profile');
+ const slam=profile.name==='AsteriusSlam',hit=profile.name==='AsteriusHit';
+ const authored=profile.times||[0,.25,.5,.75,1];
+ const times=[...new Set([...authored,...Array.from({length:61},(_,i)=>i/60)])].sort((a,b)=>a-b).filter((t,i,all)=>i===0||t-all[i-1]>1e-7||authored.includes(t));
+ // Remove near-identical samples in favor of the exact authored key.
+ const keys=times.filter((t,i)=>i===times.length-1||times[i+1]-t>1e-7||authored.includes(t));
+ const extra=hit?[
+  track('Spine2',X,[0,-.045,.025,0,0]),
+  track('LeftForeArm',X,[0,.035,0,0,0]),track('RightForeArm',X,[0,.035,0,0,0])
+ ]:slam?[
+  track('Hips',X,[0,-.05,.075,.025,0]),track('Spine2',X,[0,-.09,.12,.035,0]),
+  track('RightShoulder',Z,[0,-.08,.045,.015,0]),track('LeftForeArm',X,[0,-.08,.10,.025,0]),
+  track('LeftLeg',X,[0,.035,.075,.025,0]),track('RightLeg',X,[0,.035,.075,.025,0])
+ ]:[
+  track('Hips',Y,[0,-.045,.075,.02,0]),track('Spine2',Y,[0,-.075,.12,.035,0]),
+  track('RightShoulder',Y,[0,-.085,.10,.025,0]),track('LeftForeArm',X,[0,-.055,.08,.025,0]),
+  track('Head',Y,[0,.035,-.05,-.015,0])
+ ];
+ return {...profile,times:keys,tracks:[...profile.tracks.map(t=>({...t,angles:t.angles.map(v=>v*strength)})),...extra.map(t=>({...t,angles:t.angles.map(v=>v*(strength-1))}))].map(t=>({...t,angles:keys.map(p=>strikeAngle(authored,t.angles,p))}))};
+}

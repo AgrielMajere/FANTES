@@ -11,7 +11,7 @@ import {verifyReviewAsset} from './verify-review-asset.mjs';
 import {analyzeRigGeometry,boundsOf} from './hero-rig-geometry.mjs';
 import {skinPilot,addPilotDeath} from './hero-pilot-skin.mjs';
 import {auditHeroDeformation} from './audit-hero-deformation.mjs';
-import {asteriusLandmarks,asteriusAxeMask,addAsteriusAnimations,asteriusRigidAnchor,asteriusRankFactor,ASTERIUS_PROFILES,gaitCandidate} from './asterius-pilot-skin.mjs';
+import {asteriusLandmarks,asteriusAxeMask,addAsteriusAnimations,asteriusRigidAnchor,asteriusRankFactor,ASTERIUS_PROFILES,gaitCandidate,strikeCandidate} from './asterius-pilot-skin.mjs';
 import {smoothSurfaceWeights} from './surface-weight-diffusion.mjs';
 const out=process.argv[2]||'asterius-rig-pilot';
 await mkdir(out,{recursive:true});await MeshoptDecoder.ready;
@@ -77,9 +77,29 @@ for(const profile of ASTERIUS_PROFILES.filter(p=>/Asterius(Walk|Run)/.test(p.nam
   gaitSelection.push({name:profile.name,strength:null,attempts,legacyInterpolation:true});
  }
 }
-const grounding=auditHeroDeformation(doc,121,{recordFloor:true,only:['AsteriusWalk','AsteriusRun']});
+// Strengthen the attack chain without relaxing the deformation gate. A
+// rejected candidate cannot replace an already qualified animation.
+const strikeSelection=[];
+for(const profile of ASTERIUS_PROFILES.filter(p=>/Asterius(Attack|Slam|Hit)/.test(p.name))){
+ const attempts=[];let accepted=false;
+ for(const strength of [1.6,1.35,1.15,1]){
+  doc.getRoot().listAnimations().find(a=>a.getName()===profile.name)?.dispose();
+  addAsteriusAnimations(doc,result.bones,{profiles:[strikeCandidate(profile,strength)]});
+  const d=auditHeroDeformation(doc,121,{only:[profile.name]}).clips[0];
+  const pass=!!d&&d.maxOverDouble===0&&d.maxUnderHalf===0;
+  attempts.push({strength,maxStretch:d?.maxStretch,minRatio:d?.minRatio,pass});
+  if(pass){accepted=true;strikeSelection.push({name:profile.name,strength,attempts});break;}
+ }
+ if(!accepted){
+  doc.getRoot().listAnimations().find(a=>a.getName()===profile.name)?.dispose();
+  addAsteriusAnimations(doc,result.bones,{profiles:[profile]});
+  strikeSelection.push({name:profile.name,strength:null,attempts,legacyInterpolation:true});
+ }
+}
+const groundedNames=['AsteriusWalk','AsteriusRun','AsteriusAttack','AsteriusSlam','AsteriusHit'];
+const grounding=auditHeroDeformation(doc,121,{recordFloor:true,only:groundedNames});
 const hip=result.bones.get('Hips'),restHip=hip.getTranslation(),buffer=doc.getRoot().listBuffers()[0];
-for(const name of ['AsteriusWalk','AsteriusRun']){
+for(const name of groundedNames){
  const clip=doc.getRoot().listAnimations().find(a=>a.getName()===name),curve=grounding.clips.find(a=>a.name===name).floorCurve;
  const input=doc.createAccessor(name+'-ground-time').setType('SCALAR').setArray(new Float32Array(curve.map(p=>p[0]))).setBuffer(buffer);
  const output=doc.createAccessor(name+'-ground-hips').setType('VEC3').setArray(new Float32Array(curve.flatMap(p=>[restHip[0],restHip[1]-p[1],restHip[2]]))).setBuffer(buffer);
@@ -89,7 +109,7 @@ for(const name of ['AsteriusWalk','AsteriusRun']){
 const glb=await io.writeBinary(doc),check=await io.readBinary(glb),after=analyzeRigGeometry(check),b=boundsOf(after.points);
 if(after.points.length!==before.points.length||b.min.some((x,i)=>Math.abs(x-bounds.min[i])>1e-5)||b.max.some((x,i)=>Math.abs(x-bounds.max[i])>1e-5))throw Error('Asterius rest geometry changed');
 if(check.getRoot().listSkins().length!==1||check.getRoot().listSkins()[0].listJoints().length!==22||result.maxWeightError>1e-5||after.animations.length!==7)throw Error('Asterius integrity failed');
-const deformation=auditHeroDeformation(check,41);
-const qualified=deformation.restMaxDrift<1e-5&&deformation.clips.length===7&&deformation.clips.every(c=>c.maxOverDouble===0&&c.maxUnderHalf===0)&&deformation.clips.filter(c=>/Asterius(Walk|Run)/.test(c.name)).every(c=>Math.abs(c.minFloorError)<.002&&Math.abs(c.maxFloorError)<.002);
-const report={stage:'numerically-gated-live-boss',baseline,diffusion,gaitSelection,source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),joints,vertices:result.vertices,influencedJoints:result.influenced,axeMaskVertices:result.rigid,maxWeightError:Math.max(result.maxWeightError,...diffusion.map(d=>d.maxWeightError)),animations:after.animations,deformation,qualified,warning:'Experimental rig; axe fused with hand, collision and visual approval outstanding. Failed deformation gate must not be bypassed.'};
+const deformation=auditHeroDeformation(check,121);
+const qualified=deformation.restMaxDrift<1e-5&&deformation.clips.length===7&&deformation.clips.every(c=>c.maxOverDouble===0&&c.maxUnderHalf===0)&&deformation.clips.filter(c=>groundedNames.includes(c.name)).every(c=>Math.abs(c.minFloorError)<.002&&Math.abs(c.maxFloorError)<.002);
+const report={stage:'numerically-gated-live-boss',baseline,diffusion,gaitSelection,strikeSelection,source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),joints,vertices:result.vertices,influencedJoints:result.influenced,axeMaskVertices:result.rigid,maxWeightError:Math.max(result.maxWeightError,...diffusion.map(d=>d.maxWeightError)),animations:after.animations,deformation,qualified,warning:'Experimental rig; axe fused with hand, collision and visual approval outstanding. Failed deformation gate must not be bypassed.'};
 await writeFile(join(out,'asterius-pilot.glb'),glb);await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));console.log('ASTERIUS RIG PILOT',JSON.stringify(report));

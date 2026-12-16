@@ -44,8 +44,8 @@ try{
  // Record the full circuit independently: an inaccessible stop must be diagnosed
  // without obscuring the already verified single-leg regression.
  if(!circuit||circuit.legs.some(l=>l.arrival&&(l.maxStep>.363||l.remaining>.05)))throw Error('Mage circuit motion '+JSON.stringify(circuit));
- if(circuit.visited.length===4&&circuit.legs.every(l=>l.arrival))console.log('PASS mage all four stops');
- else console.warn('Mage circuit coverage incomplete',JSON.stringify(circuit));
+ if(circuit.visited.length!==4||circuit.legs.length!==4||!circuit.legs.every(l=>l.arrival&&l.remaining<=.05&&l.maxStep<=.363))throw Error('Mage four-stop route regression '+JSON.stringify(circuit));
+ console.log('PASS mage all four stops');
  // Test the exact audited pilot in the actual outdoor world. No persistent
  // appearance change and no injection of damage: combat.update selects a basic attack.
  const pilotWorld=await page.evaluate(async()=>{
