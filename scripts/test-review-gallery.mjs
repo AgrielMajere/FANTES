@@ -144,6 +144,26 @@ try{
  for(const [id,name] of [['nm_review_ancient_sentinel','Голем давньої цивілізації'],['nm_review_rock_sentinel','Кам’яний вартовий']]){await page.locator('#review-search').fill(name);const card=page.locator('#current-row [data-model-id="game:'+id+'"]');if(await card.count()!==1||await card.getAttribute('data-review-state')!=='applied')throw Error('Dormant sentinel gallery '+id);}
  await page.locator('#review-search').fill('Орк-списник Гаррук');{const card=page.locator('#current-row [data-model-id="game:nm_review_orc_spear_guard"]');if(await card.count()!==1||!(await card.locator('.model-meta').innerText()).includes('Пухнасті Пагорби')||await card.getAttribute('data-review-state')!=='applied')throw Error('Orc guard gallery');}
  await page.locator('#review-search').fill('Маска Хання');{const card=page.locator('#current-row [data-model-id="game:nm_review_hannya_mask"]');if(await card.count()!==1||!(await card.locator('.model-meta').innerText()).includes('Вісник вторгнення демонів')||await card.getAttribute('data-review-state')!=='applied')throw Error('Hannya gallery location');}
+ await page.locator('#review-search').fill('Ельф-маг');{
+ const card=page.locator('#current-row [data-model-id="game:nm_review_mint_elf_mage_character"]');
+ if(await card.count()!==1||await card.getAttribute('data-review-state')!=='partial')throw Error('Elf mage preview card');
+ await card.locator('.open-preview').click();
+ const host=card.locator('.preview-host');
+ await page.waitForFunction(()=>{const d=document.querySelector('[data-model-id="game:nm_review_mint_elf_mage_character"] .preview-host')?.dataset;return d?.elfMageBones==='22'||!!d?.pilotError;},{},{timeout:120000});
+ if(await host.getAttribute('data-pilot-error'))throw Error('Elf mage preview '+await host.getAttribute('data-pilot-error'));
+ const opts=await card.locator('.clip option').allTextContents();
+ if(opts.length!==7)throw Error('Elf mage clip count '+opts);
+ for(const name of ['MageIdle','MageWalk','MageRun','MageCast','MageCastLong','MageHit','PilotDeath']){
+  const index=opts.findIndex(x=>x.startsWith(name+' ·'));if(index<0)throw Error('Missing mage clip '+name);
+  await card.locator('.clip').selectOption(String(index));if(await host.getAttribute('data-elf-mage-clip')!==name)throw Error('Mage selection '+name);
+ }
+ await card.locator('.mage-original-toggle').check();
+ await card.locator('.clip-status').filter({hasText:'Немає вбудованих анімацій'}).or(card.locator('.clip-status').filter({hasText:'Статична ігрова модель'})).waitFor({timeout:120000});
+ await card.locator('.mage-original-toggle').uncheck();
+ await card.locator('.clip option').nth(6).waitFor({state:'attached',timeout:120000});
+ await card.locator('.open-preview').click();
+ console.log('PASS 22-joint elf mage isolated preview, seven animations and original comparison');
+ }
  await page.locator('#review-search').fill('Астерій');{
  const card=page.locator('#current-row [data-model-id="game:nm_review_mint_minotaur_creature"]');
  if(await card.count()!==1)throw Error('Asterius card missing');
