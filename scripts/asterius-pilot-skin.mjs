@@ -1,0 +1,51 @@
+import {Quaternion,Vector3} from 'three';
+// Calibrated from actual three-view vertex projection, artifact 17020637487.
+// Front/side orthographic pixels: scale=300 / longest model dimension.
+const PIXELS={
+ Hips:[180,249,566],Spine:[180,225,566],Spine1:[180,200,566],Spine2:[180,174,560],Neck:[180,143,541],Head:[180,132,512],
+ LeftShoulder:[218,158,566],LeftArm:[240,170,572],LeftForeArm:[259,217,568],LeftHand:[268,265,549],
+ RightShoulder:[142,158,566],RightArm:[120,170,572],RightForeArm:[101,217,568],RightHand:[94,265,548],
+ LeftUpLeg:[204,265,568],LeftLeg:[215,325,589],LeftFoot:[224,366,571],LeftToeBase:[226,382,553],
+ RightUpLeg:[156,265,568],RightLeg:[145,325,589],RightFoot:[136,366,571],RightToeBase:[134,382,553]
+};
+export function asteriusLandmarks(bounds){
+ const scale=300/Math.max(...bounds.size);
+ return Object.fromEntries(Object.entries(PIXELS).map(([n,[x,y,s]])=>[n,[bounds.center[0]+(x-180)/scale,bounds.center[1]+(238-y)/scale,bounds.center[2]+(540-s)/scale]]));
+}
+const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+// The right-hand axe is fused with the source surface. Protect the blade and
+// shaft along their observed depth extent; smoothly blend at the grip.
+// This is an experimental spatial mask, not a claim of separated equipment.
+export function asteriusAxeMask(bounds,point){
+ const scale=300/Math.max(...bounds.size),x=180+(point[0]-bounds.center[0])*scale,y=238-(point[1]-bounds.center[1])*scale,s=540-(point[2]-bounds.center[2])*scale;
+ const band=smooth((20-Math.abs(x-94))/9)*smooth((y-230)/10)*smooth((325-y)/7);
+ const away=smooth((Math.abs(s-548)-12)/20);
+ const hand=smooth((y-244)/10)*smooth((284-y)/10);
+ const amount=band*Math.max(away,hand);
+ return amount>0?{hand:'RightHand',amount}:null;
+}
+const track=(joint,axis,angles)=>({joint,axis,angles});
+const X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
+// Independent boss profiles, not reused human animations. Conservative pilot
+// amplitudes; never silently activate until audited and visually reviewed.
+export const ASTERIUS_PROFILES=[
+ {name:'AsteriusIdle',duration:2.4,tracks:[track('Spine1',X,[0,.025,0,-.025,0]),track('Head',Y,[0,.05,0,-.05,0])]},
+ {name:'AsteriusWalk',duration:1.2,tracks:[track('LeftUpLeg',X,[0,.20,0,-.20,0]),track('RightUpLeg',X,[0,-.20,0,.20,0]),track('LeftLeg',X,[.04,.10,.04,0,.04]),track('RightLeg',X,[.04,0,.04,.10,.04]),track('LeftArm',X,[0,-.07,0,.07,0]),track('RightArm',X,[0,.07,0,-.07,0])]},
+ {name:'AsteriusRun',duration:.78,tracks:[track('LeftUpLeg',X,[0,.28,0,-.28,0]),track('RightUpLeg',X,[0,-.28,0,.28,0]),track('LeftLeg',X,[.05,.12,.05,0,.05]),track('RightLeg',X,[.05,0,.05,.12,.05]),track('LeftArm',X,[0,-.10,0,.10,0]),track('RightArm',X,[0,.10,0,-.10,0])]},
+ {name:'AsteriusAttack',duration:.85,times:[0,.23,.42,.7,1],tracks:[track('Spine1',Y,[0,-.10,.16,.05,0]),track('RightArm',Y,[0,-.16,.25,.08,0]),track('RightForeArm',X,[0,-.10,.14,.03,0]),track('LeftArm',Y,[0,.06,-.09,0,0])]},
+ {name:'AsteriusSlam',duration:1.63,times:[0,.55,1.25/1.63,.9,1],tracks:[track('Spine1',X,[0,-.13,.18,.05,0]),track('RightArm',X,[0,-.22,.25,.07,0]),track('RightForeArm',X,[0,-.10,.15,.04,0]),track('Head',X,[0,-.05,.06,0,0]),track('LeftArm',X,[0,-.08,.10,0,0])]},
+ {name:'AsteriusHit',duration:.54,tracks:[track('Spine1',X,[0,-.13,.04,0,0]),track('Head',X,[0,-.08,.03,0,0]),track('LeftArm',Z,[0,-.06,.02,0,0]),track('RightArm',Z,[0,.06,-.02,0,0])]}
+];
+export function addAsteriusAnimations(doc,bones){
+ const buffer=doc.getRoot().listBuffers()[0];
+ for(const p of ASTERIUS_PROFILES){
+  const animation=doc.createAnimation(p.name);
+  const input=doc.createAccessor(p.name+'-time').setType('SCALAR').setArray(new Float32Array((p.times||[0,.25,.5,.75,1]).map(x=>x*p.duration))).setBuffer(buffer);
+  for(const t of p.tracks){
+   const values=t.angles.flatMap(angle=>new Quaternion().setFromAxisAngle(new Vector3(...t.axis),angle).toArray());
+   const output=doc.createAccessor(p.name+'-'+t.joint).setType('VEC4').setArray(new Float32Array(values)).setBuffer(buffer);
+   const sampler=doc.createAnimationSampler().setInput(input).setOutput(output).setInterpolation('LINEAR');
+   animation.addSampler(sampler).addChannel(doc.createAnimationChannel().setTargetNode(bones.get(t.joint)).setTargetPath('rotation').setSampler(sampler));
+  }
+ }
+}
