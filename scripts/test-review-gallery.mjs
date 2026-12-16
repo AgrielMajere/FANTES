@@ -40,6 +40,20 @@ try{
  await page.locator('#review-search').fill('Ганфаул');
  {const card=page.locator('#current-row [data-model-id="game:nm_mx_ganfaul"]');if(await card.count()!==1||await card.getAttribute('data-review-state')!=='applied'||!(await card.locator('.model-meta').innerText()).includes('Руїни мертвих')||!(await card.locator('.notes-list').innerText()).includes('Виконано'))throw Error('Ganfaul completion not visible in library');}
  console.log('PASS live review counts and Ganfaul completed card');
+ await page.locator('#review-search').fill('nm_review_armored_knight');
+ {
+  const card=page.locator('#current-row [data-model-id="game:nm_review_armored_knight"]'),host=card.locator('.preview-host');
+  await card.locator('.knight-hand-toggle').check();
+  await page.waitForFunction(()=>{const d=document.querySelector('#current-row [data-model-id="game:nm_review_armored_knight"] .preview-host')?.dataset;return d?.knightHandBones==='30'||!!d?.pilotError;},{},{timeout:120000});
+  if(await host.getAttribute('data-pilot-error'))throw Error('Knight hand preview: '+await host.getAttribute('data-pilot-error'));
+  for(const pose of ['Right:curl','Left:open','Left:curl','Right:open']){
+   await card.locator('.clip').selectOption(pose);
+   if(await host.getAttribute('data-knight-hand-pose')!==pose)throw Error('Hand pose selector '+pose);
+  }
+  if(await host.locator('canvas').count()!==1)throw Error('Hand preview canvas missing');
+  await card.locator('.open-preview').click();
+  console.log('PASS isolated knight hand preview with both wrists and curl comparison');
+ }
  await page.locator('#review-search').fill('nm_review_mint_dark_elf_warrior');
  {const card=page.locator('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"]'),host=card.locator('.preview-host');
   if(await card.count()!==1||await card.getAttribute('data-review-state')!=='partial')throw Error('Pilot card or status missing');

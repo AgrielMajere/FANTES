@@ -21,13 +21,14 @@ export function knightFingerWeights(side,point){
   const seg=q.slice(0,3).map((a,i)=>project(p,a,q[i+1]));
   let i=0;for(let j=1;j<3;j++)if(seg[j].d<seg[i].d)i=j;
   const base=seg[0].t;
-  if(base<-.4||seg[i].d>(name==='Thumb'?2.1:2.4))continue;
+  if(base<-.65||seg[i].d>(name==='Thumb'?3.3:3.6))continue;
   candidates.push({name,i,t:seg[i].t,d:seg[i].d,base});
  }
  candidates.sort((a,b)=>a.d-b.d);
  const c=candidates[0];if(!c)return [];
  const margin=candidates[1]?candidates[1].d-c.d:3;
- const coverage=smooth((c.base+.28)/.48)*smooth((margin+.12)/.60);
+ const radius=c.name==='Thumb'?3.3:3.6;
+ const coverage=smooth((c.base+.5)/.8)*smooth((margin+.12)/.85)*smooth((radius-c.d)/1.6);
  if(coverage<.01)return [];
  const t=clamp(c.t),next=c.i<2?smooth((t-.65)/.35):0,prev=c.i>0?smooth((.35-t)/.35):0;
  // Neighbouring segment contributions agree exactly at a joint: 50/50.
@@ -37,7 +38,7 @@ export function knightFingerWeights(side,point){
 function read4(a,i){return [a.getX(i),a.getY(i),a.getZ(i),a.getW(i)];}
 // Isolated clone only. Preserve every existing non-wrist influence; skip a
 // vertex if there are insufficient free slots, rather than truncating weights.
-export function reconstructKnightHands(root,findBone){
+export function reconstructKnightHands(root,findBone,{preview=false}={}){
  root.updateMatrixWorld(true);const hands={},created=[],counts={},meshes=[];
  for(const side of ['Left','Right']){
   const wrist=findBone(root,side+'Hand');if(!wrist?.isBone||wrist.children.some(b=>b.isBone))throw Error('Unexpected pilot wrist '+side);
@@ -63,7 +64,7 @@ export function reconstructKnightHands(root,findBone){
   for(const [side,h] of Object.entries(hands)){
    const wristIndex=bones.indexOf(h.wrist);if(wristIndex<0)continue;
    const indices={};
-   for(const [name,b] of Object.entries(h.byName)){indices[name]=bones.length;bones.push(b);inverses.push(b.matrixWorld.clone().invert());}
+   for(const [name,b] of Object.entries(h.byName)){indices[name]=bones.length;bones.push(b);inverses.push(b.matrixWorld.clone().invert().multiply(h.wrist.matrixWorld).multiply(old.boneInverses[wristIndex]));}
    maps[side]={...h,wristIndex,indices};
   }
   if(!Object.keys(maps).length)continue;
@@ -87,7 +88,7 @@ export function reconstructKnightHands(root,findBone){
    }
   }
   if(!before.size)continue;
-  m.geometry=g.clone();m.geometry.setAttribute('skinIndex',new Uint16BufferAttribute(joints,4));m.geometry.setAttribute('skinWeight',new Float32BufferAttribute(weights,4));
+  m.geometry=g.clone();m.userData.ownedGeometry=true;m.geometry.setAttribute('skinIndex',new Uint16BufferAttribute(joints,4));m.geometry.setAttribute('skinWeight',new Float32BufferAttribute(weights,4));
   m.bind(new Skeleton(bones,inverses),m.bindMatrix.clone());
   m.updateMatrixWorld(true);for(const [i,b] of before){m.getVertexPosition(i,p);restDrift=Math.max(restDrift,p.distanceTo(b));}
   const edges=new Map(),ix=g.index,n=ix?.count||pos.count;
@@ -105,5 +106,7 @@ export function reconstructKnightHands(root,findBone){
  }
  for(const {b} of created)b.quaternion.identity();root.updateMatrixWorld(true);
  const deformation={maxStretch,minRatio,overDouble,underHalf,samples:13};
- return {...report,deformation,qualified:created.length===30&&changed>0&&Object.values(counts).every(n=>n>5)&&maxWeightError<1e-5&&restDrift<1e-3&&overDouble===0&&underHalf===0};
+ const result={...report,deformation,qualified:created.length===30&&changed>0&&Object.values(counts).every(n=>n>5)&&maxWeightError<1e-5&&restDrift<1e-3&&overDouble===0&&underHalf===0};
+ if(!preview)return result;
+ return {report:result,setCurl(angle){const curl=Math.max(0,Math.min(.55,Number(angle)||0));for(const {b,axis,digit} of created)b.quaternion.setFromAxisAngle(axis,curl*(digit==='Thumb'?.55:1));root.updateMatrixWorld(true);},wrist(side){return hands[side]?.wrist;}};
 }

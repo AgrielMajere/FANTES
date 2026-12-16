@@ -178,6 +178,8 @@ jobs:
   hero-gear-audit:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      FANTES_TEST_WORLD: hero-gear-audit-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
