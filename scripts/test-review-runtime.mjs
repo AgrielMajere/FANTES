@@ -39,6 +39,12 @@ try{
  const hero=await page.evaluate(()=>{const g=window.__gm,h=g.heroModel();g.pause(true);const clips=['Idle','Walk','Run','Attack1H','Slash','Hit','Death'];const available=clips.map(name=>[name,!!h.reviewPlay('game:'+name)]);h.reviewPlay('game:Idle');let meshes=0;h.obj.traverse(o=>{if(o.isMesh)meshes++;});return {body:h.body,meshes,available};});if(hero.body!=='nm_review_armored_knight'||!hero.meshes||hero.available.some(x=>!x[1]))throw Error('Playable warrior runtime '+JSON.stringify(hero));console.log('PASS selected playable armored knight',JSON.stringify(hero));
  const mageRoute=await page.evaluate(()=>window.__gm.life.auditMageRoute());console.log('MAGE STRICT WORLD ROUTE',JSON.stringify(mageRoute));if(!mageRoute?.arrival||mageRoute.visits!==1||mageRoute.maxStep>.363||mageRoute.remaining>.05||mageRoute.traveled<=0)throw Error('Mage world route '+JSON.stringify(mageRoute));
  console.log('PASS mage continuous route with actual world collision and water checks');
+ const circuit=await page.evaluate(()=>window.__gm.life.auditMageCircuit());console.log('MAGE FOUR STOP CIRCUIT',JSON.stringify(circuit));
+ // Record the full circuit independently: an inaccessible stop must be diagnosed
+ // without obscuring the already verified single-leg regression.
+ if(!circuit||circuit.legs.some(l=>l.arrival&&(l.maxStep>.363||l.remaining>.05)))throw Error('Mage circuit motion '+JSON.stringify(circuit));
+ if(circuit.visited.length===4&&circuit.legs.every(l=>l.arrival))console.log('PASS mage all four stops');
+ else console.warn('Mage circuit coverage incomplete',JSON.stringify(circuit));
  // Test the exact audited pilot in the actual outdoor world. No persistent
  // appearance change and no injection of damage: combat.update selects a basic attack.
  const pilotWorld=await page.evaluate(async()=>{

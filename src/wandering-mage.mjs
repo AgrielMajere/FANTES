@@ -9,7 +9,8 @@ export const MAGE_STOPS=Object.freeze([
 ]);
 export const MAGE_TRAVEL_INTERVAL=240;
 export const MAGE_HELP_CHANCE=.04;
-export function createMageState(){return {stop:0,travel:0,cooldown:0,encounter:false,helps:0,visits:0,journey:null,retry:0,stuck:0};}
+export const MAGE_ENCOUNTER_GRACE=3;
+export function createMageState(){return {stop:0,travel:0,cooldown:0,encounter:false,encounterGap:0,helps:0,visits:0,journey:null,retry:0,stuck:0};}
 export function mageTravel(s,dt,from,hero,valid,route,paused=false){
  const elapsed=Number.isFinite(dt)?Math.max(0,dt):0;
  from.moving=false;
@@ -46,8 +47,11 @@ export function mageTravel(s,dt,from,hero,valid,route,paused=false){
  s.retry=20;return null;
 }
 export function mageHelp(s,dt,eligible,enemy,roll=Math.random){
- s.cooldown=Math.max(0,s.cooldown-Math.max(0,dt));
- if(!eligible||!enemy){s.encounter=false;return false;}
+ const elapsed=Number.isFinite(dt)?Math.max(0,dt):0;
+ s.cooldown=Math.max(0,s.cooldown-elapsed);
+ // A brief target/visibility change during a fight is not a new encounter.
+ if(!eligible||!enemy){s.encounterGap=(s.encounterGap||0)+elapsed;if(s.encounterGap>=MAGE_ENCOUNTER_GRACE)s.encounter=false;return false;}
+ s.encounterGap=0;
  if(s.encounter)return false;
  s.encounter=true;
  if(s.cooldown>0||roll()>=MAGE_HELP_CHANCE)return false;
@@ -61,4 +65,14 @@ export function mageWardQuest(state,count){
  const items=[['ecto',2],['moonstone',1]];
  if(items.some(([id,n])=>count(id)<n))return {status:'missing'};
  return {status:'ready',items,gold:240};
+}
+
+// Shared production and test path: no damage on a failed roll, never lethal,
+// and no spell effect if the selected enemy no longer has positive safe HP.
+export function dispatchMageHelp(state,dt,eligible,enemy,deliver,roll=Math.random){
+ const target=enemy&&Number.isFinite(enemy.hp)&&Number.isFinite(enemy.maxHp)&&enemy.hp>1?enemy:null;
+ if(!mageHelp(state,dt,eligible,target,roll))return 0;
+ const amount=mageDamage(target.hp,target.maxHp);
+ if(amount>0)deliver(target,amount);
+ return amount;
 }
