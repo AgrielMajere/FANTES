@@ -191,6 +191,10 @@ function createCard(model,row){
  const toggle=el.querySelector('.weapon-toggle');if(toggle)toggle.onchange=()=>selectCard(el,model,true);const original=el.querySelector('.original-color-toggle');if(original)original.onchange=()=>selectCard(el,model,true);if(model.werewolfColor)el.querySelector('.model-meta').append(document.createElement('br'),document.createTextNode('Пробне природне забарвлення · без скелета та готових рухів · не додано до світу'));
  if(model.reviewPalette)el.querySelector('.model-meta').append(document.createElement('br'),document.createTextNode('Ігрове забарвлення · порівняйте з оригіналом перемикачем вище'));
  if(model.pilot)el.querySelector('.model-meta').append(document.createElement('br'),document.createTextNode('Пробний скелет · 22 суглоби · '+PILOT_HERO.clips.length+' анімацій · ще не ігровий герой'));
+ if(integratedHeroes.has(model.body)){
+  const note=document.createElement('small');note.className='wrist-verified';note.textContent='✓ Зап’ястя: корекцію перевірено (7 ігрових кліпів). Окреме полірування пальців і захвату триває.';
+  el.querySelector('.model-meta').append(document.createElement('br'),note);
+ }
  if(model.selectionReason)el.querySelector('.model-meta').append(document.createElement('br'),document.createTextNode(model.selectionReason));
  field.addEventListener('input',()=>{
   const text=field.value,old=readDraft(model.id),clip=el.querySelector('.clip'),status=el.querySelector('.draft-status');
