@@ -1,3 +1,4 @@
+import {ELF_MAGE_PLAYABLE} from './elf-mage-preview.mjs';
 // Approved playable hero appearances; preserve original geometry and native locomotion.
 export const REVIEW_HEROES = [
   {
@@ -385,7 +386,8 @@ export const REVIEW_HERO_CANDIDATES = [
     "draftId": "c3f5fbee-7efd-4e60-84c8-b017f8610286"
   }
 ];
-export const HERO_CANDIDATE_IDS = new Set(REVIEW_HERO_CANDIDATES.map(h=>h.id));
+// Keep the original source record for deterministic asset preparation.
+export const HERO_CANDIDATE_IDS = new Set(REVIEW_HERO_CANDIDATES.filter(h=>h.id!==ELF_MAGE_PLAYABLE.id).map(h=>h.id));
 
 // A rigged preview is explicitly separate from the playable catalog and original archive.
 export const PILOT_HERO=Object.freeze({id:'nm_review_mint_dark_elf_warrior',modelId:'mint-creatures:dark-elf-warrior:model',name:'Воїн темних ельфів',sourceAsset:'review_c6ccb67cd0e17862904d.glb',asset:'dark-elf-warrior-pilot.glb',equipmentAsset:'dark-elf-equipment-body.glb',clips:Object.freeze(['PilotIdle','PilotWalk','PilotRun','PilotAttack','PilotHit','PilotDeath','PilotPower','PilotCry','PilotSpin']),joints:22,previewOnly:true});

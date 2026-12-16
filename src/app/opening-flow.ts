@@ -1,3 +1,4 @@
+import {elfMageClassCompatible} from '../elf-mage-preview.mjs';
 import {createHero, type Hero} from '../domain/hero.ts';
 import type {HeroClassId} from '../content/classes.ts';
 import {HeroRepository} from '../persistence/hero-repository.ts';
@@ -13,6 +14,7 @@ export class OpeningFlow {
   }
 
   async createAndChooseHero(input: {name: string; classId: HeroClassId; model?:string}): Promise<Hero> {
+    if(!elfMageClassCompatible(input.model,input.classId))throw new Error('Ельф-маг доступний лише для класу Мислитель.');
     const hero = createHero(input);
     if(input.model) hero.appearance={preset:input.model,palette:'original'};
     await this.repository.add(hero);

@@ -26,7 +26,7 @@ export function mountViewer(host,id){
     if(token!==generation)return;
     select.replaceChildren(...clips.map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;return o;}));select.disabled=false;
     select.onchange=()=>api.select(select.value);replay.disabled=false;replay.onclick=()=>api.select(select.value);const idle=clips.find(c=>/Idle$/.test(c.name));if(idle){select.value=idle.id;api.select(idle.id);}
-    status.textContent=engine?'Тест заклинань у бойовому контролері · без ігрового пошкодження':'Пробні анімації · 22 суглоби · герой ще заблокований';
+    status.textContent=engine?'Тест заклинань у бойовому контролері · без ігрового пошкодження':'Скелетні анімації · 22 суглоби · клас Мислитель';
    },e=>{if(token===generation)status.textContent='Помилка 3D: '+e;});
   };
   mode.onclick=()=>{engine=!engine;mode.setAttribute('aria-pressed',String(engine));mode.textContent=engine?'Окремі скелетні кліпи':'Тест бойового контролера';mount();};

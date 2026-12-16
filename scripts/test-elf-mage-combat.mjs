@@ -13,19 +13,23 @@ try{
  await page.addInitScript(()=>localStorage.setItem('fantes-game-quality-v2','low'));
  await page.goto('http://127.0.0.1:'+server.address().port+'/');
  await page.locator('[data-action=play]').click({timeout:60000});
- await page.locator('#combat-class').selectOption('thinker');
+ await page.locator('[data-action=model][data-model="nm_review_mint_elf_mage_character"]').click({timeout:60000});
+ if(await page.locator('#combat-class').inputValue()!=='thinker')throw Error('Elf mage class selection');
  await page.locator('#hero-name').fill('Elf mage combat audit');
  await page.locator('#create-submit').click();
  await page.waitForURL('**/world.html?hero=*',{timeout:60000});
  await page.waitForFunction(()=>window.__gm?.isReady(),{},{timeout:240000});
  await page.locator('.gm-load').waitFor({state:'detached',timeout:60000});
+ const initial=await page.evaluate(()=>({body:window.__gm.heroModel().body,cls:window.__gm.P.cls}));
+ if(initial.body!=='nm_review_mint_elf_mage_character'||initial.cls!=='mage')throw Error('Persistent elf mage creation '+JSON.stringify(initial));
+ await page.reload();await page.waitForFunction(()=>window.__gm?.isReady(),{},{timeout:240000});await page.locator('.gm-load').waitFor({state:'detached',timeout:60000});
  const report=await page.evaluate(async()=>{
   const g=window.__gm,c=g.combat();g.pause(true);
   const start={x:g.agent.x,z:g.agent.z},oldCd=c.H.atkCd;
   if(g.P.cls!=='mage'||!c.isHost())throw Error('Expected isolated mage world');
-  const body=await g.testElfMageAppearance(true),h=g.heroModel(),bones=new Set();
+  const h=g.heroModel(),body=h.body,bones=new Set();
   h.obj.traverse(o=>{if(o.isSkinnedMesh)for(const b of o.skeleton.bones)bones.add(b);});
-  if(body!=='nm_review_mint_elf_mage_engine_pilot'||bones.size!==22||h.attached.right||h.attached.left)throw Error('Mage skeleton / duplicate staff');
+  if(body!=='nm_review_mint_elf_mage_character'||bones.size!==22||h.attached.right||h.attached.left)throw Error('Mage skeleton / duplicate staff');
   const clips=['Idle','Walk','Run','Cast','CastLong','Hit','Death'].map(name=>[name,h.reviewPlay('game:'+name)?.getClip?.().name||null]);
   h.resetPilotMotion();
   const origin=h.spellOrigin;if(typeof origin!=='function')throw Error('Missing native staff source');
@@ -70,10 +74,10 @@ try{
     c.setTarget(null);g.teleport(start.x,start.z);for(let i=0;i<30;i++)tick();
    }
    return {body,bones:bones.size,duplicateStaff:!!h.attached.right,clips,evidence};
-  }finally{h.oneShot=original;h.spellOrigin=origin;c.setTarget(null);c.H.atkCd=oldCd;g.teleport(start.x,start.z);await g.testElfMageAppearance(false);}
+  }finally{h.oneShot=original;h.spellOrigin=origin;c.setTarget(null);c.H.atkCd=oldCd;g.teleport(start.x,start.z);}
  });
  console.log('ELF MAGE WORLD COMBAT',JSON.stringify(report));
  if(report.bones!==22||report.duplicateStaff||report.clips.some(x=>!x[1])||report.evidence.length!==4||report.evidence.some(e=>e.hitCount!==1||e.doneCount!==1||e.emissions.length!==(e.id==='meteor'?0:1)||e.emissions.some(s=>!s.point.every(Number.isFinite))||e.early||e.damage<=0||e.firstDamage===null||Math.abs(e.hitAt/e.duration-(e.anim==='Cast'?.55:.65))>.06||(e.id!=='basic'&&(Math.abs(e.spent-e.expectedCost)>.01||e.cooldown<e.expectedCooldown-.01))))throw Error('Elf mage spell combat failed '+JSON.stringify(report));
  if(errors.length)throw Error(errors.join('; '));
- console.log('PASS elf mage basic spell, fireball, frost, meteor, mana, cooldown and native impact');
+ console.log('PASS persistent elf mage creation, reload, basic spell, fireball, frost, meteor, mana, cooldown and native impact');
 }catch(e){console.error('FAIL',String(e));throw e;}finally{await browser.close();server.close();}

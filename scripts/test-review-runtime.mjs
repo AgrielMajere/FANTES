@@ -8,7 +8,7 @@ import {REVIEW_CREATURES} from '../src/review-creatures.mjs';
 import {REVIEW_EQUIPMENT} from '../src/review-equipment.mjs';
 import {REPLACEMENT_AUDIT} from '../src/review-replacement-audit.mjs';
 import {REVIEW_RELICS} from '../src/review-relics.mjs';
-import {REVIEW_HEROES,REVIEW_HERO_CANDIDATES} from '../src/review-heroes.mjs';
+import {REVIEW_HEROES,REVIEW_HERO_CANDIDATES,HERO_CANDIDATE_IDS} from '../src/review-heroes.mjs';
 import {REVIEW_SUMMONS} from '../src/review-summons.mjs';
 import {REVIEW_INTERIOR_DECOR} from '../src/review-interior-decor.mjs';
 import {REVIEW_EVENTS} from '../src/review-events.mjs';
@@ -27,13 +27,13 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port+'/');
  await page.locator('[data-action=play]').click({timeout:60000});
  for(const h of REVIEW_HEROES)if(await page.locator('[data-action=model][data-model="'+h.id+'"]').count()!==1)throw Error('New hero missing from creation catalog '+h.id);
- for(const h of REVIEW_HERO_CANDIDATES){if(await page.locator('[data-action=hero-candidate][data-model="'+h.id+'"]').count()!==1||await page.locator('[data-action=model][data-model="'+h.id+'"]').count())throw Error('Candidate catalog '+h.id);}
+ for(const h of REVIEW_HERO_CANDIDATES.filter(h=>HERO_CANDIDATE_IDS.has(h.id))){if(await page.locator('[data-action=hero-candidate][data-model="'+h.id+'"]').count()!==1||await page.locator('[data-action=model][data-model="'+h.id+'"]').count())throw Error('Candidate catalog '+h.id);}
  await page.locator('[data-action=hero-candidate][data-model="'+REVIEW_HERO_CANDIDATES[0].id+'"]').click({timeout:60000});await page.locator('#hero-name').fill('Preview only');await page.waitForFunction(()=>document.querySelector('.viewer-status')?.textContent?.includes('Пробні анімації')&&document.querySelector('.hero-viewer')?.dataset.pilotBones==='22',{},{timeout:120000});if(!await page.locator('#create-submit').isDisabled())throw Error('Unrigged hero enabled');console.log('PASS preview-only hero candidates');
- await page.locator('[data-action=hero-candidate][data-model="nm_review_mint_elf_mage_character"]').click({timeout:60000});
+ await page.locator('[data-action=model][data-model="nm_review_mint_elf_mage_character"]').click({timeout:60000});
  await page.waitForFunction(()=>document.querySelector('.hero-viewer')?.dataset.elfMageBones==='22',{},{timeout:120000});
  const mageSelect=page.getByLabel('Пробна анімація ельфа-мага');await mageSelect.locator('option').nth(6).waitFor({state:'attached'});
  await mageSelect.selectOption({label:'MageCastLong'});
- if(await page.locator('.hero-viewer').getAttribute('data-elf-mage-clip')!=='MageCastLong'||!await page.locator('#create-submit').isDisabled())throw Error('Elf mage creation preview');
+ if(await page.locator('.hero-viewer').getAttribute('data-elf-mage-clip')!=='MageCastLong'||await page.locator('#create-submit').isDisabled()||await page.locator('#combat-class').inputValue()!=='thinker')throw Error('Elf mage creation preview');
  await page.getByRole('button',{name:'Тест бойового контролера',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.hero-viewer')?.dataset.pilotEngine==='ready',{},{timeout:120000});
  await mageSelect.locator('option[value="CastLong"]').waitFor({state:'attached'});
@@ -43,7 +43,8 @@ try{
   else await mageSelect.selectOption(name);
   await page.waitForFunction(({name,old})=>{const d=document.querySelector('.hero-viewer')?.dataset;return d?.pilotEngineAction===name&&Number(d?.pilotEngineRevision)>old&&d?.pilotEngineCompleted==='1'&&d?.pilotEngineHits==='1';},{name,old},{timeout:15000});
  }
- if(!await page.locator('#create-submit').isDisabled())throw Error('Mage pilot must remain preview only');
+ await page.locator('#combat-class').selectOption('strongman');
+ if(!await page.locator('#create-submit').isDisabled())throw Error('Elf mage must reject nonmagic class');
  console.log('PASS elf mage creation preview and two native spell controller callbacks');
  await page.locator('[data-action=model][data-model="nm_review_armored_knight"]').click({timeout:60000});
  await page.locator('#hero-name').fill('Combat test');

@@ -1,6 +1,6 @@
 import {handDigitBones} from './retarget.js';
 import {PILOT_ENGINE_BODY} from './pilot-combat.mjs';
-import {ELF_MAGE_ENGINE_BODY} from './elf-mage-preview.mjs';
+import {ELF_MAGE_ENGINE_BODY,ELF_MAGE_PREVIEW,elfMageEngineClassCompatible} from './elf-mage-preview.mjs';
 import {seaContains} from './marine-zone.mjs';
 import {MOON_FORM} from './review-summons.mjs';
 import * as THREE from 'three';
@@ -427,7 +427,8 @@ export function open(ctx){
     const seq = ++spawnSeq;
     const S = saveGet();
     if(migrateRetiredAppearance(S))saveCommit();
-    const kind = testBody||((S.look3d && F.BODIES[S.look3d.kind]) ? S.look3d.kind : 'man');
+    const requested = testBody||((S.look3d && F.BODIES[S.look3d.kind]) ? S.look3d.kind : 'man');
+    const kind = elfMageEngineClassCompatible(requested,P.cls||hero.engineClass)?requested:'soldier';
     const C = P.reg ? RPG.CLASSES[P.cls] : null;
     const chosen = S.look3d && S.look3d.outfit != null ? OUTFITS[S.look3d.outfit] : null;
     const look = Object.assign({ hat: false }, chosen || (C ? { top: C.look.top, bottom: C.look.bottom, shoes: '#2a201a' } : OUTFITS[0]));
@@ -547,7 +548,7 @@ export function open(ctx){
   function lookOf(p){ return [p.k, p.o, p.c, p.w, p.sh,p.pa===1?1:0,p.hh===1?1:p.hh===2?2:0].join('|'); }
   async function buildRemote(r, p){
     const key = lookOf(p); if(r.building || r.key === key) return; r.building = true; r.key = key;
-    const active=p.k===MOON_FORM.id&&p.c==='mage'?MOON_FORM.id:activeHeroBody(p.k),kind = F.BODIES[active] ? active : 'man', C = RPG.CLASSES[p.c] || null;
+    const active=p.k===MOON_FORM.id&&p.c==='mage'?MOON_FORM.id:activeHeroBody(p.k),kind = F.BODIES[active]&&elfMageEngineClassCompatible(active,p.c) ? active : 'man', C = RPG.CLASSES[p.c] || null;
     const outfit = p.o >= 0 && OUTFITS[p.o] ? OUTFITS[p.o] : null;
     const look = Object.assign({ hat: false }, outfit || (C ? { top: C.look.top, bottom: C.look.bottom, shoes: '#2a201a' } : OUTFITS[0]));
     if(kind === 'soldier') look.armor = C && C.look.armor ? C.look.armor : (outfit ? outfit.top : undefined);

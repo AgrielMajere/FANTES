@@ -7,6 +7,8 @@ permissions:
   contents: write
 jobs:
   build:
+    # Do not publish a newly selectable mage unless its actual persistent world and gallery tests pass.
+    needs: [elf-mage-combat, review-gallery]
     concurrency:
       group: fantes-preview-publish
       cancel-in-progress: false
