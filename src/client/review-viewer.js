@@ -1,4 +1,4 @@
-import {ELF_MAGE_PREVIEW} from '../elf-mage-preview.mjs';
+import {ELF_MAGE_PREVIEW,ELF_MAGE_ENGINE_BODY,ELF_MAGE_ENGINE_ACTIONS} from '../elf-mage-preview.mjs';
 import {ASTERIUS_PREVIEW} from '../asterius-preview.mjs';
 import {reconstructKnightHands} from '../knight-hand-pilot.mjs';
 import {findBone} from '../retarget.js';
@@ -83,9 +83,9 @@ async function load(model,ctx,thumb=false){
   },tick(dt){if(mode==='curl'){phase+=dt;ctl.setCurl(maxCurl*.5*(1+Math.cos(phase*2)));}},dispose};
  }
  if(model.pilotEngine){
-  const inst=await make({body:model.pilotEquipment?PILOT_EQUIPMENT_BODY:PILOT_ENGINE_BODY,height:1.85,look:{hat:false},gear:{}}),ctl=pilotEngineController(inst);let count=0;inst.obj.traverse(o=>{if(o.isSkinnedMesh)count=Math.max(count,o.skeleton.bones.length);});if(count!==22)throw Error('Pilot engine skeleton missing');
+  const inst=await make({body:model.elfMageEngine?ELF_MAGE_ENGINE_BODY:model.pilotEquipment?PILOT_EQUIPMENT_BODY:PILOT_ENGINE_BODY,height:model.elfMageEngine?1.8:1.85,look:{hat:false},gear:{}}),ctl=pilotEngineController(inst,model.elfMageEngine?{actions:ELF_MAGE_ENGINE_ACTIONS,shots:['Cast','CastLong','Hit','Death'],impacts:['Cast','CastLong'],fractions:{Cast:.55,CastLong:.65}}:undefined);let count=0;inst.obj.traverse(o=>{if(o.isSkinnedMesh)count=Math.max(count,o.skeleton.bones.length);});if(count!==22)throw Error('Pilot engine skeleton missing');
   inst.obj.userData.pilotEngine=ctl.state;if(model.pilotEquipment){if(!inst.pilotBlades)throw Error('Equipment controller missing');inst.obj.userData.pilotBlades=inst.pilotBlades;}ctl.select('Idle');
-  return {obj:inst.obj,clips:PILOT_ENGINE_ACTIONS.map(name=>({id:name,name,source:'Тест рушія'})),select(id){return ctl.select(id)?{engine:true}:null;},tick:dt=>ctl.tick(dt),dispose(){inst.mixer.stopAllAction();inst.mixer.uncacheRoot(inst.obj);resources(inst.obj,false);}};
+  return {obj:inst.obj,clips:(model.elfMageEngine?ELF_MAGE_ENGINE_ACTIONS:PILOT_ENGINE_ACTIONS).map(name=>({id:name,name,source:'Тест рушія'})),select(id){return ctl.select(id)?{engine:true}:null;},tick:dt=>ctl.tick(dt),dispose(){inst.mixer.stopAllAction();inst.mixer.uncacheRoot(inst.obj);resources(inst.obj,false);}};
  }
  if(model.kind==='archive'||(thumb&&model.file&&model.body!=='bones'&&model.body!=='nm_druid'&&!model.spec&&!model.slime)){
   const gltf=await ctx.loader.loadAsync(model.url||'./models/'+model.file+'.glb'),obj=gltf.scene;

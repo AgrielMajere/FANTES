@@ -4,3 +4,8 @@ export const ELF_MAGE_PREVIEW=Object.freeze({
  sourceAsset:'review_a0415b210f948e23783d.glb',asset:'elf-mage-rig-preview-v1.glb',
  joints:22,activeJoints:18,clips:Object.freeze(['MageIdle','MageWalk','MageRun','MageCast','MageCastLong','MageHit','PilotDeath'])
 });
+
+export const ELF_MAGE_ENGINE_BODY='nm_review_mint_elf_mage_engine_pilot';
+export const ELF_MAGE_ENGINE_CLIPS=Object.freeze({Idle:'MageIdle',Walk:'MageWalk',Run:'MageRun',Cast:'MageCast',CastLong:'MageCastLong',Hit:'MageHit',Death:'PilotDeath'});
+export const ELF_MAGE_ENGINE_ACTIONS=Object.freeze(Object.keys(ELF_MAGE_ENGINE_CLIPS));
+export function elfMagePreviewModel(){return {body:ELF_MAGE_PREVIEW.body,name:'Ельф-маг',kind:'archive',url:'./models/'+ELF_MAGE_PREVIEW.asset,elfMageRig:true};}

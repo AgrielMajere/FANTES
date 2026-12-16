@@ -29,6 +29,21 @@ try{
  for(const h of REVIEW_HEROES)if(await page.locator('[data-action=model][data-model="'+h.id+'"]').count()!==1)throw Error('New hero missing from creation catalog '+h.id);
  for(const h of REVIEW_HERO_CANDIDATES){if(await page.locator('[data-action=hero-candidate][data-model="'+h.id+'"]').count()!==1||await page.locator('[data-action=model][data-model="'+h.id+'"]').count())throw Error('Candidate catalog '+h.id);}
  await page.locator('[data-action=hero-candidate][data-model="'+REVIEW_HERO_CANDIDATES[0].id+'"]').click({timeout:60000});await page.locator('#hero-name').fill('Preview only');await page.waitForFunction(()=>document.querySelector('.viewer-status')?.textContent?.includes('Пробні анімації')&&document.querySelector('.hero-viewer')?.dataset.pilotBones==='22',{},{timeout:120000});if(!await page.locator('#create-submit').isDisabled())throw Error('Unrigged hero enabled');console.log('PASS preview-only hero candidates');
+ await page.locator('[data-action=hero-candidate][data-model="nm_review_mint_elf_mage_character"]').click({timeout:60000});
+ await page.waitForFunction(()=>document.querySelector('.hero-viewer')?.dataset.elfMageBones==='22',{},{timeout:120000});
+ const mageSelect=page.getByLabel('Пробна анімація ельфа-мага');await mageSelect.locator('option').nth(6).waitFor({state:'attached'});
+ await mageSelect.selectOption({label:'MageCastLong'});
+ if(await page.locator('.hero-viewer').getAttribute('data-elf-mage-clip')!=='MageCastLong'||!await page.locator('#create-submit').isDisabled())throw Error('Elf mage creation preview');
+ await page.getByRole('button',{name:'Тест бойового контролера',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.hero-viewer')?.dataset.pilotEngine==='ready',{},{timeout:120000});
+ await mageSelect.locator('option[value="CastLong"]').waitFor({state:'attached'});
+ for(const name of ['Cast','CastLong']){
+  await mageSelect.selectOption(name);
+  await page.waitForFunction(()=>{const d=document.querySelector('.hero-viewer')?.dataset;return d?.pilotEngineCompleted==='1'&&d?.pilotEngineHits==='1';},{},{timeout:15000});
+  if(await page.locator('.hero-viewer').getAttribute('data-pilot-engine-action')!==name)throw Error('Elf mage controller '+name);
+ }
+ if(!await page.locator('#create-submit').isDisabled())throw Error('Mage pilot must remain preview only');
+ console.log('PASS elf mage creation preview and two native spell controller callbacks');
  await page.locator('[data-action=model][data-model="nm_review_armored_knight"]').click({timeout:60000});
  await page.locator('#hero-name').fill('Combat test');
  await page.locator('#create-submit').click();

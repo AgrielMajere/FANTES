@@ -1,3 +1,4 @@
+import {ELF_MAGE_PREVIEW,elfMagePreviewModel} from '../elf-mage-preview.mjs';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {make,BODIES} from '../figures.js';
@@ -11,6 +12,25 @@ export { MODELS };
 export const defaultModel=id=>{const list=baseCatalog(MODELS),preferred=DEFAULT_MODELS[id];return list.some(m=>m.id===preferred)?preferred:(id==='thinker'&&list.some(m=>m.id==='nm_kyra')?'nm_kyra':id==='ascetic'&&list.some(m=>m.id==='nm_mx_dreyar')?'nm_mx_dreyar':list[0]?.id||'soldier');};
 export const resolveModel=(id,cls)=>BODIES[id]?id:defaultModel(cls);
 export function mountViewer(host,id){
+ if(id===ELF_MAGE_PREVIEW.body){
+  const bar=document.createElement('div');bar.className='viewer-controls';
+  const select=document.createElement('select');select.setAttribute('aria-label','Пробна анімація ельфа-мага');select.disabled=true;
+  const mode=document.createElement('button');mode.type='button';mode.textContent='Тест бойового контролера';mode.setAttribute('aria-pressed','false');bar.append(select,mode);host.append(bar);
+  const status=document.createElement('div');status.className='viewer-status';host.append(status);
+  let preview=null,engine=false,generation=0;
+  const mount=()=>{
+   preview?.dispose();const token=++generation;select.disabled=true;select.replaceChildren();status.textContent='Завантаження скелета ельфа-мага…';
+   const model=engine?{...elfMagePreviewModel(),elfMageRig:false,pilotEngine:true,elfMageEngine:true,kind:'game'}:elfMagePreviewModel();
+   preview=mountReviewViewer(host,model,(clips,api)=>{
+    if(token!==generation)return;
+    select.replaceChildren(...clips.map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;return o;}));select.disabled=false;
+    select.onchange=()=>api.select(select.value);const idle=clips.find(c=>/Idle$/.test(c.name));if(idle){select.value=idle.id;api.select(idle.id);}
+    status.textContent=engine?'Тест заклинань у бойовому контролері · без ігрового пошкодження':'Пробні анімації · 22 суглоби · герой ще заблокований';
+   },e=>{if(token===generation)status.textContent='Помилка 3D: '+e;});
+  };
+  mode.onclick=()=>{engine=!engine;mode.setAttribute('aria-pressed',String(engine));mode.textContent=engine?'Окремі скелетні кліпи':'Тест бойового контролера';mount();};
+  mount();return ()=>{generation++;preview?.dispose();bar.remove();status.remove();};
+ }
  if(id===PILOT_HERO.id){
   const bar=document.createElement('div');bar.className='viewer-controls';const select=document.createElement('select');select.setAttribute('aria-label','Пробна анімація');select.disabled=true;bar.append(select);host.append(bar);
   const status=document.createElement('div');status.className='viewer-status';status.textContent='Завантаження пробного скелета…';host.append(status);
