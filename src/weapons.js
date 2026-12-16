@@ -33,6 +33,7 @@ function blade(len, w, mat, opts){
 const builders = {
   sword(o){ const M = mats(); const g = new THREE.Group();
     g.add(m(new THREE.CylinderGeometry(.018, .02, .2, 8), M.leather, 0, 0, 0));
+    g.userData.gripHandle={top:.018,bottom:.02,length:.2,segments:8};
     g.add(m(new THREE.SphereGeometry(.032, 10, 8), o.gold ? M.gold : M.dsteel, 0, -.12, 0));
     g.add(m(new THREE.BoxGeometry(.2, .03, .04), o.gold ? M.gold : M.dsteel, 0, .11, 0));
     const b = blade(o.len || .82, .055, o.mat || M.steel); b.position.y = .12; g.add(b);

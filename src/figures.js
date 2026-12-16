@@ -1,3 +1,4 @@
+import {measureGripContact,optimizeGripContact} from './knight-grip-contact.mjs';
 import {reconstructKnightHands} from './knight-hand-pilot.mjs';
 import {fillHeroFingerTracks} from './hero-finger-clips.mjs';
 import {exportHeroHandSurfaces} from './hero-hand-surface.mjs';
@@ -193,7 +194,7 @@ export async function auditKnightHandMotion(){
    }
    clips.push({name,frames:poses.length,edges:poses[0].edges,minRatio:Math.min(...poses.map(p=>p.minRatio)),maxStretch:Math.max(...poses.map(p=>p.maxStretch)),overDouble:poses.reduce((s,p)=>s+p.overDouble,0),underHalf:poses.reduce((s,p)=>s+p.underHalf,0),nonFinite:poses.reduce((s,p)=>s+p.nonFinite,0)});
   }
-  return {staticQualified:inst.knightHands.report.qualified,clips,attachments:['right','left'].map(k=>({key:k,bone:inst.attached[k]?.parent?.name||null,attached:!!inst.attached[k]?.parent?.isBone})),motionQualified:clips.every(c=>c.edges>0&&!c.nonFinite&&!c.overDouble&&!c.underHalf)};
+  return {staticQualified:inst.knightHands.report.qualified,grip:inst.knightGrip,clips,attachments:['right','left'].map(k=>({key:k,bone:inst.attached[k]?.parent?.name||null,attached:!!inst.attached[k]?.parent?.isBone})),motionQualified:clips.every(c=>c.edges>0&&!c.nonFinite&&!c.overDouble&&!c.underHalf)};
  }finally{
   inst.mixer.stopAllAction();inst.obj.traverse(m=>{if(m.isSkinnedMesh){m.skeleton.dispose();if(m.userData.ownedGeometry)m.geometry.dispose();}});
  }
@@ -385,6 +386,22 @@ export async function make(spec){
       attached.leftObj = w;
     }
   }
+  // Fit only the known procedural sword on the opt-in pilot. Archived
+  // swords have different geometry and must be measured independently.
+  let knightGrip=null;
+  if(knightHands&&attached.right&&attached.rightObj?.userData.gripHandle){
+   const weapon=attached.rightObj,handle=weapon.userData.gripHandle,holder=attached.right;
+   knightHands.setCurl(.32,.55);wrap.updateMatrixWorld(true);
+   const fit=optimizeGripContact(knightHands.contactSamples('Right',weapon),handle);
+   const previous=holder.position.clone();
+   if(fit.applied){const target=weapon.localToWorld(new THREE.Vector3(...fit.best.offset));holder.position.copy(holder.parent.worldToLocal(target));}
+   wrap.updateMatrixWorld(true);
+   const actual=measureGripContact(knightHands.contactSamples('Right',weapon),handle);
+   const accepted=fit.applied&&actual.score<fit.baseline.score&&actual.penetrating<=fit.baseline.penetrating&&actual.deepest<=fit.baseline.deepest+.0005;
+   if(!accepted)holder.position.copy(previous);
+   knightGrip={method:'bounded-vertex-contact',baseline:fit.baseline,fitted:accepted?actual:fit.baseline,offset:accepted?fit.best.offset:[0,0,0],applied:accepted,qualified:false};
+   knightHands.setCurl(0);wrap.updateMatrixWorld(true);
+  }
   if(gear.cape){ const c = buildCape(gear.cape, gear.capeLen || (H*.52)); attached.cape = attach('Spine2', c, [0, .16, -.16], [.08, 0, 0]); attached.capeMesh = c; }
   if(HEADWEAR[gear.reviewHelm]){try{const archive=await loadModel(HEADWEAR[gear.reviewHelm].file);attached.reviewHelm=fitReviewHeadwear(archive.scene,obj,findBone,H,gear.reviewHelm,def.yaw||0);}catch(e){attached.reviewHelmError=String(e.message||e);console.warn('Reviewed headwear fit',e.message);}}
   if(!attached.reviewHelm&&gear.hat === 'wizard'){ attach('Head', buildWizardHat(gear.hatColor || '#2a3a6a'), [0, .16, .01], [-.12, 0, 0]); }
@@ -461,7 +478,7 @@ export async function make(spec){
   }
   let talkT = 0, smile = 0, capeT = Math.random()*10;
   const inst = {
-    obj: wrap, inner, body, mixer, play, oneShot, attached, height: H,pilotBlades,handFit,knightHands,
+    obj: wrap, inner, body, mixer, play, oneShot, attached, height: H,pilotBlades,handFit,knightHands,knightGrip,
     auditHandSurfaces(){if(!def.heroNative)throw Error('Not reviewed hero');return exportHeroHandSurfaces(R.g.scene,findBone);},
     resetPilotMotion(){if(!def.pilotEngine)throw Error('Not a pilot body');mixer.stopAllAction();cur=null;curName='';onceCb=null;locked=0;play('Idle',{fade:0,restart:true});mixer.update(0);},
     reviewAnimations(){

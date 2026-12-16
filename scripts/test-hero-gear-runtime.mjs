@@ -58,6 +58,8 @@ try{
  const motion=await page.evaluate(()=>window.__gm.auditKnightHandMotion());
  writeFileSync('hero-hand-surfaces/knight-motion-report.json',JSON.stringify(motion,null,2));
  console.log('KNIGHT HAND MOTION',JSON.stringify(motion));
+ const grip=motion.grip;
+ if(!grip||!grip.baseline.samples||grip.baseline.digits.some(d=>d.gap===null)||!Number.isFinite(grip.fitted.score)||grip.fitted.score>grip.baseline.score+1e-8||grip.fitted.penetrating>grip.baseline.penetrating)failed.push('knight-grip-contact-integrity');
  if(!motion.staticQualified||motion.clips.length!==9||motion.clips.some(c=>!c.edges||c.nonFinite)||motion.attachments.some(a=>!a.attached))failed.push('knight-pilot-motion-integrity');
  // Motion qualification is reported separately; contact and visual acceptance are still required.
  for(const id of ['nm_review_armored_knight','nm_review_female_knight']){
