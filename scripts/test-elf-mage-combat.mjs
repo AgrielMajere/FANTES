@@ -6,23 +6,59 @@ const label='elf-mage-combat',root=resolve('dist'),types={'.html':'text/html','.
 const server=createServer((req,res)=>{try{const url=new URL(req.url,'http://localhost'),p=resolve(root,'.'+(url.pathname==='/'?'/index.html':decodeURIComponent(url.pathname)));if(!p.startsWith(root+sep)||!statSync(p).isFile()){res.writeHead(404).end();return;}res.setHeader('Content-Type',types[extname(p)]||'application/octet-stream');createReadStream(p).pipe(res);}catch{res.writeHead(404).end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
-const page=await browser.newPage({viewport:{width:1100,height:760}}),errors=[];
-page.on('pageerror',e=>{errors.push(e.message);console.error('GAME ERROR',e.message);});
-page.on('console',m=>{if(m.type()==='warning'&&/FANTES WebRTC|Goblin pauldrons fit/.test(m.text()))console.log(m.text());});
+const context=await browser.newContext({viewport:{width:1100,height:760}}),errors=[];
+await context.addInitScript(()=>localStorage.setItem('fantes-game-quality-v2','low'));
+let page;
+async function openPage(){
+ const p=await context.newPage();
+ p.on('pageerror',e=>{errors.push(e.message);console.error('GAME ERROR',e.message);});
+ p.on('console',m=>{if(m.type()==='warning'&&/FANTES WebRTC|Goblin pauldrons fit/.test(m.text()))console.log(m.text());});
+ return p;
+}
+async function readyWorld(p){
+ await p.waitForFunction(()=>window.__gm?.isReady(),{},{timeout:240000});
+ await p.locator('.gm-load').waitFor({state:'detached',timeout:60000});
+}
+async function savedIdentity(p){
+ return p.evaluate(async()=>{
+  const id=new URLSearchParams(location.search).get('hero');
+  const record=await new Promise((resolve,reject)=>{
+   const req=indexedDB.open('fantes-saves',1);req.onerror=()=>reject(req.error);
+   req.onsuccess=()=>{const db=req.result,tx=db.transaction('heroes','readonly'),q=tx.objectStore('heroes').get(id);
+    q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);tx.oncomplete=()=>db.close();tx.onabort=()=>db.close();};
+  });
+  const local=JSON.parse(localStorage.getItem('fantes-world-v1:hero:'+encodeURIComponent(id))||'null');
+  return {id,recordId:record?.id,body:record?.appearance?.preset,cls:record?.classId,localBody:local?.look3d?.kind,localClass:local?.rpg?.cls,checkpoint:local?.checkpoint};
+ });
+}
 try{
- await page.addInitScript(()=>localStorage.setItem('fantes-game-quality-v2','low'));
- await page.goto('http://127.0.0.1:'+server.address().port+'/');
+ page=await openPage();
+ await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded',timeout:60000});
  await page.locator('[data-action=play]').click({timeout:60000});
  await page.locator('[data-action=model][data-model="nm_review_mint_elf_mage_character"]').click({timeout:60000});
  if(await page.locator('#combat-class').inputValue()!=='thinker')throw Error('Elf mage class selection');
  await page.locator('#hero-name').fill('Elf mage combat audit');
  await page.locator('#create-submit').click();
  await page.waitForURL('**/world.html?hero=*',{timeout:60000});
- await page.waitForFunction(()=>window.__gm?.isReady(),{},{timeout:240000});
- await page.locator('.gm-load').waitFor({state:'detached',timeout:60000});
+ await readyWorld(page);
  const initial=await page.evaluate(()=>({body:window.__gm.heroModel().body,cls:window.__gm.P.cls}));
  if(initial.body!=='nm_review_mint_elf_mage_character'||initial.cls!=='mage')throw Error('Persistent elf mage creation '+JSON.stringify(initial));
- await page.reload();await page.waitForFunction(()=>window.__gm?.isReady(),{},{timeout:240000});await page.locator('.gm-load').waitFor({state:'detached',timeout:60000});
+ console.log('PASS persistent elf mage initial creation',JSON.stringify(initial));
+ // Persist through the real save path, then destroy the old document and
+ // its WebGL/animation state. A new page in the same browser context must
+ // reconstruct the same hero from IndexedDB and localStorage. The actual
+ // world-ready condition is stricter than the unrelated window load event.
+ await page.evaluate(()=>{const g=window.__gm;g.pause(true);g.persist();g.disconnect();});
+ const before=await savedIdentity(page),worldUrl=page.url();
+ if(!before.id||before.recordId!==before.id||before.body!=='nm_review_mint_elf_mage_character'||before.cls!=='thinker'||before.localBody!==before.body||before.localClass!=='mage'||!Number.isFinite(before.checkpoint?.x)||!Number.isFinite(before.checkpoint?.z))throw Error('Invalid persistent mage record '+JSON.stringify(before));
+ console.log('PASS persistent elf mage saved identity',JSON.stringify(before));
+ await page.close({runBeforeUnload:false});
+ page=await openPage();
+ await page.goto(worldUrl,{waitUntil:'commit',timeout:120000});
+ await readyWorld(page);
+ const after=await savedIdentity(page);
+ if(after.id!==before.id||after.recordId!==before.recordId||after.body!==before.body||after.cls!==before.cls||after.localBody!==before.localBody||after.localClass!==before.localClass)throw Error('Mage identity changed across world entry '+JSON.stringify({before,after}));
+ console.log('PASS persistent elf mage new-document reentry',JSON.stringify(after));
  const report=await page.evaluate(async()=>{
   const g=window.__gm,c=g.combat();g.pause(true);
   const start={x:g.agent.x,z:g.agent.z},oldCd=c.H.atkCd;
@@ -33,8 +69,8 @@ try{
   const clips=['Idle','Walk','Run','Cast','CastLong','Hit','Death'].map(name=>[name,h.reviewPlay('game:'+name)?.getClip?.().name||null]);
   h.resetPilotMotion();
   const origin=h.spellOrigin;if(typeof origin!=='function')throw Error('Missing native staff source');
-  const restOrigin=origin(),emissions=[];
-  h.spellOrigin=()=>{const point=origin();emissions.push({point:point.toArray(),distance:point.distanceTo(restOrigin)});return point;};
+  const emissions=[];
+  h.spellOrigin=()=>{const point=origin(),root=h.obj.getWorldPosition(new g.T3.Vector3());emissions.push({point:point.toArray(),relative:point.clone().sub(root).toArray(),distance:point.distanceTo(root)});return point;};
   const evidence=[],dt=1/30;
   let elapsed=0,shot=null;
   const original=h.oneShot;
@@ -77,7 +113,7 @@ try{
   }finally{h.oneShot=original;h.spellOrigin=origin;c.setTarget(null);c.H.atkCd=oldCd;g.teleport(start.x,start.z);}
  });
  console.log('ELF MAGE WORLD COMBAT',JSON.stringify(report));
- if(report.bones!==22||report.duplicateStaff||report.clips.some(x=>!x[1])||report.evidence.length!==4||report.evidence.some(e=>e.hitCount!==1||e.doneCount!==1||e.emissions.length!==(e.id==='meteor'?0:1)||e.emissions.some(s=>!s.point.every(Number.isFinite))||e.early||e.damage<=0||e.firstDamage===null||Math.abs(e.hitAt/e.duration-(e.anim==='Cast'?.55:.65))>.06||(e.id!=='basic'&&(Math.abs(e.spent-e.expectedCost)>.01||e.cooldown<e.expectedCooldown-.01))))throw Error('Elf mage spell combat failed '+JSON.stringify(report));
+ if(report.bones!==22||report.duplicateStaff||report.clips.some(x=>!x[1])||report.evidence.length!==4||report.evidence.some(e=>e.hitCount!==1||e.doneCount!==1||e.emissions.length!==(e.id==='meteor'?0:1)||e.emissions.some(s=>!s.point.every(Number.isFinite)||!s.relative.every(Number.isFinite)||s.distance>2.2||s.relative[1]<.9||s.relative[1]>2.2)||e.early||e.damage<=0||e.firstDamage===null||Math.abs(e.hitAt/e.duration-(e.anim==='Cast'?.55:.65))>.06||(e.id!=='basic'&&(Math.abs(e.spent-e.expectedCost)>.01||e.cooldown<e.expectedCooldown-.01))))throw Error('Elf mage spell combat failed '+JSON.stringify(report));
  if(errors.length)throw Error(errors.join('; '));
  console.log('PASS persistent elf mage creation, reload, basic spell, fireball, frost, meteor, mana, cooldown and native impact');
-}catch(e){console.error('FAIL',String(e));throw e;}finally{await browser.close();server.close();}
+}catch(e){console.error('FAIL',String(e));if(page&&!page.isClosed()){console.error('WORLD DIAGNOSTICS',await page.evaluate(()=>({url:location.href,ready:window.__gm?.isReady?.(),loading:document.querySelector('.gm-load')?.textContent?.slice(0,300),error:document.getElementById('error')?.textContent?.slice(0,300)})).catch(()=>null));}throw e;}finally{await browser.close();server.close();}
