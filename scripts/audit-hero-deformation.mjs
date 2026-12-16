@@ -1,7 +1,7 @@
 // CPU reference skinning audit of the actual exported GLB. Measures unique
 // indexed mesh edges in rest coordinates and interpolated skeletal poses.
 import {Matrix4,Quaternion,Vector3} from 'three';
-export function auditHeroDeformation(doc,samples=41,{recordFloor=false}={}){
+export function auditHeroDeformation(doc,samples=41,{recordFloor=false,only=null}={}){
  const root=doc.getRoot(),node=root.listNodes().find(n=>n.getSkin()&&n.getMesh());
  if(!node)throw Error('No skinned mesh');
  const skin=node.getSkin(),joints=skin.listJoints(),jointSet=new Set(joints),ib=skin.getInverseBindMatrices().getArray(),meshWorld=new Matrix4().fromArray(node.getWorldMatrix()),inverseMesh=meshWorld.clone().invert();
@@ -31,6 +31,7 @@ export function auditHeroDeformation(doc,samples=41,{recordFloor=false}={}){
  try{
   const base=frame(),restBounds=bounds(base);for(let p=0;p<prims.length;p++){const a=prims[p].pos,b=base[p];for(let i=0;i<a.length;i+=3)restMaxDrift=Math.max(restMaxDrift,Math.hypot(a[i]-b[i],a[i+1]-b[i+1],a[i+2]-b[i+2]));}
   for(const animation of root.listAnimations()){
+   if(only&&!only.includes(animation.getName()))continue;
    const tracks=animation.listChannels().filter(c=>jointSet.has(c.getTargetNode())).map(c=>{
     if(!['rotation','translation'].includes(c.getTargetPath())||c.getSampler().getInterpolation()!=='LINEAR')throw Error('Unsupported audit animation channel');
     return {node:c.getTargetNode(),path:c.getTargetPath(),times:c.getSampler().getInput().getArray(),values:c.getSampler().getOutput().getArray()};

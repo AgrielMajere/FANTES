@@ -36,9 +36,9 @@ export const ASTERIUS_PROFILES=[
  {name:'AsteriusSlam',duration:1.63,times:[0,.55,1.25/1.63,.9,1],tracks:[track('Spine1',X,[0,-.13,.18,.05,0]),track('RightArm',X,[0,-.22,.25,.07,0]),track('RightForeArm',X,[0,-.10,.15,.04,0]),track('Head',X,[0,-.05,.06,0,0]),track('LeftArm',X,[0,-.08,.10,0,0])]},
  {name:'AsteriusHit',duration:.54,tracks:[track('Spine1',X,[0,-.13,.04,0,0]),track('Head',X,[0,-.08,.03,0,0]),track('LeftArm',Z,[0,-.06,.02,0,0]),track('RightArm',Z,[0,.06,-.02,0,0])]}
 ];
-export function addAsteriusAnimations(doc,bones){
+export function addAsteriusAnimations(doc,bones,{profiles=ASTERIUS_PROFILES}={}){
  const buffer=doc.getRoot().listBuffers()[0];
- for(const p of ASTERIUS_PROFILES){
+ for(const p of profiles){
   const animation=doc.createAnimation(p.name);
   const input=doc.createAccessor(p.name+'-time').setType('SCALAR').setArray(new Float32Array((p.times||[0,.25,.5,.75,1]).map(x=>x*p.duration))).setBuffer(buffer);
   for(const t of p.tracks){
@@ -58,3 +58,27 @@ export function asteriusRigidAnchor(bounds,point){
  return amount>0?{joint:13,amount}:null;
 }
 export function asteriusRankFactor(bounds,point){const y=238-(point[1]-bounds.center[1])*300/Math.max(...bounds.size);return 1-.35*smooth((y-280)/20);}
+
+// Periodic, monotone cubic interpolation of authored angles. Each interval
+// stays inside the original angular envelope; tangents match at loop seam.
+export function gaitAngle(values,t){
+ const n=values.length-1,x=((t%1+1)%1)*n,i=Math.min(n-1,Math.floor(x)),u=x-i;
+ const at=k=>values[(k%n+n)%n];
+ const tangent=k=>{const a=at(k)-at(k-1),b=at(k+1)-at(k);return a*b<=0?0:2*a*b/(a+b);};
+ const a=at(i),b=at(i+1),m0=tangent(i),m1=tangent(i+1);
+ return (2*u**3-3*u*u+1)*a+(u**3-2*u*u+u)*m0+(-2*u**3+3*u*u)*b+(u**3-u*u)*m1;
+}
+export function gaitCandidate(profile,strength){
+ const n=60,run=profile.name==='AsteriusRun',amp=run?1.2:1;
+ const secondary=[
+  {joint:'Hips',axis:[0,0,1],angles:[0,.018,0,-.018,0]},
+  {joint:'Spine1',axis:[0,1,0],angles:[0,-.04,0,.04,0]},
+  {joint:'Spine2',axis:[0,0,1],angles:[0,-.015,0,.015,0]},
+  {joint:'Head',axis:[0,1,0],angles:[0,.018,0,-.018,0]},
+  {joint:'LeftFoot',axis:[1,0,0],angles:[0,-.045,.025,.01,0]},
+  {joint:'RightFoot',axis:[1,0,0],angles:[.025,.01,0,-.045,.025]},
+  {joint:'LeftForeArm',axis:[1,0,0],angles:[0,.035,0,-.035,0]},
+  {joint:'RightForeArm',axis:[1,0,0],angles:[0,-.025,0,.025,0]}
+ ];
+ return {...profile,times:Array.from({length:n+1},(_,i)=>i/n),tracks:[...profile.tracks,...secondary.map(t=>({...t,angles:t.angles.map(v=>v*amp*strength)}))].map(t=>({...t,angles:Array.from({length:n+1},(_,i)=>gaitAngle(t.angles,i/n))}))};
+}
