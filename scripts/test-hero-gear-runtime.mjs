@@ -54,7 +54,12 @@ try{
  writeFileSync('hero-hand-surfaces/knight-pilot-report.json',JSON.stringify(pilot,null,2));
  console.log('KNIGHT HAND PILOT',JSON.stringify(pilot));
  if(pilot.bones!==30||!pilot.changed||Object.values(pilot.counts).some(n=>n<5)||pilot.restDrift>.001||pilot.maxWeightError>1e-5)failed.push('knight-pilot-integrity');
- // Deformation gate is reported independently: this candidate is not playable.
+ if(!pilot.qualified)failed.push('knight-pilot-deformation');
+ const motion=await page.evaluate(()=>window.__gm.auditKnightHandMotion());
+ writeFileSync('hero-hand-surfaces/knight-motion-report.json',JSON.stringify(motion,null,2));
+ console.log('KNIGHT HAND MOTION',JSON.stringify(motion));
+ if(!motion.staticQualified||motion.clips.length!==9||motion.clips.some(c=>!c.edges||c.nonFinite)||motion.attachments.some(a=>!a.attached))failed.push('knight-pilot-motion-integrity');
+ // Motion qualification is reported separately; contact and visual acceptance are still required.
  for(const id of ['nm_review_armored_knight','nm_review_female_knight']){
  const result=await page.evaluate(id=>window.__gm.auditHeroGear(id,true),id);
  console.log('EXACT IRON SWORD AUDIT',JSON.stringify(result));

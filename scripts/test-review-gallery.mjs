@@ -53,6 +53,12 @@ try{
   if(await host.locator('canvas').count()!==1)throw Error('Hand preview canvas missing');
   await card.locator('.open-preview').click();
   console.log('PASS isolated knight hand preview with both wrists and curl comparison');
+  await card.locator('.knight-motion-toggle').check();
+  await page.waitForFunction(()=>{const d=document.querySelector('#current-row [data-model-id="game:nm_review_armored_knight"] .preview-host')?.dataset;return d?.knightHandMotion==='30'||!!d?.pilotError;},{},{timeout:120000});
+  if(await host.getAttribute('data-pilot-error'))throw Error('Knight motion preview: '+await host.getAttribute('data-pilot-error'));
+  for(const pose of ['game:Walk','game:Run','game:Attack1H','game:Death'])await card.locator('.clip').selectOption(pose);
+  await card.locator('.open-preview').click();
+  console.log('PASS isolated knight finger rig during game animation selection');
  }
  await page.locator('#review-search').fill('nm_review_mint_dark_elf_warrior');
  {const card=page.locator('#current-row [data-model-id="game:nm_review_mint_dark_elf_warrior"]'),host=card.locator('.preview-host');

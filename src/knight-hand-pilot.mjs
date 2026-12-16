@@ -163,5 +163,6 @@ export function reconstructKnightHands(root,findBone,{preview=false}={}){
  const deformation={maxStretch,minRatio,overDouble,underHalf,samples:13};
  const result={...report,deformation,qualified:created.length===30&&changed>0&&Object.values(counts).every(n=>n>5)&&maxWeightError<1e-5&&restDrift<1e-3&&overDouble===0&&underHalf===0};
  if(!preview)return result;
- return {report:result,setCurl(angle){const curl=Math.max(0,Math.min(.55,Number(angle)||0));for(const {b,axis,digit} of created)b.quaternion.setFromAxisAngle(axis,curl*(digit==='Thumb'?.55:1));root.updateMatrixWorld(true);},wrist(side){return hands[side]?.wrist;}};
+ return {report:result,setCurl(angle,right=angle){for(const {b,axis,digit,side} of created){const curl=Math.max(0,Math.min(.55,Number(side==='Left'?angle:right)||0));b.quaternion.setFromAxisAngle(axis,curl*(digit==='Thumb'?.55:1));}root.updateMatrixWorld(true);},wrist(side){return hands[side]?.wrist;},
+ auditPose(){root.updateMatrixWorld(true);let minRatio=1,maxStretch=1,overDouble=0,underHalf=0,nonFinite=0,edges=0;const a=new Vector3(),b=new Vector3();for(const {m,edges:ee} of affected)for(const [i,j,len] of ee){const r=m.getVertexPosition(i,a).distanceTo(m.getVertexPosition(j,b))/len;edges++;if(!Number.isFinite(r)){nonFinite++;continue;}minRatio=Math.min(minRatio,r);maxStretch=Math.max(maxStretch,r);if(r>2)overDouble++;if(r<.5)underHalf++;}return {edges,minRatio,maxStretch,overDouble,underHalf,nonFinite};}};
 }

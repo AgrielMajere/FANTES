@@ -179,6 +179,25 @@ export async function auditKnightHandPilot(){
  try{return reconstructKnightHands(obj,findBone);}
  finally{obj.traverse(m=>{if(m.isSkinnedMesh){m.skeleton?.dispose();}});}
 }
+export async function auditKnightHandMotion(){
+ const inst=await make({body:'nm_review_armored_knight',height:1.85,knightHandMotion:true,gear:{right:{type:'sword'},left:{type:'shield'}}});
+ try{
+  const clips=[];
+  for(const name of ['Idle','Walk','Run','Attack1H','Slash','Stab','Block','Hit','Death']){
+   const action=inst.reviewPlay('game:'+name);
+   if(!action)throw Error('Missing pilot action '+name);
+   const duration=action.getClip().duration,poses=[];
+   for(let i=0;i<=12;i++){
+    action.time=duration*i/12;inst.update(0,name==='Walk'||name==='Run');inst.obj.updateMatrixWorld(true);
+    poses.push(inst.knightHands.auditPose());
+   }
+   clips.push({name,frames:poses.length,edges:poses[0].edges,minRatio:Math.min(...poses.map(p=>p.minRatio)),maxStretch:Math.max(...poses.map(p=>p.maxStretch)),overDouble:poses.reduce((s,p)=>s+p.overDouble,0),underHalf:poses.reduce((s,p)=>s+p.underHalf,0),nonFinite:poses.reduce((s,p)=>s+p.nonFinite,0)});
+  }
+  return {staticQualified:inst.knightHands.report.qualified,clips,attachments:['right','left'].map(k=>({key:k,bone:inst.attached[k]?.parent?.name||null,attached:!!inst.attached[k]?.parent?.isBone})),motionQualified:clips.every(c=>c.edges>0&&!c.nonFinite&&!c.overDouble&&!c.underHalf)};
+ }finally{
+  inst.mixer.stopAllAction();inst.obj.traverse(m=>{if(m.isSkinnedMesh){m.skeleton.dispose();if(m.userData.ownedGeometry)m.geometry.dispose();}});
+ }
+}
 export async function make(spec){
   spec = spec || {};
   const body = spec.body || 'man';
@@ -186,6 +205,13 @@ export async function make(spec){
   const def = R.def;
   if(def.procedural)return makeSoftCreature(R,spec);
   const obj = body === 'bones' ? R.g.scene.clone(true) : skClone(R.g.scene);
+  // Explicit opt-in on a private figure only. No cached rig or live hero changes.
+  let knightHands=null;
+  if(spec.knightHandMotion){
+    if(body!=='nm_review_armored_knight')throw Error('Hand motion pilot is only calibrated for the armored knight');
+    knightHands=reconstructKnightHands(obj,findBone,{preview:true});
+    if(!knightHands.report.qualified){obj.traverse(m=>{if(m.isSkinnedMesh){m.skeleton.dispose();if(m.userData.ownedGeometry)m.geometry.dispose();}});throw Error('Hand deformation gate failed');}
+  }
   const look = spec.look || {};
   const morphs = [];
   if(body === 'bones') buildBones(obj, look);
@@ -263,6 +289,18 @@ export async function make(spec){
   // gear
   const pilotBlades=def.pilotEquipment?createPilotBladeController(obj,{cloneGeometry:true}):null;
   const gear = def.pilotEngine?{}:(spec.gear || {});
+  // Provisional action-aware finger poses, within the certified curl range.
+  // Equipment contact itself is not certified by the edge audit.
+  let handCurl=[0,0];
+  function poseKnightHands(dt,immediate=false){
+    if(!knightHands)return;
+    const name=curName.replace(/^game:/,'');
+    const open=/Cast|Raise|Cheer|Interact|PickUp|Death|Hit/i.test(name);
+    const combat=/Attack|Slash|Stab|Slice|Spin|Block|Shoot|Punch|Dual|Aim/i.test(name);
+    const goal=[gear.left&&!open?.32:open?.05:combat?.44:.18,gear.right&&!open?.55:open?.05:combat?.44:.18];
+    for(let i=0;i<2;i++)handCurl[i]+=(goal[i]-handCurl[i])*(immediate?1:1-Math.exp(-Math.max(0,dt)*14));
+    knightHands.setCurl(handCurl[0],handCurl[1]);
+  }
   const attached = {};
   const druidGloves=body==='nm_druid'?fitDruidGloves(obj,findBone,H):[];
   if(druidGloves.length)updateDruidGloves(druidGloves,'Idle',1,gear);
@@ -423,7 +461,7 @@ export async function make(spec){
   }
   let talkT = 0, smile = 0, capeT = Math.random()*10;
   const inst = {
-    obj: wrap, inner, body, mixer, play, oneShot, attached, height: H,pilotBlades,handFit,
+    obj: wrap, inner, body, mixer, play, oneShot, attached, height: H,pilotBlades,handFit,knightHands,
     auditHandSurfaces(){if(!def.heroNative)throw Error('Not reviewed hero');return exportHeroHandSurfaces(R.g.scene,findBone);},
     resetPilotMotion(){if(!def.pilotEngine)throw Error('Not a pilot body');mixer.stopAllAction();cur=null;curName='';onceCb=null;locked=0;play('Idle',{fade:0,restart:true});mixer.update(0);},
     reviewAnimations(){
@@ -436,7 +474,7 @@ export async function make(spec){
     reviewPlay(id){
       const clip=id.startsWith('raw:')?(R.g.animations||[])[Number(id.slice(4))]:id.startsWith('game:')?clipFrom(R,id.slice(5)):null;
       if(!clip)return null;mixer.stopAllAction();onceCb=null;locked=0;cur=null;curName=id;
-      const action=mixer.clipAction(clip);action.reset();action.enabled=true;action.setEffectiveWeight(1);action.setEffectiveTimeScale(1);action.setLoop(THREE.LoopRepeat,Infinity);action.play();cur=action;mixer.update(0);return action;
+      const action=mixer.clipAction(clip);action.reset();action.enabled=true;action.setEffectiveWeight(1);action.setEffectiveTimeScale(1);action.setLoop(THREE.LoopRepeat,Infinity);action.play();cur=action;mixer.update(0);poseKnightHands(0,true);return action;
     },
     current: () => curName,
     busy: () => locked > 0,
@@ -445,6 +483,7 @@ export async function make(spec){
       mixer.update(dt);
       if(druidGloves.length)updateDruidGloves(druidGloves,curName,dt,gear);
       if(def.armOut) armsOut(def.armOut);
+      poseKnightHands(dt);
       if(locked > 0) locked -= dt;
       if(onceCb){ onceCb.t += dt; if(!onceCb.hitFired && onceCb.t >= onceCb.hitAt){ onceCb.hitFired = true; onceCb.hit && onceCb.hit(); }
         if(onceCb.t >= onceCb.dur){ const c = onceCb; onceCb = null; if(!c.keep) play(c.back || 'Idle', { fade: .25 }); c.done && c.done(); } }
