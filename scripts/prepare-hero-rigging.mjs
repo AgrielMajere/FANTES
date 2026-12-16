@@ -7,6 +7,7 @@ import {KHRDracoMeshCompression,EXTMeshoptCompression,KHRMeshQuantization} from 
 import draco3d from 'draco3dgltf';
 import {MeshoptDecoder} from 'meshoptimizer';
 import {REVIEW_HERO_CANDIDATES} from '../src/review-heroes.mjs';
+import {REVIEW_CREATURES} from '../src/review-creatures.mjs';
 import {verifyReviewAsset} from './verify-review-asset.mjs';
 import {analyzeRigGeometry,boundsOf,rigLandmarkTemplate,rigReferenceSVG} from './hero-rig-geometry.mjs';
 const out=process.argv[2]||'hero-rigging';
@@ -14,7 +15,9 @@ await mkdir(out,{recursive:true});
 await MeshoptDecoder.ready;
 const io=new NodeIO().registerExtensions([KHRDracoMeshCompression,EXTMeshoptCompression,KHRMeshQuantization]).registerDependencies({'draco3d.decoder':await draco3d.createDecoderModule(),'meshopt.decoder':MeshoptDecoder});
 const reports=[];
-for(const h of REVIEW_HERO_CANDIDATES){
+const boss=REVIEW_CREATURES.find(h=>h.id==='nm_review_mint_minotaur_creature');
+const candidates=process.argv[3]==='asterius'?[{...boss,h:boss.height}]:REVIEW_HERO_CANDIDATES;
+for(const h of candidates){
  const url='https://api.github.com/repos/AgrielMajere/FANTES/contents/'+h.sourcePath+'?ref='+h.sourceCommit;
  const response=await fetch(url,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'},signal:AbortSignal.timeout(60000)});
  if(!response.ok)throw Error(h.id+' HTTP '+response.status);

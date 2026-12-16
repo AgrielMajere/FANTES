@@ -1,3 +1,4 @@
+import {modelGroundSupport} from './rigid-ground-support.mjs';
 import {correctHeroWristClip} from './hero-wrist-correction.mjs';
 import {measureGripContact,optimizeGripContact} from './knight-grip-contact.mjs';
 import {reconstructKnightHands} from './knight-hand-pilot.mjs';
@@ -524,9 +525,10 @@ export async function make(spec){
    let H=spec.height||R.def.height;const mode=R.def.procedural,wrap=new THREE.Group(),motion=new THREE.Group(),model=R.def.palette==='werewolf_fur'?skClone(R.g.scene):R.g.scene.clone(true);wrap.add(motion);motion.add(model);
    if(R.def.length){model.updateMatrixWorld(true);const sz=new THREE.Box3().setFromObject(model,true).getSize(new THREE.Vector3());model.scale.multiplyScalar(R.def.length/Math.max(sz.x,sz.y,sz.z));}else model.scale.setScalar(H/R.h);model.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(model,true),center=box.getCenter(new THREE.Vector3());if(R.def.length)H=box.max.y-box.min.y;model.position.set(-center.x,-box.min.y,-center.z);
    const mats=[];model.traverse(o=>{if(!o.isMesh)return;o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();for(const m of Array.isArray(o.material)?o.material:[o.material]){if(R.def.palette&&!spec.originalColor)applyReviewPalette(m,R.def.palette);mats.push({m,opacity:m.opacity,transparent:m.transparent,depthWrite:m.depthWrite,emissive:m.emissive?.clone(),ei:m.emissiveIntensity});}o.castShadow=mode!=='jellyfish';o.receiveShadow=false;o.frustumCulled=false;});
+   const groundSupport=mode==='mint_minotaur_creature'?modelGroundSupport(model,motion):null;
    const awil=mode==='archive_werewolf'&&R.body==='nm_review_awil_werewolf'?createAwilMotion(model):null;
    let t=0,action='Idle',one=null,dead=false,flash=0,phase=0,awilGait=AWIL_GAIT_REST;
-   const inst={obj:wrap,inner:motion,body:R.body,height:H,attached:{},current:()=>action,busy:()=>!!one,play(name,o={}){if(dead&&o.restart){dead=false;one=null;awilGait=AWIL_GAIT_REST;awil?.reset();motion.scale.set(1,1,1);motion.position.set(0,0,0);motion.rotation.set(0,0,0);inst.setOpacity(1);}if(!one&&!dead)action=name;return {procedural:true,name:action};},talk(){},smile(){},oneShot(name,o={}){name=proceduralShotName(name);if(dead||one?.name==='Death')return 0;const dur=mode==='mint_minotaur_creature'?minotaurShotDuration(name,o):name==='Death'?.85:.65;const hitAt=Math.max(.08,Math.min(.99,Number.isFinite(o.hitAt)?o.hitAt:.42));action=name;one={name,t:0,dur,hitAt:dur*hitAt,hit:false,o};return dur;},update(dt,moving){t+=dt;phase+=dt*(moving?3:1.4);
+   const inst={obj:wrap,inner:motion,body:R.body,height:H,attached:{},groundSupport,current:()=>action,busy:()=>!!one,play(name,o={}){if(dead&&o.restart){dead=false;one=null;awilGait=AWIL_GAIT_REST;awil?.reset();motion.scale.set(1,1,1);motion.position.set(0,0,0);motion.rotation.set(0,0,0);inst.setOpacity(1);}if(!one&&!dead)action=name;return {procedural:true,name:action};},talk(){},smile(){},oneShot(name,o={}){name=proceduralShotName(name);if(dead||one?.name==='Death')return 0;const dur=mode==='mint_minotaur_creature'?minotaurShotDuration(name,o):name==='Death'?.85:.65;const hitAt=Math.max(.08,Math.min(.99,Number.isFinite(o.hitAt)?o.hitAt:.42));action=name;one={name,t:0,dur,hitAt:dur*hitAt,hit:false,o};return dur;},update(dt,moving){t+=dt;phase+=dt*(moving?3:1.4);
      if(awil){
        if(dead)return;
        const a=one;if(a)a.t+=dt;
@@ -541,7 +543,7 @@ export async function make(spec){
        if(dead)return;
        const a=one;if(a)a.t+=dt;
        const p=minotaurPose(H,t,phase,moving,action,a?{name:a.name,progress:a.t/a.dur,hitFraction:a.hitAt/a.dur}:null);
-       motion.scale.set(1,1,1);motion.position.set(p.x,p.y,p.z);motion.rotation.set(p.rx,p.ry,p.rz);
+       motion.scale.set(1,1,1);motion.rotation.set(p.rx,p.ry,p.rz);motion.position.set(p.x,p.y+groundSupport.offset(motion.quaternion),p.z);
        if(a?.name==='Death')inst.setOpacity(p.opacity);
        if(a){if(!a.hit&&a.t>=a.hitAt){a.hit=true;a.o.onHit?.();}if(a.t>=a.dur){one=null;if(a.name==='Death')dead=true;else action=a.o.back||'Idle';a.o.onDone?.();}}
        return;
@@ -550,9 +552,23 @@ export async function make(spec){
      if(one){const a=one;a.t+=dt;const p=Math.min(1,a.t/a.dur);if(a.name==='Death'){squash=mode==='waterfowl'?0:.8*p;lift=0;if(mode==='waterfowl')motion.rotation.z=p*Math.PI*.5;for(const q of mats){q.m.transparent=true;q.m.opacity=q.opacity*(1-p);q.m.depthWrite=false;}}else if(mode==='waterfowl'){motion.rotation.x=.22*Math.sin(p*Math.PI);lift+=.025*H*Math.sin(p*Math.PI);}else{squash=.20*Math.sin(p*Math.PI*2);lift+=.17*H*Math.sin(p*Math.PI);}
        if(!a.hit&&a.t>=a.hitAt){a.hit=true;a.o.onHit?.();}if(p>=1){one=null;if(a.name==='Death')dead=true;else action=a.o.back||'Idle';a.o.onDone?.();}}
      if(!dead||one){motion.scale.set(1+squash*.45,Math.max(.12,1-squash),1+squash*.45);motion.position.y=lift;}
-   },flash(color='#ff7040'){flash=.12;for(const q of mats)if(q.m.emissive){q.m.emissive.set(color);q.m.emissiveIntensity=.6;}},tick(dt){if(flash>0&&(flash-=dt)<=0)for(const q of mats)if(q.emissive){q.m.emissive.copy(q.emissive);q.m.emissiveIntensity=q.ei;}},setOpacity(a){for(const q of mats){q.m.opacity=q.opacity*a;q.m.transparent=q.transparent||a<1;q.m.depthWrite=q.depthWrite&&a>=1;}},reviewAnimations(){return ['Idle','Walk','Run','Attack1H','Hit','Death'].map(name=>({id:'game:'+name,name,source:awil?'Процедурна · оригінальний скелет':'Процедурна · корпус'}));},reviewPlay(id){const name=id.replace(/^game:/,'');dead=false;one=null;awil?.reset();motion.scale.set(1,1,1);motion.position.set(0,0,0);motion.rotation.set(0,0,0);inst.setOpacity(1);if(['Attack1H','Hit','Death'].includes(name))inst.oneShot(name);else inst.play(name);return {procedural:true};}};
+   },flash(color='#ff7040'){flash=.12;for(const q of mats)if(q.m.emissive){q.m.emissive.set(color);q.m.emissiveIntensity=.6;}},tick(dt){if(flash>0&&(flash-=dt)<=0)for(const q of mats)if(q.emissive){q.m.emissive.copy(q.emissive);q.m.emissiveIntensity=q.ei;}},setOpacity(a){for(const q of mats){q.m.opacity=q.opacity*a;q.m.transparent=q.transparent||a<1;q.m.depthWrite=q.depthWrite&&a>=1;}},reviewAnimations(){return (mode==='mint_minotaur_creature'?['Idle','Walk','Run','Attack1H','Slam','Hit','Death']:['Idle','Walk','Run','Attack1H','Hit','Death']).map(name=>({id:'game:'+name,name,source:awil?'Процедурна · оригінальний скелет':'Процедурна · корпус'}));},reviewPlay(id){const name=id.replace(/^game:/,'');dead=false;one=null;awil?.reset();motion.scale.set(1,1,1);motion.position.set(0,0,0);motion.rotation.set(0,0,0);inst.setOpacity(1);if(name==='Slam'&&mode==='mint_minotaur_creature')inst.oneShot(name,{duration:1.63,hitAt:1.25/1.63});else if(['Attack1H','Hit','Death'].includes(name))inst.oneShot(name);else inst.play(name);return {procedural:true};}};
    return inst;
  }
+
+// Actual model and its production motion controller, not a mock rig.
+export async function auditAsteriusMotion(){
+ const inst=await make({body:'nm_review_mint_minotaur_creature',height:3.3,look:{},gear:{}}),support=inst.groundSupport;
+ if(!support)throw Error('Missing Asterius support hull');
+ const actions=[];
+ for(const name of ['Idle','Walk','Run','Attack1H','Slam','Hit','Death']){
+  inst.reviewPlay('game:'+name);let min=Infinity,max=-Infinity,finite=true;
+  for(let i=0;i<100;i++){inst.update(.02,name==='Walk'||name==='Run');const p=inst.inner.position,q=inst.inner.quaternion,clearance=support.minimum(q)+p.y-support.rest;min=Math.min(min,clearance);max=Math.max(max,clearance);finite&&=Number.isFinite(clearance)&&inst.inner.scale.toArray().every(s=>s===1);}
+  actions.push({name,min,max,finite});
+ }
+ inst.obj.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();});
+ return {body:inst.body,vertices:support.vertices,hull:support.supportVertices,actions};
+}
 
 // ---------- slime ----------
 export function makeSlime(o){

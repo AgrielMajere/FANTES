@@ -216,3 +216,21 @@ jobs:
       - run: npm run build
       - run: npx playwright-core install --with-deps chromium
       - run: node scripts/test-creature-catalogue.mjs ${{ matrix.shard }}
+
+  asterius-rig-preparation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node scripts/prepare-hero-rigging.mjs asterius-rigging asterius
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FANTES-asterius-rig-reference
+          path: asterius-rigging/
