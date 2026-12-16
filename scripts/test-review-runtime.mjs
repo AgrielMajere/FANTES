@@ -103,7 +103,18 @@ try{
  await page.keyboard.press('m');
  await page.locator('.nv-map.on').waitFor({state:'visible'});
  for(const id of ["r_lapland_reindeer","r_beast_llama","r_farm_donkey","r_fishing_shepherd","r_dwarf_husky","r_fishing_kitten","r_elf_bicolor_sphynx","r_elf_sphynx","r_farm_bull","r_farm_bay_horse","r_farm_goat","r_farm_dog","r_farm_bernese","r_farm_shorthair",'r_farm_chicken','r_farm_cow','r_farm_pig','r_farm_sheep','r_pharaoh','r_veteran_king','r_dwarf_king_visitor','r_boxer','r_cyborg_pyke','r_cyborg_beni','r_dragonkin','r_chimney_sweep','r_envoy','r_nurse','r_dwarf_worker','r_lapland_elf_girl','r_lapland_elf','r_mrs_claus','r_santa_claus','beast3','dwarfking','merchant','receptionist','r_north_king','r_desert_queen']){await page.locator('[data-n=npc]').selectOption(id);const name=await page.evaluate(id=>window.__gm.npcs.find(n=>n.def.id===id).def.name,id);if(!(await page.locator('.nv-pop.on').innerText()).includes(name))throw Error('NPC map search '+id);}
- for(const n of REVIEW_NPCS.filter(n=>['r_forest_lure','r_wandering_mage','r_sasquatch_elder','r_anomaly_resident','r_elf_warrior_cc'].includes(n.npcId)||n.npcId==='r_elf_night_blade'||n.npcId==='r_ice_skater'||n.modelId.startsWith('mint-creatures:medieval-'))){await page.locator('[data-n=npc]').selectOption(n.npcId);if(!(await page.locator('.nv-pop.on').innerText()).includes(n.name))throw Error('Mint medieval NPC map search '+n.npcId);console.log('PASS Mint medieval map search',n.npcId);}
+ const selectMapTarget=async(id,name)=>{
+  const select=page.locator('[data-n=npc]');
+  await select.selectOption(id);
+  try{const popup=page.locator('.nv-pop.on[data-target="'+id+'"]');await popup.waitFor({state:'visible',timeout:15000});if(!(await popup.innerText()).includes(name))throw Error('Wrong target label');}
+  catch(e){const info=await page.evaluate(id=>{const s=document.querySelector('[data-n=npc]'),p=document.querySelector('.nv-pop'),n=window.__gm.npcs.find(n=>n.def.id===id);return {value:s?.value,optionDisabled:s?.selectedOptions[0]?.disabled,popup:p?.className,popupTarget:p?.dataset.target,popupText:p?.textContent,npc:n&&{id:n.def.id,event:n.def.event,active:n.eventActive,x:n.a.x,z:n.a.z}};},id);throw Error('NPC map search '+id+' '+JSON.stringify(info),{cause:e});}
+ };
+ for(const n of REVIEW_NPCS.filter(n=>['r_forest_lure','r_wandering_mage','r_sasquatch_elder','r_anomaly_resident','r_elf_warrior_cc','r_elf_night_blade','r_ice_skater'].includes(n.npcId)||n.modelId.startsWith('mint-creatures:medieval-'))){await selectMapTarget(n.npcId,n.name);console.log('PASS reviewed NPC map search',n.npcId);}
+ // Test consecutive far-away selections as well as user dismissal; no test-only game hooks.
+ await selectMapTarget('r_ice_skater','Фігуристка Мілена');
+ await page.locator('.nv-pop.on [data-p=x]').click();
+ await page.locator('.nv-pop').waitFor({state:'hidden'});
+ await selectMapTarget('r_elf_night_blade','Ельфійський нічний клинок Ліріан');
  await page.locator('[data-n=npc]').selectOption('landmark:nfoodia');if(!(await page.locator('.nv-pop.on').innerText()).includes('Торгова гільдія NFoodia'))throw Error('NFoodia map landmark');
  await page.locator('[data-n=npc]').selectOption('landmark:lapland');if(!(await page.locator('.nv-pop.on').innerText()).includes('Делегація Лапландії'))throw Error('Lapland map landmark');
  await page.locator('[data-n=npc]').selectOption('');await page.locator('.nv-map.on [data-n=close]').click({timeout:60000});await page.locator('.nv-map').waitFor({state:'hidden'});await page.evaluate(()=>window.__gm.pause(false));

@@ -157,12 +157,13 @@ export function createNav(o){
 
   // ---------- world map ----------
   const view = { x: 0, z: 0, s: 1 };
-  let selected = null;
+  let selected = null, lastNpcValue = npcSelect.value;
   function sizeCanvas(){ const r = map.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(r.width*dpr); cv.height = Math.round(r.height*dpr); cv.dpr = dpr; }
   const w2s = (x, z) => [cv.width/2 + (x - view.x)*view.s, cv.height/2 + (z - view.z)*view.s];
   const s2w = (sx, sy) => [view.x + (sx - cv.width/2)/view.s, view.z + (sy - cv.height/2)/view.s];
   function drawMap(){
     if(!map.classList.contains('on')) return;
+    refreshNpcOptions(); syncNpcSelection();
     const W = cv.width, H = cv.height, dpr = cv.dpr || 1; cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#0d0f0c'; cx.fillRect(0, 0, W, H);
     cx.save(); cx.translate(W/2, H/2); cx.scale(view.s, view.s); cx.translate(-view.x, -view.z);
     cx.imageSmoothingEnabled = true; cx.drawImage(terrainImg, -EXT, -EXT, EXT*2, EXT*2);
@@ -191,7 +192,7 @@ export function createNav(o){
       if(!isWay && (view.s > .55 || p.ic === '🏰' || (p.zone && p.zone.calamity))){ cx.font = '600 ' + fs + 'px Georgia,serif'; const t = kn ? p.n : '???'; cx.lineWidth = 3*dpr; cx.strokeStyle = 'rgba(0,0,0,.75)'; const ly = p.id === 'dun' ? sy - 14*dpr : sy + 16*dpr; cx.strokeText(t, sx, ly); cx.fillStyle = p.zone && p.zone.calamity ? '#ff8a7a' : '#f4e6c8'; cx.fillText(t, sx, ly);
         if(kn && p.rank && view.s > .9){ cx.font = Math.round(10*dpr) + 'px system-ui,sans-serif'; cx.fillStyle = 'rgba(240,225,200,.75)'; cx.strokeText(p.rank, sx, sy + 29*dpr); cx.fillText(p.rank, sx, sy + 29*dpr); } } });
     // Selected reviewed NPC, drawn over fog so its actual current position is easy to find.
-    refreshNpcOptions();const targetNpc=selectedNPC();if(targetNpc){const [sx,sy]=w2s(targetNpc.a.x,targetNpc.a.z);cx.beginPath();cx.arc(sx,sy,8*dpr,0,Math.PI*2);cx.fillStyle='#66ddc8';cx.fill();cx.strokeStyle='#102d28';cx.lineWidth=2*dpr;cx.stroke();cx.font='600 '+fs+'px system-ui';cx.textAlign='center';cx.lineWidth=3*dpr;cx.strokeStyle='#111';cx.strokeText(targetNpc.def.name,sx,sy-15*dpr);cx.fillStyle='#c6fff5';cx.fillText(targetNpc.def.name,sx,sy-15*dpr);}
+    const targetNpc=selectedNPC();if(targetNpc){const [sx,sy]=w2s(targetNpc.a.x,targetNpc.a.z);cx.beginPath();cx.arc(sx,sy,8*dpr,0,Math.PI*2);cx.fillStyle='#66ddc8';cx.fill();cx.strokeStyle='#102d28';cx.lineWidth=2*dpr;cx.stroke();cx.font='600 '+fs+'px system-ui';cx.textAlign='center';cx.lineWidth=3*dpr;cx.strokeStyle='#111';cx.strokeText(targetNpc.def.name,sx,sy-15*dpr);cx.fillStyle='#c6fff5';cx.fillText(targetNpc.def.name,sx,sy-15*dpr);}
     // quests
     quests().forEach(x => { if(!x.t) return; const [sx, sy] = w2s(x.t.x, x.t.z); cx.font = Math.round((x.a.id === tracked ? 20 : 15)*dpr) + 'px system-ui,sans-serif'; cx.textAlign = 'center'; cx.fillText(x.prog >= x.Q.need ? '❓' : '❗', sx, sy - 10*dpr); });
     // adventurer parties & friends
@@ -210,7 +211,7 @@ export function createNav(o){
     map.classList.add('on'); sizeCanvas(); view.x = agent.x; view.z = agent.z; view.s = Math.min(cv.width, cv.height)/700; hidePop(); drawMap();
   }
   function closeMap(){ map.classList.remove('on'); hidePop(); }
-  function hidePop(){ pop.classList.remove('on'); selected = null; }
+  function hidePop(){ pop.classList.remove('on'); delete pop.dataset.target; selected = null; }
   function showPop(p, sx, sy){
     selected = p; const dpr = cv.dpr || 1; const d = Math.hypot(p.x - agent.x, p.z - agent.z);
     let h = '<b>' + esc(p.known === false ? '???' : p.n) + '</b>' + (p.rank ? '<div style="opacity:.75">' + esc(p.rank) + '</div>' : '') + '<div style="opacity:.75">' + fmtD(d) + ' від вас</div>';
@@ -218,7 +219,7 @@ export function createNav(o){
     if(p.way){ if(P.ways[p.way.id]) btns.push('<button data-p="tp">💠 Перенестися</button>'); else h += '<div style="margin-top:4px;opacity:.8">Підійдіть до каменя, щоб його пробудити.</div>'; }
     btns.push('<button data-p="go"' + (p.way && P.ways[p.way.id] ? ' class="g"' : '') + '>🚶 Йти сюди</button>');
     h += '<div class="nv-pb">' + btns.join('') + '<button class="g" data-p="x">✕</button></div>';
-    pop.innerHTML = h; pop.style.left = (sx/dpr) + 'px'; pop.style.top = (sy/dpr) + 'px'; pop.classList.add('on');
+    pop.innerHTML = h; if(p.id)pop.dataset.target=p.id;else delete pop.dataset.target; pop.style.left = (sx/dpr) + 'px'; pop.style.top = (sy/dpr) + 'px'; pop.classList.add('on');
     pop.querySelectorAll('[data-p]').forEach(b => b.onclick = e => { e.stopPropagation(); const k = b.dataset.p; if(k === 'x') return hidePop(); if(k === 'enter'&&entrance){closeMap();o.enterBuilding?.(entrance.id);} if(k === 'go'){ closeMap(); o.walkTo(p.x, p.z); } if(k === 'tp') travel(p.way); });
   }
   function travel(w){
@@ -242,13 +243,30 @@ export function createNav(o){
   function tap(sx, sy){
     const dpr = cv.dpr || 1; let best = null, bd = 26*dpr;
     pois().forEach(p => { if(p.way && !P.ways[p.way.id] && view.s < 1.1) return; const [px, py] = w2s(p.x, p.z); const d = Math.hypot(px - sx, py - sy); if(d < bd){ bd = d; best = { ...p, known: p.always || p.way || p.id === 'dun' ? true : known(p.id) }; } });
-    const npc=selectedNPC();if(npc){const [nx,nz]=w2s(npc.a.x,npc.a.z);if(Math.hypot(nx-sx,nz-sy)<26*dpr)return showPop({n:npc.def.name,x:npc.a.x,z:npc.a.z,rank:npc.def.place||npcPlace(npc)},nx,nz);}
+    const npc=selectedNPC();if(npc){const [nx,nz]=w2s(npc.a.x,npc.a.z);if(Math.hypot(nx-sx,nz-sy)<26*dpr)return showPop({id:npc.def.id,n:npc.def.name,x:npc.a.x,z:npc.a.z,rank:npc.def.place||npcPlace(npc)},nx,nz);}
     if(best) return showPop(best, sx, sy);
     const [wx, wz] = s2w(sx, sy); const navigableSea=seaContains(wx,wz)&&seaWeight(wx,wz)>.05&&heightAt(wx,wz)<-.55;
     if(!navigableSea && landDist(wx, wz) < 1 && Math.hypot(wx - CITY2.x, wz - CITY2.z) > CITY2.R + 2 && Math.hypot(wx, wz) > WALL_R + 2) { hidePop(); return; }
     showPop({ n: navigableSea?'Західне море':'Ця точка', x: wx, z: wz }, sx, sy);
   }
-  npcSelect.onchange=()=>{hidePop();const n=selectedNPC();if(!n){drawMap();return;}view.x=n.a.x;view.z=n.a.z;view.s=Math.min(6,Math.max(2.5,view.s));drawMap();const [sx,sy]=w2s(n.a.x,n.a.z);showPop({n:n.def.name,x:n.a.x,z:n.a.z,rank:n.def.place||npcPlace(n)},sx,sy);};
+  // Reconcile the actual select value before rendering, even when a native
+  // select only emits input or the next animation frame sees the new value first.
+  // Keep explicit popup dismissal intact until the player selects a new target.
+  function syncNpcSelection(){
+    const value=npcSelect.value;
+    if(value===lastNpcValue)return false;
+    lastNpcValue=value;
+    hidePop();
+    const n=selectedNPC();
+    if(!n||!Number.isFinite(n.a.x)||!Number.isFinite(n.a.z))return true;
+    view.x=n.a.x;view.z=n.a.z;view.s=Math.min(6,Math.max(2.5,view.s));
+    const [sx,sy]=w2s(n.a.x,n.a.z);
+    showPop({id:n.def.id,n:n.def.name,x:n.a.x,z:n.a.z,rank:n.def.place||npcPlace(n)},sx,sy);
+    return true;
+  }
+  function onNpcSelection(){if(syncNpcSelection())drawMap();}
+  npcSelect.addEventListener('input',onNpcSelection);
+  npcSelect.addEventListener('change',onNpcSelection);
   map.querySelector('[data-n=close]').onclick = e => { e.stopPropagation(); closeMap(); };
   map.querySelector('[data-n=me]').onclick = e => { e.stopPropagation(); view.x = agent.x; view.z = agent.z; drawMap(); };
   window.addEventListener('resize', () => { if(map.classList.contains('on')){ sizeCanvas(); drawMap(); } });
