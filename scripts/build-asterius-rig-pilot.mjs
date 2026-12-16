@@ -55,10 +55,21 @@ for(const prim of doc.getRoot().listNodes().find(n=>n.getSkin()&&n.getMesh()).ge
 // Recompute grounded collapse after modifying the weight field.
 const oldDeath=doc.getRoot().listAnimations().find(a=>a.getName()==='PilotDeath');
 oldDeath.dispose();addPilotDeath(doc,result.bones);
+// Sample the actual skinned sole positions, then bake only a common vertical
+// translation into each gait. No joint-angle or mesh-edge changes.
+const grounding=auditHeroDeformation(doc,61,{recordFloor:true});
+const hip=result.bones.get('Hips'),restHip=hip.getTranslation(),buffer=doc.getRoot().listBuffers()[0];
+for(const name of ['AsteriusWalk','AsteriusRun']){
+ const clip=doc.getRoot().listAnimations().find(a=>a.getName()===name),curve=grounding.clips.find(a=>a.name===name).floorCurve;
+ const input=doc.createAccessor(name+'-ground-time').setType('SCALAR').setArray(new Float32Array(curve.map(p=>p[0]))).setBuffer(buffer);
+ const output=doc.createAccessor(name+'-ground-hips').setType('VEC3').setArray(new Float32Array(curve.flatMap(p=>[restHip[0],restHip[1]-p[1],restHip[2]]))).setBuffer(buffer);
+ const sampler=doc.createAnimationSampler().setInput(input).setOutput(output).setInterpolation('LINEAR');
+ clip.addSampler(sampler).addChannel(doc.createAnimationChannel().setTargetNode(hip).setTargetPath('translation').setSampler(sampler));
+}
 const glb=await io.writeBinary(doc),check=await io.readBinary(glb),after=analyzeRigGeometry(check),b=boundsOf(after.points);
 if(after.points.length!==before.points.length||b.min.some((x,i)=>Math.abs(x-bounds.min[i])>1e-5)||b.max.some((x,i)=>Math.abs(x-bounds.max[i])>1e-5))throw Error('Asterius rest geometry changed');
 if(check.getRoot().listSkins().length!==1||check.getRoot().listSkins()[0].listJoints().length!==22||result.maxWeightError>1e-5||after.animations.length!==7)throw Error('Asterius integrity failed');
 const deformation=auditHeroDeformation(check,41);
-const qualified=deformation.restMaxDrift<1e-5&&deformation.clips.length===7&&deformation.clips.every(c=>c.maxOverDouble===0&&c.maxUnderHalf===0);
+const qualified=deformation.restMaxDrift<1e-5&&deformation.clips.length===7&&deformation.clips.every(c=>c.maxOverDouble===0&&c.maxUnderHalf===0)&&deformation.clips.filter(c=>/Asterius(Walk|Run)/.test(c.name)).every(c=>Math.abs(c.minFloorError)<.002&&Math.abs(c.maxFloorError)<.002);
 const report={stage:'experimental-not-deployed',baseline,diffusion,source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),joints,vertices:result.vertices,influencedJoints:result.influenced,axeMaskVertices:result.rigid,maxWeightError:Math.max(result.maxWeightError,...diffusion.map(d=>d.maxWeightError)),animations:after.animations,deformation,qualified,warning:'Experimental rig; axe fused with hand, collision and visual approval outstanding. Failed deformation gate must not be bypassed.'};
 await writeFile(join(out,'asterius-pilot.glb'),glb);await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));console.log('ASTERIUS RIG PILOT',JSON.stringify(report));

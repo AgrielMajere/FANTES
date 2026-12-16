@@ -103,7 +103,7 @@ async function load(model,ctx,thumb=false){
  if(model.slime){const inst=makeSlime(model.slime);let mode='Idle';
   return {obj:inst.obj,clips:['Idle','Walk','Attack','Hit','Death'].map(name=>({id:name,name,source:'Процедурна'})),select(id){mode=id;if(['Attack','Hit','Death'].includes(id))inst.oneShot(id);return null;},tick:dt=>inst.update(dt,mode==='Walk'),dispose(){resources(inst.obj);}};
  }
- const inst=await make({... (model.spec||{body:model.body,height:model.height,look:{hat:false},gear:{}}),originalColor:!!model.originalColor,knightHandMotion:!!model.knightHandMotion});
+ const inst=await make({... (model.spec||{body:model.body,height:model.height,look:{hat:false},gear:{}}),originalColor:!!model.originalColor,knightHandMotion:!!model.knightHandMotion,asteriusLegacy:!!model.asteriusLegacy});
  if(model.knightHandMotion)inst.obj.userData.knightHandMotion=inst.knightHands.report;
  const clips=inst.reviewAnimations?.()||[];let moving=false;
  return {obj:inst.obj,clips,select(id){const result=inst.reviewPlay(id);moving=!!result&&/^game:(Walk|Run)$/.test(id);return result;},tick:dt=>{inst.update(dt,moving);inst.tick?.(dt);},dispose(){inst.mixer?.stopAllAction();resources(inst.obj,false);}};
