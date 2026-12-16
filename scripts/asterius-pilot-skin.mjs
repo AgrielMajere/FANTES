@@ -49,3 +49,12 @@ export function addAsteriusAnimations(doc,bones){
   }
  }
 }
+
+// Explicit source-calibrated axe-only anchors, away from the fused grip.
+// Reference projection 17020637487; this does not certify the grip boundary.
+export function asteriusRigidAnchor(bounds,point){
+ const scale=300/Math.max(...bounds.size),x=180+(point[0]-bounds.center[0])*scale,y=238-(point[1]-bounds.center[1])*scale,s=540-(point[2]-bounds.center[2])*scale;
+ const amount=smooth((12-Math.abs(x-94))/5)*smooth((y-225)/10)*smooth((326-y)/8)*Math.max(smooth((520-s)/12),smooth((s-580)/12));
+ return amount>0?{joint:13,amount}:null;
+}
+export function asteriusRankFactor(bounds,point){const y=238-(point[1]-bounds.center[1])*300/Math.max(...bounds.size);return 1-.35*smooth((y-280)/20);}

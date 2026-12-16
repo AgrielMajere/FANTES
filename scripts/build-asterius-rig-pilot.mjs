@@ -11,7 +11,7 @@ import {verifyReviewAsset} from './verify-review-asset.mjs';
 import {analyzeRigGeometry,boundsOf} from './hero-rig-geometry.mjs';
 import {skinPilot,addPilotDeath} from './hero-pilot-skin.mjs';
 import {auditHeroDeformation} from './audit-hero-deformation.mjs';
-import {asteriusLandmarks,asteriusAxeMask,addAsteriusAnimations} from './asterius-pilot-skin.mjs';
+import {asteriusLandmarks,asteriusAxeMask,addAsteriusAnimations,asteriusRigidAnchor,asteriusRankFactor} from './asterius-pilot-skin.mjs';
 import {smoothSurfaceWeights} from './surface-weight-diffusion.mjs';
 const out=process.argv[2]||'asterius-rig-pilot';
 await mkdir(out,{recursive:true});await MeshoptDecoder.ready;
@@ -37,7 +37,19 @@ const diffusion=[];
 for(const prim of doc.getRoot().listNodes().find(n=>n.getSkin()&&n.getMesh()).getMesh().listPrimitives()){
  const pos=prim.getAttribute('POSITION'),ja=prim.getAttribute('JOINTS_0'),wa=prim.getAttribute('WEIGHTS_0');
  const indices=prim.getIndices()?.getArray()||Uint32Array.from({length:pos.getCount()},(_,i)=>i);
- const fit=smoothSurfaceWeights(pos.getArray(),indices,ja.getArray(),wa.getArray(),22);
+ const positions=pos.getArray();
+ // Source vertex order and original hash are verified; these are the two
+ // failing run edges measured on baseline artifact 17023075713.
+ if(pos.getCount()!==14628)throw Error('Asterius calibrated topology changed');
+ const point=i=>Array.from(positions.subarray(i*3,i*3+3));
+ const patches=[{vertices:[216,310],radius:.015},{vertices:[3705,3944],radius:.015}];
+ const fit=smoothSurfaceWeights(positions,indices,ja.getArray(),wa.getArray(),22,{
+  iterations:360,patches,anchors:i=>asteriusRigidAnchor(bounds,point(i)),rankFactor:i=>asteriusRankFactor(bounds,point(i))
+ });
+ let rigidCount=0,rigidError=0;
+ for(let i=0;i<pos.getCount();i++){if(asteriusRigidAnchor(bounds,point(i))?.amount!==1)continue;rigidCount++;let handWeight=0;for(let k=0;k<4;k++)if(fit.joints[i*4+k]===13)handWeight+=fit.weights[i*4+k];rigidError=Math.max(rigidError,Math.abs(1-handWeight));}
+ if(!rigidCount||rigidError>1e-6)throw Error('Asterius rigid axe anchors lost');
+ fit.report.rigidCount=rigidCount;fit.report.rigidError=rigidError;
  ja.setArray(fit.joints);wa.setArray(fit.weights);diffusion.push(fit.report);
 }
 // Recompute grounded collapse after modifying the weight field.

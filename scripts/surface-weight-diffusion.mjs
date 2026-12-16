@@ -1,6 +1,6 @@
 // Surface-connected skin weight diffusion, including near-coincident UV seams.
 // No vertex positions, bone transforms or animation amplitudes are changed.
-export function smoothSurfaceWeights(positions,indices,joints,weights,jointCount,{iterations=240,seam=.00015,minEdge=.002}={}){
+export function smoothSurfaceWeights(positions,indices,joints,weights,jointCount,{iterations=240,seam=.00015,minEdge=.002,anchors=null,patches=[],rankFactor=null}={}){
  const n=positions.length/3;
  if(!Number.isInteger(n)||!n||joints.length!==n*4||weights.length!==n*4||jointCount<5)throw Error('Invalid surface weights');
  const links=Array.from({length:n},()=>new Map());
@@ -17,21 +17,36 @@ export function smoothSurfaceWeights(positions,indices,joints,weights,jointCount
  let field=new Float64Array(n*jointCount),next=new Float64Array(field.length);
  for(let i=0;i<n;i++)for(let k=0;k<4;k++){const j=joints[i*4+k],w=weights[i*4+k];if(j>=jointCount||!Number.isFinite(w)||w<0)throw Error('Invalid initial influence');field[i*jointCount+j]+=w;}
  const original=field.slice();
+ const pins=anchors?Array.from({length:n},(_,i)=>anchors(i)):null;
+ if(pins?.some(p=>p&&(!Number.isFinite(p.amount)||p.amount<0||p.amount>1||!Number.isInteger(p.joint)||p.joint<0||p.joint>=jointCount)))throw Error('Invalid rigid anchor');
  for(let step=0;step<iterations;step++){
   for(let i=0;i<n;i++){
    const off=i*jointCount,ns=neighbors[i];
    if(!ns.length){next.set(field.subarray(off,off+jointCount),off);continue;}
    for(let k=0;k<jointCount;k++)next[off+k]=.5*field[off+k];
    for(const [j,w] of ns){const from=j*jointCount,f=.5*w;for(let k=0;k<jointCount;k++)next[off+k]+=f*field[from+k];}
+   const pin=pins?.[i];if(pin?.amount){for(let k=0;k<jointCount;k++)next[off+k]*=1-pin.amount;next[off+pin.joint]+=pin.amount;}
    let sum=0;for(let k=0;k<jointCount;k++)sum+=next[off+k];
    if(!(sum>0))throw Error('Empty diffused weight field');
    for(let k=0;k<jointCount;k++)next[off+k]/=sum;
   }
   [field,next]=[next,field];
  }
+ // Local geodesic corrections: only nearby connected vertices share the
+ // mean field of a measured failing edge. Never bridge unrelated islands.
+ const reference=field.slice();
+ for(const {vertices:seeds,radius} of patches){
+  if(!(radius>0)||!seeds.length||seeds.some(i=>!Number.isInteger(i)||i<0||i>=n))throw Error('Invalid local patch');
+  const target=new Float64Array(jointCount),d=new Float64Array(n).fill(Infinity),queue=new Set(seeds);
+  for(const i of seeds){d[i]=0;for(let k=0;k<jointCount;k++)target[k]+=reference[i*jointCount+k]/seeds.length;}
+  while(queue.size){let i=-1,best=Infinity;for(const j of queue)if(d[j]<best){i=j;best=d[j];}queue.delete(i);if(best>radius)break;
+   for(const j of links[i].keys()){const nd=best+Math.max(1e-6,dist(i,j));if(nd<d[j]&&nd<=radius){d[j]=nd;queue.add(j);}}
+  }
+  for(let i=0;i<n;i++)if(d[i]<radius){const t=1-d[i]/radius,u=t*t*(3-2*t);for(let k=0;k<jointCount;k++)field[i*jointCount+k]=(1-u)*field[i*jointCount+k]+u*target[k];}
+ }
  const outJ=new Uint16Array(n*4),outW=new Float32Array(n*4),changes=new Float64Array(n);let maxWeightError=0,dominantChanged=0;
  for(let i=0;i<n;i++){
-  const off=i*jointCount,order=Array.from({length:jointCount},(_,k)=>k).sort((a,b)=>field[off+b]-field[off+a]||a-b),threshold=field[off+order[4]];
+  const off=i*jointCount,order=Array.from({length:jointCount},(_,k)=>k).sort((a,b)=>field[off+b]-field[off+a]||a-b),threshold=field[off+order[4]]*(rankFactor?rankFactor(i):1);
   let top=order.slice(0,4).map(j=>Math.max(0,field[off+j]-threshold)),sum=top.reduce((s,w)=>s+w,0);
   if(sum<1e-12){top=order.slice(0,4).map(j=>field[off+j]);sum=top.reduce((s,w)=>s+w,0);}
   if(!(sum>0))throw Error('Empty sparse weights');
@@ -42,5 +57,5 @@ export function smoothSurfaceWeights(positions,indices,joints,weights,jointCount
   changes[i]=delta.reduce((s,w)=>s+Math.abs(w),0);
   maxWeightError=Math.max(maxWeightError,Math.abs(outW.slice(i*4,i*4+4).reduce((s,w)=>s+w,0)-1));
  }
- return {joints:outJ,weights:outW,report:{iterations,seamPairs,vertices:n,maxWeightError,dominantChanged,meanWeightL1:changes.reduce((s,w)=>s+w,0)/n,maxWeightL1:changes.reduce((s,w)=>Math.max(s,w),0)}};
+ return {joints:outJ,weights:outW,report:{iterations,seamPairs,vertices:n,anchorVertices:pins?.filter(p=>p?.amount>0).length||0,fullyPinned:pins?.filter(p=>p?.amount>=.999999).length||0,patches:patches.length,maxWeightError,dominantChanged,meanWeightL1:changes.reduce((s,w)=>s+w,0)/n,maxWeightL1:changes.reduce((s,w)=>Math.max(s,w),0)}};
 }
