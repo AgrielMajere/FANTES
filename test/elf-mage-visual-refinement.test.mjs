@@ -1,0 +1,14 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {elfMageGarmentCorrection} from '../scripts/elf-mage-rig.mjs';
+import {paintMageFace} from '../scripts/elf-mage-face-texture.mjs';
+test('garment correction removes left-arm bleed, preserves sleeve and existing bone slots',()=>{
+ const j=[8,2,0,7],w=[.35,.4,.15,.1],r=elfMageGarmentCorrection([.08,.08,0],j,w);
+ assert.deepEqual(r.indices,j);assert.ok(r.after<.01);assert.ok(Math.abs(r.weights.reduce((s,v)=>s+v,0)-1)<1e-12);
+ assert.deepEqual(elfMageGarmentCorrection([.35,0,0],j,w).weights,w);
+ assert.deepEqual(elfMageGarmentCorrection([-.31,.9,.27],[13,0,1,2],[1,0,0,0]).weights,[1,0,0,0]);
+});
+test('face repaint adds bounded eye detail and preserves unrelated texture',()=>{
+ const source=[190,145,125];assert.deepEqual(paintMageFace(source,0,0),source);
+ const pupil=paintMageFace(source,244,282),sclera=paintMageFace(source,259,282);
+ assert.ok(pupil[0]<100&&sclera[0]>190);assert.ok([...pupil,...sclera].every(v=>v>=0&&v<=255));
+});

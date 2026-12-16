@@ -1,7 +1,7 @@
 // Audited mage asset; fixed outfit and staff for the magic-class appearance.
 export const ELF_MAGE_PREVIEW=Object.freeze({
  body:'nm_review_mint_elf_mage_character',modelId:'mint-creatures:elf-mage-character:model',
- sourceAsset:'review_a0415b210f948e23783d.glb',asset:'elf-mage-rig-preview-v2.glb',
+ sourceAsset:'review_a0415b210f948e23783d.glb',asset:'elf-mage-rig-preview-v3.glb',
  joints:22,activeJoints:18,clips:Object.freeze(['MageIdle','MageWalk','MageRun','MageCast','MageCastLong','MageHit','PilotDeath'])
 });
 

@@ -49,3 +49,20 @@ export function fitElfMageRobe(bounds,point,indices,weights){
  const sum=top.reduce((s,i)=>s+field[i],0);if(!(sum>0))throw Error('Empty robe skin field');
  return {indices:top,weights:top.map(i=>field[i]/sum)};
 }
+
+// Correct arm bleed into the dress while retaining the actual sleeve and hand.
+// Calibrated against exported v2 GLB (artifact 17036601158). Reuse only
+// existing influences: introducing a fifth bone and re-pruning makes UV
+// seam duplicates and short edges unstable.
+export function elfMageGarmentCorrection(point,indices,weights){
+ const [x,y]=point;
+ let arm=0,non=0;
+ const isArm=j=>j>=7&&j<=9;
+ for(let k=0;k<4;k++){if(isArm(indices[k]))arm+=weights[k];else non+=weights[k];}
+ const boundary=.18+Math.max(0,.3-y)*.23;
+ const amount=smooth((boundary-x)/.09)*smooth((.54-y)/.16)*smooth((y+.36)/.18)*smooth((x+.05)/.1)*smooth(non/.20);
+ if(amount<=0||arm<=0||non<=1e-7)return {indices:Array.from(indices),weights:Array.from(weights),amount:0,before:arm,after:arm};
+ const out=Array.from(weights,(w,k)=>w*(isArm(indices[k])?1-amount:1+arm*amount/non));
+ const total=out.reduce((s,w)=>s+w,0);for(let k=0;k<4;k++)out[k]/=total;
+ return {indices:Array.from(indices),weights:out,amount,before:arm,after:out.reduce((s,w,k)=>s+(isArm(indices[k])?w:0),0)};
+}

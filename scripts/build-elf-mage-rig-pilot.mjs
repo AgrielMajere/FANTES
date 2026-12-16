@@ -1,3 +1,4 @@
+import {refineMageFaceTexture} from './elf-mage-face-texture.mjs';
 import {staffEmissionPoint} from './elf-mage-staff-emission.mjs';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -15,7 +16,7 @@ import {skinPilot,addPilotDeath} from './hero-pilot-skin.mjs';
 import {smoothSurfaceWeights} from './surface-weight-diffusion.mjs';
 import {auditHeroDeformation} from './audit-hero-deformation.mjs';
 import {addAsteriusAnimations,gaitCandidate} from './asterius-pilot-skin.mjs';
-import {elfMageLandmarks,elfMageStaffAnchor,ELF_MAGE_PROFILES,scaledMageProfile,fitElfMageRobe} from './elf-mage-rig.mjs';
+import {elfMageLandmarks,elfMageStaffAnchor,ELF_MAGE_PROFILES,scaledMageProfile,fitElfMageRobe,elfMageGarmentCorrection} from './elf-mage-rig.mjs';
 const out=process.argv[2]||'elf-mage-rig-pilot';
 await mkdir(out,{recursive:true});await MeshoptDecoder.ready;
 const io=new NodeIO().registerExtensions([KHRDracoMeshCompression,EXTMeshoptCompression,KHRMeshQuantization]).registerDependencies({'draco3d.decoder':await draco3d.createDecoderModule(),'meshopt.decoder':MeshoptDecoder});
@@ -49,9 +50,17 @@ for(const prim of node.getMesh().listPrimitives()){
   if(old.reduce((s,v)=>s+Math.abs(v),0)>1e-6)robeChanged++;
   robeWeightError=Math.max(robeWeightError,Math.abs(ws.reduce((s,w)=>s+w,0)-1));
  }
+ let garmentChanged=0,garmentCore=0,garmentBefore=0,garmentAfter=0,garmentMax=0;
+ for(let i=0;i<pos.getCount();i++){
+  const off=i*4,ids=fit.joints.subarray(off,off+4),ws=fit.weights.subarray(off,off+4),point=Array.from(xyz.subarray(i*3,i*3+3));
+  const r=elfMageGarmentCorrection(point,ids,ws);
+  if(r.amount>0&&r.before-r.after>1e-6)garmentChanged++;
+  if(r.amount>.95){garmentCore++;garmentBefore+=r.before;garmentAfter+=r.after;garmentMax=Math.max(garmentMax,r.after);}
+  ws.set(r.weights);
+ }
  let rigidCount=0,rigidError=0;
  for(let i=0;i<pos.getCount();i++){if(anchor(i)?.amount!==1)continue;rigidCount++;let w=0;for(let k=0;k<4;k++)if(fit.joints[i*4+k]===13)w+=fit.weights[i*4+k];rigidError=Math.max(rigidError,Math.abs(1-w));}
- ja.setArray(fit.joints);wa.setArray(fit.weights);diffusion.push({...fit.report,robeChanged,robeWeightError,rigidCount,rigidError});
+ ja.setArray(fit.joints);wa.setArray(fit.weights);diffusion.push({...fit.report,robeChanged,robeWeightError,rigidCount,rigidError,garmentChanged,garmentCore,garmentBefore:garmentBefore/Math.max(1,garmentCore),garmentAfter:garmentAfter/Math.max(1,garmentCore),garmentMax});
 }
 // The source is fused, so use only vertices with a verified full wrist
 // influence to determine a position rigidly attached to the staff ornament.
@@ -90,13 +99,16 @@ for(const {name,floorCurve:curve} of grounding.clips){
  const sampler=doc.createAnimationSampler().setInput(input).setOutput(output).setInterpolation('LINEAR');
  clip.addSampler(sampler).addChannel(doc.createAnimationChannel().setTargetNode(hip).setTargetPath('translation').setSampler(sampler));
 }
+const faceTexture=await refineMageFaceTexture(doc,node);
 const glb=await io.writeBinary(doc),check=await io.readBinary(glb),after=analyzeRigGeometry(check),b=boundsOf(after.points);
 if(after.points.length!==before.points.length||b.min.some((x,i)=>Math.abs(x-bounds.min[i])>1e-5)||b.max.some((x,i)=>Math.abs(x-bounds.max[i])>1e-5))throw Error('Elf mage rest geometry changed');
 const verifiedStaff=check.getRoot().listNodes().find(n=>n.getName()==='FANTES_MageStaffEmission');
 const verifiedWrist=check.getRoot().listSkins()[0].listJoints().find(n=>n.getName()==='RightHand');
 if(!verifiedStaff||!verifiedWrist?.listChildren().includes(verifiedStaff)||verifiedStaff.getTranslation().some((x,i)=>Math.abs(x-staffEmission.offset[i])>1e-6))throw Error('Staff emission socket export mismatch');
 const deformation=auditHeroDeformation(check,121);
-const qualified=check.getRoot().listSkins()[0]?.listJoints().length===22&&after.animations.length===7&&selection.every(s=>s.scale!==null)&&diffusion.every(d=>d.rigidCount>0&&d.rigidError<1e-6&&d.maxWeightError<1e-5&&d.robeWeightError<1e-5)&&deformation.restMaxDrift<1e-5&&deformation.clips.length===7&&deformation.clips.every(c=>c.maxOverDouble===0&&c.maxUnderHalf===0)&&deformation.clips.filter(c=>groundedNames.includes(c.name)).every(c=>Math.abs(c.minFloorError)<.002&&Math.abs(c.maxFloorError)<.002);
+const verifiedMaterial=check.getRoot().listNodes().find(n=>n.getSkin()&&n.getMesh()).getMesh().listPrimitives()[0].getMaterial();
+if(verifiedMaterial.getBaseColorTexture().getSize()?.join('x')!=='4096x4096'||createHash('sha256').update(verifiedMaterial.getBaseColorTexture().getImage()).digest('hex')!==faceTexture.outputHash)throw Error('Face texture export mismatch');
+const qualified=check.getRoot().listSkins()[0]?.listJoints().length===22&&after.animations.length===7&&selection.every(s=>s.scale!==null)&&diffusion.every(d=>d.rigidCount>0&&d.rigidError<1e-6&&d.maxWeightError<1e-5&&d.robeWeightError<1e-5&&d.garmentChanged>1000&&d.garmentCore>0&&d.garmentAfter<.002&&d.garmentMax<.03)&&deformation.restMaxDrift<1e-5&&deformation.clips.length===7&&deformation.clips.every(c=>c.maxOverDouble===0&&c.maxUnderHalf===0)&&deformation.clips.filter(c=>groundedNames.includes(c.name)).every(c=>Math.abs(c.minFloorError)<.002&&Math.abs(c.maxFloorError)<.002);
 const activeJoints=new Set();for(const prim of check.getRoot().listNodes().find(n=>n.getSkin()&&n.getMesh()).getMesh().listPrimitives()){const j=prim.getAttribute('JOINTS_0').getArray(),w=prim.getAttribute('WEIGHTS_0').getArray();for(let k=0;k<j.length;k++)if(w[k]>.001)activeJoints.add(j[k]);}
-const report={stage:'experimental-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,joints,influencedJoints:activeJoints.size,initialInfluencedJoints:result.influenced,animations:after.animations,diffusion,staffEmission,selection,deformation,qualified,warning:'Leg landmarks under robe inferred; staff is fused. Separate garment and equipment collision, visual quality and gameplay not certified. Do not deploy from this report alone.'};
+const report={stage:'experimental-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,joints,influencedJoints:activeJoints.size,initialInfluencedJoints:result.influenced,animations:after.animations,diffusion,staffEmission,faceTexture,selection,deformation,qualified,warning:'Leg landmarks under robe inferred; staff is fused. Separate garment and equipment collision, visual quality and gameplay not certified. Do not deploy from this report alone.'};
 await writeFile(join(out,'elf-mage-pilot.glb'),glb);await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));console.log('ELF MAGE RIG PILOT',JSON.stringify(report));
