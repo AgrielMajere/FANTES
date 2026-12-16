@@ -37,10 +37,11 @@ try{
  await page.getByRole('button',{name:'Тест бойового контролера',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.hero-viewer')?.dataset.pilotEngine==='ready',{},{timeout:120000});
  await mageSelect.locator('option[value="CastLong"]').waitFor({state:'attached'});
- for(const name of ['Cast','CastLong']){
-  await mageSelect.selectOption(name);
-  await page.waitForFunction(()=>{const d=document.querySelector('.hero-viewer')?.dataset;return d?.pilotEngineCompleted==='1'&&d?.pilotEngineHits==='1';},{},{timeout:15000});
-  if(await page.locator('.hero-viewer').getAttribute('data-pilot-engine-action')!==name)throw Error('Elf mage controller '+name);
+ for(const name of ['Cast','CastLong','CastLong']){
+  const old=Number(await page.locator('.hero-viewer').getAttribute('data-pilot-engine-revision'));
+  if(await mageSelect.inputValue()===name)await page.getByRole('button',{name:'Повторити рух',exact:true}).click();
+  else await mageSelect.selectOption(name);
+  await page.waitForFunction(({name,old})=>{const d=document.querySelector('.hero-viewer')?.dataset;return d?.pilotEngineAction===name&&Number(d?.pilotEngineRevision)>old&&d?.pilotEngineCompleted==='1'&&d?.pilotEngineHits==='1';},{name,old},{timeout:15000});
  }
  if(!await page.locator('#create-submit').isDisabled())throw Error('Mage pilot must remain preview only');
  console.log('PASS elf mage creation preview and two native spell controller callbacks');
