@@ -1,3 +1,4 @@
+import {reconstructKnightHands} from './knight-hand-pilot.mjs';
 import {fillHeroFingerTracks} from './hero-finger-clips.mjs';
 import {exportHeroHandSurfaces} from './hero-hand-surface.mjs';
 import {measureHeroPalms} from './hero-palm-fit.mjs';
@@ -171,6 +172,13 @@ function buildBones(root, o){
 
 // ---------- figure factory ----------
 // spec: { body, height, width, look:{...}, gear:{ right:{type,...}, left:{type,...}, cape, hat, ears, tusks, robe, crown }, idle }
+// An audit clone, never a playable appearance or an edit to the cached source.
+export async function auditKnightHandPilot(){
+ const R=await rig('nm_review_armored_knight');
+ const obj=skClone(R.g.scene);
+ try{return reconstructKnightHands(obj,findBone);}
+ finally{obj.traverse(m=>{if(m.isSkinnedMesh){m.skeleton?.dispose();}});}
+}
 export async function make(spec){
   spec = spec || {};
   const body = spec.body || 'man';

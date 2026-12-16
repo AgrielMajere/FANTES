@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {KNIGHT_HANDS,knightFingerWeights} from '../src/knight-hand-pilot.mjs';
+test('pilot landmarks cover all 30 articulations with finite ordered chains',()=>{for(const side of ['Left','Right']){assert.equal(Object.keys(KNIGHT_HANDS[side]).length,5);for(const p of Object.values(KNIGHT_HANDS[side])){assert.equal(p.length,4);assert.ok(p.flat().every(Number.isFinite));assert.ok(p.every((q,i)=>!i||q[1]>p[i-1][1]));}}});
+test('weights stay within a single anatomical digit and never affect wrist origin',()=>{for(const side of ['Left','Right']){assert.deepEqual(knightFingerWeights(side,[0,0,0]),[]);for(const [name,points] of Object.entries(KNIGHT_HANDS[side])){const a=knightFingerWeights(side,points[2]);assert.ok(a.length,name);assert.ok(a.every(([k,w])=>k.startsWith(name)&&w>0&&w<=1));assert.ok(a.reduce((s,x)=>s+x[1],0)<=1.000001);}}});

@@ -50,6 +50,11 @@ try{
    }else if(result.flag)failed.push(hero.id+':unexpected flag');
   }catch(e){failed.push(hero.id);console.log('HERO GEAR ERROR',hero.id,String(e));}
  }
+ const pilot=await page.evaluate(()=>window.__gm.auditKnightHandPilot());
+ writeFileSync('hero-hand-surfaces/knight-pilot-report.json',JSON.stringify(pilot,null,2));
+ console.log('KNIGHT HAND PILOT',JSON.stringify(pilot));
+ if(pilot.bones!==30||!pilot.changed||Object.values(pilot.counts).some(n=>n<5)||pilot.restDrift>.001||pilot.maxWeightError>1e-5)failed.push('knight-pilot-integrity');
+ // Deformation gate is reported independently: this candidate is not playable.
  for(const id of ['nm_review_armored_knight','nm_review_female_knight']){
  const result=await page.evaluate(id=>window.__gm.auditHeroGear(id,true),id);
  console.log('EXACT IRON SWORD AUDIT',JSON.stringify(result));
