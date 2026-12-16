@@ -14,7 +14,7 @@ import {skinPilot,addPilotDeath} from './hero-pilot-skin.mjs';
 import {smoothSurfaceWeights} from './surface-weight-diffusion.mjs';
 import {auditHeroDeformation} from './audit-hero-deformation.mjs';
 import {addAsteriusAnimations} from './asterius-pilot-skin.mjs';
-import {giantLandmarks,giantClubAnchor,GIANT_PROFILES,scaledGiantProfile} from './giant-rig.mjs';
+import {giantLandmarks,giantClubAnchor,GIANT_PROFILES,scaledGiantProfile,GIANT_RECOVERY_GROUPS,giantTrackProfile,giantRecoveryCandidates} from './giant-rig.mjs';
 const out=process.argv[2]||'giant-rig-pilot';
 await mkdir(out,{recursive:true});await MeshoptDecoder.ready;
 const io=new NodeIO().registerExtensions([KHRDracoMeshCompression,EXTMeshoptCompression,KHRMeshQuantization]).registerDependencies({'draco3d.decoder':await draco3d.createDecoderModule(),'meshopt.decoder':MeshoptDecoder});
@@ -42,15 +42,28 @@ for(const prim of node.getMesh().listPrimitives()){
 }
 const selection=[];
 for(const profile of GIANT_PROFILES){
- const attempts=[];let accepted=false;
- for(const scale of [1,.75,.5,.25]){
+ const attempts=[],recovery=[];let selected=null,trackScales=null;
+ const evaluate=candidate=>{
   doc.getRoot().listAnimations().find(a=>a.getName()===profile.name)?.dispose();
-  addAsteriusAnimations(doc,result.bones,{profiles:[scaledGiantProfile(profile,scale)]});
-  const d=auditHeroDeformation(doc,61,{only:[profile.name]}).clips[0],pass=d.maxOverDouble===0&&d.maxUnderHalf===0;
-  attempts.push({scale,maxStretch:d.maxStretch,minRatio:d.minRatio,pass});
-  if(pass){selection.push({name:profile.name,scale,attempts});accepted=true;break;}
+  addAsteriusAnimations(doc,result.bones,{profiles:[candidate]});
+  const d=auditHeroDeformation(doc,121,{only:[profile.name]}).clips[0];
+  return {maxStretch:d.maxStretch,minRatio:d.minRatio,pass:d.maxOverDouble===0&&d.maxUnderHalf===0};
+ };
+ for(const scale of [1,.75,.5,.25]){
+  const audit=evaluate(scaledGiantProfile(profile,scale));attempts.push({scale,...audit});
+  if(audit.pass){selected=scale;trackScales=profile.tracks.map(()=>scale);break;}
  }
- if(!accepted)selection.push({name:profile.name,scale:null,attempts});
+ if(selected!==null&&selected<1){
+  for(const group of GIANT_RECOVERY_GROUPS[profile.name]||[]){
+   for(const candidate of giantRecoveryCandidates(profile,trackScales,group)){
+    const audit=evaluate(giantTrackProfile(profile,candidate));recovery.push({group,trackScales:candidate,...audit});
+    if(audit.pass){trackScales=candidate;break;}
+   }
+  }
+  // Reinstall the selected clip, never the last rejected trial.
+  if(!evaluate(giantTrackProfile(profile,trackScales)).pass)throw Error('Giant selected motion failed repeat audit: '+profile.name);
+ }
+ selection.push({name:profile.name,scale:selected,trackScales,recovery,attempts});
 }
 addPilotDeath(doc,result.bones);
 const groundedNames=GIANT_PROFILES.map(p=>p.name),grounding=auditHeroDeformation(doc,121,{recordFloor:true,only:groundedNames});

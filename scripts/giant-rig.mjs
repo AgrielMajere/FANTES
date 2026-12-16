@@ -32,3 +32,21 @@ export const GIANT_PROFILES=[
  {name:'GiantHit',duration:.64,tracks:[t('Spine1',X,[0,-.12,.04,0,0]),t('Head',X,[0,-.07,.02,0,0]),t('LeftArm',Z,[0,.05,.01,0,0])]}
 ];
 export const scaledGiantProfile=(p,scale)=>({...p,tracks:p.tracks.map(t=>({...t,angles:t.angles.map(v=>v*scale)}))});
+
+
+ // Recover useful motion without increasing every joint simultaneously.
+ // A group is accepted only if the entire mesh passes the sampled audit.
+export const GIANT_RECOVERY_GROUPS=Object.freeze({
+ GiantRun:[['LeftUpLeg','RightUpLeg'],['LeftLeg','RightLeg'],['Spine1'],['LeftArm']],
+ GiantSwing:[['RightArm'],['RightForeArm'],['Spine1'],['LeftArm']],
+ GiantSlam:[['RightArm'],['RightForeArm'],['Spine1'],['Head'],['LeftArm']]
+});
+export function giantTrackProfile(profile,scales){
+ if(scales.length!==profile.tracks.length||scales.some(s=>!Number.isFinite(s)||s<0||s>1))throw Error('Invalid giant track scales');
+ return {...profile,tracks:profile.tracks.map((track,i)=>({...track,angles:track.angles.map(a=>a*scales[i])}))};
+}
+export function giantRecoveryCandidates(profile,scales,group){
+ const indices=profile.tracks.flatMap((t,i)=>group.includes(t.joint)?[i]:[]);
+ if(!indices.length)return [];
+ return [1,.875,.75,.625,.5,.375].filter(s=>indices.every(i=>s>=scales[i])&&indices.some(i=>s>scales[i])).map(s=>scales.map((v,i)=>indices.includes(i)?s:v));
+}
