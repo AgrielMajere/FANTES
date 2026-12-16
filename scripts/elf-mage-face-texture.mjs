@@ -12,31 +12,41 @@ export function paintMageFace(rgb,x,y){
  const blend=(v,a)=>{a=clamp(a);for(let k=0;k<3;k++)c[k]=c[k]*(1-a)+v[k]*a;};
  for(const [cx,cy,sign] of [[246,282,1],[361,282,-1]]){
   const dx=x-cx,dy=y-cy;
-  if(Math.abs(dx)>58||Math.abs(dy)>38)continue;
-  blend([193,148,130],.78*g(dx,dy,24,10));
-  const ey=dy-sign*dx*.045,half=5.9*Math.pow(Math.max(0,1-(dx/24)**2),.65);
-  const edge=smooth((half-Math.abs(ey)+.75)/1.6)*smooth((24-Math.abs(dx)+.5)/1.5);
-  blend([211,207,195],edge*.94);
-  const iris=Math.hypot(dx+sign*1.8,ey+.4);
-  blend([65,85,73],edge*smooth((6.1-iris+.6)/1.2));
-  blend([27,35,31],edge*smooth((2.65-iris+.5)/.9));
-  blend([239,240,224],edge*g(dx+sign*1.8+1.4,ey+2,.95,.8)*.8);
-  blend([69,44,36],.88*Math.exp(-.5*((ey+half)/1.35)**2)*smooth((24-Math.abs(dx))/3));
-  blend([124,81,70],.5*Math.exp(-.5*((ey-half)/1.5)**2)*smooth((24-Math.abs(dx))/4));
-  const brow=dy+18+4*Math.max(0,1-(dx/27)**2);
-  blend([102,75,62],.57*Math.exp(-.5*(brow/2.7)**2)*smooth((28-Math.abs(dx))/7));
+  if(Math.abs(dx)>64||Math.abs(dy)>48)continue;
+  // Broader, feathered replacement removes the baked ghost eyes.
+  blend([201,159,142],.98*smooth((45-Math.abs(dx))/15)*smooth((23-Math.abs(dy))/9));
+  blend([185,140,126],.38*g(dx,dy+7,25,8));
+  const ey=dy-sign*dx*.065,half=7*Math.pow(Math.max(0,1-(dx/23)**2),.65);
+  const edge=smooth((half-Math.abs(ey)+.6)/1.5)*smooth((23-Math.abs(dx)+.5)/1.5);
+  blend([198,190,178],edge*.97);blend([177,167,157],edge*.28*smooth((-ey+2)/6));
+  const ix=dx+sign*1.1,iy=ey+.55,iris=Math.hypot(ix,iy);
+  blend([46,65,58],edge*smooth((7.3-iris+.4)/1.1));
+  blend([73,96,77],edge*smooth((6.3-iris)/1.1)*smooth((iris-2.3)/1.4));
+  blend([25,31,30],edge*smooth((2.9-iris+.4)/.8));
+  blend([240,237,223],edge*g(ix+2,iy+2.4,1.35,1.15)*.92);
+  blend([69,45,40],.90*Math.exp(-.5*((ey+half)/1.2)**2)*smooth((23-Math.abs(dx))/3));
+  blend([136,91,79],.52*Math.exp(-.5*((ey-half)/1.5)**2)*smooth((23-Math.abs(dx))/4));
+  const brow=dy+21+4*Math.max(0,1-(dx/27)**2);
+  blend([203,162,145],.90*g(dx,dy+21,30,8));
+  blend([111,86,76],.63*Math.exp(-.5*(brow/2.2)**2)*smooth((28-Math.abs(dx))/7));
  }
- // Soften the original smeared nose/lip region before adding subtle contours.
- blend([194,147,128],.54*g(x-300,y-365,16,9));
- blend([219,173,150],.28*g(x-300,y-349,7,11));
- blend([136,88,77],.72*(g(x-290,y-367,3.0,1.9)+g(x-310,y-367,3.0,1.9)));
- blend([189,139,121],.43*g(x-300,y-405,28,10));
- const dx=x-300,dy=y-405,shape=smooth((23-Math.abs(dx))/7),mid=1.3*Math.cos(dx/5)*Math.exp(-((dx/12)**2));
- blend([145,78,72],.75*shape*Math.exp(-.5*((dy-mid)/1.9)**2));
- blend([186,108,101],.5*shape*Math.exp(-.5*((dy-4.5)/2.3)**2));
- blend([222,161,143],.33*shape*Math.exp(-.5*((dy-5)/1)**2));
+ // Replace the original compressed nose/lip smears, not just overlay marks.
+ blend([203,161,143],.99*smooth((43-Math.abs(x-300))/15)*smooth((28-Math.abs(y-366))/10));
+ blend([181,137,123],.32*g(x-283,y-354,5,14)+.32*g(x-317,y-354,5,14));
+ blend([230,189,169],.38*g(x-300,y-344,6,21)+.18*g(x-300,y-360,9,5));
+ blend([152,104,91],.42*(g(x-289,y-366,5.5,3.7)+g(x-311,y-366,5.5,3.7)));
+ blend([115,76,65],.8*(g(x-290,y-368,3.1,1.55)+g(x-310,y-368,3.1,1.55)));
+ blend([195,148,134],.35*g(x-300,y-382,3.5,8));
+ const dx=x-300,dy=y-405,shape=smooth((25-Math.abs(dx))/6),mid=1.5*Math.cos(dx/5)*Math.exp(-((dx/13)**2));
+ blend([203,160,143],.99*smooth((46-Math.abs(dx))/14)*smooth((23-Math.abs(dy))/10));
+ blend([164,101,94],.71*shape*Math.exp(-.5*((dy+2.8-mid)/3)**2));
+ blend([181,116,107],.74*shape*Math.exp(-.5*((dy-4.1)/3)**2));
+ blend([119,74,69],.83*shape*Math.exp(-.5*((dy-mid)/1.05)**2));
+ blend([223,158,141],.42*shape*g(dx,dy-4.2,12,1.5));
+ blend([155,101,91],.35*(g(dx-24,dy,2,2)+g(dx+24,dy,2,2)));
  return c.map(v=>Math.max(0,Math.min(255,Math.round(v))));
 }
+
 const sha=b=>createHash('sha256').update(b).digest('hex');
 export async function refineMageFaceTexture(doc,node){
  const prim=node.getMesh().listPrimitives()[0],mat=prim.getMaterial(),base=mat?.getBaseColorTexture();

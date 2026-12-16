@@ -153,6 +153,10 @@ try{
  if(await host.getAttribute('data-pilot-error'))throw Error('Elf mage preview '+await host.getAttribute('data-pilot-error'));
  const opts=await card.locator('.clip option').allTextContents();
  if(opts.length!==7)throw Error('Elf mage clip count '+opts);
+ await card.locator('.mage-face-toggle').check();
+ if(await host.getAttribute('data-elf-mage-face')!=='true')throw Error('Mage portrait focus');
+ await card.locator('.mage-face-toggle').uncheck();
+ if(await host.getAttribute('data-elf-mage-face')!=='false')throw Error('Mage full body focus');
  for(const name of ['MageIdle','MageWalk','MageRun','MageCast','MageCastLong','MageHit','PilotDeath']){
   const index=opts.findIndex(x=>x.startsWith(name+' ·'));if(index<0)throw Error('Missing mage clip '+name);
   await card.locator('.clip').selectOption(String(index));if(await host.getAttribute('data-elf-mage-clip')!==name)throw Error('Mage selection '+name);

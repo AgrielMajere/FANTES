@@ -10,7 +10,7 @@ test('garment correction removes left-arm bleed, preserves sleeve and existing b
 test('face repaint adds bounded eye detail and preserves unrelated texture',()=>{
  const source=[190,145,125];assert.deepEqual(paintMageFace(source,0,0),source);
  const pupil=paintMageFace(source,244,282),sclera=paintMageFace(source,259,282);
- assert.ok(pupil[0]<100&&sclera[0]>190);assert.ok([...pupil,...sclera].every(v=>v>=0&&v<=255));
+ assert.ok(pupil[0]<100&&sclera[0]>175);assert.ok([...pupil,...sclera].every(v=>v>=0&&v<=255));
 });
 
 import {applyElfMageTextureQuality} from '../src/elf-mage-preview.mjs';
@@ -22,4 +22,9 @@ test('mage filtering respects GPU and updates shared textures once',()=>{
  applyElfMageTextureQuality(obj,16);assert.equal(updates,1);
  assert.deepEqual(applyElfMageTextureQuality(obj,4),{textures:1,anisotropy:4});
  assert.equal(updates,2);
+});
+
+test('face restoration suppresses old smeared lip and nose marks and keeps contours',()=>{
+ const source=[132,61,53],lip=paintMageFace(source,335,405),nostril=paintMageFace(source,290,368),skin=paintMageFace(source,300,377);
+ assert.ok(lip[0]>170&&lip[1]>115);assert.ok(nostril[0]<skin[0]);
 });

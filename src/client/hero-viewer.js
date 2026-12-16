@@ -16,16 +16,17 @@ export function mountViewer(host,id){
   const bar=document.createElement('div');bar.className='viewer-controls';
   const select=document.createElement('select');select.setAttribute('aria-label','Пробна анімація ельфа-мага');select.disabled=true;
   const replay=document.createElement('button');replay.type='button';replay.textContent='Повторити рух';replay.disabled=true;
-  const mode=document.createElement('button');mode.type='button';mode.textContent='Тест бойового контролера';mode.setAttribute('aria-pressed','false');bar.append(select,replay,mode);host.append(bar);
+  const face=document.createElement('button');face.type='button';face.textContent='Обличчя';face.setAttribute('aria-pressed','false');face.disabled=true;
+  const mode=document.createElement('button');mode.type='button';mode.textContent='Тест бойового контролера';mode.setAttribute('aria-pressed','false');bar.append(select,replay,face,mode);host.append(bar);
   const status=document.createElement('div');status.className='viewer-status';host.append(status);
   let preview=null,engine=false,generation=0;
   const mount=()=>{
-   preview?.dispose();const token=++generation;select.disabled=true;replay.disabled=true;replay.onclick=null;select.replaceChildren();status.textContent='Завантаження скелета ельфа-мага…';
+   preview?.dispose();const token=++generation;select.disabled=true;replay.disabled=true;face.disabled=true;replay.onclick=null;face.onclick=null;select.replaceChildren();status.textContent='Завантаження скелета ельфа-мага…';
    const model=engine?{...elfMagePreviewModel(),elfMageRig:false,pilotEngine:true,elfMageEngine:true,kind:'game'}:elfMagePreviewModel();
    preview=mountReviewViewer(host,model,(clips,api)=>{
     if(token!==generation)return;
     select.replaceChildren(...clips.map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;return o;}));select.disabled=false;
-    select.onchange=()=>api.select(select.value);replay.disabled=false;replay.onclick=()=>api.select(select.value);const idle=clips.find(c=>/Idle$/.test(c.name));if(idle){select.value=idle.id;api.select(idle.id);}
+    select.onchange=()=>api.select(select.value);replay.disabled=false;replay.onclick=()=>api.select(select.value);face.disabled=false;face.onclick=()=>{const enabled=face.getAttribute('aria-pressed')!=='true';if(api.focusMageFace(enabled)){face.setAttribute('aria-pressed',String(enabled));face.textContent=enabled?'Повний зріст':'Обличчя';}};if(face.getAttribute('aria-pressed')==='true')api.focusMageFace(true);const idle=clips.find(c=>/Idle$/.test(c.name));if(idle){select.value=idle.id;api.select(idle.id);}
     status.textContent=engine?'Тест заклинань у бойовому контролері · без ігрового пошкодження':'Скелетні анімації · 22 суглоби · клас Мислитель';
    },e=>{if(token===generation)status.textContent='Помилка 3D: '+e;});
   };
