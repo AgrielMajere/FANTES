@@ -1,4 +1,4 @@
-import {Vector3,Quaternion,AnimationClip} from 'three';
+import {Vector3,Quaternion,AnimationClip,PropertyBinding} from 'three';
 import {measureHeroPalms} from './hero-palm-fit.mjs';
 import {findBone} from './retarget.js';
 // Shared anatomical wrist guard for the reviewed humanoids. The wrist
@@ -26,7 +26,7 @@ export function wristAxes(root){
   if(!wrist?.isBone||!elbow?.isBone||wrist.parent!==elbow||!fit[side]?.localCenter)continue;
   const palm=new Vector3(...fit[side].localCenter),forearm=wrist.position.clone();
   if(palm.lengthSq()<1e-12||forearm.lengthSq()<1e-12)continue;
-  result[side]={name:wrist.name,palm,forearm};
+  result[side]={name:wrist.name,bone:wrist,palm,forearm};
  }
  return result;
 }
@@ -35,7 +35,8 @@ export function correctHeroWristClip(clip,root,action){
  if(!clip)return clip;
  const axes=wristAxes(root),limit=wristSwingLimit(action),report={};
  const tracks=clip.tracks.map(track=>{
-  const side=Object.keys(axes).find(s=>track.name===axes[s].name+'.quaternion');
+  let side=Object.keys(axes).find(s=>track.name===axes[s].name+'.quaternion');
+  if(!side){try{const binding=PropertyBinding.parseTrackName(track.name);if(binding.propertyName==='quaternion'){const node=PropertyBinding.findNode(root,binding.nodeName);side=Object.keys(axes).find(s=>axes[s].bone===node);}}catch{}}
   if(!side||track.getValueSize()!==4)return track;
   const {palm,forearm}=axes[side],copy=track.clone();
   let before=0,after=0,changed=0;

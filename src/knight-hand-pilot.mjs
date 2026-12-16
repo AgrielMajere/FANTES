@@ -171,9 +171,11 @@ export function reconstructKnightHands(root,findBone,{preview=false}={}){
   const si=m.geometry.attributes.skinIndex,sw=m.geometry.attributes.skinWeight;
   for(const i of before.keys()){
    const ids=read4(si,i),ws=read4(sw,i),byDigit=new Map();
-   for(let k=0;k<4;k++){const n=m.skeleton.bones[ids[k]]?.name||'',match=n.match(new RegExp('^'+side+'Hand(Thumb|Index|Middle|Ring|Pinky)[123]let minRatio=1,maxStretch=1,overDouble=0,underHalf=0,nonFinite=0,edges=0;const a=new Vector3(),b=new Vector3();for(const {m,edges:ee} of affected)for(const [i,j,len] of ee){const r=m.getVertexPosition(i,a).distanceTo(m.getVertexPosition(j,b))/len;edges++;if(!Number.isFinite(r)){nonFinite++;continue;}minRatio=Math.min(minRatio,r);maxStretch=Math.max(maxStretch,r);if(r>2)overDouble++;if(r<.5)underHalf++;}return {edges,minRatio,maxStretch,overDouble,underHalf,nonFinite};}};
-}
-));if(match)byDigit.set(match[1],(byDigit.get(match[1])||0)+ws[k]);}
+   for(let k=0;k<4;k++){
+    const n=m.skeleton.bones[ids[k]]?.name||'';
+    const match=/^(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)[123]$/.exec(n);
+    if(match&&match[1]===side)byDigit.set(match[2],(byDigit.get(match[2])||0)+ws[k]);
+   }
    const ranked=[...byDigit].sort((a,b)=>b[1]-a[1]);if(!ranked.length||ranked[0][1]<.45)continue;
    m.getVertexPosition(i,p);p.applyMatrix4(m.matrixWorld).applyMatrix4(inverse);if(p.toArray().every(Number.isFinite))samples.push({digit:ranked[0][0],point:p.toArray()});
   }
