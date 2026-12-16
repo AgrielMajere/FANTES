@@ -1,0 +1,76 @@
+import {chromium} from 'playwright-core';
+import {createServer} from 'node:http';
+import {createReadStream,statSync} from 'node:fs';
+import {resolve,extname,sep} from 'node:path';
+const label='elf-mage-combat',root=resolve('dist'),types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.glb':'model/gltf-binary','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.svg':'image/svg+xml'};
+const server=createServer((req,res)=>{try{const url=new URL(req.url,'http://localhost'),p=resolve(root,'.'+(url.pathname==='/'?'/index.html':decodeURIComponent(url.pathname)));if(!p.startsWith(root+sep)||!statSync(p).isFile()){res.writeHead(404).end();return;}res.setHeader('Content-Type',types[extname(p)]||'application/octet-stream');createReadStream(p).pipe(res);}catch{res.writeHead(404).end();}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+const page=await browser.newPage({viewport:{width:1100,height:760}}),errors=[];
+page.on('pageerror',e=>{errors.push(e.message);console.error('GAME ERROR',e.message);});
+page.on('console',m=>{if(m.type()==='warning'&&/FANTES WebRTC|Goblin pauldrons fit/.test(m.text()))console.log(m.text());});
+try{
+ await page.addInitScript(()=>localStorage.setItem('fantes-game-quality-v2','low'));
+ await page.goto('http://127.0.0.1:'+server.address().port+'/');
+ await page.locator('[data-action=play]').click({timeout:60000});
+ await page.locator('#combat-class').selectOption('thinker');
+ await page.locator('#hero-name').fill('Elf mage combat audit');
+ await page.locator('#create-submit').click();
+ await page.waitForURL('**/world.html?hero=*',{timeout:60000});
+ await page.waitForFunction(()=>window.__gm?.isReady(),{},{timeout:240000});
+ await page.locator('.gm-load').waitFor({state:'detached',timeout:60000});
+ const report=await page.evaluate(async()=>{
+  const g=window.__gm,c=g.combat();g.pause(true);
+  const start={x:g.agent.x,z:g.agent.z},oldCd=c.H.atkCd;
+  if(g.P.cls!=='mage'||!c.isHost())throw Error('Expected isolated mage world');
+  const body=await g.testElfMageAppearance(true),h=g.heroModel(),bones=new Set();
+  h.obj.traverse(o=>{if(o.isSkinnedMesh)for(const b of o.skeleton.bones)bones.add(b);});
+  if(body!=='nm_review_mint_elf_mage_engine_pilot'||bones.size!==22||h.attached.right||h.attached.left)throw Error('Mage skeleton / duplicate staff');
+  const clips=['Idle','Walk','Run','Cast','CastLong','Hit','Death'].map(name=>[name,h.reviewPlay('game:'+name)?.getClip?.().name||null]);
+  h.resetPilotMotion();
+  const evidence=[],dt=1/30;
+  let elapsed=0,shot=null;
+  const original=h.oneShot;
+  h.oneShot=(name,o={})=>{
+   if(!['Cast','CastLong'].includes(name))return original(name,o);
+   const record={name,start:elapsed,hitCount:0,doneCount:0,hitAt:null,duration:0};
+   shot=record;
+   record.duration=original(name,{...o,onHit:()=>{record.hitCount++;record.hitAt=elapsed-record.start;o.onHit?.();},onDone:()=>{record.doneCount++;o.onDone?.();}});
+   return record.duration;
+  };
+  const tick=()=>{elapsed+=dt;g.sim(1,dt);};
+  try{
+   for(const [idx,id,anim,cost,cd] of [[-1,'basic','Cast',0,0],[0,'fireball','Cast',12,4],[1,'frost','Cast',10,6],[2,'meteor','CastLong',30,16]]){
+    c.setTarget(null);c.H.atkCd=30;h.resetPilotMotion();
+    let target=null,spot=null;
+    // Prefer a real nonboss, nonpassive outdoor monster and a walkable position.
+    for(const m of c.monsters.filter(m=>!m.dead&&!m.dormant&&!m.def.passive&&!m.passive&&!m.def.aquatic&&!m.def.boss&&!m.horde&&Math.hypot(m.x,m.z)>130&&m.x<2500&&m.hp>Math.max(100,c.D.atk*2)).sort((a,b)=>Math.hypot(a.x-start.x,a.z-start.z)-Math.hypot(b.x-start.x,b.z-start.z))){
+     for(let i=0;i<8;i++){const a=i*Math.PI/4,x=m.x+Math.cos(a)*2.4,z=m.z+Math.sin(a)*2.4;if(!g.town.blocked(x,z,.45)){target=m;spot={x,z};break;}}
+     if(target)break;
+    }
+    if(!target)throw Error('No valid spell target '+id);
+    await c.ensureFigure(target.i);g.teleport(spot.x,spot.z);tick();tick();
+    h.resetPilotMotion();c.H.hp=c.D.maxHp;c.H.mp=c.D.maxMp;c.H.atkCd=30;c.H.cd[id]=0;c.setTarget(target);
+    const hp0=target.hp,mp0=c.H.mp;shot=null;
+    if(idx===-1){c.H.atkCd=0;for(let i=0;i<30&&!shot;i++)tick();}
+    else c.useSkill(idx);
+    if(!shot||shot.name!==anim||!(shot.duration>0))throw Error('No native spell '+id);
+    const observed=shot,spent=mp0-c.H.mp,cooldown=c.H.cd[id]||0;
+    c.setTarget(null);c.H.atkCd=30;
+    let early=false,firstDamage=null;
+    for(let i=0;i<150;i++){
+     tick();
+     if(target.hp<hp0&&firstDamage===null){firstDamage=elapsed-observed.start;early=observed.hitCount===0;}
+     if(firstDamage!==null&&observed.doneCount===1)break;
+    }
+    evidence.push({id,anim:observed.name,duration:observed.duration,hitAt:observed.hitAt,hitCount:observed.hitCount,doneCount:observed.doneCount,spent,cooldown,damage:hp0-target.hp,firstDamage,early,expectedCost:cost,expectedCooldown:cd});
+    c.setTarget(null);g.teleport(start.x,start.z);for(let i=0;i<30;i++)tick();
+   }
+   return {body,bones:bones.size,duplicateStaff:!!h.attached.right,clips,evidence};
+  }finally{h.oneShot=original;c.setTarget(null);c.H.atkCd=oldCd;g.teleport(start.x,start.z);await g.testElfMageAppearance(false);}
+ });
+ console.log('ELF MAGE WORLD COMBAT',JSON.stringify(report));
+ if(report.bones!==22||report.duplicateStaff||report.clips.some(x=>!x[1])||report.evidence.length!==4||report.evidence.some(e=>e.hitCount!==1||e.doneCount!==1||e.early||e.damage<=0||e.firstDamage===null||Math.abs(e.hitAt/e.duration-(e.anim==='Cast'?.55:.65))>.06||(e.id!=='basic'&&(Math.abs(e.spent-e.expectedCost)>.01||e.cooldown<e.expectedCooldown-.01))))throw Error('Elf mage spell combat failed '+JSON.stringify(report));
+ if(errors.length)throw Error(errors.join('; '));
+ console.log('PASS elf mage basic spell, fireball, frost, meteor, mana, cooldown and native impact');
+}catch(e){console.error('FAIL',String(e));throw e;}finally{await browser.close();server.close();}

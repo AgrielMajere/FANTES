@@ -1,3 +1,4 @@
+import {ELF_MAGE_IMPACT} from './elf-mage-preview.mjs';
 import {ASTERIUS_PREVIEW} from './asterius-preview.mjs';
 import {createAsteriusMotion} from './asterius-live-motion.mjs';
 import {modelGroundSupport} from './rigid-ground-support.mjs';
@@ -479,7 +480,7 @@ export async function make(spec){
     const a = play(name, { once: true, fade: o.fade == null ? .12 : o.fade, speed: o.speed, restart: true }); if(!a) { o.onHit && o.onHit(); o.onDone && o.onDone(); return 0; }
     const dur = a.getClip().duration/(o.speed || 1);
     locked = dur*(o.lockFrac || .92);
-    onceCb = { t: 0, dur, hitAt: dur*(o.hitAt == null ? .45 : o.hitAt), hit: o.onHit, done: o.onDone, hitFired: false, back: o.back, keep: o.keep };
+    onceCb = { t: 0, dur, hitAt: dur*((def.elfMageEngine&&ELF_MAGE_IMPACT[name]!=null)?ELF_MAGE_IMPACT[name]:(o.hitAt == null ? .45 : o.hitAt)), hit: o.onHit, done: o.onDone, hitFired: false, back: o.back, keep: o.keep };
     return dur;
   }
   // swing the arms a little away from the body (bulky clothes): world-space rotation about the facing axis

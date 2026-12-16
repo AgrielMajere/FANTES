@@ -40,4 +40,4 @@ BODIES[PILOT_ENGINE_BODY]={file:PILOT_HERO.asset.replace(/\.glb$/,''),height:1.8
 BODIES[PILOT_EQUIPMENT_BODY]={...BODIES[PILOT_ENGINE_BODY],file:PILOT_HERO.equipmentAsset.replace(/\.glb$/,''),pilotEquipment:true};
 
 // Private spell-motion test body; no persistence or creation-catalog registration.
-BODIES[ELF_MAGE_ENGINE_BODY]={file:ELF_MAGE_PREVIEW.asset.replace(/\.glb$/,''),height:1.8,yaw:0,bbox:true,nativeClips:ELF_MAGE_ENGINE_CLIPS,pilotEngine:true,previewOnly:true};
+BODIES[ELF_MAGE_ENGINE_BODY]={file:ELF_MAGE_PREVIEW.asset.replace(/\.glb$/,''),height:1.8,yaw:0,bbox:true,nativeClips:ELF_MAGE_ENGINE_CLIPS,pilotEngine:true,elfMageEngine:true,previewOnly:true};

@@ -1,5 +1,6 @@
 import {handDigitBones} from './retarget.js';
 import {PILOT_ENGINE_BODY} from './pilot-combat.mjs';
+import {ELF_MAGE_ENGINE_BODY} from './elf-mage-preview.mjs';
 import {seaContains} from './marine-zone.mjs';
 import {MOON_FORM} from './review-summons.mjs';
 import * as THREE from 'three';
@@ -421,7 +422,7 @@ export function open(ctx){
   }
   let spawnSeq = 0;
   async function spawnHero(testBody){
-    if(testBody&&(!(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)||testBody!==PILOT_ENGINE_BODY))throw Error('Pilot body restricted to test builds');
+    if(testBody&&(!(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)||![PILOT_ENGINE_BODY,ELF_MAGE_ENGINE_BODY].includes(testBody)))throw Error('Pilot body restricted to test builds');
     if(moonOriginal||combat?.H.moonRemaining>0)combat?.stopMoon();
     const seq = ++spawnSeq;
     const S = saveGet();
@@ -1055,7 +1056,8 @@ export function open(ctx){
   const networkTimer=setInterval(()=>{presenceOut(performance.now());refreshOnlineUI(true);},1000);
   const onPageShow=e=>{if(e.persisted)location.reload();};window.addEventListener('pageshow',onPageShow);
   state.stamina=()=>({...stamina});state.heroModel=()=>heroInst;if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__){state.auditKnightHandPilot=()=>F.auditKnightHandPilot();state.auditKnightHandMotion=()=>F.auditKnightHandMotion();state.auditAsteriusMotion=()=>F.auditAsteriusMotion();}
-  if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)state.testPilotAppearance=async enabled=>{if(!paused||P.cls!=='warrior'||combat?.H.dead||life.inInterior()||life.riding())throw Error('Pilot test requires paused outdoor warrior');combat?.setTarget(null);await spawnHero(enabled?PILOT_ENGINE_BODY:undefined);return heroInst.body;};state.auditHeroGear=async (body,exactSword=false,reviewHelm,includeHandSurfaces=false)=>{
+  if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)state.testPilotAppearance=async enabled=>{if(!paused||P.cls!=='warrior'||combat?.H.dead||life.inInterior()||life.riding())throw Error('Pilot test requires paused outdoor warrior');combat?.setTarget(null);await spawnHero(enabled?PILOT_ENGINE_BODY:undefined);return heroInst.body;};
+  if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)state.testElfMageAppearance=async enabled=>{if(!paused||P.cls!=='mage'||combat?.H.dead||life.inInterior()||life.riding())throw Error('Elf mage test requires paused outdoor mage');combat?.setTarget(null);await spawnHero(enabled?ELF_MAGE_ENGINE_BODY:undefined);return heroInst.body;};state.auditHeroGear=async (body,exactSword=false,reviewHelm,includeHandSurfaces=false)=>{
  const def=F.BODIES[body];if(!def?.heroNative)throw Error('Not reviewed playable hero '+body);
  const inst=await F.make({body,height:def.height,look:{hat:false},gear:{right:{type:'sword',reviewAsset:exactSword?'review_iron_sword':undefined},left:{type:'shield'},reviewHelm}});
  const entries=['right','left'].map(key=>{
