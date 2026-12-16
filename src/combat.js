@@ -303,7 +303,11 @@ export function createCombat(o){
   }
   function shoot(m, mult, opt){
     opt = opt || {};
-    const p = heroPos(); const from = new THREE.Vector3(p.x + Math.sin(hero.agent.heading)*.5, p.y + 1.35, p.z + Math.cos(hero.agent.heading)*.5);
+    const p = heroPos(); const fallback = new THREE.Vector3(p.x + Math.sin(hero.agent.heading)*.5, p.y + 1.35, p.z + Math.cos(hero.agent.heading)*.5);
+    // Native staff socket on the audited elf mage; other models and arrows
+    // retain their existing launch points. Damage and projectile speed unchanged.
+    const socket=!opt.arrow?hero.inst()?.spellOrigin?.():null;
+    const from=socket&&socket.toArray().every(Number.isFinite)&&socket.distanceTo(new THREE.Vector3(p.x,p.y,p.z))<3?socket:fallback;
     spawnProj(from, m, opt.color || '#7ad8ff', opt.speed || 22, opt.arrow, (tgt) => { hitMonster(tgt, mult, opt); if(opt.aoe){ const q = tgt; ring(q.x, monsterGround(q), q.z, opt.color, opt.aoe, .5); emit(q.x, monsterGround(q) + .6, q.z, 30, opt.color, 5, .6, .2); monsters.forEach(o2 => { if(o2 !== q && !o2.dead && Math.hypot(o2.x - q.x, o2.z - q.z) < opt.aoe) hitMonster(o2, mult*.6, opt); }); } }, opt.big);
   }
   function spawnProj(from, target, color, speed, arrow, onHit, big, hostile){

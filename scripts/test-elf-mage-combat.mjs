@@ -28,6 +28,9 @@ try{
   if(body!=='nm_review_mint_elf_mage_engine_pilot'||bones.size!==22||h.attached.right||h.attached.left)throw Error('Mage skeleton / duplicate staff');
   const clips=['Idle','Walk','Run','Cast','CastLong','Hit','Death'].map(name=>[name,h.reviewPlay('game:'+name)?.getClip?.().name||null]);
   h.resetPilotMotion();
+  const origin=h.spellOrigin;if(typeof origin!=='function')throw Error('Missing native staff source');
+  const restOrigin=origin(),emissions=[];
+  h.spellOrigin=()=>{const point=origin();emissions.push({point:point.toArray(),distance:point.distanceTo(restOrigin)});return point;};
   const evidence=[],dt=1/30;
   let elapsed=0,shot=null;
   const original=h.oneShot;
@@ -51,7 +54,7 @@ try{
     if(!target)throw Error('No valid spell target '+id);
     await c.ensureFigure(target.i);g.teleport(spot.x,spot.z);tick();tick();
     h.resetPilotMotion();c.H.hp=c.D.maxHp;c.H.mp=c.D.maxMp;c.H.atkCd=30;c.H.cd[id]=0;c.setTarget(target);
-    const hp0=target.hp,mp0=c.H.mp;shot=null;
+    const hp0=target.hp,mp0=c.H.mp;shot=null;const emissionStart=emissions.length;
     if(idx===-1){c.H.atkCd=0;for(let i=0;i<30&&!shot;i++)tick();}
     else c.useSkill(idx);
     if(!shot||shot.name!==anim||!(shot.duration>0))throw Error('No native spell '+id);
@@ -63,14 +66,14 @@ try{
      if(target.hp<hp0&&firstDamage===null){firstDamage=elapsed-observed.start;early=observed.hitCount===0;}
      if(firstDamage!==null&&observed.doneCount===1)break;
     }
-    evidence.push({id,anim:observed.name,duration:observed.duration,hitAt:observed.hitAt,hitCount:observed.hitCount,doneCount:observed.doneCount,spent,cooldown,damage:hp0-target.hp,firstDamage,early,expectedCost:cost,expectedCooldown:cd});
+    evidence.push({id,emissions:emissions.slice(emissionStart),anim:observed.name,duration:observed.duration,hitAt:observed.hitAt,hitCount:observed.hitCount,doneCount:observed.doneCount,spent,cooldown,damage:hp0-target.hp,firstDamage,early,expectedCost:cost,expectedCooldown:cd});
     c.setTarget(null);g.teleport(start.x,start.z);for(let i=0;i<30;i++)tick();
    }
    return {body,bones:bones.size,duplicateStaff:!!h.attached.right,clips,evidence};
-  }finally{h.oneShot=original;c.setTarget(null);c.H.atkCd=oldCd;g.teleport(start.x,start.z);await g.testElfMageAppearance(false);}
+  }finally{h.oneShot=original;h.spellOrigin=origin;c.setTarget(null);c.H.atkCd=oldCd;g.teleport(start.x,start.z);await g.testElfMageAppearance(false);}
  });
  console.log('ELF MAGE WORLD COMBAT',JSON.stringify(report));
- if(report.bones!==22||report.duplicateStaff||report.clips.some(x=>!x[1])||report.evidence.length!==4||report.evidence.some(e=>e.hitCount!==1||e.doneCount!==1||e.early||e.damage<=0||e.firstDamage===null||Math.abs(e.hitAt/e.duration-(e.anim==='Cast'?.55:.65))>.06||(e.id!=='basic'&&(Math.abs(e.spent-e.expectedCost)>.01||e.cooldown<e.expectedCooldown-.01))))throw Error('Elf mage spell combat failed '+JSON.stringify(report));
+ if(report.bones!==22||report.duplicateStaff||report.clips.some(x=>!x[1])||report.evidence.length!==4||report.evidence.some(e=>e.hitCount!==1||e.doneCount!==1||e.emissions.length!==(e.id==='meteor'?0:1)||e.emissions.some(s=>!s.point.every(Number.isFinite))||e.early||e.damage<=0||e.firstDamage===null||Math.abs(e.hitAt/e.duration-(e.anim==='Cast'?.55:.65))>.06||(e.id!=='basic'&&(Math.abs(e.spent-e.expectedCost)>.01||e.cooldown<e.expectedCooldown-.01))))throw Error('Elf mage spell combat failed '+JSON.stringify(report));
  if(errors.length)throw Error(errors.join('; '));
  console.log('PASS elf mage basic spell, fireball, frost, meteor, mana, cooldown and native impact');
 }catch(e){console.error('FAIL',String(e));throw e;}finally{await browser.close();server.close();}

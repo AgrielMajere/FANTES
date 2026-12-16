@@ -31,7 +31,7 @@ const elfMageDir=mkdtempSync(join(tmpdir(),'fantes-elf-mage-'));
 try{
  execFileSync(process.execPath,['scripts/build-elf-mage-rig-pilot.mjs',elfMageDir,'public/models/'+ELF_MAGE_PREVIEW.sourceAsset],{stdio:'inherit'});
  const report=JSON.parse(readFileSync(join(elfMageDir,'report.json'),'utf8')),file=join(elfMageDir,'elf-mage-pilot.glb');
- if(!report.qualified||report.influencedJoints!==ELF_MAGE_PREVIEW.activeJoints||Object.keys(report.joints).length!==ELF_MAGE_PREVIEW.joints||report.animations.length!==ELF_MAGE_PREVIEW.clips.length||ELF_MAGE_PREVIEW.clips.some(n=>!report.animations.includes(n))||report.selection.some(s=>s.scale!==1)||report.diffusion.some(d=>d.rigidCount!==1452||d.rigidError>1e-6)||createHash('sha256').update(readFileSync(file)).digest('hex')!==report.outputSha256)throw Error('Elf mage preview failed audit');
+ if(!report.qualified||report.influencedJoints!==ELF_MAGE_PREVIEW.activeJoints||Object.keys(report.joints).length!==ELF_MAGE_PREVIEW.joints||report.animations.length!==ELF_MAGE_PREVIEW.clips.length||ELF_MAGE_PREVIEW.clips.some(n=>!report.animations.includes(n))||report.selection.some(s=>s.scale!==1)||report.staffEmission?.count!==153||report.diffusion.some(d=>d.rigidCount!==1452||d.rigidError>1e-6)||createHash('sha256').update(readFileSync(file)).digest('hex')!==report.outputSha256)throw Error('Elf mage preview failed audit');
  cpSync(file,'public/models/'+ELF_MAGE_PREVIEW.asset);
 }finally{rmSync(elfMageDir,{recursive:true,force:true});}
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist',{recursive:true});

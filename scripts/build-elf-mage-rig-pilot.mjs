@@ -1,3 +1,4 @@
+import {staffEmissionPoint} from './elf-mage-staff-emission.mjs';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -52,6 +53,22 @@ for(const prim of node.getMesh().listPrimitives()){
  for(let i=0;i<pos.getCount();i++){if(anchor(i)?.amount!==1)continue;rigidCount++;let w=0;for(let k=0;k<4;k++)if(fit.joints[i*4+k]===13)w+=fit.weights[i*4+k];rigidError=Math.max(rigidError,Math.abs(1-w));}
  ja.setArray(fit.joints);wa.setArray(fit.weights);diffusion.push({...fit.report,robeChanged,robeWeightError,rigidCount,rigidError});
 }
+// The source is fused, so use only vertices with a verified full wrist
+// influence to determine a position rigidly attached to the staff ornament.
+const staffPoints=[];
+for(const prim of node.getMesh().listPrimitives()){
+ const p=prim.getAttribute('POSITION').getArray(),j=prim.getAttribute('JOINTS_0').getArray(),w=prim.getAttribute('WEIGHTS_0').getArray();
+ for(let i=0;i<p.length/3;i++){
+  let hand=0;for(let k=0;k<4;k++)if(j[i*4+k]===13)hand+=w[i*4+k];
+  if(hand<.999999)continue;
+  const point=v.fromArray(p,i*3).applyMatrix4(world).toArray();
+  if(elfMageStaffAnchor(bounds,point)?.amount===1&&point[1]>.7)staffPoints.push(point);
+ }
+}
+const staffEmission=staffEmissionPoint(staffPoints,joints.RightHand);
+if(staffEmission.count<20||staffEmission.point[1]<bounds.max[1]-.12||staffEmission.offset[1]<.4)throw Error('Unexpected staff emission cap');
+const staffSocket=doc.createNode('FANTES_MageStaffEmission').setTranslation(staffEmission.offset);
+result.bones.get('RightHand').addChild(staffSocket);
 const selection=[];
 for(const profile of ELF_MAGE_PROFILES){
  const attempts=[];let accepted=false;
@@ -75,8 +92,11 @@ for(const {name,floorCurve:curve} of grounding.clips){
 }
 const glb=await io.writeBinary(doc),check=await io.readBinary(glb),after=analyzeRigGeometry(check),b=boundsOf(after.points);
 if(after.points.length!==before.points.length||b.min.some((x,i)=>Math.abs(x-bounds.min[i])>1e-5)||b.max.some((x,i)=>Math.abs(x-bounds.max[i])>1e-5))throw Error('Elf mage rest geometry changed');
+const verifiedStaff=check.getRoot().listNodes().find(n=>n.getName()==='FANTES_MageStaffEmission');
+const verifiedWrist=check.getRoot().listSkins()[0].listJoints().find(n=>n.getName()==='RightHand');
+if(!verifiedStaff||!verifiedWrist?.listChildren().includes(verifiedStaff)||verifiedStaff.getTranslation().some((x,i)=>Math.abs(x-staffEmission.offset[i])>1e-6))throw Error('Staff emission socket export mismatch');
 const deformation=auditHeroDeformation(check,121);
 const qualified=check.getRoot().listSkins()[0]?.listJoints().length===22&&after.animations.length===7&&selection.every(s=>s.scale!==null)&&diffusion.every(d=>d.rigidCount>0&&d.rigidError<1e-6&&d.maxWeightError<1e-5&&d.robeWeightError<1e-5)&&deformation.restMaxDrift<1e-5&&deformation.clips.length===7&&deformation.clips.every(c=>c.maxOverDouble===0&&c.maxUnderHalf===0)&&deformation.clips.filter(c=>groundedNames.includes(c.name)).every(c=>Math.abs(c.minFloorError)<.002&&Math.abs(c.maxFloorError)<.002);
 const activeJoints=new Set();for(const prim of check.getRoot().listNodes().find(n=>n.getSkin()&&n.getMesh()).getMesh().listPrimitives()){const j=prim.getAttribute('JOINTS_0').getArray(),w=prim.getAttribute('WEIGHTS_0').getArray();for(let k=0;k<j.length;k++)if(w[k]>.001)activeJoints.add(j[k]);}
-const report={stage:'experimental-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,joints,influencedJoints:activeJoints.size,initialInfluencedJoints:result.influenced,animations:after.animations,diffusion,selection,deformation,qualified,warning:'Leg landmarks under robe inferred; staff is fused. Separate garment and equipment collision, visual quality and gameplay not certified. Do not deploy from this report alone.'};
+const report={stage:'experimental-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,joints,influencedJoints:activeJoints.size,initialInfluencedJoints:result.influenced,animations:after.animations,diffusion,staffEmission,selection,deformation,qualified,warning:'Leg landmarks under robe inferred; staff is fused. Separate garment and equipment collision, visual quality and gameplay not certified. Do not deploy from this report alone.'};
 await writeFile(join(out,'elf-mage-pilot.glb'),glb);await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));console.log('ELF MAGE RIG PILOT',JSON.stringify(report));

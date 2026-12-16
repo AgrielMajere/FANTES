@@ -491,8 +491,11 @@ export async function make(spec){
       b.parent.getWorldQuaternion(_pq); b.getWorldQuaternion(_bq); _aq.setFromAxisAngle(_fw, sgn*a); _bq.premultiply(_aq); b.quaternion.copy(_pq.invert().multiply(_bq)); });
   }
   let talkT = 0, smile = 0, capeT = Math.random()*10;
+  const mageStaff=def.elfMageEngine?obj.getObjectByName('FANTES_MageStaffEmission'):null;
+  if(def.elfMageEngine&&(!mageStaff||mageStaff.parent?.name!=='RightHand'))throw Error('Missing mage staff emission socket');
   const inst = {
     obj: wrap, inner, body, mixer, play, oneShot, attached, height: H,pilotBlades,handFit,knightHands,knightGrip,
+    spellOrigin:mageStaff?()=>mageStaff.getWorldPosition(new THREE.Vector3()):undefined,
     auditHandSurfaces(){if(!def.heroNative)throw Error('Not reviewed hero');return exportHeroHandSurfaces(R.g.scene,findBone);},
     resetPilotMotion(){if(!def.pilotEngine)throw Error('Not a pilot body');mixer.stopAllAction();cur=null;curName='';onceCb=null;locked=0;play('Idle',{fade:0,restart:true});mixer.update(0);},
     reviewAnimations(){
