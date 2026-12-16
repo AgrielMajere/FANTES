@@ -42,6 +42,7 @@ try{
    if(!surfaces?.Left?.parts.length||!surfaces?.Right?.parts.length)failed.push(hero.id+':hand-surface');
    writeFileSync('hero-hand-surfaces/'+hero.id+'.json',JSON.stringify({id:hero.id,sourceSha:hero.gitBlobSha,height:hero.h,surfaces}));
    console.log('HERO GEAR AUDIT',JSON.stringify(result));
+   for(const c of result.clips){const w=c.wristCorrection;if(!w||!w.Left||!w.Right||Object.values(w).some(x=>!Number.isFinite(x.after)||x.after>x.limit+.05||x.keys<1))failed.push(hero.id+':wrist:'+c.name);}
    if(result.handAudit.every(h=>h.digitBones===15)&&result.handClips.some(c=>c.digitTracks!==30))failed.push(hero.id+':digit-tracks');
    if(result.entries.some(x=>!x.attached||!x.finite||x.offset>hero.h*.25)||result.clips.some(x=>!x.clip||!x.tracks)||result.moved.some(x=>!x)||result.handAudit?.some(h=>!h.wrist||!h.finite||h.palmFit?.localCenter?.some(v=>!Number.isFinite(v)))||result.handClips?.some(h=>!h.finite))failed.push(hero.id);
    if(hero.id.includes('ukrainian')){

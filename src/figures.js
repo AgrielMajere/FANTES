@@ -1,3 +1,4 @@
+import {correctHeroWristClip} from './hero-wrist-correction.mjs';
 import {measureGripContact,optimizeGripContact} from './knight-grip-contact.mjs';
 import {reconstructKnightHands} from './knight-hand-pilot.mjs';
 import {fillHeroFingerTracks} from './hero-finger-clips.mjs';
@@ -89,7 +90,7 @@ function clipFrom(R, name){
     }
   }
   if(def.own && !def.npcNative&&!kobold){ R.clips[name] = ownClip(g.animations || [], name); return R.clips[name]; }
-  if(def.npcNative && (name==='Walk'||name==='Run')){const native=(g.animations||[]).find(c=>c.name.toLowerCase()===name.toLowerCase())||null;R.clips[name]=closeLocomotionLoop(inPlaceLocomotion(native,g.scene,findBone(g.scene,'Hips')));return R.clips[name];}
+  if(def.npcNative && (name==='Walk'||name==='Run')){const native=(g.animations||[]).find(c=>c.name.toLowerCase()===name.toLowerCase())||null;R.clips[name]=closeLocomotionLoop(inPlaceLocomotion(native,g.scene,findBone(g.scene,'Hips')));if(def.heroNative)R.clips[name]=correctHeroWristClip(R.clips[name],g.scene,name);return R.clips[name];}
   const direct = (src, cn) => {
     const S = A[src]; const c = S.animations.find(a => a.name === cn); if(!c) return null;
     if(R.body === 'bones' && src === 'x') return c;   // the bones rig IS the Xbot skeleton
@@ -110,7 +111,7 @@ function clipFrom(R, name){
     if(c && ref && idle){const restore=kobold?snapshotRest(g.scene):null;try{out = bakeRetarget(c, A.k.scene, g.scene, { name,hands:!!def.heroNative, srcRef: { clip: ref, time: 0 }, tgtRef: { clip: idle, time: 0 } });}catch(e){if(!kobold)throw e;console.warn('Kobold combat retarget failed',R.body,name,e.message);}finally{A.rest.k();restore?.();} }
   }
   if(out&&(name==='Walk'||name==='Run'))out=closeLocomotionLoop(out);
-  if(out&&def.heroNative)out=fillHeroFingerTracks(out,g.scene,g.animations||[],name);
+  if(out&&def.heroNative){out=fillHeroFingerTracks(out,g.scene,g.animations||[],name);out=correctHeroWristClip(out,g.scene,name);}
   R.clips[name] = out;
   return out;
 }
