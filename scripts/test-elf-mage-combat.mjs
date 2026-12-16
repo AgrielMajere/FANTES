@@ -17,7 +17,9 @@ async function openPage(){
 }
 async function readyWorld(p){
  await p.waitForFunction(()=>window.__gm?.isReady(),{},{timeout:240000});
- await p.locator('.gm-load').waitFor({state:'detached',timeout:60000});
+ // Validate the actual interaction gate instead of waiting for a cosmetic fade
+ // to finish on overloaded software-rendered CI runners.
+ await p.waitForFunction(()=>{const el=document.querySelector('.gm-load');return !el||(el.getAttribute('aria-hidden')==='true'&&getComputedStyle(el).pointerEvents==='none');},{},{timeout:60000});
 }
 async function savedIdentity(p){
  return p.evaluate(async()=>{
@@ -100,20 +102,21 @@ try{
     if(!shot||shot.name!==anim||!(shot.duration>0))throw Error('No native spell '+id);
     const observed=shot,spent=mp0-c.H.mp,cooldown=c.H.cd[id]||0;
     c.setTarget(null);c.H.atkCd=30;
-    let early=false,firstDamage=null;
+    let early=false,firstDamage=null,unlockedEarly=false;
     for(let i=0;i<150;i++){
      tick();
+     if(observed.doneCount===0&&elapsed-observed.start<observed.duration&& !h.busy()&&!c.H.dead)unlockedEarly=true;
      if(target.hp<hp0&&firstDamage===null){firstDamage=elapsed-observed.start;early=observed.hitCount===0;}
      if(firstDamage!==null&&observed.doneCount===1)break;
     }
-    evidence.push({id,emissions:emissions.slice(emissionStart),anim:observed.name,duration:observed.duration,hitAt:observed.hitAt,hitCount:observed.hitCount,doneCount:observed.doneCount,spent,cooldown,damage:hp0-target.hp,firstDamage,early,expectedCost:cost,expectedCooldown:cd});
+    evidence.push({id,emissions:emissions.slice(emissionStart),anim:observed.name,duration:observed.duration,hitAt:observed.hitAt,hitCount:observed.hitCount,doneCount:observed.doneCount,spent,cooldown,damage:hp0-target.hp,firstDamage,early,unlockedEarly,expectedCost:cost,expectedCooldown:cd});
     c.setTarget(null);g.teleport(start.x,start.z);for(let i=0;i<30;i++)tick();
    }
    return {body,bones:bones.size,duplicateStaff:!!h.attached.right,clips,evidence};
   }finally{h.oneShot=original;h.spellOrigin=origin;c.setTarget(null);c.H.atkCd=oldCd;g.teleport(start.x,start.z);}
  });
  console.log('ELF MAGE WORLD COMBAT',JSON.stringify(report));
- if(report.bones!==22||report.duplicateStaff||report.clips.some(x=>!x[1])||report.evidence.length!==4||report.evidence.some(e=>e.hitCount!==1||e.doneCount!==1||e.emissions.length!==(e.id==='meteor'?0:1)||e.emissions.some(s=>!s.point.every(Number.isFinite)||!s.relative.every(Number.isFinite)||s.distance>2.2||s.relative[1]<.9||s.relative[1]>2.2)||e.early||e.damage<=0||e.firstDamage===null||Math.abs(e.hitAt/e.duration-(e.anim==='Cast'?.55:.65))>.06||(e.id!=='basic'&&(Math.abs(e.spent-e.expectedCost)>.01||e.cooldown<e.expectedCooldown-.01))))throw Error('Elf mage spell combat failed '+JSON.stringify(report));
+ if(report.bones!==22||report.duplicateStaff||report.clips.some(x=>!x[1])||report.evidence.length!==4||report.evidence.some(e=>e.hitCount!==1||e.doneCount!==1||e.emissions.length!==(e.id==='meteor'?0:1)||e.emissions.some(s=>!s.point.every(Number.isFinite)||!s.relative.every(Number.isFinite)||s.distance>2.2||s.relative[1]<.9||s.relative[1]>2.2)||e.early||e.unlockedEarly||e.damage<=0||e.firstDamage===null||Math.abs(e.hitAt/e.duration-(e.anim==='Cast'?.55:.65))>.06||(e.id!=='basic'&&(Math.abs(e.spent-e.expectedCost)>.01||e.cooldown<e.expectedCooldown-.01))))throw Error('Elf mage spell combat failed '+JSON.stringify(report));
  if(errors.length)throw Error(errors.join('; '));
  console.log('PASS persistent elf mage creation, reload, basic spell, fireball, frost, meteor, mana, cooldown and native impact');
 }catch(e){console.error('FAIL',String(e));if(page&&!page.isClosed()){console.error('WORLD DIAGNOSTICS',await page.evaluate(()=>({url:location.href,ready:window.__gm?.isReady?.(),loading:document.querySelector('.gm-load')?.textContent?.slice(0,300),error:document.getElementById('error')?.textContent?.slice(0,300)})).catch(()=>null));}throw e;}finally{await browser.close();server.close();}

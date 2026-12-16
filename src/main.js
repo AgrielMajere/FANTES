@@ -388,7 +388,12 @@ export function open(ctx){
       setProg(1, 'Готово'); console.log('dressing done', performance.now()|0);
     }catch(e){ console.error('world dressing failed', e); loadTxt.textContent = 'Частину світу не вдалося завантажити: ' + (e && e.message || e); }
     if(composer === null) buildComposer();
-    setTimeout(() => { loadEl.style.opacity = 0; setTimeout(() => loadEl.remove(), 900); }, 250);
+    // World readiness must not leave an input-blocking loading overlay behind.
+    loadEl.style.pointerEvents = 'none'; loadEl.style.opacity = 0;
+    loadEl.setAttribute('aria-hidden','true');
+    const removeLoading=()=>loadEl.remove();
+    loadEl.addEventListener('transitionend',removeLoading,{once:true});
+    setTimeout(removeLoading,1000);
     ready = true;
   })();
   let ready = false;
