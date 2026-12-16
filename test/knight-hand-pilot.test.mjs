@@ -1,4 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {KNIGHT_HANDS,knightFingerWeights} from '../src/knight-hand-pilot.mjs';
+import {KNIGHT_HANDS,knightFingerWeights,knightSurfaceField} from '../src/knight-hand-pilot.mjs';
 test('pilot landmarks cover all 30 articulations with finite ordered chains',()=>{for(const side of ['Left','Right']){assert.equal(Object.keys(KNIGHT_HANDS[side]).length,5);for(const p of Object.values(KNIGHT_HANDS[side])){assert.equal(p.length,4);assert.ok(p.flat().every(Number.isFinite));assert.ok(p.every((q,i)=>!i||q[1]>p[i-1][1]));}}});
 test('weights stay within a single anatomical digit and never affect wrist origin',()=>{for(const side of ['Left','Right']){assert.deepEqual(knightFingerWeights(side,[0,0,0]),[]);for(const [name,points] of Object.entries(KNIGHT_HANDS[side])){const a=knightFingerWeights(side,points[2]);assert.ok(a.length,name);assert.ok(a.every(([k,w])=>k.startsWith(name)&&w>0&&w<=1));assert.ok(a.reduce((s,x)=>s+x[1],0)<=1.000001);}}});
+
+test('surface field is normalized and coincident seam vertices remain consistent',()=>{const part={vertices:[0,0,0,2.7,19.8,-1.62,2.7,19.8,-1.62,2.6,17.5,-1.48],indices:[0,1,3,0,2,3],sourceVertices:[10,11,12,13]};const f=knightSurfaceField('Left',part);assert.equal(f.size,4);for(const w of f.values()){assert.ok([...w].every(v=>Number.isFinite(v)&&v>=0));assert.ok(Math.abs(w.reduce((s,v)=>s+v,0)-1)<1e-8);}assert.ok(f.get(11).every((v,i)=>Math.abs(v-f.get(12)[i])<1e-8));});

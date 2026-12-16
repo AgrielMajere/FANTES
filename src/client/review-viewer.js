@@ -69,16 +69,16 @@ async function load(model,ctx,thumb=false){
   const dispose=()=>{obj.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();});resources(obj);for(const g of originalGeometries)g.dispose();};
   try{ctl=reconstructKnightHands(obj,findBone,{preview:true});if(ctl.report.bones!==30||!ctl.report.changed||ctl.report.restDrift>.001||ctl.report.maxWeightError>1e-5)throw Error('Ріг не пройшов перевірку цілісності');}catch(e){dispose();throw e;}
   const clips=['Right','Left'].flatMap(side=>[{id:side+':open',name:(side==='Right'?'Права':'Ліва')+' кисть · вихідна форма',source:'Контроль геометрії'},{id:side+':curl',name:(side==='Right'?'Права':'Ліва')+' кисть · пробне згинання',source:'Пілот'}]);
-  let side='Right',mode='open',phase=0;
+  let side='Right',mode='open',phase=0;const maxCurl=ctl.report.qualified?.55:.12;
   obj.userData.knightHandReport=ctl.report;
-  return {obj,clips,select(id){if(!clips.some(c=>c.id===id))return null;[side,mode]=id.split(':');phase=0;ctl.setCurl(mode==='curl'?.12:0);return {hand:true};},focus(controls){
+  return {obj,clips,select(id){if(!clips.some(c=>c.id===id))return null;[side,mode]=id.split(':');phase=0;ctl.setCurl(mode==='curl'?maxCurl:0);return {hand:true};},focus(controls){
    const wrist=ctl.wrist(side);obj.updateMatrixWorld(true);
    const target=wrist.localToWorld(new THREE.Vector3(0,10,0));
    const size=wrist.localToWorld(new THREE.Vector3(0,22,0)).distanceTo(wrist.getWorldPosition(new THREE.Vector3()));
    const distance=Math.max(.08,size*1.95/Math.min(1,ctx.camera.aspect));
    const normal=new THREE.Vector3(0,0,1).transformDirection(wrist.matrixWorld);
    ctx.camera.position.copy(target).addScaledVector(normal,distance);controls.target.copy(target);controls.minDistance=distance*.25;controls.maxDistance=distance*10;controls.update();controls.saveState();
-  },tick(dt){if(mode==='curl'){phase+=dt;ctl.setCurl(.06*(1+Math.cos(phase*2)));}},dispose};
+  },tick(dt){if(mode==='curl'){phase+=dt;ctl.setCurl(maxCurl*.5*(1+Math.cos(phase*2)));}},dispose};
  }
  if(model.pilotEngine){
   const inst=await make({body:model.pilotEquipment?PILOT_EQUIPMENT_BODY:PILOT_ENGINE_BODY,height:1.85,look:{hat:false},gear:{}}),ctl=pilotEngineController(inst);let count=0;inst.obj.traverse(o=>{if(o.isSkinnedMesh)count=Math.max(count,o.skeleton.bones.length);});if(count!==22)throw Error('Pilot engine skeleton missing');
