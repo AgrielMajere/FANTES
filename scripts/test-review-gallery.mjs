@@ -230,5 +230,23 @@ try{
  await page.locator('#archive-row .open-preview').first().click();await page.waitForFunction(()=>document.querySelector('#archive-row .model-card.active .loading')?.hidden,{},{timeout:180000});
  if((await page.locator('#archive-row .model-card.active .clip-status').innerText()).includes('Помилка'))throw Error('Archive viewer failed');
  console.log('PASS archive filter and actual GLB rendering');
+ // The giant must be visible in creation preview without unlocking persistence.
+ await page.goto('http://127.0.0.1:'+server.address().port+'/');
+ await page.locator('[data-action=play]').click({timeout:60000});
+ await page.locator('[data-action=hero-candidate][data-model="'+GIANT_PREVIEW.body+'"]').click({timeout:60000});
+ const giantSelect=page.getByRole('combobox',{name:'Пробна анімація велетня'});
+ await giantSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
+ if(await giantSelect.locator('option').count()!==7)throw Error('Giant creation clip count');
+ await page.locator('#hero-name').fill('Giant preview audit');
+ if(!await page.locator('#create-submit').isDisabled())throw Error('Giant was unlocked prematurely');
+ for(const clip of GIANT_PREVIEW.clips){await giantSelect.selectOption({label:clip});}
+ await page.getByRole('button',{name:'Повторити рух',exact:true}).click();
+ await page.getByRole('button',{name:'Оригінал',exact:true}).click();
+ await page.locator('.viewer-status').filter({hasText:'Оригінальна модель без скелета'}).waitFor({timeout:120000});
+ if(!await giantSelect.isDisabled())throw Error('Original giant unexpectedly animated');
+ await page.getByRole('button',{name:'Пробний скелет',exact:true}).click();
+ await giantSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
+ if(!await page.locator('#create-submit').isDisabled())throw Error('Giant unlocked after comparison');
+ console.log('PASS giant creation preview, all seven clips, original comparison and locked gameplay');
  if(errors.length)throw Error('Page errors '+errors.join('; '));
 }finally{await browser.close();server.close();}

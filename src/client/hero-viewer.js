@@ -1,3 +1,4 @@
+import {GIANT_PREVIEW,giantPreviewModel} from '../giant-preview.mjs';
 import {ELF_MAGE_PREVIEW,elfMagePreviewModel} from '../elf-mage-preview.mjs';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
@@ -31,6 +32,29 @@ export function mountViewer(host,id){
    },e=>{if(token===generation)status.textContent='Помилка 3D: '+e;});
   };
   mode.onclick=()=>{engine=!engine;mode.setAttribute('aria-pressed',String(engine));mode.textContent=engine?'Окремі скелетні кліпи':'Тест бойового контролера';mount();};
+  mount();return ()=>{generation++;preview?.dispose();bar.remove();status.remove();};
+ }
+ if(id===GIANT_PREVIEW.body){
+  const bar=document.createElement('div');bar.className='viewer-controls';
+  const select=document.createElement('select');select.setAttribute('aria-label','Пробна анімація велетня');select.disabled=true;
+  const replay=document.createElement('button');replay.type='button';replay.textContent='Повторити рух';replay.disabled=true;
+  const original=document.createElement('button');original.type='button';original.textContent='Оригінал';original.setAttribute('aria-pressed','false');bar.append(select,replay,original);host.append(bar);
+  const status=document.createElement('div');status.className='viewer-status';host.append(status);
+  let preview=null,generation=0,showOriginal=false;
+  function mount(){
+   preview?.dispose();const token=++generation;select.replaceChildren();select.disabled=true;replay.disabled=true;select.onchange=null;replay.onclick=null;
+   status.textContent='Завантаження велетня…';
+   const model=giantPreviewModel({id:'game:'+GIANT_PREVIEW.body});
+   preview=mountReviewViewer(host,showOriginal?{...model,giantRig:false,url:'./models/'+GIANT_PREVIEW.sourceAsset}:model,(clips,api)=>{
+    if(token!==generation)return;
+    select.replaceChildren(...clips.map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;return o;}));
+    select.disabled=!clips.length;replay.disabled=!clips.length;
+    select.onchange=()=>api.select(select.value);replay.onclick=()=>api.select(select.value);
+    const idle=clips.find(c=>c.name==='GiantIdle');if(idle){select.value=idle.id;api.select(idle.id);}
+    status.textContent=showOriginal?'Оригінальна модель без скелета':'22 суглоби · 7 анімацій · герой ще заблокований';
+   },e=>{if(token===generation)status.textContent='Помилка 3D: '+e;});
+  }
+  original.onclick=()=>{showOriginal=!showOriginal;original.setAttribute('aria-pressed',String(showOriginal));original.textContent=showOriginal?'Пробний скелет':'Оригінал';mount();};
   mount();return ()=>{generation++;preview?.dispose();bar.remove();status.remove();};
  }
  if(id===PILOT_HERO.id){
