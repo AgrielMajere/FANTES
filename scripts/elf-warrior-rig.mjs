@@ -17,7 +17,9 @@ const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 export function elfWarriorBladeAnchor(b,p){
  const s=47/b.size[1],x=17.5+(p[0]-b.center[0])*s,y=(b.max[1]-p[1])*s,z=17.5+(p[2]-b.center[2])*s;
  const center=12.5-(y-25)*.62;
- const amount=smooth((2.1-Math.abs(x-center))/.8)*smooth((y-27)/4)*smooth((40-y)/2)*smooth((13.7-z)/1.5)*smooth((z-8.5)/1.5);
+ // Actual failed-edge coordinates 132/135 from job 154607130916
+ // place the exposed blade at positive Z, not the negative-Z silhouette.
+ const amount=smooth((2.3-Math.abs(x-center))/.8)*smooth((y-27)/4)*smooth((41-y)/2)*smooth((25.5-z)/1.2)*smooth((z-19.5)/1.6);
  return amount>0?{joint:13,amount}:null;
 }
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],t=(joint,axis,angles)=>({joint,axis,angles});
@@ -30,3 +32,17 @@ export const ELF_WARRIOR_PROFILES=[
  {name:'ElfWarriorHit',duration:.55,tracks:[t('Spine1',X,[0,-.12,.04,0,0]),t('Head',X,[0,-.08,.03,0,0]),t('LeftArm',Z,[0,.06,.02,0,0])]}
 ];
 export function scaledElfWarriorProfile(p,s){if(!Number.isFinite(s)||s<=0||s>1)throw Error('Invalid scale');return {...p,tracks:p.tracks.map(t=>({...t,angles:t.angles.map(a=>a*s)}))};}
+
+// Reduce arm-weight leakage into the central lower garment, without
+// introducing a fifth influence or modifying the distant blade strip.
+export function elfWarriorGarmentWeights(b,p,indices,weights){
+ const x=(p[0]-b.center[0])/b.size[1],y=(p[1]-b.center[1])/b.size[1];
+ const amount=smooth((.16-Math.abs(x))/.065)*smooth((-.08-y)/.09)*(1-(elfWarriorBladeAnchor(b,p)?.amount||0));
+ const arm=j=>j>=6&&j<=13;
+ let a=0,n=0;for(let k=0;k<4;k++){if(arm(indices[k]))a+=weights[k];else n+=weights[k];}
+ if(amount<=0||a<=0||n<.05)return {weights:Array.from(weights),changed:false};
+ return {weights:Array.from(weights,(w,k)=>w*(arm(indices[k])?1-amount:1+a*amount/n)),changed:true};
+}
+export function elfWarriorWeaponMotionQualified(c,height){
+ return Number.isFinite(height)&&height>0&&!!c?.regionMotion&&Number.isFinite(c.regionMotion.peakDisplacement)&&c.regionMotion.peakDisplacement/height>=.10;
+}
