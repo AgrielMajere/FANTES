@@ -41,10 +41,14 @@ for(const h of candidates){
    await writeFile(join(out,h.id+'-surface-'+topology.length+'.json'),JSON.stringify({summary:item,components:welded.components},null,2));
   }
  }
- if(h.id==='nm_review_mint_female_elf_warrior'||h.id==='nm_review_mint_fantasy_giant_with_club'){
+ if(h.id.startsWith('nm_review_mint_')){
   console.log('HERO SURFACE '+h.id+' '+JSON.stringify(topology));
   console.log('HERO FRONT '+h.id+'\n'+surfaceOccupancy(g.points,bounds,0));
   console.log('HERO SIDE '+h.id+'\n'+surfaceOccupancy(g.points,bounds,2));
+  if(h.id==='nm_review_mint_female_samurai_warrior'){
+   const slices=[];for(let i=0;i<24;i++){const a=bounds.max[1]-bounds.size[1]*(i+1)/24,b=bounds.max[1]-bounds.size[1]*i/24,points=g.points.filter(p=>p[1]>=a&&(i===0?p[1]<=b:p[1]<b));if(!points.length)continue;const sides=[points.filter(p=>p[0]<bounds.center[0]),points.filter(p=>p[0]>=bounds.center[0])];const describe=ps=>ps.length?{n:ps.length,bounds:boundsOf(ps),median:[0,1,2].map(k=>ps.map(p=>p[k]).sort((a,b)=>a-b)[Math.floor(ps.length/2)])}:null;slices.push({i,all:describe(points),right:describe(sides[0]),left:describe(sides[1])});}
+   await writeFile(join(out,h.id+'-anatomical-slices.json'),JSON.stringify(slices,null,2));console.log('SAMURAI SLICES '+JSON.stringify(slices));
+  }
  }
  const report={id:h.id,modelId:h.modelId,name:h.name,sourceSha:h.gitBlobSha,license:h.license,sourceVerified:true,vertices:g.points.length,triangles:g.meshes.reduce((n,m)=>n+m.triangles,0),meshes:g.meshes,skins:g.skins,animations:g.animations,bounds,refs,landmarks,topology:topology.map(t=>({node:t.node,primitive:t.primitive,indexed:t.indexed.count,welded:t.welded.count,largest:t.welded.largest[0]?.vertices})),playable:false};
  reports.push(report);console.log(JSON.stringify(report));

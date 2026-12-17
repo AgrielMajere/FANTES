@@ -114,13 +114,10 @@ try{
   if(await card.count()!==1)throw Error('Recolored elf card missing');
   await card.locator('.open-preview').click({timeout:60000});
   await page.waitForFunction(()=>{const h=document.querySelector('#current-row [data-model-id="game:nm_review_elf_warrior_cc"] .preview-host');return h?.dataset.paletteMode==='game'&&Number(h.dataset.paletteMaterials)>0;},{},{timeout:120000});
-  await card.locator('.original-color-toggle').check({timeout:60000});
-  await page.waitForFunction(()=>{const h=document.querySelector('#current-row [data-model-id="game:nm_review_elf_warrior_cc"] .preview-host');return h?.dataset.paletteMode==='original'&&h.dataset.paletteMaterials==='0';},{},{timeout:120000});
-  await card.locator('.original-color-toggle').uncheck({timeout:60000});
-  await page.waitForFunction(()=>{const h=document.querySelector('#current-row [data-model-id="game:nm_review_elf_warrior_cc"] .preview-host');return h?.dataset.paletteMode==='game'&&Number(h.dataset.paletteMaterials)>0;},{},{timeout:120000});
+  if(await card.locator('.original-color-toggle').count())throw Error('Obsolete palette comparison');
   await card.locator('.open-preview').click({timeout:60000});
  }
- console.log('PASS game palette original/recolored comparison on exact elf model');
+ console.log('PASS selected game palette on exact elf model');
  for(const [id,name,place] of [['nm_review_boxer','Боєць Остап','Брама Випробувань'],['nm_review_cyberpunk_character','Кіборг Пайк','Місто Шляху'],['nm_review_cyborg','Кіборг Бені','Залізний Кряж'],['nm_review_dragonkin','Ящеролюд Сарек','Пухнасті Пагорби']]){await page.locator('#review-search').fill(name);const card=page.locator('#current-row [data-model-id="game:'+id+'"]');if(await card.count()!==1||!(await card.locator('.card-title').innerText()).includes(name)||!(await card.locator('.model-meta').innerText()).includes(place)||await card.getAttribute('data-review-state')!=='applied')throw Error('Integrated NPC search/status '+id);}
  await page.locator('#review-search').fill('');
  for(const [id,name,place] of [['nm_review_skeleton_warrior','Скелет-воїн','Руїни мертвих'],['nm_review_forest_troll','Лісовий троль','Темний ліс']]){await page.locator('#review-search').fill(name);const card=page.locator('#current-row [data-model-id="game:'+id+'"]');if(await card.count()!==1||!(await card.locator('.model-meta').innerText()).includes(place)||await card.getAttribute('data-review-state')!=='applied')throw Error('Integrated creature gallery '+id);}
@@ -163,12 +160,9 @@ try{
   const index=opts.findIndex(x=>x.startsWith(name+' ·'));if(index<0)throw Error('Missing mage clip '+name);
   await card.locator('.clip').selectOption(String(index));if(await host.getAttribute('data-elf-mage-clip')!==name)throw Error('Mage selection '+name);
  }
- await card.locator('.mage-original-toggle').check();
- await card.locator('.clip-status').filter({hasText:'Немає вбудованих анімацій'}).or(card.locator('.clip-status').filter({hasText:'Статична ігрова модель'})).waitFor({timeout:120000});
- await card.locator('.mage-original-toggle').uncheck();
- await card.locator('.clip option').nth(6).waitFor({state:'attached',timeout:120000});
+ if(await card.locator('.mage-original-toggle').count())throw Error('Removed mage comparison still visible');
  await card.locator('.open-preview').click();
- console.log('PASS 22-joint elf mage isolated preview, seven animations and original comparison');
+ console.log('PASS 22-joint elf mage isolated preview, seven animations');
  }
  await page.locator('#review-search').fill('Велетень із палицею');{
  const card=page.locator('#current-row [data-model-id="game:'+GIANT_PREVIEW.body+'"]');
@@ -180,9 +174,8 @@ try{
  for(const name of GIANT_PREVIEW.clips){const i=opts.findIndex(s=>s.startsWith(name+' ·'));if(i<0)throw Error('Missing giant '+name);await select.selectOption(String(i));if(await host.getAttribute('data-giant-clip')!==name)throw Error('Giant clip selection '+name);}
  await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.giantClip==='PilotDeath'&&d.giantFinished==='true';},GIANT_PREVIEW.body,{timeout:90000});
  await card.locator('.restart-preview').click();if(await host.getAttribute('data-giant-finished')!=='false')throw Error('Giant death restart');
- await card.locator('.giant-original-toggle').check();await card.locator('.clip-status').filter({hasText:'Немає вбудованих анімацій'}).or(card.locator('.clip-status').filter({hasText:'Статична ігрова модель'})).waitFor({timeout:120000});
- await card.locator('.giant-original-toggle').uncheck();await select.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
- await card.locator('.open-preview').click();console.log('PASS giant isolated 22-joint preview, seven clips, one-shot death, restart and original comparison');
+ if(await card.locator('.giant-original-toggle').count())throw Error('Removed giant comparison still visible');
+ await card.locator('.open-preview').click();console.log('PASS giant isolated 22-joint preview, seven clips, one-shot death, restart');
  }
  await page.locator('#review-search').fill('Ельфійка-воїтелька');{
  const card=page.locator('#current-row [data-model-id="game:'+ELF_WARRIOR_PREVIEW.body+'"]');
@@ -194,9 +187,8 @@ try{
  for(const name of ELF_WARRIOR_PREVIEW.clips){const i=opts.findIndex(s=>s.startsWith(name+' ·'));if(i<0)throw Error('Missing elf warrior '+name);await select.selectOption(String(i));if(await host.getAttribute('data-elf-warrior-clip')!==name)throw Error('Elf warrior clip selection '+name);}
  await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.elfWarriorClip==='PilotDeath'&&d.elfWarriorFinished==='true';},ELF_WARRIOR_PREVIEW.body,{timeout:90000});
  await card.locator('.restart-preview').click();if(await host.getAttribute('data-elf-warrior-finished')!=='false')throw Error('Elf warrior restart');
- await card.locator('.warrior-original-toggle').check();await card.locator('.clip-status').filter({hasText:'Немає вбудованих анімацій'}).or(card.locator('.clip-status').filter({hasText:'Статична ігрова модель'})).waitFor({timeout:120000});
- await card.locator('.warrior-original-toggle').uncheck();await select.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
- await card.locator('.open-preview').click();console.log('PASS elf warrior diagnostic gallery, seven clips, one-shot death, replay and original comparison');
+ if(await card.locator('.warrior-original-toggle').count())throw Error('Removed warrior comparison still visible');
+ await card.locator('.open-preview').click();console.log('PASS elf warrior diagnostic gallery, seven clips, one-shot death, replay');
  }
  await page.locator('#review-search').fill('Астерій');{
  const card=page.locator('#current-row [data-model-id="game:nm_review_mint_minotaur_creature"]');
@@ -204,16 +196,9 @@ try{
  await card.locator('.open-preview').click();
  for(const name of ['Attack1H','Slam','Death']){await card.locator('.clip option[value="game:'+name+'"]').waitFor({state:'attached',timeout:120000});await card.locator('.clip').selectOption('game:'+name);if(!(await card.locator('.clip-status').innerText()).includes(name))throw Error('Asterius preview '+name);}
  console.log('PASS Asterius selectable heavy slam');
- await card.locator('.asterius-rig-toggle').check();
- const host=card.locator('.preview-host');
- await page.waitForFunction(()=>{const d=document.querySelector('[data-model-id="game:nm_review_mint_minotaur_creature"] .preview-host')?.dataset;return d?.asteriusRigBones==='22'||!!d?.pilotError;},{},{timeout:120000});
- if(await host.getAttribute('data-pilot-error'))throw Error('Asterius rig preview: '+await host.getAttribute('data-pilot-error'));
- const opts=await card.locator('.clip option').allTextContents();
- for(const name of ['AsteriusIdle','AsteriusWalk','AsteriusRun','AsteriusAttack','AsteriusSlam','AsteriusHit','PilotDeath']){
-  const index=opts.findIndex(x=>x.startsWith(name+' ·'));
-  if(index<0)throw Error('Missing Asterius skeletal clip '+name);
-  await card.locator('.clip').selectOption(String(index));
-  if(await host.getAttribute('data-asterius-rig-clip')!==name)throw Error('Asterius skeletal selection '+name);
+ if(await card.locator('.asterius-rig-toggle,.asterius-legacy-toggle').count())throw Error('Obsolete Asterius comparison');
+ await card.locator('.open-preview').click();
+
  }
  await card.locator('.asterius-rig-toggle').uncheck();
  await card.locator('.clip option[value="game:Slam"]').waitFor({state:'attached',timeout:120000});
@@ -250,24 +235,11 @@ try{
  await page.locator('[data-action=play]').click({timeout:60000});
  await page.locator('[data-action=hero-candidate][data-model="'+GIANT_PREVIEW.body+'"]').click({timeout:60000});
  const giantSelect=page.getByRole('combobox',{name:'Пробна анімація велетня'});
- await giantSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
- if(await giantSelect.locator('option').count()!==7)throw Error('Giant creation clip count');
+ await page.waitForFunction(()=>document.querySelector('.hero-viewer')?.dataset.pilotEngine==='ready',{},{timeout:120000});
  await page.locator('#hero-name').fill('Giant preview audit');
  if(!await page.locator('#create-submit').isDisabled())throw Error('Giant was unlocked prematurely');
- for(const clip of GIANT_PREVIEW.clips){await giantSelect.selectOption({label:clip});}
- const replay=page.getByRole('button',{name:'Повторити рух',exact:true});
- // Verify real pointer interaction; never force the click through a decoration.
- await replay.click({timeout:60000});
- if(await page.locator('.hero-viewer').getAttribute('data-giant-finished')!=='false')throw Error('Giant replay did not restart');
- await page.getByRole('button',{name:'Оригінал',exact:true}).click({timeout:60000});
- await page.locator('.viewer-status').filter({hasText:'Оригінальна модель без скелета'}).waitFor({timeout:120000});
- if(!await giantSelect.isDisabled())throw Error('Original giant unexpectedly animated');
- await page.getByRole('button',{name:'Пробний скелет',exact:true}).click();
- await giantSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
- if(!await page.locator('#create-submit').isDisabled())throw Error('Giant unlocked after comparison');
+ if(await page.getByRole('button',{name:'Оригінал',exact:true}).count())throw Error('Obsolete giant original control');
  const host=page.locator('.hero-viewer');
- await page.getByRole('button',{name:'Тест бойового контролера',exact:true}).click({timeout:60000});
- await page.waitForFunction(()=>document.querySelector('.hero-viewer')?.dataset.pilotEngine==='ready',{},{timeout:120000});
  if((await giantSelect.locator('option').allTextContents()).join(',')!==GIANT_ENGINE_ACTIONS.join(','))throw Error('Giant native action mapping');
  for(const name of ['Attack1H','Attack2H','Hit','Death']){
   await giantSelect.selectOption(name);
@@ -285,10 +257,8 @@ try{
  }
  await giantSelect.selectOption('Walk');
  if(await host.getAttribute('data-pilot-engine-dead')!=='false')throw Error('Giant corpse reset');
- await page.getByRole('button',{name:'Окремі скелетні кліпи',exact:true}).click({timeout:60000});
- await giantSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
  if(!await page.locator('#create-submit').isDisabled())throw Error('Giant unlocked after native controller');
- console.log('PASS giant creation preview, native combat timing, callbacks, death reset, original comparison and locked gameplay');
+ console.log('PASS giant creation preview, native combat timing, callbacks, death reset and locked gameplay');
  await page.locator('[data-action=hero-candidate][data-model="'+ELF_WARRIOR_PREVIEW.body+'"]').click({timeout:60000});
  const warriorSelect=page.getByRole('combobox',{name:'Пробна анімація ельфійки'});
  await warriorSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
@@ -302,14 +272,9 @@ try{
  const slow=page.getByRole('button',{name:'Уповільнити рух ельфійки'});
  await slow.click({timeout:60000});
  if(await host.getAttribute('data-elf-warrior-speed')!=='0.5'||await slow.getAttribute('aria-pressed')!=='true')throw Error('Elf warrior slow motion');
- await page.getByRole('button',{name:'Оригінал',exact:true}).click({timeout:60000});
- await page.locator('.viewer-status').filter({hasText:'Оригінальна модель без скелета'}).waitFor({timeout:120000});
- if(!await warriorSelect.isDisabled()||!await slow.isDisabled())throw Error('Static elf warrior exposes animation controls');
- await page.getByRole('button',{name:'Пробний скелет',exact:true}).click({timeout:60000});
- await warriorSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
- if(await host.getAttribute('data-elf-warrior-speed')!=='0.5'||!await page.locator('#create-submit').isDisabled())throw Error('Elf warrior restore or lock failed');
+ if(await page.getByRole('button',{name:'Оригінал',exact:true}).count()||!await page.locator('#create-submit').isDisabled())throw Error('Elf warrior comparison or lock failed');
  await slow.click({timeout:60000});
  if(await host.getAttribute('data-elf-warrior-speed')!=='1')throw Error('Elf warrior normal speed restore');
- console.log('PASS elf warrior creation preview, seven clips, slow motion, replay, original comparison and locked gameplay');
+ console.log('PASS elf warrior creation preview, seven clips, slow motion, replay and locked gameplay');
  if(errors.length)throw Error('Page errors '+errors.join('; '));
 }finally{await browser.close();server.close();}
