@@ -7,7 +7,7 @@ import {KHRDracoMeshCompression,EXTMeshoptCompression,KHRMeshQuantization} from 
 import {dequantize} from '@gltf-transform/functions';
 import draco3d from 'draco3dgltf';
 import {MeshoptDecoder} from 'meshoptimizer';
-import {Matrix4,Vector3} from 'three';
+import {Matrix4,Vector3,Quaternion} from 'three';
 import {REVIEW_HERO_CANDIDATES} from '../src/review-heroes.mjs';
 import {verifyReviewAsset} from './verify-review-asset.mjs';
 import {analyzeRigGeometry,boundsOf} from './hero-rig-geometry.mjs';
@@ -15,7 +15,7 @@ import {skinPilot,addPilotDeath} from './hero-pilot-skin.mjs';
 import {smoothSurfaceWeights} from './surface-weight-diffusion.mjs';
 import {auditHeroDeformation} from './audit-hero-deformation.mjs';
 import {addAsteriusAnimations} from './asterius-pilot-skin.mjs';
-import {giantLandmarks,giantClubAnchor,giantClubRegions,GIANT_PROFILES,scaledGiantProfile,GIANT_RECOVERY_GROUPS,giantTrackProfile,giantRecoveryCandidates} from './giant-rig.mjs';
+import {giantLandmarks,giantClubAnchor,giantClubRegions,GIANT_PROFILES,scaledGiantProfile,GIANT_RECOVERY_GROUPS,giantTrackProfile,giantRecoveryCandidates,giantStrikeCandidates,giantReachScore} from './giant-rig.mjs';
 const out=process.argv[2]||'giant-rig-pilot';
 await mkdir(out,{recursive:true});await MeshoptDecoder.ready;
 const io=new NodeIO().registerExtensions([KHRDracoMeshCompression,EXTMeshoptCompression,KHRMeshQuantization]).registerDependencies({'draco3d.decoder':await draco3d.createDecoderModule(),'meshopt.decoder':MeshoptDecoder});
@@ -69,6 +69,40 @@ for(const profile of GIANT_PROFILES){
  }
  selection.push({name:profile.name,scale:selected,trackScales,recovery,attempts});
 }
+// Evaluate the actual skeleton socket at the authored contact peak. Rank
+// cheaply first, then certify at most four candidates per attack on the full mesh.
+const reach=[];
+function peakSocket(profile){
+ const previous=profile.tracks.map(t=>[result.bones.get(t.joint),result.bones.get(t.joint).getRotation().slice()]);
+ try{
+  for(const t of profile.tracks)result.bones.get(t.joint).setRotation(new Quaternion().setFromAxisAngle(new Vector3(...t.axis),t.angles[2]).toArray());
+  const p=new Vector3().setFromMatrixPosition(new Matrix4().fromArray(clubSocket.getWorldMatrix())).toArray();
+  return [p[0],p[1]-bounds.min[1],p[2]];
+ }finally{for(const [n,q] of previous)n.setRotation(q);}
+}
+function install(profile){
+ doc.getRoot().listAnimations().find(a=>a.getName()===profile.name)?.dispose();
+ addAsteriusAnimations(doc,result.bones,{profiles:[profile]});
+}
+for(const profile of GIANT_PROFILES.filter(p=>['GiantSwing','GiantSlam'].includes(p.name))){
+ const accepted=selection.find(s=>s.name===profile.name);
+ if(!accepted?.trackScales)throw Error('Missing baseline strike');
+ const baseline=giantTrackProfile(profile,accepted.trackScales),point=peakSocket(baseline),score=giantReachScore(point,bounds.size[1]);
+ let best=baseline,bestPoint=point,bestScore=score;
+ const candidates=giantStrikeCandidates(baseline).map(p=>{const q=peakSocket(p);return {p,point:q,score:giantReachScore(q,bounds.size[1])};}).filter(c=>c.score>score+.005).sort((a,b)=>b.score-a.score);
+ const attempts=[];
+ for(const c of candidates.slice(0,4)){
+  install(c.p);
+  const audit=auditHeroDeformation(doc,121,{only:[profile.name]}).clips[0];
+  const pass=audit.maxOverDouble===0&&audit.maxUnderHalf===0;
+  attempts.push({strength:c.p.reachStrength,wristShare:c.p.wristShare,point:c.point,score:c.score,pass,maxStretch:audit.maxStretch,minRatio:audit.minRatio});
+  if(pass&&c.score>bestScore){best=c.p;bestPoint=c.point;bestScore=c.score;break;}
+ }
+ install(best);
+ const repeat=auditHeroDeformation(doc,121,{only:[profile.name]}).clips[0];
+ if(repeat.maxOverDouble||repeat.maxUnderHalf)throw Error('Selected giant reach clip failed repeat audit');
+ reach.push({name:profile.name,baselinePoint:point,baselineScore:score,selectedPoint:bestPoint,selectedScore:bestScore,improved:best!==baseline,attempts});
+}
 addPilotDeath(doc,result.bones);
 const groundedNames=GIANT_PROFILES.map(p=>p.name),grounding=auditHeroDeformation(doc,121,{recordFloor:true,only:groundedNames});
 const hip=result.bones.get('Hips'),rest=hip.getTranslation(),buffer=doc.getRoot().listBuffers()[0];
@@ -83,5 +117,5 @@ const socket=check.getRoot().listNodes().find(n=>n.getName()===GIANT_CLUB_SOCKET
 if(!socket||!wrist?.listChildren().includes(socket)||socket.getTranslation().some((x,i)=>Math.abs(x-clubHead.offset[i])>1e-6)||socket.getScale().some(x=>Math.abs(x-clubHead.radius)>1e-6))throw Error('Giant club socket export mismatch');
 const deformation=auditHeroDeformation(check,121);
 const qualified=check.getRoot().listSkins()[0]?.listJoints().length===22&&after.animations.length===7&&selection.every(s=>s.scale!==null)&&diffusion.every(d=>d.rigidCount>0&&d.rigidError<1e-6&&d.maxWeightError<1e-5)&&deformation.restMaxDrift<1e-5&&deformation.clips.length===7&&deformation.clips.every(c=>c.maxOverDouble===0&&c.maxUnderHalf===0)&&deformation.clips.filter(c=>groundedNames.includes(c.name)).every(c=>Math.abs(c.minFloorError)<.002&&Math.abs(c.maxFloorError)<.002);
-const report={stage:'experimental-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,joints,animations:after.animations,diffusion,clubHead,selection,deformation,qualified,warning:'Occluded landmarks and fused club boundary are estimates. Failed candidates remain diagnostic only. Visual weapon deformation, grip, locomotion and game integration not certified.'};
+const report={stage:'experimental-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,joints,animations:after.animations,diffusion,clubHead,selection,reach,deformation,qualified,warning:'Occluded landmarks and fused club boundary are estimates. Failed candidates remain diagnostic only. Visual weapon deformation, grip, locomotion and game integration not certified.'};
 await writeFile(join(out,'giant-pilot.glb'),glb);await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));console.log('GIANT RIG PILOT',JSON.stringify(report));

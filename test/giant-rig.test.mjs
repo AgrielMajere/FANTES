@@ -28,3 +28,9 @@ test('giant recovery preserves symmetric gait and never lowers or overshoots acc
  const group=GIANT_RECOVERY_GROUPS.GiantRun[0],variants=giantRecoveryCandidates(run,run.tracks.map(()=>.5),group);
  assert.ok(variants.every(v=>v[0]===v[1]));
 });
+
+import {giantStrikeCandidates,giantReachScore} from '../scripts/giant-rig.mjs';
+test('reach variants preserve duration, timing and baseline tracks; score prefers forward lower strikes',()=>{
+ for(const p of GIANT_PROFILES.filter(p=>['GiantSwing','GiantSlam'].includes(p.name))){const original=JSON.stringify(p),variants=giantStrikeCandidates(p);assert.equal(variants.length,8);for(const c of variants){assert.equal(c.duration,p.duration);assert.deepEqual(c.times,p.times);assert.deepEqual(c.tracks.slice(0,p.tracks.length),p.tracks);assert.equal(new Set(c.tracks.map(t=>t.joint)).size,c.tracks.length);assert.ok(c.tracks.every(t=>t.angles[0]===0&&t.angles.at(-1)===0));}assert.equal(JSON.stringify(p),original);}
+ assert.ok(giantReachScore([0,1,1],3)>giantReachScore([0,2,-1],3));assert.throws(()=>giantReachScore([0,NaN,1],3));
+});

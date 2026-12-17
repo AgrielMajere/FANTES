@@ -53,3 +53,26 @@ export function giantRecoveryCandidates(profile,scales,group){
  if(!indices.length)return [];
  return [1,.875,.75,.625,.5,.375].filter(s=>indices.every(i=>s>=scales[i])&&indices.some(i=>s>scales[i])).map(s=>scales.map((v,i)=>indices.includes(i)?s:v));
 }
+
+// Candidate reach refinement, not an increase in collision radius. Forward is
+// +Z, inferred from the measured toe/head landmarks and engine convention.
+export function giantStrikeCandidates(profile){
+ if(!['GiantSwing','GiantSlam'].includes(profile.name))return [];
+ const slam=profile.name==='GiantSlam',out=[];
+ for(const strength of [.25,.5,.75,1])for(const wristShare of [.35,.7]){
+  const extra=[
+   t('Spine2',X,[0,-.035,.22*strength,.045,0]),
+   t('RightShoulder',X,[0,-.08,.38*strength,.07,0]),
+   t('RightHand',X,[0,-.06,(slam?.85:.65)*strength*wristShare,.08,0])
+  ];
+  out.push({...profile,tracks:[...profile.tracks.map(track=>({...track,angles:[...track.angles]})),...extra],reachStrength:strength,wristShare});
+ }
+ return out;
+}
+export function giantReachScore(point,height){
+ if(!Array.isArray(point)||point.length!==3||!point.every(Number.isFinite)||!Number.isFinite(height)||height<=0)throw Error('Invalid reach sample');
+ // Dimensionless score: prefer forward reach and lower strike height.
+ // Never reward contact behind the character simply for radial distance.
+ const [x,y,z]=point.map(v=>v/height);
+ return z-.65*Math.max(0,y-.48)-.15*Math.abs(x);
+}
