@@ -263,6 +263,8 @@ try{
   if(GIANT_IMPACT[name]!=null){
    const c=JSON.parse(await host.getAttribute('data-giant-club-audit'));
    if(!c?.impact||!c.impact.center.every(Number.isFinite)||!(c.impact.radius>0)||!(c.travel>.01)||!c.nearContact||c.farContact)throw Error('Giant club motion audit '+JSON.stringify(c));
+   const r=c.trial;
+   if(!r||r.samples<1||r.contacts<1||r.damage!==25*r.contacts||r.duplicateDamage||r.farHp!==100||!r.range||!Object.values(r.range).every(Number.isFinite)||r.targetCount!==892)throw Error('Giant fixed dummy damage audit '+JSON.stringify(r));
    console.log('GIANT CLUB CONTACT',name,JSON.stringify(c));
   }
  }

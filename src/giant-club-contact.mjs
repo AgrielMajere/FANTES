@@ -20,3 +20,30 @@ export function sweptClubContact(a,b,target){
  const nearest=a.center.map((v,i)=>v+q*delta[i]);
  return dist(nearest,target.center)<=Math.max(a.radius,b.radius)+target.radius;
 }
+
+// Fixed root-relative targets, chosen before the animation starts. The lattice
+// maps the actual contact envelope; it does not choose a target at the impact.
+// Coordinates are in game-model units. These are test dummies, not world enemies.
+export function createClubTrial(){
+ const targets=[];
+ for(let x=-2;x<=2;x+=.5)for(let y=.5;y<=4.5;y+=.5)for(let z=-2.5;z<=2.5;z+=.5)
+  targets.push({id:targets.length,center:[x,y,z],radius:.18,hp:100});
+ targets.push({id:'far',center:[10,2,10],radius:.18,hp:100});
+ return {targets,hits:new Set(),samples:0,damage:0,range:null};
+}
+export function applyClubTrial(trial,a,b,amount){
+ if(!Number.isFinite(amount)||amount<=0||!vec(a?.center)||!vec(b?.center)||![a.radius,b.radius].every(r=>Number.isFinite(r)&&r>0))return 0;
+ trial.samples++;
+ let damage=0;
+ for(const t of trial.targets){
+  if(t.hp<=0||trial.hits.has(t.id)||!sweptClubContact(a,b,t))continue;
+  const dealt=Math.min(amount,t.hp);t.hp-=dealt;damage+=dealt;trial.hits.add(t.id);
+  const [x,y,z]=t.center,r=Math.hypot(x,z);
+  const e=trial.range??{minHorizontal:r,maxHorizontal:r,minHeight:y,maxHeight:y,minForward:z,maxForward:z};
+  trial.range={minHorizontal:Math.min(e.minHorizontal,r),maxHorizontal:Math.max(e.maxHorizontal,r),minHeight:Math.min(e.minHeight,y),maxHeight:Math.max(e.maxHeight,y),minForward:Math.min(e.minForward,z),maxForward:Math.max(e.maxForward,z)};
+ }
+ trial.damage+=damage;return damage;
+}
+export function summarizeClubTrial(trial){
+ return {samples:trial.samples,contacts:trial.hits.size,damage:trial.damage,range:trial.range,farHp:trial.targets.find(t=>t.id==='far').hp,duplicateDamage:trial.targets.some(t=>t.hp<75),targetCount:trial.targets.length};
+}

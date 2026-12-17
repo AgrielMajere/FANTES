@@ -51,7 +51,7 @@ export function mountViewer(host,id){
     select.disabled=!clips.length;replay.disabled=!clips.length;
     select.onchange=()=>api.select(select.value);replay.onclick=()=>api.select(select.value);
     const idle=clips.find(c=>c.name==='GiantIdle'||c.name==='Idle');if(idle){select.value=idle.id;api.select(idle.id);}
-    status.textContent=engine?'Тест бойового контролера · без ігрової шкоди':showOriginal?'Оригінальна модель без скелета':'22 суглоби · 7 анімацій · герой ще заблокований';
+    status.textContent=engine?'Тест бойового контролера · контрольні цілі, без шкоди у світі':showOriginal?'Оригінальна модель без скелета':'22 суглоби · 7 анімацій · герой ще заблокований';
    },e=>{if(token===generation)status.textContent='Помилка 3D: '+e;});
   }
   original.onclick=()=>{showOriginal=!showOriginal;engine=false;mode.setAttribute('aria-pressed','false');mode.textContent='Тест бойового контролера';original.setAttribute('aria-pressed',String(showOriginal));original.textContent=showOriginal?'Пробний скелет':'Оригінал';mount();};
