@@ -34,3 +34,11 @@ test('reach variants preserve duration, timing and baseline tracks; score prefer
  for(const p of GIANT_PROFILES.filter(p=>['GiantSwing','GiantSlam'].includes(p.name))){const original=JSON.stringify(p),variants=giantStrikeCandidates(p);assert.equal(variants.length,8);for(const c of variants){assert.equal(c.duration,p.duration);assert.deepEqual(c.times,p.times);assert.deepEqual(c.tracks.slice(0,p.tracks.length),p.tracks);assert.equal(new Set(c.tracks.map(t=>t.joint)).size,c.tracks.length);assert.ok(c.tracks.every(t=>t.angles[0]===0&&t.angles.at(-1)===0));}assert.equal(JSON.stringify(p),original);}
  assert.ok(giantReachScore([0,1,1],3)>giantReachScore([0,2,-1],3));assert.throws(()=>giantReachScore([0,NaN,1],3));
 });
+
+test('fine reach candidates include zero-wrist and very small whole-motion amplitudes',()=>{
+ const p=GIANT_PROFILES.find(p=>p.name==='GiantSlam'),cs=giantStrikeCandidates(p,{fine:true});
+ assert.equal(cs.length,32);assert.ok(cs.some(c=>c.reachStrength===.0625&&c.wristShare===0));
+ for(const c of cs.filter(c=>c.wristShare===0))assert.ok(c.tracks.find(t=>t.joint==='RightHand').angles.every(a=>a===0));
+ const low=cs.find(c=>c.reachStrength===.0625&&c.wristShare===.35),high=cs.find(c=>c.reachStrength===1&&c.wristShare===.35);
+ for(const n of ['Spine2','RightShoulder','RightHand'])assert.ok(low.tracks.find(t=>t.joint===n).angles.every((a,i)=>Math.abs(a)<=Math.abs(high.tracks.find(t=>t.joint===n).angles[i])));
+});

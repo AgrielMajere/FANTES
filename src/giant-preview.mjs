@@ -1,7 +1,7 @@
 // Numerically audited library-only preview; never a playable hero registration.
 export const GIANT_PREVIEW=Object.freeze({
  body:'nm_review_mint_fantasy_giant_with_club',modelId:'mint-creatures:fantasy-giant-with-club:model',
- sourceAsset:'review_bdb54c1b895058b26fc7.glb',asset:'giant-club-rig-preview-v4.glb',
+ sourceAsset:'review_bdb54c1b895058b26fc7.glb',asset:'giant-club-rig-preview-v5.glb',
  joints:22,vertices:17801,rigidVertices:586,
  clips:Object.freeze(['GiantIdle','GiantWalk','GiantRun','GiantSwing','GiantSlam','GiantHit','PilotDeath'])
 });

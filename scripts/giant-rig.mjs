@@ -56,14 +56,14 @@ export function giantRecoveryCandidates(profile,scales,group){
 
 // Candidate reach refinement, not an increase in collision radius. Forward is
 // +Z, inferred from the measured toe/head landmarks and engine convention.
-export function giantStrikeCandidates(profile){
+export function giantStrikeCandidates(profile,{fine=false}={}){
  if(!['GiantSwing','GiantSlam'].includes(profile.name))return [];
  const slam=profile.name==='GiantSlam',out=[];
- for(const strength of [.25,.5,.75,1])for(const wristShare of [.35,.7]){
+ for(const strength of (fine?[.0625,.125,.1875,.25,.375,.5,.75,1]:[.25,.5,.75,1]))for(const wristShare of (fine?[0,.175,.35,.7]:[.35,.7])){
   const extra=[
-   t('Spine2',X,[0,-.035,.22*strength,.045,0]),
-   t('RightShoulder',X,[0,-.08,.38*strength,.07,0]),
-   t('RightHand',X,[0,-.06,(slam?.85:.65)*strength*wristShare,.08,0])
+   t('Spine2',X,[0,-.035*strength,.22*strength,.045*strength,0]),
+   t('RightShoulder',X,[0,-.08*strength,.38*strength,.07*strength,0]),
+   t('RightHand',X,[0,-.06*strength*wristShare,(slam?.85:.65)*strength*wristShare,.08*strength*wristShare,0])
   ];
   out.push({...profile,tracks:[...profile.tracks.map(track=>({...track,angles:[...track.angles]})),...extra],reachStrength:strength,wristShare});
  }
