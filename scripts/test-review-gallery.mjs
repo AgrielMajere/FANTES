@@ -1,3 +1,4 @@
+import {ELF_WARRIOR_PREVIEW} from '../src/elf-warrior-preview.mjs';
 import {GIANT_PREVIEW,GIANT_ENGINE_ACTIONS,GIANT_IMPACT} from '../src/giant-preview.mjs';
 import {chromium} from 'playwright-core';
 import {createServer} from 'node:http';
@@ -182,6 +183,20 @@ try{
  await card.locator('.giant-original-toggle').check();await card.locator('.clip-status').filter({hasText:'Немає вбудованих анімацій'}).or(card.locator('.clip-status').filter({hasText:'Статична ігрова модель'})).waitFor({timeout:120000});
  await card.locator('.giant-original-toggle').uncheck();await select.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
  await card.locator('.open-preview').click();console.log('PASS giant isolated 22-joint preview, seven clips, one-shot death, restart and original comparison');
+ }
+ await page.locator('#review-search').fill('Ельфійка-воїтелька');{
+ const card=page.locator('#current-row [data-model-id="game:'+ELF_WARRIOR_PREVIEW.body+'"]');
+ if(await card.count()!==1||await card.getAttribute('data-review-state')!=='partial')throw Error('Elf warrior diagnostic card');
+ await card.locator('.open-preview').click();const host=card.locator('.preview-host'),select=card.locator('.clip');
+ await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.elfWarriorBones==='22'||!!d?.pilotError;},ELF_WARRIOR_PREVIEW.body,{timeout:120000});
+ if(await host.getAttribute('data-pilot-error'))throw Error('Elf warrior preview '+await host.getAttribute('data-pilot-error'));
+ const opts=await select.locator('option').allTextContents();if(opts.length!==7)throw Error('Elf warrior clip count');
+ for(const name of ELF_WARRIOR_PREVIEW.clips){const i=opts.findIndex(s=>s.startsWith(name+' ·'));if(i<0)throw Error('Missing elf warrior '+name);await select.selectOption(String(i));if(await host.getAttribute('data-elf-warrior-clip')!==name)throw Error('Elf warrior clip selection '+name);}
+ await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.elfWarriorClip==='PilotDeath'&&d.elfWarriorFinished==='true';},ELF_WARRIOR_PREVIEW.body,{timeout:90000});
+ await card.locator('.restart-preview').click();if(await host.getAttribute('data-elf-warrior-finished')!=='false')throw Error('Elf warrior restart');
+ await card.locator('.warrior-original-toggle').check();await card.locator('.clip-status').filter({hasText:'Немає вбудованих анімацій'}).or(card.locator('.clip-status').filter({hasText:'Статична ігрова модель'})).waitFor({timeout:120000});
+ await card.locator('.warrior-original-toggle').uncheck();await select.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
+ await card.locator('.open-preview').click();console.log('PASS elf warrior diagnostic gallery, seven clips, one-shot death, replay and original comparison');
  }
  await page.locator('#review-search').fill('Астерій');{
  const card=page.locator('#current-row [data-model-id="game:nm_review_mint_minotaur_creature"]');

@@ -84,5 +84,9 @@ export function elfWarriorStrikeRefinements(p,scales){
   else tracks.push(t('RightHand',X,delta));
   out.push({...base,refinement:{wrist:angle},tracks});
  }
+ if(p.name==='ElfWarriorSlash')for(const left of [.25,.45])for(const wristGain of [.035,.07,.10]){
+  const tracks=base.tracks.map(t=>({...t,angles:t.angles.map((a,i)=>t.joint==='LeftArm'?a*left:t.joint==='RightHand'?a+[0,-wristGain*.5,wristGain,wristGain*.3,0][i]:a)}));
+  out.push({...base,refinement:{left,wristGain},tracks});
+ }
  return out;
 }
