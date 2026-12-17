@@ -14,7 +14,7 @@ import {skinPilot,addPilotDeath} from './hero-pilot-skin.mjs';
 import {smoothSurfaceWeights} from './surface-weight-diffusion.mjs';
 import {auditHeroDeformation} from './audit-hero-deformation.mjs';
 import {addAsteriusAnimations} from './asterius-pilot-skin.mjs';
-import {elfWarriorLandmarks,elfWarriorBladeAnchor,ELF_WARRIOR_PROFILES,scaledElfWarriorProfile,elfWarriorGarmentWeights,elfWarriorWeaponMotionQualified} from './elf-warrior-rig.mjs';
+import {elfWarriorLandmarks,elfWarriorBladeAnchor,ELF_WARRIOR_PROFILES,scaledElfWarriorProfile,elfWarriorGarmentWeights,elfWarriorWeaponMotionQualified,ELF_WARRIOR_RECOVERY_GROUPS,elfWarriorTrackProfile,elfWarriorRecoveryCandidates} from './elf-warrior-rig.mjs';
 const out=process.argv[2]||'elf-warrior-rig-pilot';
 await mkdir(out,{recursive:true});await MeshoptDecoder.ready;
 const io=new NodeIO().registerExtensions([KHRDracoMeshCompression,EXTMeshoptCompression,KHRMeshQuantization]).registerDependencies({'draco3d.decoder':await draco3d.createDecoderModule(),'meshopt.decoder':MeshoptDecoder});
@@ -46,17 +46,36 @@ for(const prim of node.getMesh().listPrimitives()){
 }
 const selection=[];
 for(const profile of ELF_WARRIOR_PROFILES){
- const attempts=[];let scale=null;
+ const attempts=[],recovery=[];let scale=null,trackScales=null,best=null;
  for(const s of [1,.75,.5,.25,.125]){
   doc.getRoot().listAnimations().find(a=>a.getName()===profile.name)?.dispose();
   addAsteriusAnimations(doc,result.bones,{profiles:[scaledElfWarriorProfile(profile,s)]});
   const d=auditHeroDeformation(doc,121,{only:[profile.name],recordEdges:true,recordRegion:bladeRegion}).clips[0];
   const pass=d.maxOverDouble===0&&d.maxUnderHalf===0;
   attempts.push({scale:s,maxStretch:d.maxStretch,minRatio:d.minRatio,pass,regionMotion:d.regionMotion,badEdgeCount:d.badEdgeCount,worstEdges:pass?[]:d.worstEdges.slice(0,3)});
-  if(pass){scale=s;break;}
+  if(pass){scale=s;trackScales=profile.tracks.map(()=>s);best=d;break;}
+ }
+ if(scale!==null&&scale<1){
+  const strike=['ElfWarriorSlash','ElfWarriorHeavy'].includes(profile.name);
+  const install=scales=>{doc.getRoot().listAnimations().find(a=>a.getName()===profile.name)?.dispose();addAsteriusAnimations(doc,result.bones,{profiles:[elfWarriorTrackProfile(profile,scales)]});};
+  const displacement=d=>d.regionMotion?.peakDisplacement||0;
+  for(const group of ELF_WARRIOR_RECOVERY_GROUPS[profile.name]||[]){
+   for(const candidate of elfWarriorRecoveryCandidates(profile,trackScales,group)){
+    install(candidate);
+    const coarse=auditHeroDeformation(doc,31,{only:[profile.name],recordRegion:bladeRegion}).clips[0];
+    if(coarse.maxOverDouble||coarse.maxUnderHalf){recovery.push({group,scales:candidate,stage:'coarse',pass:false,maxStretch:coarse.maxStretch,minRatio:coarse.minRatio});continue;}
+    const full=auditHeroDeformation(doc,121,{only:[profile.name],recordEdges:true,recordRegion:bladeRegion}).clips[0];
+    const pass=full.maxOverDouble===0&&full.maxUnderHalf===0&&(!strike||displacement(full)>=displacement(best)-1e-7);
+    recovery.push({group,scales:candidate,stage:'full',pass,maxStretch:full.maxStretch,minRatio:full.minRatio,regionMotion:full.regionMotion,badEdgeCount:full.badEdgeCount});
+    if(pass){trackScales=candidate;best=full;break;}
+   }
+   install(trackScales);
+  }
+  const repeat=auditHeroDeformation(doc,121,{only:[profile.name],recordRegion:bladeRegion}).clips[0];
+  if(repeat.maxOverDouble||repeat.maxUnderHalf)throw Error('Elf warrior selected profile failed repeat audit');
  }
  if(scale===null)doc.getRoot().listAnimations().find(a=>a.getName()===profile.name)?.dispose();
- selection.push({name:profile.name,scale,attempts});
+ selection.push({name:profile.name,scale,trackScales,recovery,attempts});
 }
 addPilotDeath(doc,result.bones);
 const grounding=auditHeroDeformation(doc,121,{recordFloor:true,only:selection.filter(s=>s.scale!==null).map(s=>s.name)});

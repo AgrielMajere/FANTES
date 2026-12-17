@@ -46,3 +46,21 @@ export function elfWarriorGarmentWeights(b,p,indices,weights){
 export function elfWarriorWeaponMotionQualified(c,height){
  return Number.isFinite(height)&&height>0&&!!c?.regionMotion&&Number.isFinite(c.regionMotion.peakDisplacement)&&c.regionMotion.peakDisplacement/height>=.10;
 }
+
+// Recover individual joint groups rather than suppressing an entire clip.
+// Bilateral locomotion tracks must keep identical scale.
+export const ELF_WARRIOR_RECOVERY_GROUPS=Object.freeze({
+ ElfWarriorWalk:[['LeftUpLeg','RightUpLeg'],['LeftLeg','RightLeg'],['LeftArm']],
+ ElfWarriorRun:[['LeftUpLeg','RightUpLeg'],['LeftLeg','RightLeg'],['LeftArm']],
+ ElfWarriorSlash:[['RightArm'],['RightForeArm'],['RightHand'],['Spine1'],['LeftArm']],
+ ElfWarriorHeavy:[['RightArm'],['RightForeArm'],['Spine1'],['LeftArm']]
+});
+export function elfWarriorTrackProfile(p,scales){
+ if(scales.length!==p.tracks.length||scales.some(s=>!Number.isFinite(s)||s<=0||s>1))throw Error('Invalid track scale');
+ return {...p,tracks:p.tracks.map((t,i)=>({...t,angles:t.angles.map(a=>a*scales[i])}))};
+}
+export function elfWarriorRecoveryCandidates(p,scales,group){
+ const ids=p.tracks.flatMap((t,i)=>group.includes(t.joint)?[i]:[]);
+ if(!ids.length)return [];
+ return [1,.875,.75,.625,.5,.375,.25,.1875].filter(s=>ids.every(i=>s>=scales[i])&&ids.some(i=>s>scales[i])).map(s=>scales.map((v,i)=>ids.includes(i)?s:v));
+}
