@@ -64,3 +64,25 @@ export function elfWarriorRecoveryCandidates(p,scales,group){
  if(!ids.length)return [];
  return [1,.875,.75,.625,.5,.375,.25,.1875].filter(s=>ids.every(i=>s>=scales[i])&&ids.some(i=>s>scales[i])).map(s=>scales.map((v,i)=>ids.includes(i)?s:v));
 }
+
+// Small coordinated variations after the group recovery. Keep the original
+// timing and avoid an artificial change in blade collision radius.
+export function elfWarriorStrikeRefinements(p,scales){
+ if(!['ElfWarriorSlash','ElfWarriorHeavy'].includes(p.name))return [];
+ const base=elfWarriorTrackProfile(p,scales),out=[];
+ const moving=new Set(['RightArm','RightForeArm','RightHand','Spine1']);
+ for(const left of [1,.65]){
+  for(const gain of [1.04,1.08,1.16]){
+   out.push({...base,refinement:{left,gain},tracks:base.tracks.map(t=>({...t,angles:t.angles.map(a=>a*(moving.has(t.joint)?gain:t.joint==='LeftArm'?left:1))}))});
+  }
+ }
+ // Isolate wrist rotation from other joints to avoid unnecessary body strain.
+ for(const angle of [.035,.07,.12]){
+  const tracks=base.tracks.map(t=>({...t,angles:[...t.angles]}));
+  const wrist=tracks.find(t=>t.joint==='RightHand'),delta=[0,-angle*.5,angle,angle*.3,0];
+  if(wrist)wrist.angles=wrist.angles.map((a,i)=>a+delta[i]);
+  else tracks.push(t('RightHand',X,delta));
+  out.push({...base,refinement:{wrist:angle},tracks});
+ }
+ return out;
+}

@@ -19,7 +19,7 @@ async function readyWorld(p){
  await p.waitForFunction(()=>window.__gm?.isReady(),{},{timeout:240000});
  // Validate the actual interaction gate instead of waiting for a cosmetic fade
  // to finish on overloaded software-rendered CI runners.
- await p.waitForFunction(()=>{const el=document.querySelector('.gm-load');return !el||(el.getAttribute('aria-hidden')==='true'&&getComputedStyle(el).pointerEvents==='none');},{},{timeout:60000});
+ await p.waitForFunction(()=>{const el=document.querySelector('.gm-load');return !el||(el.getAttribute('aria-hidden')==='true'&&getComputedStyle(el).pointerEvents==='none');},{},{timeout:120000,polling:250});
 }
 async function savedIdentity(p){
  return p.evaluate(async()=>{
