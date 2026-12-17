@@ -18,3 +18,11 @@ export function giantPreviewQualified(report){
  if(s.length!==6||GIANT_PREVIEW.clips.slice(0,6).some(n=>!s.some(x=>x.name===n))||s.some(x=>!Array.isArray(x.trackScales)||!x.trackScales.length||!Number.isFinite(x.scale)||x.scale<=0||x.trackScales.some(v=>!Number.isFinite(v)||v<x.scale||v>1)))return false;
  return true;
 }
+
+// Internal native-controller body, not a selectable or persistent hero.
+export const GIANT_ENGINE_BODY='nm_review_mint_giant_engine_pilot';
+export const GIANT_ENGINE_CLIPS=Object.freeze({Idle:'GiantIdle',Walk:'GiantWalk',Run:'GiantRun',Attack1H:'GiantSwing',Attack2H:'GiantSlam',Hit:'GiantHit',Death:'PilotDeath'});
+export const GIANT_ENGINE_ACTIONS=Object.freeze(Object.keys(GIANT_ENGINE_CLIPS));
+// Authored peak keyframes of the swing and slam; physical contact is not yet certified.
+export const GIANT_IMPACT=Object.freeze({Attack1H:.53,Attack2H:.68});
+export const GIANT_ENGINE_OPTIONS=Object.freeze({actions:GIANT_ENGINE_ACTIONS,shots:Object.freeze(['Attack1H','Attack2H','Hit','Death']),impacts:Object.freeze(['Attack1H','Attack2H']),fractions:GIANT_IMPACT});

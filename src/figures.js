@@ -1,3 +1,4 @@
+import {GIANT_IMPACT} from './giant-preview.mjs';
 import {ELF_MAGE_IMPACT} from './elf-mage-preview.mjs';
 import {ASTERIUS_PREVIEW} from './asterius-preview.mjs';
 import {createAsteriusMotion} from './asterius-live-motion.mjs';
@@ -481,8 +482,9 @@ export async function make(spec){
     const dur = a.getClip().duration/(o.speed || 1);
     // Native mage casts keep the action locked until the completion callback.
     // A late hit reaction must not overwrite a still-pending cast callback.
-    locked = dur*(def.elfMageEngine&&ELF_MAGE_IMPACT[name]!=null?1:(o.lockFrac || .92));
-    onceCb = { name, t: 0, dur, hitAt: dur*((def.elfMageEngine&&ELF_MAGE_IMPACT[name]!=null)?ELF_MAGE_IMPACT[name]:(o.hitAt == null ? .45 : o.hitAt)), hit: o.onHit, done: o.onDone, hitFired: false, back: o.back, keep: o.keep };
+    const nativeImpact=def.giantEngine?GIANT_IMPACT[name]:def.elfMageEngine?ELF_MAGE_IMPACT[name]:undefined;
+    locked = dur*(nativeImpact!=null?1:(o.lockFrac || .92));
+    onceCb = { name, t: 0, dur, hitAt: dur*(nativeImpact!=null?nativeImpact:(o.hitAt == null ? .45 : o.hitAt)), hit: o.onHit, done: o.onDone, hitFired: false, back: o.back, keep: o.keep };
     return dur;
   }
   // swing the arms a little away from the body (bulky clothes): world-space rotation about the facing axis
@@ -513,7 +515,7 @@ export async function make(spec){
       const action=mixer.clipAction(clip);action.reset();action.enabled=true;action.setEffectiveWeight(1);action.setEffectiveTimeScale(1);action.setLoop(THREE.LoopRepeat,Infinity);action.play();cur=action;mixer.update(0);poseKnightHands(0,true);return action;
     },
     current: () => curName,
-    busy: () => locked > 0 || !!(def.elfMageEngine&&onceCb&&ELF_MAGE_IMPACT[onceCb.name]!=null),
+    busy: () => locked > 0 || !!(onceCb&&((def.elfMageEngine&&ELF_MAGE_IMPACT[onceCb.name]!=null)||(def.giantEngine&&GIANT_IMPACT[onceCb.name]!=null))),
     talk(sec){ talkT = sec; }, smile(v){ smile = v; },
     update(dt, moving){
       mixer.update(dt);

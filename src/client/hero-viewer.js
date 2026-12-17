@@ -38,23 +38,24 @@ export function mountViewer(host,id){
   const bar=document.createElement('div');bar.className='viewer-controls';
   const select=document.createElement('select');select.setAttribute('aria-label','Пробна анімація велетня');select.disabled=true;
   const replay=document.createElement('button');replay.type='button';replay.textContent='Повторити рух';replay.disabled=true;
-  const original=document.createElement('button');original.type='button';original.textContent='Оригінал';original.setAttribute('aria-pressed','false');bar.append(select,replay,original);host.append(bar);
+  const original=document.createElement('button');original.type='button';original.textContent='Оригінал';original.setAttribute('aria-pressed','false');const mode=document.createElement('button');mode.type='button';mode.textContent='Тест бойового контролера';mode.setAttribute('aria-pressed','false');bar.append(select,replay,original,mode);host.append(bar);
   const status=document.createElement('div');status.className='viewer-status';host.append(status);
-  let preview=null,generation=0,showOriginal=false;
+  let preview=null,generation=0,showOriginal=false,engine=false;
   function mount(){
    preview?.dispose();const token=++generation;select.replaceChildren();select.disabled=true;replay.disabled=true;select.onchange=null;replay.onclick=null;
    status.textContent='Завантаження велетня…';
    const model=giantPreviewModel({id:'game:'+GIANT_PREVIEW.body});
-   preview=mountReviewViewer(host,showOriginal?{...model,giantRig:false,url:'./models/'+GIANT_PREVIEW.sourceAsset}:model,(clips,api)=>{
+   preview=mountReviewViewer(host,engine?{...model,giantRig:false,giantEngine:true,pilotEngine:true,kind:'game'}:showOriginal?{...model,giantRig:false,url:'./models/'+GIANT_PREVIEW.sourceAsset}:model,(clips,api)=>{
     if(token!==generation)return;
     select.replaceChildren(...clips.map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;return o;}));
     select.disabled=!clips.length;replay.disabled=!clips.length;
     select.onchange=()=>api.select(select.value);replay.onclick=()=>api.select(select.value);
-    const idle=clips.find(c=>c.name==='GiantIdle');if(idle){select.value=idle.id;api.select(idle.id);}
-    status.textContent=showOriginal?'Оригінальна модель без скелета':'22 суглоби · 7 анімацій · герой ще заблокований';
+    const idle=clips.find(c=>c.name==='GiantIdle'||c.name==='Idle');if(idle){select.value=idle.id;api.select(idle.id);}
+    status.textContent=engine?'Тест бойового контролера · без ігрової шкоди':showOriginal?'Оригінальна модель без скелета':'22 суглоби · 7 анімацій · герой ще заблокований';
    },e=>{if(token===generation)status.textContent='Помилка 3D: '+e;});
   }
-  original.onclick=()=>{showOriginal=!showOriginal;original.setAttribute('aria-pressed',String(showOriginal));original.textContent=showOriginal?'Пробний скелет':'Оригінал';mount();};
+  original.onclick=()=>{showOriginal=!showOriginal;engine=false;mode.setAttribute('aria-pressed','false');mode.textContent='Тест бойового контролера';original.setAttribute('aria-pressed',String(showOriginal));original.textContent=showOriginal?'Пробний скелет':'Оригінал';mount();};
+  mode.onclick=()=>{engine=!engine;showOriginal=false;original.setAttribute('aria-pressed','false');original.textContent='Оригінал';mode.setAttribute('aria-pressed',String(engine));mode.textContent=engine?'Окремі скелетні кліпи':'Тест бойового контролера';mount();};
   mount();return ()=>{generation++;preview?.dispose();bar.remove();status.remove();};
  }
  if(id===PILOT_HERO.id){

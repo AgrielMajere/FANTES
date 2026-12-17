@@ -1,4 +1,4 @@
-import {GIANT_PREVIEW} from '../src/giant-preview.mjs';
+import {GIANT_PREVIEW,GIANT_ENGINE_ACTIONS,GIANT_IMPACT} from '../src/giant-preview.mjs';
 import {chromium} from 'playwright-core';
 import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
@@ -250,6 +250,22 @@ try{
  await page.getByRole('button',{name:'Пробний скелет',exact:true}).click();
  await giantSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
  if(!await page.locator('#create-submit').isDisabled())throw Error('Giant unlocked after comparison');
- console.log('PASS giant creation preview, all seven clips, original comparison and locked gameplay');
+ const host=page.locator('.hero-viewer');
+ await page.getByRole('button',{name:'Тест бойового контролера',exact:true}).click({timeout:60000});
+ await page.waitForFunction(()=>document.querySelector('.hero-viewer')?.dataset.pilotEngine==='ready',{},{timeout:120000});
+ if((await giantSelect.locator('option').allTextContents()).join(',')!==GIANT_ENGINE_ACTIONS.join(','))throw Error('Giant native action mapping');
+ for(const name of ['Attack1H','Attack2H','Hit','Death']){
+  await giantSelect.selectOption(name);
+  await page.waitForFunction(name=>{const d=document.querySelector('.hero-viewer')?.dataset;return d?.pilotEngineAction===name&&d.pilotEngineCompleted==='1';},name,{timeout:90000});
+  if(await host.getAttribute('data-pilot-engine-hits')!==(GIANT_IMPACT[name]!=null?'1':'0'))throw Error('Giant impact count '+name);
+  if(GIANT_IMPACT[name]!=null&&Math.abs(Number(await host.getAttribute('data-pilot-engine-impact-fraction'))-GIANT_IMPACT[name])>.06)throw Error('Giant impact timing '+name);
+  if(await host.getAttribute('data-pilot-engine-dead')!==(name==='Death'?'true':'false'))throw Error('Giant death state');
+ }
+ await giantSelect.selectOption('Walk');
+ if(await host.getAttribute('data-pilot-engine-dead')!=='false')throw Error('Giant corpse reset');
+ await page.getByRole('button',{name:'Окремі скелетні кліпи',exact:true}).click({timeout:60000});
+ await giantSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
+ if(!await page.locator('#create-submit').isDisabled())throw Error('Giant unlocked after native controller');
+ console.log('PASS giant creation preview, native combat timing, callbacks, death reset, original comparison and locked gameplay');
  if(errors.length)throw Error('Page errors '+errors.join('; '));
 }finally{await browser.close();server.close();}
