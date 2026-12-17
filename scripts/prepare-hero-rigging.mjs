@@ -1,3 +1,5 @@
+import {surfaceComponents,summarizeComponents,surfaceOccupancy} from './hero-surface-components.mjs';
+import {Matrix4,Vector3} from 'three';
 // Prepare the exact nine approved hero assets for manual landmark placement.
 // Run: GH_TOKEN=... node scripts/prepare-hero-rigging.mjs [output-dir]
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -27,7 +29,24 @@ for(const h of candidates){
  const refs=h.id+'.svg',landmarks=h.id+'.landmarks.json';
  await writeFile(join(out,refs),rigReferenceSVG(g.points,h.name));
  await writeFile(join(out,landmarks),JSON.stringify(template,null,2));
- const report={id:h.id,modelId:h.modelId,name:h.name,sourceSha:h.gitBlobSha,license:h.license,sourceVerified:true,vertices:g.points.length,triangles:g.meshes.reduce((n,m)=>n+m.triangles,0),meshes:g.meshes,skins:g.skins,animations:g.animations,bounds,refs,landmarks,playable:false};
+ const topology=[];
+ for(const node of doc.getRoot().listNodes().filter(n=>n.getMesh())){
+  const matrix=new Matrix4().fromArray(node.getWorldMatrix());
+  for(const [primitive,p] of node.getMesh().listPrimitives().entries()){
+   if(p.getMode()!==4)continue;
+   const pos=p.getAttribute('POSITION'),raw=pos.getArray(),points=Array.from({length:pos.getCount()},(_,i)=>new Vector3().fromArray(raw,i*3).applyMatrix4(matrix).toArray()),indices=p.getIndices()?.getArray()||Uint32Array.from({length:points.length},(_,i)=>i);
+   const indexed=surfaceComponents(points,indices),welded=surfaceComponents(points,indices,{weld:Math.max(...bounds.size)*.00008});
+   const item={node:node.getName(),primitive,indexed:summarizeComponents(indexed),welded:summarizeComponents(welded)};
+   topology.push(item);
+   await writeFile(join(out,h.id+'-surface-'+topology.length+'.json'),JSON.stringify({summary:item,components:welded.components},null,2));
+  }
+ }
+ if(h.id==='nm_review_mint_female_elf_warrior'||h.id==='nm_review_mint_fantasy_giant_with_club'){
+  console.log('HERO SURFACE '+h.id+' '+JSON.stringify(topology));
+  console.log('HERO FRONT '+h.id+'\n'+surfaceOccupancy(g.points,bounds,0));
+  console.log('HERO SIDE '+h.id+'\n'+surfaceOccupancy(g.points,bounds,2));
+ }
+ const report={id:h.id,modelId:h.modelId,name:h.name,sourceSha:h.gitBlobSha,license:h.license,sourceVerified:true,vertices:g.points.length,triangles:g.meshes.reduce((n,m)=>n+m.triangles,0),meshes:g.meshes,skins:g.skins,animations:g.animations,bounds,refs,landmarks,topology:topology.map(t=>({node:t.node,primitive:t.primitive,indexed:t.indexed.count,welded:t.welded.count,largest:t.welded.largest[0]?.vertices})),playable:false};
  reports.push(report);console.log(JSON.stringify(report));
 }
 await writeFile(join(out,'manifest.json'),JSON.stringify({stage:'landmark-preparation',warning:'No rig, weights, or playable animation created. Inspect projections and fill landmarks before rigging.',models:reports},null,2));
