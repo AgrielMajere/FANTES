@@ -289,5 +289,27 @@ try{
  await giantSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
  if(!await page.locator('#create-submit').isDisabled())throw Error('Giant unlocked after native controller');
  console.log('PASS giant creation preview, native combat timing, callbacks, death reset, original comparison and locked gameplay');
+ await page.locator('[data-action=hero-candidate][data-model="'+ELF_WARRIOR_PREVIEW.body+'"]').click({timeout:60000});
+ const warriorSelect=page.getByRole('combobox',{name:'Пробна анімація ельфійки'});
+ await warriorSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
+ if((await warriorSelect.locator('option').allTextContents()).join(',')!==ELF_WARRIOR_PREVIEW.clips.join(','))throw Error('Elf warrior creation clip mapping');
+ await page.locator('#hero-name').fill('Elf warrior preview audit');
+ if(!await page.locator('#create-submit').isDisabled())throw Error('Elf warrior unlocked prematurely');
+ for(const name of ELF_WARRIOR_PREVIEW.clips)await warriorSelect.selectOption({label:name});
+ await page.getByRole('button',{name:'Повторити рух',exact:true}).click({timeout:60000});
+ if(await host.getAttribute('data-elf-warrior-finished')!=='false')throw Error('Elf warrior death replay');
+ await warriorSelect.selectOption({label:'ElfWarriorSlash'});
+ const slow=page.getByRole('button',{name:'Уповільнити рух ельфійки'});
+ await slow.click({timeout:60000});
+ if(await host.getAttribute('data-elf-warrior-speed')!=='0.5'||await slow.getAttribute('aria-pressed')!=='true')throw Error('Elf warrior slow motion');
+ await page.getByRole('button',{name:'Оригінал',exact:true}).click({timeout:60000});
+ await page.locator('.viewer-status').filter({hasText:'Оригінальна модель без скелета'}).waitFor({timeout:120000});
+ if(!await warriorSelect.isDisabled()||!await slow.isDisabled())throw Error('Static elf warrior exposes animation controls');
+ await page.getByRole('button',{name:'Пробний скелет',exact:true}).click({timeout:60000});
+ await warriorSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
+ if(await host.getAttribute('data-elf-warrior-speed')!=='0.5'||!await page.locator('#create-submit').isDisabled())throw Error('Elf warrior restore or lock failed');
+ await slow.click({timeout:60000});
+ if(await host.getAttribute('data-elf-warrior-speed')!=='1')throw Error('Elf warrior normal speed restore');
+ console.log('PASS elf warrior creation preview, seven clips, slow motion, replay, original comparison and locked gameplay');
  if(errors.length)throw Error('Page errors '+errors.join('; '));
 }finally{await browser.close();server.close();}

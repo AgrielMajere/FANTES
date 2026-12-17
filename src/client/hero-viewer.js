@@ -1,3 +1,4 @@
+import {ELF_WARRIOR_PREVIEW,elfWarriorPreviewModel} from '../elf-warrior-preview.mjs';
 import {GIANT_PREVIEW,giantPreviewModel} from '../giant-preview.mjs';
 import {ELF_MAGE_PREVIEW,elfMagePreviewModel} from '../elf-mage-preview.mjs';
 import * as THREE from 'three';
@@ -33,6 +34,34 @@ export function mountViewer(host,id){
   };
   mode.onclick=()=>{engine=!engine;mode.setAttribute('aria-pressed',String(engine));mode.textContent=engine?'Окремі скелетні кліпи':'Тест бойового контролера';mount();};
   mount();return ()=>{generation++;preview?.dispose();bar.remove();status.remove();};
+ }
+ if(id===ELF_WARRIOR_PREVIEW.body){
+  const bar=document.createElement('div');bar.className='viewer-controls';
+  const select=document.createElement('select');select.setAttribute('aria-label','Пробна анімація ельфійки');select.disabled=true;
+  const replay=document.createElement('button');replay.type='button';replay.textContent='Повторити рух';replay.disabled=true;
+  const slow=document.createElement('button');slow.type='button';slow.textContent='0,5×';slow.setAttribute('aria-label','Уповільнити рух ельфійки');slow.setAttribute('aria-pressed','false');slow.disabled=true;
+  const original=document.createElement('button');original.type='button';original.textContent='Оригінал';original.setAttribute('aria-pressed','false');
+  bar.append(select,replay,slow,original);host.append(bar);
+  const status=document.createElement('div');status.className='viewer-status';host.append(status);
+  let preview=null,generation=0,showOriginal=false,slowMotion=false;
+  function mount(){
+   preview?.dispose();const token=++generation;select.replaceChildren();select.disabled=true;replay.disabled=true;slow.disabled=true;select.onchange=null;replay.onclick=null;slow.onclick=null;
+   status.textContent='Завантаження ельфійки…';
+   const model=elfWarriorPreviewModel({id:'game:'+ELF_WARRIOR_PREVIEW.body});
+   preview=mountReviewViewer(host,showOriginal?{...model,elfWarriorRig:false,url:'./models/'+ELF_WARRIOR_PREVIEW.sourceAsset}:model,(clips,api)=>{
+    if(token!==generation)return;
+    select.replaceChildren(...clips.map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;return o;}));
+    select.disabled=!clips.length;replay.disabled=!clips.length;slow.disabled=!clips.length;
+    select.onchange=()=>api.select(select.value);replay.onclick=()=>api.select(select.value);
+    const speed=()=>{api.speed(slowMotion?.5:1);slow.setAttribute('aria-pressed',String(slowMotion));host.dataset.elfWarriorSpeed=slowMotion?'0.5':'1';};
+    slow.onclick=()=>{slowMotion=!slowMotion;speed();};
+    if(clips.length)speed();else delete host.dataset.elfWarriorSpeed;
+    const idle=clips.find(c=>c.name==='ElfWarriorIdle');if(idle){select.value=idle.id;api.select(idle.id);}
+    status.textContent=showOriginal?'Оригінальна модель без скелета':'22 суглоби · 7 анімацій · перевірка руху зброї · не у грі';
+   },e=>{if(token===generation)status.textContent='Помилка 3D: '+e;});
+  }
+  original.onclick=()=>{showOriginal=!showOriginal;original.setAttribute('aria-pressed',String(showOriginal));original.textContent=showOriginal?'Пробний скелет':'Оригінал';mount();};
+  mount();return ()=>{generation++;preview?.dispose();delete host.dataset.elfWarriorSpeed;bar.remove();status.remove();};
  }
  if(id===GIANT_PREVIEW.body){
   const bar=document.createElement('div');bar.className='viewer-controls';
