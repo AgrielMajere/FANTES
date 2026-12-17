@@ -240,8 +240,11 @@ try{
  await page.locator('#hero-name').fill('Giant preview audit');
  if(!await page.locator('#create-submit').isDisabled())throw Error('Giant was unlocked prematurely');
  for(const clip of GIANT_PREVIEW.clips){await giantSelect.selectOption({label:clip});}
- await page.getByRole('button',{name:'Повторити рух',exact:true}).click();
- await page.getByRole('button',{name:'Оригінал',exact:true}).click();
+ const replay=page.getByRole('button',{name:'Повторити рух',exact:true});
+ // Verify real pointer interaction; never force the click through a decoration.
+ await replay.click({timeout:60000});
+ if(await page.locator('.hero-viewer').getAttribute('data-giant-finished')!=='false')throw Error('Giant replay did not restart');
+ await page.getByRole('button',{name:'Оригінал',exact:true}).click({timeout:60000});
  await page.locator('.viewer-status').filter({hasText:'Оригінальна модель без скелета'}).waitFor({timeout:120000});
  if(!await giantSelect.isDisabled())throw Error('Original giant unexpectedly animated');
  await page.getByRole('button',{name:'Пробний скелет',exact:true}).click();
