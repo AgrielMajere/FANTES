@@ -1,0 +1,32 @@
+// Provisional anatomical landmarks on the exact 36x48 occupancy projections
+// from job 154604296389. Covered joints and depth remain estimates.
+const grid={
+ Hips:[21.5,25,18.5],Spine:[21.5,21,18.4],Spine1:[21.5,17,18.3],Spine2:[21.5,12,18.1],Neck:[21.5,7,18],Head:[21.5,3.5,18.5],
+ LeftShoulder:[25.5,9,18],LeftArm:[26.5,13,18],LeftForeArm:[27,19,17.5],LeftHand:[28,24,17],
+ RightShoulder:[17,9,18],RightArm:[16,14,17],RightForeArm:[14.5,20,15],RightHand:[12.5,25,13],
+ LeftUpLeg:[24.5,28,19],LeftLeg:[25,37,19.5],LeftFoot:[25.5,45,19],LeftToeBase:[26,47,22],
+ RightUpLeg:[18.5,28,18],RightLeg:[18,37,17],RightFoot:[17,45,18],RightToeBase:[16.5,47,21]
+};
+export function elfWarriorLandmarks(b){
+ const s=b.size[1]/47;
+ return Object.fromEntries(Object.entries(grid).map(([n,[x,y,z]])=>[n,[b.center[0]+(x-17.5)*s,b.max[1]-y*s,b.center[2]+(z-17.5)*s]]));
+}
+const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+// Only the exposed diagonal narrow strip below the inferred grip. It is
+// a provisional weapon mask, not an independently separated sword mesh.
+export function elfWarriorBladeAnchor(b,p){
+ const s=47/b.size[1],x=17.5+(p[0]-b.center[0])*s,y=(b.max[1]-p[1])*s,z=17.5+(p[2]-b.center[2])*s;
+ const center=12.5-(y-25)*.62;
+ const amount=smooth((2.1-Math.abs(x-center))/.8)*smooth((y-27)/4)*smooth((40-y)/2)*smooth((13.7-z)/1.5)*smooth((z-8.5)/1.5);
+ return amount>0?{joint:13,amount}:null;
+}
+const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],t=(joint,axis,angles)=>({joint,axis,angles});
+export const ELF_WARRIOR_PROFILES=[
+ {name:'ElfWarriorIdle',duration:2.7,tracks:[t('Spine1',X,[0,.025,0,-.025,0]),t('Head',Y,[0,.04,0,-.04,0])]},
+ {name:'ElfWarriorWalk',duration:1.2,tracks:[t('LeftUpLeg',X,[0,.21,0,-.21,0]),t('RightUpLeg',X,[0,-.21,0,.21,0]),t('LeftLeg',X,[0,.08,0,.02,0]),t('RightLeg',X,[0,.02,0,.08,0]),t('LeftArm',X,[0,-.05,0,.05,0])]},
+ {name:'ElfWarriorRun',duration:.82,tracks:[t('LeftUpLeg',X,[0,.31,0,-.31,0]),t('RightUpLeg',X,[0,-.31,0,.31,0]),t('LeftLeg',X,[0,.12,0,.03,0]),t('RightLeg',X,[0,.03,0,.12,0]),t('LeftArm',X,[0,-.09,0,.09,0])]},
+ {name:'ElfWarriorSlash',duration:1.05,times:[0,.26,.54,.8,1],tracks:[t('Spine1',Y,[0,-.13,.22,.08,0]),t('RightArm',Y,[0,-.22,.37,.12,0]),t('RightForeArm',X,[0,-.10,.16,.05,0]),t('RightHand',Z,[0,-.05,.10,.03,0]),t('LeftArm',Y,[0,.07,-.09,0,0])]},
+ {name:'ElfWarriorHeavy',duration:1.55,times:[0,.35,.65,.86,1],tracks:[t('Spine1',X,[0,-.11,.20,.06,0]),t('RightArm',X,[0,-.35,.48,.12,0]),t('RightForeArm',X,[0,-.15,.20,.05,0]),t('LeftArm',X,[0,-.09,.12,0,0])]},
+ {name:'ElfWarriorHit',duration:.55,tracks:[t('Spine1',X,[0,-.12,.04,0,0]),t('Head',X,[0,-.08,.03,0,0]),t('LeftArm',Z,[0,.06,.02,0,0])]}
+];
+export function scaledElfWarriorProfile(p,s){if(!Number.isFinite(s)||s<=0||s>1)throw Error('Invalid scale');return {...p,tracks:p.tracks.map(t=>({...t,angles:t.angles.map(a=>a*s)}))};}

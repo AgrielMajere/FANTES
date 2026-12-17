@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {elfWarriorLandmarks,elfWarriorBladeAnchor,ELF_WARRIOR_PROFILES,scaledElfWarriorProfile} from '../scripts/elf-warrior-rig.mjs';
+const b={center:[.000249624,-.003594398,.000897914],size:[1.1035844,1.89960754,.60191959],max:[.5520418,.94620937,.30185771]};
+test('projection-based landmarks maintain right/left and vertical hierarchy',()=>{const j=elfWarriorLandmarks(b);assert.equal(Object.keys(j).length,22);assert.ok(j.RightHand[0]<j.RightShoulder[0]&&j.LeftHand[0]>j.LeftShoulder[0]);assert.ok(j.Head[1]>j.Hips[1]&&j.Hips[1]>j.RightLeg[1]);assert.ok(Object.values(j).flat().every(Number.isFinite));});
+test('exposed blade mask avoids center and grip',()=>{const s=b.size[1]/47,p=(x,y,z)=>[b.center[0]+(x-17.5)*s,b.max[1]-y*s,b.center[2]+(z-17.5)*s];assert.equal(elfWarriorBladeAnchor(b,p(6.3,35,11)).amount,1);assert.equal(elfWarriorBladeAnchor(b,p(21,35,18)),null);assert.equal(elfWarriorBladeAnchor(b,p(12.5,25,13)),null);});
+test('native pilot preserves timing and scales all tracks',()=>{assert.equal(ELF_WARRIOR_PROFILES.length,6);for(const p of ELF_WARRIOR_PROFILES){const q=scaledElfWarriorProfile(p,.5);assert.equal(q.duration,p.duration);assert.deepEqual(q.times,p.times);assert.ok(q.tracks.every((t,i)=>t.angles.every((a,k)=>a===p.tracks[i].angles[k]*.5)));}});
