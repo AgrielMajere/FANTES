@@ -1,3 +1,4 @@
+import {clubHeadQualified} from '../src/giant-club-contact.mjs';
 import {GIANT_PREVIEW,giantPreviewQualified} from '../src/giant-preview.mjs';
 import {ELF_MAGE_PREVIEW} from '../src/elf-mage-preview.mjs';
 import {ASTERIUS_PREVIEW} from '../src/asterius-preview.mjs';
@@ -40,7 +41,7 @@ const giantDir=mkdtempSync(join(tmpdir(),'fantes-giant-'));
 try{
  execFileSync(process.execPath,['scripts/build-giant-rig-pilot.mjs',giantDir,'public/models/'+GIANT_PREVIEW.sourceAsset],{stdio:'inherit'});
  const report=JSON.parse(readFileSync(join(giantDir,'report.json'),'utf8')),file=join(giantDir,'giant-pilot.glb');
- if(!giantPreviewQualified(report)||createHash('sha256').update(readFileSync(file)).digest('hex')!==report.outputSha256)throw Error('Giant preview failed numerical or artifact integrity gate');
+ if(!giantPreviewQualified(report)||!clubHeadQualified(report.clubHead)||createHash('sha256').update(readFileSync(file)).digest('hex')!==report.outputSha256)throw Error('Giant preview failed numerical or artifact integrity gate');
  cpSync(file,'public/models/'+GIANT_PREVIEW.asset);
 }finally{rmSync(giantDir,{recursive:true,force:true});}
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist',{recursive:true});

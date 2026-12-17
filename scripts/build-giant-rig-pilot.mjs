@@ -1,3 +1,4 @@
+import {fitClubHead,GIANT_CLUB_SOCKET} from '../src/giant-club-contact.mjs';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -14,7 +15,7 @@ import {skinPilot,addPilotDeath} from './hero-pilot-skin.mjs';
 import {smoothSurfaceWeights} from './surface-weight-diffusion.mjs';
 import {auditHeroDeformation} from './audit-hero-deformation.mjs';
 import {addAsteriusAnimations} from './asterius-pilot-skin.mjs';
-import {giantLandmarks,giantClubAnchor,GIANT_PROFILES,scaledGiantProfile,GIANT_RECOVERY_GROUPS,giantTrackProfile,giantRecoveryCandidates} from './giant-rig.mjs';
+import {giantLandmarks,giantClubAnchor,giantClubRegions,GIANT_PROFILES,scaledGiantProfile,GIANT_RECOVERY_GROUPS,giantTrackProfile,giantRecoveryCandidates} from './giant-rig.mjs';
 const out=process.argv[2]||'giant-rig-pilot';
 await mkdir(out,{recursive:true});await MeshoptDecoder.ready;
 const io=new NodeIO().registerExtensions([KHRDracoMeshCompression,EXTMeshoptCompression,KHRMeshQuantization]).registerDependencies({'draco3d.decoder':await draco3d.createDecoderModule(),'meshopt.decoder':MeshoptDecoder});
@@ -29,7 +30,7 @@ for(const e of doc.getRoot().listExtensionsUsed())if(['KHR_draco_mesh_compressio
 const before=analyzeRigGeometry(doc),bounds=boundsOf(before.points),joints=giantLandmarks(bounds);
 if(before.points.length!==17801||before.meshes.length!==1||before.meshes[0].triangles!==18924||before.skins!==0)throw Error('Giant topology changed');
 const result=skinPilot(doc,joints,{rigidFor:p=>{const a=giantClubAnchor(bounds,p);return a?{hand:'RightHand',amount:a.amount}:null;}});
-const node=doc.getRoot().listNodes().find(n=>n.getSkin()&&n.getMesh()),world=new Matrix4().fromArray(node.getWorldMatrix()),v=new Vector3(),diffusion=[];
+const node=doc.getRoot().listNodes().find(n=>n.getSkin()&&n.getMesh()),world=new Matrix4().fromArray(node.getWorldMatrix()),v=new Vector3(),diffusion=[],clubHeadPoints=[];
 for(const prim of node.getMesh().listPrimitives()){
  const pos=prim.getAttribute('POSITION'),ja=prim.getAttribute('JOINTS_0'),wa=prim.getAttribute('WEIGHTS_0'),p=pos.getArray(),xyz=new Float64Array(p.length);
  for(let i=0;i<p.length;i+=3)v.fromArray(p,i).applyMatrix4(world).toArray(xyz,i);
@@ -37,9 +38,12 @@ for(const prim of node.getMesh().listPrimitives()){
  const anchor=i=>giantClubAnchor(bounds,Array.from(xyz.subarray(i*3,i*3+3)));
  const fit=smoothSurfaceWeights(xyz,indices,ja.getArray(),wa.getArray(),22,{iterations:300,anchors:anchor,rankFactor:()=>.65});
  let rigidCount=0,rigidError=0;
- for(let i=0;i<pos.getCount();i++){if(anchor(i)?.amount!==1)continue;rigidCount++;let w=0;for(let k=0;k<4;k++)if(fit.joints[i*4+k]===13)w+=fit.weights[i*4+k];rigidError=Math.max(rigidError,Math.abs(1-w));}
+ for(let i=0;i<pos.getCount();i++){if(anchor(i)?.amount!==1)continue;rigidCount++;let w=0;for(let k=0;k<4;k++)if(fit.joints[i*4+k]===13)w+=fit.weights[i*4+k];rigidError=Math.max(rigidError,Math.abs(1-w));if(w>=.999999&&giantClubRegions(bounds,Array.from(xyz.subarray(i*3,i*3+3))).upper===1)clubHeadPoints.push(Array.from(xyz.subarray(i*3,i*3+3)));}
  ja.setArray(fit.joints);wa.setArray(fit.weights);diffusion.push({...fit.report,rigidCount,rigidError});
 }
+const clubHead=fitClubHead(clubHeadPoints,joints.RightHand);
+const clubSocket=doc.createNode(GIANT_CLUB_SOCKET).setTranslation(clubHead.offset).setScale([clubHead.radius,clubHead.radius,clubHead.radius]);
+result.bones.get('RightHand').addChild(clubSocket);
 const selection=[];
 for(const profile of GIANT_PROFILES){
  const attempts=[],recovery=[];let selected=null,trackScales=null;
@@ -75,7 +79,9 @@ for(const {name,floorCurve:curve} of grounding.clips){
 }
 const glb=await io.writeBinary(doc),check=await io.readBinary(glb),after=analyzeRigGeometry(check),b=boundsOf(after.points);
 if(after.points.length!==before.points.length||b.min.some((x,i)=>Math.abs(x-bounds.min[i])>1e-5)||b.max.some((x,i)=>Math.abs(x-bounds.max[i])>1e-5))throw Error('Giant rest geometry changed');
+const socket=check.getRoot().listNodes().find(n=>n.getName()===GIANT_CLUB_SOCKET),wrist=check.getRoot().listSkins()[0]?.listJoints().find(n=>n.getName()==='RightHand');
+if(!socket||!wrist?.listChildren().includes(socket)||socket.getTranslation().some((x,i)=>Math.abs(x-clubHead.offset[i])>1e-6)||socket.getScale().some(x=>Math.abs(x-clubHead.radius)>1e-6))throw Error('Giant club socket export mismatch');
 const deformation=auditHeroDeformation(check,121);
 const qualified=check.getRoot().listSkins()[0]?.listJoints().length===22&&after.animations.length===7&&selection.every(s=>s.scale!==null)&&diffusion.every(d=>d.rigidCount>0&&d.rigidError<1e-6&&d.maxWeightError<1e-5)&&deformation.restMaxDrift<1e-5&&deformation.clips.length===7&&deformation.clips.every(c=>c.maxOverDouble===0&&c.maxUnderHalf===0)&&deformation.clips.filter(c=>groundedNames.includes(c.name)).every(c=>Math.abs(c.minFloorError)<.002&&Math.abs(c.maxFloorError)<.002);
-const report={stage:'experimental-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,joints,animations:after.animations,diffusion,selection,deformation,qualified,warning:'Occluded landmarks and fused club boundary are estimates. Failed candidates remain diagnostic only. Visual weapon deformation, grip, locomotion and game integration not certified.'};
+const report={stage:'experimental-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,joints,animations:after.animations,diffusion,clubHead,selection,deformation,qualified,warning:'Occluded landmarks and fused club boundary are estimates. Failed candidates remain diagnostic only. Visual weapon deformation, grip, locomotion and game integration not certified.'};
 await writeFile(join(out,'giant-pilot.glb'),glb);await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));console.log('GIANT RIG PILOT',JSON.stringify(report));

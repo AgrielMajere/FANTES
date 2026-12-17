@@ -14,12 +14,15 @@ export function giantLandmarks(bounds){
 }
 // Two measured exposed weapon regions. The grip and shaft/body intersection
 // are intentionally not declared fully rigid until a topology audit.
-export function giantClubAnchor(bounds,p){
+export function giantClubRegions(bounds,p){
  const s=300/Math.max(...bounds.size),x=180+(p[0]-bounds.center[0])*s,y=238-(p[1]-bounds.center[1])*s,z=540-(p[2]-bounds.center[2])*s;
  const shaftX=82+(295-y)*.51,shaftZ=461+(295-y)*.61;
  const lower=smooth((14-Math.hypot(x-shaftX,z-shaftZ))/4)*smooth((y-235)/12);
  const upper=smooth((133-y)/11)*smooth((z-575)/8)*smooth((192-x)/8)*smooth((x-139)/8);
- const amount=Math.max(lower,upper);
+ return {lower,upper};
+}
+export function giantClubAnchor(bounds,p){
+ const {lower,upper}=giantClubRegions(bounds,p),amount=Math.max(lower,upper);
  return amount>0?{joint:13,amount}:null;
 }
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],t=(joint,axis,angles)=>({joint,axis,angles});

@@ -1,3 +1,4 @@
+import {GIANT_CLUB_SOCKET} from './giant-club-contact.mjs';
 import {GIANT_IMPACT} from './giant-preview.mjs';
 import {ELF_MAGE_IMPACT} from './elf-mage-preview.mjs';
 import {ASTERIUS_PREVIEW} from './asterius-preview.mjs';
@@ -497,8 +498,11 @@ export async function make(spec){
   let talkT = 0, smile = 0, capeT = Math.random()*10;
   const mageStaff=def.elfMageEngine?obj.getObjectByName('FANTES_MageStaffEmission'):null;
   if(def.elfMageEngine&&(!mageStaff||mageStaff.parent?.name!=='RightHand'))throw Error('Missing mage staff emission socket');
+  const clubSocket=def.giantEngine?obj.getObjectByName(GIANT_CLUB_SOCKET):null;
+  if(def.giantEngine&&(!clubSocket||clubSocket.parent?.name!=='RightHand'))throw Error('Missing giant club head socket');
   const inst = {
     obj: wrap, inner, body, mixer, play, oneShot, attached, height: H,pilotBlades,handFit,knightHands,knightGrip,
+    clubHead:clubSocket?()=>{const center=clubSocket.getWorldPosition(new THREE.Vector3()),root=wrap.getWorldPosition(new THREE.Vector3()),scale=clubSocket.getWorldScale(new THREE.Vector3());return {center:center.sub(root).toArray(),radius:Math.max(Math.abs(scale.x),Math.abs(scale.y),Math.abs(scale.z))};}:undefined,
     spellOrigin:mageStaff?()=>mageStaff.getWorldPosition(new THREE.Vector3()):undefined,
     auditHandSurfaces(){if(!def.heroNative)throw Error('Not reviewed hero');return exportHeroHandSurfaces(R.g.scene,findBone);},
     resetPilotMotion(){if(!def.pilotEngine)throw Error('Not a pilot body');mixer.stopAllAction();cur=null;curName='';onceCb=null;locked=0;play('Idle',{fade:0,restart:true});mixer.update(0);},

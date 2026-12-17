@@ -260,6 +260,11 @@ try{
   if(await host.getAttribute('data-pilot-engine-hits')!==(GIANT_IMPACT[name]!=null?'1':'0'))throw Error('Giant impact count '+name);
   if(GIANT_IMPACT[name]!=null&&Math.abs(Number(await host.getAttribute('data-pilot-engine-impact-fraction'))-GIANT_IMPACT[name])>.06)throw Error('Giant impact timing '+name);
   if(await host.getAttribute('data-pilot-engine-dead')!==(name==='Death'?'true':'false'))throw Error('Giant death state');
+  if(GIANT_IMPACT[name]!=null){
+   const c=JSON.parse(await host.getAttribute('data-giant-club-audit'));
+   if(!c?.impact||!c.impact.center.every(Number.isFinite)||!(c.impact.radius>0)||!(c.travel>.01)||!c.nearContact||c.farContact)throw Error('Giant club motion audit '+JSON.stringify(c));
+   console.log('GIANT CLUB CONTACT',name,JSON.stringify(c));
+  }
  }
  await giantSelect.selectOption('Walk');
  if(await host.getAttribute('data-pilot-engine-dead')!=='false')throw Error('Giant corpse reset');
