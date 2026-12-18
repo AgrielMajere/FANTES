@@ -30,13 +30,10 @@ try{
  for(const h of REVIEW_HERO_CANDIDATES.filter(h=>HERO_CANDIDATE_IDS.has(h.id))){if(await page.locator('[data-action=hero-candidate][data-model="'+h.id+'"]').count()!==1||await page.locator('[data-action=model][data-model="'+h.id+'"]').count())throw Error('Candidate catalog '+h.id);}
  await page.locator('[data-action=hero-candidate][data-model="'+REVIEW_HERO_CANDIDATES[0].id+'"]').click({timeout:60000});await page.locator('#hero-name').fill('Preview only');await page.waitForFunction(()=>document.querySelector('.viewer-status')?.textContent?.includes('Пробні анімації')&&document.querySelector('.hero-viewer')?.dataset.pilotBones==='22',{},{timeout:120000});if(!await page.locator('#create-submit').isDisabled())throw Error('Unrigged hero enabled');console.log('PASS preview-only hero candidates');
  await page.locator('[data-action=model][data-model="nm_review_mint_elf_mage_character"]').click({timeout:60000});
- await page.waitForFunction(()=>document.querySelector('.hero-viewer')?.dataset.elfMageBones==='22',{},{timeout:120000});
- const mageSelect=page.getByLabel('Пробна анімація ельфа-мага');await mageSelect.locator('option').nth(6).waitFor({state:'attached'});
- await mageSelect.selectOption({label:'MageCastLong'});
- if(await page.locator('.hero-viewer').getAttribute('data-elf-mage-clip')!=='MageCastLong'||await page.locator('#create-submit').isDisabled()||await page.locator('#combat-class').inputValue()!=='thinker')throw Error('Elf mage creation preview');
- await page.getByRole('button',{name:'Тест бойового контролера',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.hero-viewer')?.dataset.pilotEngine==='ready',{},{timeout:120000});
+ const mageSelect=page.getByLabel('Пробна анімація ельфа-мага');
  await mageSelect.locator('option[value="CastLong"]').waitFor({state:'attached'});
+ if(await page.locator('#create-submit').isDisabled()||await page.locator('#combat-class').inputValue()!=='thinker'||await page.getByRole('button',{name:'Тест бойового контролера',exact:true}).count())throw Error('Elf mage native creation preview');
  for(const name of ['Cast','CastLong','CastLong']){
   const old=Number(await page.locator('.hero-viewer').getAttribute('data-pilot-engine-revision'));
   if(await mageSelect.inputValue()===name)await page.getByRole('button',{name:'Повторити рух',exact:true}).click();

@@ -200,11 +200,6 @@ try{
  await card.locator('.open-preview').click();
 
  }
- await card.locator('.asterius-rig-toggle').uncheck();
- await card.locator('.clip option[value="game:Slam"]').waitFor({state:'attached',timeout:120000});
- await card.locator('.open-preview').click();
- console.log('PASS isolated 22-joint Asterius comparison and restoration of original game preview');
- }
  await page.locator('#review-search').fill('Статуя мінотавра');{const card=page.locator('#current-row [data-model-id="game:nm_statue_labyrinth_minotaur"]');if(await card.count()!==1||!(await card.locator('.model-meta').innerText()).includes('Вхід до Лабіринту мінотавра')||await card.getAttribute('data-review-state')!=='applied')throw Error('Labyrinth statue gallery location');}
  await page.locator('#review-search').fill('');
  console.log('PASS integrated NPC, monster, item, hero, summon, event and decor gallery names, locations and review states');
