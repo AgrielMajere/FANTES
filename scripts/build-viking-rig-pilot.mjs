@@ -34,11 +34,12 @@ for(const prim of node.getMesh().listPrimitives()){
  const pos=prim.getAttribute('POSITION'),ja=prim.getAttribute('JOINTS_0'),wa=prim.getAttribute('WEIGHTS_0'),xyz=new Float64Array(pos.getArray().length);
  for(let i=0;i<xyz.length;i+=3)v.fromArray(pos.getArray(),i).applyMatrix4(world).toArray(xyz,i);
  const indices=prim.getIndices()?.getArray()||Uint32Array.from({length:pos.getCount()},(_,i)=>i);
- const anchor=i=>vikingShieldAnchor(Array.from(xyz.subarray(i*3,i*3+3)));
+ // Full rigid hardware pins are exact; weak boundary pins diffuse across the actual connected surface.
+ const anchor=i=>{const a=vikingShieldAnchor(Array.from(xyz.subarray(i*3,i*3+3)));return a?{...a,amount:a.amount===1?1:a.amount*.012}:null;};
  const fit=smoothSurfaceWeights(xyz,indices,ja.getArray(),wa.getArray(),22,{iterations:360,anchors:anchor,rankFactor:()=>.65});
  let rigidCount=0,rigidError=0,garmentCorrected=0;const pinned=[],fist=[],feet=[];
  for(let i=0;i<pos.getCount();i++){
-  const p=Array.from(xyz.subarray(i*3,i*3+3));if(vikingStrikeHand(p))fist.push(i);if(p[1]<-.86)feet.push(i);
+  const p=Array.from(xyz.subarray(i*3,i*3+3));if(vikingStrikeHand(p))fist.push(i);if(p[1]<-.86&&p[0]>.06)feet.push(i);
   if(anchor(i)?.amount===1){rigidCount++;pinned.push(i);let w=0;for(let k=0;k<4;k++)if(fit.joints[i*4+k]===9)w+=fit.weights[i*4+k];rigidError=Math.max(rigidError,Math.abs(1-w));continue;}
   const c=vikingCloakWeights(Array.from(xyz.subarray(i*3,i*3+3)),fit.joints.subarray(i*4,i*4+4),fit.weights.subarray(i*4,i*4+4));if(c){fit.weights.set(c,i*4);garmentCorrected++;}
  }
@@ -60,8 +61,9 @@ for(const profile of VIKING_PROFILES){
   const trial=profile.tracks.map(()=>s);install(trial);const d=check(121);
   if(pass(d)){scales=trial;best=d;break;}
  }
+ if(!scales&&guard){scales=profile.tracks.map(()=>0);install(scales);best=check(121);if(!pass(best))throw Error('Viking rest deformation failed');}
  if(scales&&(gait||strike||guard)){
-  const groups=gait?[['LeftUpLeg','RightUpLeg'],['LeftLeg','RightLeg'],['RightArm'],['Spine1'],['LeftUpLeg','RightUpLeg']]:strike?[['RightArm'],['RightForeArm'],['Hips'],['Spine1'],['RightHand'],['RightArm']]:[['LeftHand'],['LeftForeArm'],['LeftArm'],['Hips'],['Spine1'],['LeftHand']];
+  const groups=gait?[['LeftUpLeg','RightUpLeg'],['LeftLeg','RightLeg'],['RightArm'],['Spine1'],['LeftUpLeg','RightUpLeg']]:strike?[['RightArm'],['RightForeArm'],['Hips'],['Spine1'],['RightHand'],['RightArm']]:[['LeftArm'],['LeftForeArm'],['Hips'],['Spine1'],['LeftHand'],['LeftArm']];
   for(const group of groups){
    const ids=profile.tracks.flatMap((t,i)=>group.includes(t.joint)?[i]:[]);
    for(const s of [1,.85,.7,.55,.4,.3,.2,.125]){

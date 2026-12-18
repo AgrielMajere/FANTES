@@ -11,12 +11,12 @@ export const vikingLandmarks=()=>({
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 export function vikingShieldAnchor([x,y,z]){
  const r=Math.hypot((y-.135)/.319,(z-.043)/.331);
- const amount=smooth((x-.295)/.033)*smooth((1.18-r)/.18);
+ const amount=smooth((x-.22)/.108)*smooth((1.18-r)/.18);
  return amount>0?{joint:9,amount}:null;
 }
 export function vikingCloakWeights(point,indices,weights){
  const [x,y,z]=point;
- const amount=smooth((-.135-z)/.09)*smooth((.60-y)/.18)*(1-(vikingShieldAnchor(point)?.amount||0));
+ const amount=smooth((-.135-z)/.09)*smooth((.60-y)/.18)*smooth((.28-x)/.09)*(1-(vikingShieldAnchor(point)?.amount||0));
  const arm=j=>j>=6&&j<=13;
  let a=0,n=0;for(let k=0;k<4;k++){if(arm(indices[k]))a+=weights[k];else n+=weights[k];}
  if(!amount||!a||n<.05)return null;
