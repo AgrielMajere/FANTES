@@ -1,3 +1,4 @@
+import {VIKING_PREVIEW,vikingPreviewModel} from '../viking-preview.mjs';
 import {SORCERESS_PREVIEW,sorceressPreviewModel} from '../sorceress-preview.mjs';
 import {SAMURAI_PREVIEW,samuraiPreviewModel} from '../samurai-preview.mjs';
 import {ELF_WARRIOR_PREVIEW,elfWarriorPreviewModel} from '../elf-warrior-preview.mjs';
@@ -114,6 +115,32 @@ export function mountViewer(host,id){
   }
   mount();return ()=>{generation++;preview?.dispose();delete host.dataset.sorceressSpeed;bar.remove();status.remove();};
  }
+ if(id===VIKING_PREVIEW.body){
+  const bar=document.createElement('div');bar.className='viewer-controls';
+  const select=document.createElement('select');select.setAttribute('aria-label','Пробна анімація вікінгки');select.disabled=true;
+  const replay=document.createElement('button');replay.type='button';replay.textContent='Повторити рух';replay.disabled=true;
+  const slow=document.createElement('button');slow.type='button';slow.textContent='0,5×';slow.setAttribute('aria-label','Уповільнити рух вікінгки');slow.setAttribute('aria-pressed','false');slow.disabled=true;
+  bar.append(select,replay,slow);host.append(bar);
+  const status=document.createElement('div');status.className='viewer-status';host.append(status);
+  let preview=null,generation=0,slowMotion=false;
+  function mount(){
+   preview?.dispose();const token=++generation;select.replaceChildren();select.disabled=true;replay.disabled=true;slow.disabled=true;select.onchange=null;replay.onclick=null;slow.onclick=null;
+   status.textContent='Завантаження вікінгки…';
+   const model=vikingPreviewModel({id:'game:'+VIKING_PREVIEW.body});
+   preview=mountReviewViewer(host,model,(clips,api)=>{
+    if(token!==generation)return;
+    select.replaceChildren(...clips.map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;return o;}));
+    select.disabled=!clips.length;replay.disabled=!clips.length;slow.disabled=!clips.length;
+    select.onchange=()=>api.select(select.value);replay.onclick=()=>api.select(select.value);
+    const speed=()=>{api.speed(slowMotion?.5:1);slow.setAttribute('aria-pressed',String(slowMotion));host.dataset.vikingSpeed=slowMotion?'0.5':'1';};
+    slow.onclick=()=>{slowMotion=!slowMotion;speed();};
+    if(clips.length)speed();else delete host.dataset.vikingSpeed;
+    const idle=clips.find(c=>c.name==='VikingIdle');if(idle){select.value=idle.id;api.select(idle.id);}
+    status.textContent='22 суглоби · 7 анімацій · візуальна перевірка · не у грі';
+   },e=>{if(token===generation)status.textContent='Помилка 3D: '+e;});
+  }
+  mount();return ()=>{generation++;preview?.dispose();delete host.dataset.vikingSpeed;bar.remove();status.remove();};
+ }
  if(id===GIANT_PREVIEW.body){
   const bar=document.createElement('div');bar.className='viewer-controls';
   const select=document.createElement('select');select.setAttribute('aria-label','Пробна анімація велетня');select.disabled=true;
@@ -156,3 +183,4 @@ export function mountViewer(host,id){
  function draw(now){if(!active)return;const dt=Math.min(.05,(now-last)/1000);last=now;inst?.update(dt,false);controls.update();renderer.render(scene,camera);raf=requestAnimationFrame(draw);}raf=requestAnimationFrame(draw);
  return ()=>{active=false;cancelAnimationFrame(raf);ro.disconnect();controls.dispose();floor.geometry.dispose();floor.material.dispose();renderer.dispose();renderer.forceContextLoss();};
 }
+

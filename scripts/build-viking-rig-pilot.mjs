@@ -14,7 +14,7 @@ import {skinPilot,addPilotDeath} from './hero-pilot-skin.mjs';
 import {smoothSurfaceWeights} from './surface-weight-diffusion.mjs';
 import {auditHeroDeformation} from './audit-hero-deformation.mjs';
 import {addAsteriusAnimations} from './asterius-pilot-skin.mjs';
-import {vikingLandmarks,vikingShieldAnchor,vikingCloakWeights,vikingStrikeHand,VIKING_PROFILES} from './viking-rig.mjs';
+import {vikingLandmarks,vikingShieldAnchor,vikingCloakWeights,vikingStrikeHand} from './viking-rig.mjs';
 const out=process.argv[2]||'viking-rig-pilot';
 await mkdir(out,{recursive:true});await MeshoptDecoder.ready;
 const io=new NodeIO().registerExtensions([KHRDracoMeshCompression,EXTMeshoptCompression,KHRMeshQuantization]).registerDependencies({'draco3d.decoder':await draco3d.createDecoderModule(),'meshopt.decoder':MeshoptDecoder});
@@ -46,40 +46,11 @@ for(const prim of node.getMesh().listPrimitives()){
  let finalWeightError=0;for(let i=0;i<pos.getCount();i++)finalWeightError=Math.max(finalWeightError,Math.abs(fit.weights.subarray(i*4,i*4+4).reduce((s,w)=>s+w,0)-1));
  shieldRegion.push(pinned);strikeRegion.push(fist);feetRegion.push(feet);ja.setArray(fit.joints);wa.setArray(fit.weights);diffusion.push({...fit.report,rigidCount,rigidError,garmentCorrected,finalWeightError});
 }
-// Retain the five independently validated motions from CI 50258614413.
-const lockedMotion=[{"name":"VikingIdle","scale":1,"selectedProfile":{"name":"VikingIdle","duration":2.65,"tracks":[{"joint":"Spine1","axis":[1,0,0],"angles":[0,0.022,0,-0.022,0]},{"joint":"Head","axis":[0,1,0],"angles":[0,0.04,0,-0.04,0]},{"joint":"LeftForeArm","axis":[1,0,0],"angles":[0,0.025,0,-0.025,0]}]},"regionRatio":0.0033751320950883984,"trackScales":[1,1,1]},{"name":"VikingWalk","scale":0.85,"selectedProfile":{"name":"VikingWalk","duration":1.18,"tracks":[{"joint":"LeftUpLeg","axis":[1,0,0],"angles":[0,0.0325,0,-0.0325,0]},{"joint":"RightUpLeg","axis":[1,0,0],"angles":[0,-0.0325,0,0.0325,0]},{"joint":"LeftLeg","axis":[1,0,0],"angles":[0,0.085,0,0.0255,0]},{"joint":"RightLeg","axis":[1,0,0],"angles":[0,0.0255,0,0.085,0]},{"joint":"RightArm","axis":[1,0,0],"angles":[0,0.01,0,-0.01,0]},{"joint":"Spine1","axis":[0,1,0],"angles":[0,0.003125,0,-0.003125,0]}]},"regionRatio":0.03604395611608649,"trackScales":[0.125,0.125,0.85,0.85,0.125,0.125]},{"name":"VikingRun","scale":0.7,"selectedProfile":{"name":"VikingRun","duration":0.77,"tracks":[{"joint":"LeftUpLeg","axis":[1,0,0],"angles":[0,0.025,0,-0.025,0]},{"joint":"RightUpLeg","axis":[1,0,0],"angles":[0,-0.025,0,0.025,0]},{"joint":"LeftLeg","axis":[1,0,0],"angles":[0,0.11199999999999999,0,0.0245,0]},{"joint":"RightLeg","axis":[1,0,0],"angles":[0,0.0245,0,0.11199999999999999,0]},{"joint":"RightArm","axis":[1,0,0],"angles":[0,0.009375,0,-0.009375,0]},{"joint":"Spine1","axis":[1,0,0],"angles":[0,0.0021875,0,0.0021875,0]}]},"regionRatio":0.03911919199079846,"trackScales":[0.0625,0.0625,0.7,0.7,0.0625,0.0625]},{"name":"VikingStrike","scale":1,"selectedProfile":{"name":"VikingStrike","duration":1.03,"times":[0,0.28,0.53,0.8,1],"tracks":[{"joint":"Hips","axis":[0,1,0],"angles":[0,-0.18,0.3,0.1,0]},{"joint":"Spine1","axis":[0,1,0],"angles":[0,-0.024,0.04000000000000001,0.010000000000000002,0]},{"joint":"RightArm","axis":[1,0,0],"angles":[0,0.04125,-0.0775,-0.015,0]},{"joint":"RightForeArm","axis":[1,0,0],"angles":[0,0.0275,-0.045,-0.01,0]},{"joint":"RightHand","axis":[0,0,1],"angles":[0,-0.1,0.16,0.03,0]},{"joint":"LeftArm","axis":[1,0,0],"angles":[0,0.0025,-0.00375,0,0]}]},"regionRatio":0.08604215024123214,"trackScales":[1,0.2,0.125,0.125,1,0.0625]},{"name":"VikingHit","scale":0.55,"selectedProfile":{"name":"VikingHit","duration":0.55,"tracks":[{"joint":"Spine1","axis":[1,0,0],"angles":[0,-0.066,0.019250000000000003,0,0]},{"joint":"Head","axis":[1,0,0],"angles":[0,-0.044000000000000004,0.013750000000000002,0,0]},{"joint":"RightArm","axis":[0,0,1],"angles":[0,-0.033,-0.011000000000000001,0,0]}]},"regionRatio":0.0058137332531061755,"trackScales":[0.55,0.55,0.55]}];
-const selection=[];
+// Single motion set qualified in CI 50258879984 / 155012262845.
+const selection=[{"name":"VikingIdle","scale":1,"selectedProfile":{"name":"VikingIdle","duration":2.65,"tracks":[{"joint":"Spine1","axis":[1,0,0],"angles":[0,0.022,0,-0.022,0]},{"joint":"Head","axis":[0,1,0],"angles":[0,0.04,0,-0.04,0]},{"joint":"LeftForeArm","axis":[1,0,0],"angles":[0,0.025,0,-0.025,0]}]},"regionRatio":0.0033751320950883984,"trackScales":[1,1,1]},{"name":"VikingWalk","scale":0.85,"selectedProfile":{"name":"VikingWalk","duration":1.18,"tracks":[{"joint":"LeftUpLeg","axis":[1,0,0],"angles":[0,0.0325,0,-0.0325,0]},{"joint":"RightUpLeg","axis":[1,0,0],"angles":[0,-0.0325,0,0.0325,0]},{"joint":"LeftLeg","axis":[1,0,0],"angles":[0,0.085,0,0.0255,0]},{"joint":"RightLeg","axis":[1,0,0],"angles":[0,0.0255,0,0.085,0]},{"joint":"RightArm","axis":[1,0,0],"angles":[0,0.01,0,-0.01,0]},{"joint":"Spine1","axis":[0,1,0],"angles":[0,0.003125,0,-0.003125,0]}]},"regionRatio":0.03604395611608649,"trackScales":[0.125,0.125,0.85,0.85,0.125,0.125]},{"name":"VikingRun","scale":0.7,"selectedProfile":{"name":"VikingRun","duration":0.77,"tracks":[{"joint":"LeftUpLeg","axis":[1,0,0],"angles":[0,0.025,0,-0.025,0]},{"joint":"RightUpLeg","axis":[1,0,0],"angles":[0,-0.025,0,0.025,0]},{"joint":"LeftLeg","axis":[1,0,0],"angles":[0,0.11199999999999999,0,0.0245,0]},{"joint":"RightLeg","axis":[1,0,0],"angles":[0,0.0245,0,0.11199999999999999,0]},{"joint":"RightArm","axis":[1,0,0],"angles":[0,0.009375,0,-0.009375,0]},{"joint":"Spine1","axis":[1,0,0],"angles":[0,0.0021875,0,0.0021875,0]}]},"regionRatio":0.03911919199079846,"trackScales":[0.0625,0.0625,0.7,0.7,0.0625,0.0625]},{"name":"VikingStrike","scale":1,"selectedProfile":{"name":"VikingStrike","duration":1.03,"times":[0,0.28,0.53,0.8,1],"tracks":[{"joint":"Hips","axis":[0,1,0],"angles":[0,-0.18,0.3,0.1,0]},{"joint":"Spine1","axis":[0,1,0],"angles":[0,-0.024,0.04000000000000001,0.010000000000000002,0]},{"joint":"RightArm","axis":[1,0,0],"angles":[0,0.04125,-0.0775,-0.015,0]},{"joint":"RightForeArm","axis":[1,0,0],"angles":[0,0.0275,-0.045,-0.01,0]},{"joint":"RightHand","axis":[0,0,1],"angles":[0,-0.1,0.16,0.03,0]},{"joint":"LeftArm","axis":[1,0,0],"angles":[0,0.0025,-0.00375,0,0]}]},"regionRatio":0.08604215024123214,"trackScales":[1,0.2,0.125,0.125,1,0.0625]},{"name":"VikingGuard","scale":1,"selectedProfile":{"name":"VikingGuard","duration":1.1,"times":[0,0.23,0.46,0.75,1],"tracks":[{"joint":"Hips","axis":[0,1,0],"angles":[0,-0.18,0.34,0.11,0]},{"joint":"Spine1","axis":[0,1,0],"angles":[0,-0.024,0.048,0.014000000000000002,0]},{"joint":"LeftArm","axis":[1,0,0],"angles":[0,-0.0325,-0.0525,-0.02,0]},{"joint":"LeftForeArm","axis":[1,0,0],"angles":[0,-0.015,-0.02625,-0.01,0]},{"joint":"LeftHand","axis":[0,1,0],"angles":[0,-0.0125,-0.02375,-0.009375,0]}]},"regionRatio":0.06266157648540914,"trackScales":[1,0.2,0.125,0.0625,0.0625]},{"name":"VikingHit","scale":0.55,"selectedProfile":{"name":"VikingHit","duration":0.55,"tracks":[{"joint":"Spine1","axis":[1,0,0],"angles":[0,-0.066,0.019250000000000003,0,0]},{"joint":"Head","axis":[1,0,0],"angles":[0,-0.044000000000000004,0.013750000000000002,0,0]},{"joint":"RightArm","axis":[0,0,1],"angles":[0,-0.033,-0.011000000000000001,0,0]}]},"regionRatio":0.0058137332531061755,"trackScales":[0.55,0.55,0.55]}];
 const height=bounds.size[1];
 if(shieldRegion.flat().length<500||strikeRegion.flat().length<16||feetRegion.flat().length<16)throw Error('Missing Viking surface landmarks');
-for(const profile of VIKING_PROFILES){
- const locked=lockedMotion.find(s=>s.name===profile.name);if(locked){addAsteriusAnimations(doc,result.bones,{profiles:[locked.selectedProfile]});selection.push(locked);continue;}
- let scales=null,best=null;
- const gait=/Walk|Run/.test(profile.name),strike=profile.name==='VikingStrike',guard=profile.name==='VikingGuard';
- const region=gait?feetRegion:strike?strikeRegion:shieldRegion;
- const install=ss=>{const p={...profile,tracks:profile.tracks.map((t,i)=>({...t,angles:t.angles.map(a=>a*ss[i])}))};doc.getRoot().listAnimations().find(a=>a.getName()===p.name)?.dispose();addAsteriusAnimations(doc,result.bones,{profiles:[p]});return p;};
- const check=n=>auditHeroDeformation(doc,n,{only:[profile.name],recordRegion:region}).clips[0];
- const pass=d=>!d.maxOverDouble&&!d.maxUnderHalf;
- const motion=d=>d.regionMotion?.peakDisplacement||0;
- for(const s of [1,.85,.7,.55,.4,.3,.2,.125,.0625]){
-  const trial=profile.tracks.map(()=>s);install(trial);const d=check(121);
-  if(pass(d)){scales=trial;best=d;break;}
- }
- if(!scales&&guard){scales=profile.tracks.map(()=>0);install(scales);best=check(121);if(!pass(best))throw Error('Viking rest deformation failed');}
- if(scales&&(gait||strike||guard)){
-  const groups=gait?[['LeftUpLeg','RightUpLeg'],['LeftLeg','RightLeg'],['RightArm'],['Spine1'],['LeftUpLeg','RightUpLeg']]:strike?[['RightArm'],['RightForeArm'],['Hips'],['Spine1'],['RightHand'],['RightArm']]:[['LeftArm'],['LeftForeArm'],['Hips'],['Spine1'],['LeftHand'],['LeftArm']];
-  for(const group of groups){
-   const ids=profile.tracks.flatMap((t,i)=>group.includes(t.joint)?[i]:[]);
-   for(const s of [1,.85,.7,.55,.4,.3,.2,.125]){
-    if(ids.every(i=>s<=scales[i]))continue;
-    const trial=scales.map((v,k)=>ids.includes(k)?Math.max(v,s):v);install(trial);
-    const coarse=check(31);if(!pass(coarse)||motion(coarse)<motion(best)*.98)continue;
-    const full=check(121);if(pass(full)&&motion(full)>=motion(best)-1e-7){scales=trial;best=full;break;}
-   }
-  }
- }
- if(!scales)doc.getRoot().listAnimations().find(a=>a.getName()===profile.name)?.dispose();
- selection.push({name:profile.name,scale:scales?Math.max(...scales):null,selectedProfile:scales?install(scales):null,regionRatio:best?motion(best)/height:null,trackScales:scales});
-}
+for(const {selectedProfile} of selection)addAsteriusAnimations(doc,result.bones,{profiles:[selectedProfile]});
 addPilotDeath(doc,result.bones);
 const grounding=auditHeroDeformation(doc,121,{recordFloor:true,only:selection.filter(s=>s.scale!==null).map(s=>s.name)});
 const hip=result.bones.get('Hips'),rest=hip.getTranslation(),buffer=doc.getRoot().listBuffers()[0];

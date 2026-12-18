@@ -1,3 +1,4 @@
+import {VIKING_PREVIEW,vikingPreviewQualified} from '../src/viking-preview.mjs';
 import {SORCERESS_PREVIEW,sorceressPreviewQualified} from '../src/sorceress-preview.mjs';
 import {SAMURAI_PREVIEW,samuraiPreviewQualified} from '../src/samurai-preview.mjs';
 import {ELF_WARRIOR_PREVIEW,elfWarriorDiagnosticQualified} from '../src/elf-warrior-preview.mjs';
@@ -71,6 +72,14 @@ try{
  if(!sorceressPreviewQualified(report)||createHash('sha256').update(readFileSync(file)).digest('hex')!==report.outputSha256)throw Error('Sorceress preview failed numerical or artifact integrity gate');
  cpSync(file,'public/models/'+SORCERESS_PREVIEW.asset);
 }finally{rmSync(sorceressDir,{recursive:true,force:true});}
+// Publish only the single qualified viking clip set, not diagnostic alternatives.
+const vikingDir=mkdtempSync(join(tmpdir(),'fantes-viking-'));
+try{
+ execFileSync(process.execPath,['scripts/build-viking-rig-pilot.mjs',vikingDir,'public/models/'+VIKING_PREVIEW.sourceAsset,'--qualified'],{stdio:'inherit'});
+ const report=JSON.parse(readFileSync(join(vikingDir,'report.json'),'utf8')),file=join(vikingDir,'viking-pilot.glb');
+ if(!vikingPreviewQualified(report)||createHash('sha256').update(readFileSync(file)).digest('hex')!==report.outputSha256)throw Error('Viking preview failed numerical or artifact integrity gate');
+ cpSync(file,'public/models/'+VIKING_PREVIEW.asset);
+}finally{rmSync(vikingDir,{recursive:true,force:true});}
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist',{recursive:true});
 const sourceCommit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const opts={bundle:true,format:'iife',loader:{'.jpg':'file','.png':'file'},assetNames:'assets/[name]-[hash]',publicPath:'./',target:'es2019',minify:true,define:{__FANTES_BUILD_COMMIT__:JSON.stringify(sourceCommit),__FANTES_TEST_WORLD__:JSON.stringify(process.env.FANTES_TEST_WORLD||''),__FANTES_RELAY_URL__:JSON.stringify(process.env.FANTES_RELAY_URL||'')},external:['./fonts/*']};
@@ -90,3 +99,4 @@ for(const [html,js] of [['index.html','menu.js'],['world.html','world.js'],['rev
 }
 writeFileSync('dist/.nojekyll','');
 writeFileSync('dist/build-version.json',JSON.stringify({sourceCommit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),builtAt:new Date().toISOString()}));
+

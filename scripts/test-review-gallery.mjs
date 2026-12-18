@@ -1,3 +1,4 @@
+import {VIKING_PREVIEW} from '../src/viking-preview.mjs';
 import {SORCERESS_PREVIEW} from '../src/sorceress-preview.mjs';
 import {SAMURAI_PREVIEW} from '../src/samurai-preview.mjs';
 import {ELF_WARRIOR_PREVIEW} from '../src/elf-warrior-preview.mjs';
@@ -218,6 +219,19 @@ try{
  if(await card.locator('.sorceress-original-toggle').count())throw Error('Removed warrior comparison still visible');
  await card.locator('.open-preview').click();console.log('PASS sorceress diagnostic gallery, seven clips, one-shot death, replay');
  }
+ await page.locator('#review-search').fill('Вікінгка');{
+ const card=page.locator('#current-row [data-model-id="game:'+VIKING_PREVIEW.body+'"]');
+ if(await card.count()!==1||await card.getAttribute('data-review-state')!=='partial')throw Error('Viking diagnostic card');
+ await card.locator('.open-preview').click();const host=card.locator('.preview-host'),select=card.locator('.clip');
+ await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.vikingBones==='22'||!!d?.pilotError;},VIKING_PREVIEW.body,{timeout:120000});
+ if(await host.getAttribute('data-pilot-error'))throw Error('Viking preview '+await host.getAttribute('data-pilot-error'));
+ const opts=await select.locator('option').allTextContents();if(opts.length!==7)throw Error('Viking clip count');
+ for(const name of VIKING_PREVIEW.clips){const i=opts.findIndex(s=>s.startsWith(name+' ·'));if(i<0)throw Error('Missing viking '+name);await select.selectOption(String(i));if(await host.getAttribute('data-viking-clip')!==name)throw Error('Viking clip selection '+name);}
+ await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.vikingClip==='PilotDeath'&&d.vikingFinished==='true';},VIKING_PREVIEW.body,{timeout:90000});
+ await card.locator('.restart-preview').click();if(await host.getAttribute('data-viking-finished')!=='false')throw Error('Viking restart');
+ if(await card.locator('.viking-original-toggle').count())throw Error('Removed warrior comparison still visible');
+ await card.locator('.open-preview').click();console.log('PASS viking diagnostic gallery, seven clips, one-shot death, replay');
+ }
  await page.locator('#review-search').fill('Астерій');{
  const card=page.locator('#current-row [data-model-id="game:nm_review_mint_minotaur_creature"]');
  if(await card.count()!==1)throw Error('Asterius card missing');
@@ -333,5 +347,23 @@ try{
  await sorceressSlow.click({timeout:60000});
  if(await host.getAttribute('data-sorceress-speed')!=='1')throw Error('Sorceress normal speed restore');
  console.log('PASS sorceress creation preview, seven clips, slow motion, replay and locked gameplay');
+ await page.locator('[data-action=hero-candidate][data-model="'+VIKING_PREVIEW.body+'"]').click({timeout:60000});
+ const vikingSelect=page.getByRole('combobox',{name:'Пробна анімація вікінгки'});
+ await vikingSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
+ if((await vikingSelect.locator('option').allTextContents()).join(',')!==VIKING_PREVIEW.clips.join(','))throw Error('Viking creation clip mapping');
+ await page.locator('#hero-name').fill('Viking preview audit');
+ if(!await page.locator('#create-submit').isDisabled())throw Error('Viking unlocked prematurely');
+ for(const name of VIKING_PREVIEW.clips)await vikingSelect.selectOption({label:name});
+ await page.getByRole('button',{name:'Повторити рух',exact:true}).click({timeout:60000});
+ if(await host.getAttribute('data-viking-finished')!=='false')throw Error('Viking death replay');
+ await vikingSelect.selectOption({label:'VikingStrike'});
+ const vikingSlow=page.getByRole('button',{name:'Уповільнити рух вікінгки'});
+ await vikingSlow.click({timeout:60000});
+ if(await host.getAttribute('data-viking-speed')!=='0.5'||await vikingSlow.getAttribute('aria-pressed')!=='true')throw Error('Viking slow motion');
+ if(await page.getByRole('button',{name:'Оригінал',exact:true}).count()||!await page.locator('#create-submit').isDisabled())throw Error('Viking comparison or lock failed');
+ await vikingSlow.click({timeout:60000});
+ if(await host.getAttribute('data-viking-speed')!=='1')throw Error('Viking normal speed restore');
+ console.log('PASS viking creation preview, seven clips, slow motion, replay and locked gameplay');
  if(errors.length)throw Error('Page errors '+errors.join('; '));
 }finally{await browser.close();server.close();}
+
