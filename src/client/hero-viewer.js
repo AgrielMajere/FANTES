@@ -1,3 +1,4 @@
+import {HUNTER_PREVIEW,hunterPreviewModel} from '../hunter-preview.mjs';
 import {VIKING_PREVIEW,vikingPreviewModel} from '../viking-preview.mjs';
 import {SORCERESS_PREVIEW,sorceressPreviewModel} from '../sorceress-preview.mjs';
 import {SAMURAI_PREVIEW,samuraiPreviewModel} from '../samurai-preview.mjs';
@@ -140,6 +141,32 @@ export function mountViewer(host,id){
    },e=>{if(token===generation)status.textContent='Помилка 3D: '+e;});
   }
   mount();return ()=>{generation++;preview?.dispose();delete host.dataset.vikingSpeed;bar.remove();status.remove();};
+ }
+ if(id===HUNTER_PREVIEW.body){
+  const bar=document.createElement('div');bar.className='viewer-controls';
+  const select=document.createElement('select');select.setAttribute('aria-label','Пробна анімація мисливця на вампірів');select.disabled=true;
+  const replay=document.createElement('button');replay.type='button';replay.textContent='Повторити рух';replay.disabled=true;
+  const slow=document.createElement('button');slow.type='button';slow.textContent='0,5×';slow.setAttribute('aria-label','Уповільнити рух мисливця на вампірів');slow.setAttribute('aria-pressed','false');slow.disabled=true;
+  bar.append(select,replay,slow);host.append(bar);
+  const status=document.createElement('div');status.className='viewer-status';host.append(status);
+  let preview=null,generation=0,slowMotion=false;
+  function mount(){
+   preview?.dispose();const token=++generation;select.replaceChildren();select.disabled=true;replay.disabled=true;slow.disabled=true;select.onchange=null;replay.onclick=null;slow.onclick=null;
+   status.textContent='Завантаження мисливця на вампірів…';
+   const model=hunterPreviewModel({id:'game:'+HUNTER_PREVIEW.body});
+   preview=mountReviewViewer(host,model,(clips,api)=>{
+    if(token!==generation)return;
+    select.replaceChildren(...clips.map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;return o;}));
+    select.disabled=!clips.length;replay.disabled=!clips.length;slow.disabled=!clips.length;
+    select.onchange=()=>api.select(select.value);replay.onclick=()=>api.select(select.value);
+    const speed=()=>{api.speed(slowMotion?.5:1);slow.setAttribute('aria-pressed',String(slowMotion));host.dataset.hunterSpeed=slowMotion?'0.5':'1';};
+    slow.onclick=()=>{slowMotion=!slowMotion;speed();};
+    if(clips.length)speed();else delete host.dataset.hunterSpeed;
+    const idle=clips.find(c=>c.name==='HunterIdle');if(idle){select.value=idle.id;api.select(idle.id);}
+    status.textContent='22 суглоби · 7 анімацій · візуальна перевірка · не у грі';
+   },e=>{if(token===generation)status.textContent='Помилка 3D: '+e;});
+  }
+  mount();return ()=>{generation++;preview?.dispose();delete host.dataset.hunterSpeed;bar.remove();status.remove();};
  }
  if(id===GIANT_PREVIEW.body){
   const bar=document.createElement('div');bar.className='viewer-controls';

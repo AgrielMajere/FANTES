@@ -1,3 +1,4 @@
+import {HUNTER_PREVIEW} from '../src/hunter-preview.mjs';
 import {VIKING_PREVIEW} from '../src/viking-preview.mjs';
 import {SORCERESS_PREVIEW} from '../src/sorceress-preview.mjs';
 import {SAMURAI_PREVIEW} from '../src/samurai-preview.mjs';
@@ -232,6 +233,19 @@ try{
  if(await card.locator('.viking-original-toggle').count())throw Error('Removed warrior comparison still visible');
  await card.locator('.open-preview').click();console.log('PASS viking diagnostic gallery, seven clips, one-shot death, replay');
  }
+ await page.locator('#review-search').fill('Мисливець на вампірів');{
+ const card=page.locator('#current-row [data-model-id="game:'+HUNTER_PREVIEW.body+'"]');
+ if(await card.count()!==1||await card.getAttribute('data-review-state')!=='partial')throw Error('Hunter diagnostic card');
+ await card.locator('.open-preview').click();const host=card.locator('.preview-host'),select=card.locator('.clip');
+ await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.hunterBones==='22'||!!d?.pilotError;},HUNTER_PREVIEW.body,{timeout:120000});
+ if(await host.getAttribute('data-pilot-error'))throw Error('Hunter preview '+await host.getAttribute('data-pilot-error'));
+ const opts=await select.locator('option').allTextContents();if(opts.length!==7)throw Error('Hunter clip count');
+ for(const name of HUNTER_PREVIEW.clips){const i=opts.findIndex(s=>s.startsWith(name+' ·'));if(i<0)throw Error('Missing hunter '+name);await select.selectOption(String(i));if(await host.getAttribute('data-hunter-clip')!==name)throw Error('Hunter clip selection '+name);}
+ await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.hunterClip==='PilotDeath'&&d.hunterFinished==='true';},HUNTER_PREVIEW.body,{timeout:90000});
+ await card.locator('.restart-preview').click();if(await host.getAttribute('data-hunter-finished')!=='false')throw Error('Hunter restart');
+ if(await card.locator('.hunter-original-toggle').count())throw Error('Removed warrior comparison still visible');
+ await card.locator('.open-preview').click();console.log('PASS hunter diagnostic gallery, seven clips, one-shot death, replay');
+ }
  await page.locator('#review-search').fill('Астерій');{
  const card=page.locator('#current-row [data-model-id="game:nm_review_mint_minotaur_creature"]');
  if(await card.count()!==1)throw Error('Asterius card missing');
@@ -364,6 +378,23 @@ try{
  await vikingSlow.click({timeout:60000});
  if(await host.getAttribute('data-viking-speed')!=='1')throw Error('Viking normal speed restore');
  console.log('PASS viking creation preview, seven clips, slow motion, replay and locked gameplay');
+ await page.locator('[data-action=hero-candidate][data-model="'+HUNTER_PREVIEW.body+'"]').click({timeout:60000});
+ const hunterSelect=page.getByRole('combobox',{name:'Пробна анімація мисливця на вампірів'});
+ await hunterSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
+ if((await hunterSelect.locator('option').allTextContents()).join(',')!==HUNTER_PREVIEW.clips.join(','))throw Error('Hunter creation clip mapping');
+ await page.locator('#hero-name').fill('Hunter preview audit');
+ if(!await page.locator('#create-submit').isDisabled())throw Error('Hunter unlocked prematurely');
+ for(const name of HUNTER_PREVIEW.clips)await hunterSelect.selectOption({label:name});
+ await page.getByRole('button',{name:'Повторити рух',exact:true}).click({timeout:60000});
+ if(await host.getAttribute('data-hunter-finished')!=='false')throw Error('Hunter death replay');
+ await hunterSelect.selectOption({label:'HunterAim'});
+ const hunterSlow=page.getByRole('button',{name:'Уповільнити рух мисливця на вампірів'});
+ await hunterSlow.click({timeout:60000});
+ if(await host.getAttribute('data-hunter-speed')!=='0.5'||await hunterSlow.getAttribute('aria-pressed')!=='true')throw Error('Hunter slow motion');
+ if(await page.getByRole('button',{name:'Оригінал',exact:true}).count()||!await page.locator('#create-submit').isDisabled())throw Error('Hunter comparison or lock failed');
+ await hunterSlow.click({timeout:60000});
+ if(await host.getAttribute('data-hunter-speed')!=='1')throw Error('Hunter normal speed restore');
+ console.log('PASS hunter creation preview, seven clips, slow motion, replay and locked gameplay');
  if(errors.length)throw Error('Page errors '+errors.join('; '));
 }finally{await browser.close();server.close();}
 
