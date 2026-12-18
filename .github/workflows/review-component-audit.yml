@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [development/isometric-world]
-    paths: ['.github/workflows/review-component-audit.yml','scripts/prepare-dragon-components.mjs','scripts/prepare-hero-rigging.mjs','scripts/hero-surface-components.mjs','scripts/samurai-qualified-motion.mjs','src/samurai-preview.mjs','scripts/sorceress-qualified-motion.mjs','src/sorceress-preview.mjs','scripts/sorceress-rig.mjs','scripts/build-sorceress-rig-pilot.mjs','scripts/samurai-rig.mjs','scripts/build-samurai-rig-pilot.mjs','scripts/elf-warrior-rig.mjs','scripts/build-elf-warrior-rig-pilot.mjs','test/elf-warrior-rig.test.mjs','test/hero-surface-components.test.mjs','scripts/hero-rig-geometry.mjs','scripts/hero-pilot-skin.mjs','scripts/build-hero-rig-pilot.mjs','scripts/audit-hero-deformation.mjs','scripts/hero-blade-topology.mjs','scripts/prepare-hero-blade-split.mjs','scripts/hero-seam-closure.mjs','scripts/prepare-hero-blade-closure.mjs','src/pilot-equipment.mjs','scripts/hero-blade-grip-cut.mjs','scripts/prepare-hero-equipment-body.mjs','scripts/elf-mage-rig.mjs','scripts/elf-mage-face-texture.mjs','scripts/build-elf-mage-rig-pilot.mjs','scripts/giant-rig.mjs','scripts/build-giant-rig-pilot.mjs','scripts/surface-weight-diffusion.mjs']
+    paths: ['.github/workflows/review-component-audit.yml','scripts/prepare-dragon-components.mjs','scripts/prepare-hero-rigging.mjs','scripts/hero-surface-components.mjs','scripts/samurai-qualified-motion.mjs','src/samurai-preview.mjs','scripts/sorceress-qualified-motion.mjs','src/sorceress-preview.mjs','scripts/viking-rig.mjs','scripts/build-viking-rig-pilot.mjs','test/viking-rig.test.mjs','scripts/sorceress-rig.mjs','scripts/build-sorceress-rig-pilot.mjs','scripts/samurai-rig.mjs','scripts/build-samurai-rig-pilot.mjs','scripts/elf-warrior-rig.mjs','scripts/build-elf-warrior-rig-pilot.mjs','test/elf-warrior-rig.test.mjs','test/hero-surface-components.test.mjs','scripts/hero-rig-geometry.mjs','scripts/hero-pilot-skin.mjs','scripts/build-hero-rig-pilot.mjs','scripts/audit-hero-deformation.mjs','scripts/hero-blade-topology.mjs','scripts/prepare-hero-blade-split.mjs','scripts/hero-seam-closure.mjs','scripts/prepare-hero-blade-closure.mjs','src/pilot-equipment.mjs','scripts/hero-blade-grip-cut.mjs','scripts/prepare-hero-equipment-body.mjs','scripts/elf-mage-rig.mjs','scripts/elf-mage-face-texture.mjs','scripts/build-elf-mage-rig-pilot.mjs','scripts/giant-rig.mjs','scripts/build-giant-rig-pilot.mjs','scripts/surface-weight-diffusion.mjs']
 permissions:
   contents: read
 jobs:
@@ -229,4 +229,25 @@ jobs:
         with:
           name: FANTES-sorceress-rig-pilot
           path: sorceress-rig-pilot/
+          if-no-files-found: warn
+
+  viking-rig-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node --test test/viking-rig.test.mjs
+      - run: node scripts/build-viking-rig-pilot.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: FANTES-viking-rig-pilot
+          path: viking-rig-pilot/
           if-no-files-found: warn
