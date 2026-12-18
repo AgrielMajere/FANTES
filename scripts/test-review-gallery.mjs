@@ -1,3 +1,4 @@
+import {SORCERESS_PREVIEW} from '../src/sorceress-preview.mjs';
 import {SAMURAI_PREVIEW} from '../src/samurai-preview.mjs';
 import {ELF_WARRIOR_PREVIEW} from '../src/elf-warrior-preview.mjs';
 import {GIANT_PREVIEW,GIANT_ENGINE_ACTIONS,GIANT_IMPACT} from '../src/giant-preview.mjs';
@@ -204,6 +205,19 @@ try{
  if(await card.locator('.samurai-original-toggle').count())throw Error('Removed warrior comparison still visible');
  await card.locator('.open-preview').click();console.log('PASS samurai diagnostic gallery, seven clips, one-shot death, replay');
  }
+ await page.locator('#review-search').fill('Чаклунка');{
+ const card=page.locator('#current-row [data-model-id="game:'+SORCERESS_PREVIEW.body+'"]');
+ if(await card.count()!==1||await card.getAttribute('data-review-state')!=='partial')throw Error('Sorceress diagnostic card');
+ await card.locator('.open-preview').click();const host=card.locator('.preview-host'),select=card.locator('.clip');
+ await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.sorceressBones==='22'||!!d?.pilotError;},SORCERESS_PREVIEW.body,{timeout:120000});
+ if(await host.getAttribute('data-pilot-error'))throw Error('Sorceress preview '+await host.getAttribute('data-pilot-error'));
+ const opts=await select.locator('option').allTextContents();if(opts.length!==7)throw Error('Sorceress clip count');
+ for(const name of SORCERESS_PREVIEW.clips){const i=opts.findIndex(s=>s.startsWith(name+' ·'));if(i<0)throw Error('Missing sorceress '+name);await select.selectOption(String(i));if(await host.getAttribute('data-sorceress-clip')!==name)throw Error('Sorceress clip selection '+name);}
+ await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.sorceressClip==='PilotDeath'&&d.sorceressFinished==='true';},SORCERESS_PREVIEW.body,{timeout:90000});
+ await card.locator('.restart-preview').click();if(await host.getAttribute('data-sorceress-finished')!=='false')throw Error('Sorceress restart');
+ if(await card.locator('.sorceress-original-toggle').count())throw Error('Removed warrior comparison still visible');
+ await card.locator('.open-preview').click();console.log('PASS sorceress diagnostic gallery, seven clips, one-shot death, replay');
+ }
  await page.locator('#review-search').fill('Астерій');{
  const card=page.locator('#current-row [data-model-id="game:nm_review_mint_minotaur_creature"]');
  if(await card.count()!==1)throw Error('Asterius card missing');
@@ -302,5 +316,22 @@ try{
  await samuraiSlow.click({timeout:60000});
  if(await host.getAttribute('data-samurai-speed')!=='1')throw Error('Samurai normal speed restore');
  console.log('PASS samurai creation preview, seven clips, slow motion, replay and locked gameplay');
+ await page.locator('[data-action=hero-candidate][data-model="'+SORCERESS_PREVIEW.body+'"]').click({timeout:60000});
+ const sorceressSelect=page.getByRole('combobox',{name:'Пробна анімація чаклунки'});
+ await sorceressSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
+ if((await sorceressSelect.locator('option').allTextContents()).join(',')!==SORCERESS_PREVIEW.clips.join(','))throw Error('Sorceress creation clip mapping');
+ await page.locator('#hero-name').fill('Sorceress preview audit');
+ if(!await page.locator('#create-submit').isDisabled())throw Error('Sorceress unlocked prematurely');
+ for(const name of SORCERESS_PREVIEW.clips)await sorceressSelect.selectOption({label:name});
+ await page.getByRole('button',{name:'Повторити рух',exact:true}).click({timeout:60000});
+ if(await host.getAttribute('data-sorceress-finished')!=='false')throw Error('Sorceress death replay');
+ await sorceressSelect.selectOption({label:'SorceressCast'});
+ const sorceressSlow=page.getByRole('button',{name:'Уповільнити рух чаклунки'});
+ await sorceressSlow.click({timeout:60000});
+ if(await host.getAttribute('data-sorceress-speed')!=='0.5'||await sorceressSlow.getAttribute('aria-pressed')!=='true')throw Error('Sorceress slow motion');
+ if(await page.getByRole('button',{name:'Оригінал',exact:true}).count()||!await page.locator('#create-submit').isDisabled())throw Error('Sorceress comparison or lock failed');
+ await sorceressSlow.click({timeout:60000});
+ if(await host.getAttribute('data-sorceress-speed')!=='1')throw Error('Sorceress normal speed restore');
+ console.log('PASS sorceress creation preview, seven clips, slow motion, replay and locked gameplay');
  if(errors.length)throw Error('Page errors '+errors.join('; '));
 }finally{await browser.close();server.close();}

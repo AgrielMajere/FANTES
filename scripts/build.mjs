@@ -1,3 +1,4 @@
+import {SORCERESS_PREVIEW,sorceressPreviewQualified} from '../src/sorceress-preview.mjs';
 import {SAMURAI_PREVIEW,samuraiPreviewQualified} from '../src/samurai-preview.mjs';
 import {ELF_WARRIOR_PREVIEW,elfWarriorDiagnosticQualified} from '../src/elf-warrior-preview.mjs';
 import {clubHeadQualified} from '../src/giant-club-contact.mjs';
@@ -62,6 +63,14 @@ try{
  if(!samuraiPreviewQualified(report)||createHash('sha256').update(readFileSync(file)).digest('hex')!==report.outputSha256)throw Error('Samurai preview failed numerical or artifact integrity gate');
  cpSync(file,'public/models/'+SAMURAI_PREVIEW.asset);
 }finally{rmSync(samuraiDir,{recursive:true,force:true});}
+// Publish only the single qualified sorceress clip set, not diagnostic alternatives.
+const sorceressDir=mkdtempSync(join(tmpdir(),'fantes-sorceress-'));
+try{
+ execFileSync(process.execPath,['scripts/build-sorceress-rig-pilot.mjs',sorceressDir,'public/models/'+SORCERESS_PREVIEW.sourceAsset,'--qualified'],{stdio:'inherit'});
+ const report=JSON.parse(readFileSync(join(sorceressDir,'report.json'),'utf8')),file=join(sorceressDir,'sorceress-pilot.glb');
+ if(!sorceressPreviewQualified(report)||createHash('sha256').update(readFileSync(file)).digest('hex')!==report.outputSha256)throw Error('Sorceress preview failed numerical or artifact integrity gate');
+ cpSync(file,'public/models/'+SORCERESS_PREVIEW.asset);
+}finally{rmSync(sorceressDir,{recursive:true,force:true});}
 rmSync('dist',{recursive:true,force:true});mkdirSync('dist',{recursive:true});
 const sourceCommit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const opts={bundle:true,format:'iife',loader:{'.jpg':'file','.png':'file'},assetNames:'assets/[name]-[hash]',publicPath:'./',target:'es2019',minify:true,define:{__FANTES_BUILD_COMMIT__:JSON.stringify(sourceCommit),__FANTES_TEST_WORLD__:JSON.stringify(process.env.FANTES_TEST_WORLD||''),__FANTES_RELAY_URL__:JSON.stringify(process.env.FANTES_RELAY_URL||'')},external:['./fonts/*']};

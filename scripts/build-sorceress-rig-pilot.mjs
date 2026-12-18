@@ -1,3 +1,4 @@
+import {SORCERESS_QUALIFIED_MOTION} from './sorceress-qualified-motion.mjs';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -52,7 +53,9 @@ const staffEmission=staffEmissionPoint(staffPoints,joints.RightHand);
 const socket=doc.createNode('FANTES_SorceressStaffEmission').setTranslation(staffEmission.offset);
 result.bones.get('RightHand').addChild(socket);
 const selection=[];
-for(const profile of SORCERESS_PROFILES){
+if(process.argv.includes('--qualified')){
+ for(const record of SORCERESS_QUALIFIED_MOTION){addAsteriusAnimations(doc,result.bones,{profiles:[record.selectedProfile]});selection.push(record);}
+}else for(const profile of SORCERESS_PROFILES){
  let scales=null,best=null;
  const cast=profile.name.includes('Cast'),gait=/Walk|Run/.test(profile.name);
  const install=ss=>{const p={...profile,tracks:profile.tracks.map((t,i)=>({...t,angles:t.angles.map(a=>a*ss[i])}))};doc.getRoot().listAnimations().find(a=>a.getName()===p.name)?.dispose();addAsteriusAnimations(doc,result.bones,{profiles:[p]});return p;};

@@ -1,3 +1,4 @@
+import {SORCERESS_PREVIEW,sorceressPreviewModel} from '../sorceress-preview.mjs';
 import {SAMURAI_PREVIEW,samuraiPreviewModel} from '../samurai-preview.mjs';
 import {ELF_WARRIOR_PREVIEW,elfWarriorPreviewModel} from '../elf-warrior-preview.mjs';
 import {GIANT_PREVIEW,GIANT_ENGINE_BODY,giantPreviewModel} from '../giant-preview.mjs';
@@ -58,6 +59,8 @@ if(current.some(m=>m.body===ELF_WARRIOR_PREVIEW.body))current=current.map(m=>m.b
 else current.push(elfWarriorPreviewModel({id:'game:'+ELF_WARRIOR_PREVIEW.body,source:'Mint',license:'CC0-1.0'}));
 if(current.some(m=>m.body===SAMURAI_PREVIEW.body))current=current.map(m=>m.body===SAMURAI_PREVIEW.body?samuraiPreviewModel(m):m);
 else current.push(samuraiPreviewModel({id:'game:'+SAMURAI_PREVIEW.body,source:'Mint',license:'CC0-1.0'}));
+if(current.some(m=>m.body===SORCERESS_PREVIEW.body))current=current.map(m=>m.body===SORCERESS_PREVIEW.body?sorceressPreviewModel(m):m);
+else current.push(sorceressPreviewModel({id:'game:'+SORCERESS_PREVIEW.body,source:'Mint',license:'CC0-1.0'}));
 current=current.map(m=>m.id==='game:nm_mx_ganfaul'?{...m,worldLocation:'Руїни мертвих · бос Темного культу'}:m);
 const savedNotes=new Map(savedReviewBackup.drafts.map(x=>[x.modelId,x]));
 const reviewTotals=Object.values(REVIEW_DECISIONS).reduce((a,d)=>{a.total++;a[d.state]=(a[d.state]||0)+1;return a;},{total:0,applied:0,partial:0,hold:0});
@@ -182,7 +185,7 @@ function selectCard(el,model,force=false){
   if(faceToggle){faceToggle.disabled=false;api.focusMageFace(!!faceToggle.checked);}
   if(model.elfMageRig)status.textContent='22 суглоби · 18 активних · 7 скелетних анімацій · клас Мислитель';
   if(model.elfWarriorRig)status.textContent='22 суглоби · 7 рухів · діагностика зброї, не у грі';
-  if(model.samuraiRig)status.textContent='22 суглоби · 7 анімацій · не у грі';
+  if(model.samuraiRig||model.sorceressRig)status.textContent='22 суглоби · 7 анімацій · не у грі';
   if(model.giantRig)status.textContent='22 суглоби · 7 скелетних рухів · пробний перегляд, не у грі';
   if(knightHandMotion)status.textContent='30 кісток · пробні ігрові рухи · не у грі';
   if(knightHandPreview)status.textContent='30 кісток · '+(host.dataset.knightHandStatus==='qualified'?'числова перевірка пройдена':'експеримент · деформація ще не прийнята')+' · не у грі';
@@ -259,7 +262,7 @@ $('#export-review-drafts').onclick=()=>{
 };
 async function loadArchives(){
  const results=await Promise.all(REVIEW_GROUPS.map(async g=>{try{const r=await fetch(ASSET_ROOT+g.branch+'/manifest.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(j.version!==1||j.group?.id!==g.id||!Array.isArray(j.models))throw Error('Некоректний каталог');return {group:g,models:j.models.map(m=>archiveModel(g,m,ASSET_ROOT)).filter(Boolean),errors:j.errors?.length||0};}catch(e){return {group:g,models:[],unavailable:true,error:String(e.message||e)};}}));
- if(disposed)return;const allModels=results.flatMap(r=>r.models);imported=groupArchiveModels(allModels).filter(m=>m.id!==SAMURAI_PREVIEW.modelId&&!(m.aliases||[]).includes(SAMURAI_PREVIEW.modelId));const ok=results.filter(r=>!r.unavailable).length,errors=results.reduce((n,r)=>n+(r.errors||0),0);$('#archive-status').textContent='Доступно '+ok+' з '+REVIEW_GROUPS.length+' архівних груп · '+imported.length+' унікальних моделей · '+(allModels.length-imported.length)+' дублів об’єднано'+(errors?' · '+errors+' не вдалося імпортувати':'')+(ok<REVIEW_GROUPS.length?' · Решта ще імпортується або недоступна.':'');renderArchive();if(authToken)scheduleSync();
+ if(disposed)return;const allModels=results.flatMap(r=>r.models);imported=groupArchiveModels(allModels).filter(m=>m.id!==SAMURAI_PREVIEW.modelId&&!(m.aliases||[]).includes(SAMURAI_PREVIEW.modelId)&&m.id!==SORCERESS_PREVIEW.modelId&&!(m.aliases||[]).includes(SORCERESS_PREVIEW.modelId));const ok=results.filter(r=>!r.unavailable).length,errors=results.reduce((n,r)=>n+(r.errors||0),0);$('#archive-status').textContent='Доступно '+ok+' з '+REVIEW_GROUPS.length+' архівних груп · '+imported.length+' унікальних моделей · '+(allModels.length-imported.length)+' дублів об’єднано'+(errors?' · '+errors+' не вдалося імпортувати':'')+(ok<REVIEW_GROUPS.length?' · Решта ще імпортується або недоступна.':'');renderArchive();if(authToken)scheduleSync();
 }
 renderCurrent();renderArchive();void refreshReviews();void loadArchives();if(authToken)scheduleSync();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){void refreshReviews();void loadArchives();scheduleSync();}});
