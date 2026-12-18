@@ -44,13 +44,12 @@ for(const prim of node.getMesh().listPrimitives()){
  let finalWeightError=0;for(let i=0;i<pos.getCount();i++)finalWeightError=Math.max(finalWeightError,Math.abs(fit.weights.subarray(i*4,i*4+4).reduce((s,w)=>s+w,0)-1));
  bladeRegion.push(pinned);ja.setArray(fit.joints);wa.setArray(fit.weights);diffusion.push({...fit.report,rigidCount,rigidError,garmentCorrected,finalWeightError});
 }
-const selection=[];
+const selection=[],acceptedProfiles=new Map();
 for(const profile of SAMURAI_PROFILES){
  let scale=null,scales=null,best=null;
- const install=ss=>{
-  doc.getRoot().listAnimations().find(a=>a.getName()===profile.name)?.dispose();
-  addAsteriusAnimations(doc,result.bones,{profiles:[{...profile,tracks:profile.tracks.map((t,i)=>({...t,angles:t.angles.map(a=>a*ss[i])}))}]});
- };
+ const asProfile=ss=>({...profile,tracks:profile.tracks.map((t,i)=>({...t,angles:t.angles.map(a=>a*ss[i])}))});
+ const installProfile=p=>{doc.getRoot().listAnimations().find(a=>a.getName()===profile.name)?.dispose();addAsteriusAnimations(doc,result.bones,{profiles:[p]});};
+ const install=ss=>installProfile(asProfile(ss));
  const check=samples=>auditHeroDeformation(doc,samples,{only:[profile.name],recordRegion:bladeRegion}).clips[0];
  const passes=d=>!d.maxOverDouble&&!d.maxUnderHalf;
  const motion=d=>d.regionMotion?.peakDisplacement||0;
@@ -75,8 +74,28 @@ for(const profile of SAMURAI_PROFILES){
    install(scales);
   }
  }
- if(scales)install(scales);else doc.getRoot().listAnimations().find(a=>a.getName()===profile.name)?.dispose();
- selection.push({name:profile.name,scale,tracks:scales?Object.fromEntries(profile.tracks.map((t,i)=>[t.joint,scales[i]])):null});
+ let chosen=scales?asProfile(scales):null,variant=null;
+ if(profile.name==='SamuraiHeavy'&&best&&motion(best)/bounds.size[1]<.10&&acceptedProfiles.has('SamuraiSlash')){
+  const slash=acceptedProfiles.get('SamuraiSlash');
+  // A committed heavier diagonal cut: retain the validated coordinated turn,
+  // use a longer wind-up, add forward body/arm load and vary the blade plane.
+  // No duplicate rotation channels; select only the highest viable distinct
+  // profile. The slower timing alone is not enough to pass this branch.
+  const viable=[];
+  for(const pitch of [.12,.08,.045,.025])for(const tilt of [.20,.10,0])for(const gain of [.80,.90,1]){
+   const tracks=slash.tracks.map(t=>({...t,axis:t.joint==='RightHand'?[Math.sin(tilt),0,Math.cos(tilt)]:t.axis,angles:t.angles.map(a=>a*gain)}));
+   tracks.push({joint:'Spine2',axis:[1,0,0],angles:[0,-pitch*.55,pitch,pitch*.30,0]});
+   const candidate={...profile,tracks};
+   installProfile(candidate);const coarse=check(31);
+   if(passes(coarse)&&motion(coarse)/bounds.size[1]>=.10)viable.push({candidate,pitch,tilt,gain,m:motion(coarse)});
+  }
+  for(const v of viable.sort((a,b)=>b.pitch-a.pitch||b.m-a.m)){
+   installProfile(v.candidate);const d=check(121);
+   if(passes(d)&&motion(d)/bounds.size[1]>=.10){chosen=v.candidate;best=d;variant={forwardPitch:v.pitch,bladePlaneTilt:v.tilt,baseGain:v.gain};break;}
+  }
+ }
+ if(chosen){installProfile(chosen);acceptedProfiles.set(profile.name,chosen);}else doc.getRoot().listAnimations().find(a=>a.getName()===profile.name)?.dispose();
+ selection.push({name:profile.name,scale,tracks:scales?Object.fromEntries(profile.tracks.map((t,i)=>[t.joint,scales[i]])):null,variant,selectedProfile:chosen});
 }
 addPilotDeath(doc,result.bones);
 const grounding=auditHeroDeformation(doc,121,{recordFloor:true,only:selection.filter(s=>s.scale!==null).map(s=>s.name)});
