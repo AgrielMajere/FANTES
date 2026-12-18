@@ -29,8 +29,8 @@ export const SAMURAI_PROFILES=[
  {name:'SamuraiIdle',duration:2.6,tracks:[t('Spine1',X,[0,.025,0,-.025,0]),t('Head',Y,[0,.035,0,-.035,0])]},
  {name:'SamuraiWalk',duration:1.15,tracks:[t('LeftUpLeg',X,[0,.25,0,-.25,0]),t('RightUpLeg',X,[0,-.25,0,.25,0]),t('LeftLeg',X,[0,.09,0,.025,0]),t('RightLeg',X,[0,.025,0,.09,0]),t('LeftArm',X,[0,-.07,0,.07,0]),t('Spine1',Y,[0,.025,0,-.025,0])]},
  {name:'SamuraiRun',duration:.79,tracks:[t('LeftUpLeg',X,[0,.37,0,-.37,0]),t('RightUpLeg',X,[0,-.37,0,.37,0]),t('LeftLeg',X,[0,.15,0,.03,0]),t('RightLeg',X,[0,.03,0,.15,0]),t('LeftArm',X,[0,-.12,0,.12,0]),t('Spine1',X,[0,.035,0,.035,0])]},
- {name:'SamuraiSlash',duration:1.05,times:[0,.28,.53,.80,1],tracks:[t('Spine1',Y,[0,-.12,.24,.07,0]),t('RightArm',Y,[0,-.20,.40,.1,0]),t('RightForeArm',X,[0,-.12,.20,.05,0]),t('RightHand',Z,[0,-.18,.32,.07,0]),t('LeftArm',Y,[0,.06,-.12,0,0])]},
- {name:'SamuraiHeavy',duration:1.5,times:[0,.34,.62,.85,1],tracks:[t('Spine1',X,[0,-.10,.20,.06,0]),t('RightArm',X,[0,-.34,.48,.1,0]),t('RightForeArm',X,[0,-.15,.22,.04,0]),t('RightHand',X,[0,-.10,.36,.09,0]),t('LeftArm',X,[0,-.06,.09,0,0])]},
+ {name:'SamuraiSlash',duration:1.05,times:[0,.28,.53,.80,1],tracks:[t('Hips',Y,[0,-.23,.42,.10,0]),t('Spine1',Y,[0,-.12,.24,.07,0]),t('RightArm',Y,[0,-.20,.40,.1,0]),t('RightForeArm',X,[0,-.12,.20,.05,0]),t('RightHand',Z,[0,-.18,.32,.07,0]),t('LeftArm',Y,[0,.06,-.12,0,0])]},
+ {name:'SamuraiHeavy',duration:1.5,times:[0,.34,.62,.85,1],tracks:[t('Hips',Y,[0,-.14,.28,.07,0]),t('Spine1',X,[0,-.10,.20,.06,0]),t('RightArm',X,[0,-.34,.48,.1,0]),t('RightForeArm',X,[0,-.15,.22,.04,0]),t('RightHand',X,[0,-.10,.36,.09,0]),t('LeftArm',X,[0,-.06,.09,0,0])]},
  {name:'SamuraiHit',duration:.55,tracks:[t('Spine1',X,[0,-.13,.04,0,0]),t('Head',X,[0,-.08,.03,0,0]),t('LeftArm',Z,[0,.06,.02,0,0])]}
 ];
 export function scaledSamuraiProfile(profile,scale){return {...profile,tracks:profile.tracks.map(t=>({...t,angles:t.angles.map(a=>a*scale)}))};}

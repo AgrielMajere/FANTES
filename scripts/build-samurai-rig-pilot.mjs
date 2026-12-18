@@ -14,7 +14,7 @@ import {skinPilot,addPilotDeath} from './hero-pilot-skin.mjs';
 import {smoothSurfaceWeights} from './surface-weight-diffusion.mjs';
 import {auditHeroDeformation} from './audit-hero-deformation.mjs';
 import {addAsteriusAnimations} from './asterius-pilot-skin.mjs';
-import {samuraiLandmarks,samuraiBladeAnchor,samuraiGarmentWeights,SAMURAI_PROFILES,scaledSamuraiProfile} from './samurai-rig.mjs';
+import {samuraiLandmarks,samuraiBladeAnchor,samuraiGarmentWeights,SAMURAI_PROFILES} from './samurai-rig.mjs';
 const out=process.argv[2]||'samurai-rig-pilot';
 await mkdir(out,{recursive:true});await MeshoptDecoder.ready;
 const io=new NodeIO().registerExtensions([KHRDracoMeshCompression,EXTMeshoptCompression,KHRMeshQuantization]).registerDependencies({'draco3d.decoder':await draco3d.createDecoderModule(),'meshopt.decoder':MeshoptDecoder});
@@ -46,15 +46,37 @@ for(const prim of node.getMesh().listPrimitives()){
 }
 const selection=[];
 for(const profile of SAMURAI_PROFILES){
- let scale=null;
- for(const s of [1,.8,.65,.5,.35,.25,.125,.0625]){
+ let scale=null,scales=null,best=null;
+ const install=ss=>{
   doc.getRoot().listAnimations().find(a=>a.getName()===profile.name)?.dispose();
-  addAsteriusAnimations(doc,result.bones,{profiles:[scaledSamuraiProfile(profile,s)]});
-  const d=auditHeroDeformation(doc,121,{only:[profile.name],recordRegion:bladeRegion}).clips[0];
-  if(!d.maxOverDouble&&!d.maxUnderHalf){scale=s;break;}
+  addAsteriusAnimations(doc,result.bones,{profiles:[{...profile,tracks:profile.tracks.map((t,i)=>({...t,angles:t.angles.map(a=>a*ss[i])}))}]});
+ };
+ const check=samples=>auditHeroDeformation(doc,samples,{only:[profile.name],recordRegion:bladeRegion}).clips[0];
+ const passes=d=>!d.maxOverDouble&&!d.maxUnderHalf;
+ const motion=d=>d.regionMotion?.peakDisplacement||0;
+ for(const s of [1,.8,.65,.5,.35,.25,.125,.0625]){
+  const ss=profile.tracks.map(()=>s);install(ss);
+  const d=check(121);
+  if(passes(d)){scale=s;scales=ss;best=d;break;}
  }
- if(scale===null)doc.getRoot().listAnimations().find(a=>a.getName()===profile.name)?.dispose();
- selection.push({name:profile.name,scale});
+ const strikes=['SamuraiSlash','SamuraiHeavy'].includes(profile.name);
+ if(scales&&strikes){
+  // Whole-body turn plus local shoulder/elbow/wrist articulation, independently
+  // optimized; retain only a motion that passes all 121 pose checks.
+  for(const joint of ['RightHand','RightArm','RightForeArm','Spine1','Hips','LeftArm','RightHand','RightArm']){
+   const i=profile.tracks.findIndex(t=>t.joint===joint);if(i<0)continue;
+   for(const s of [1,.875,.75,.65,.5,.35,.25,.125]){
+    if(s<=scales[i])continue;
+    const trial=scales.map((old,k)=>k===i?s:old);install(trial);
+    const coarse=check(31);if(!passes(coarse)||motion(coarse)<motion(best)*.98)continue;
+    const full=check(121);
+    if(passes(full)&&motion(full)>=motion(best)-1e-7){scales=trial;best=full;break;}
+   }
+   install(scales);
+  }
+ }
+ if(scales)install(scales);else doc.getRoot().listAnimations().find(a=>a.getName()===profile.name)?.dispose();
+ selection.push({name:profile.name,scale,tracks:scales?Object.fromEntries(profile.tracks.map((t,i)=>[t.joint,scales[i]])):null});
 }
 addPilotDeath(doc,result.bones);
 const grounding=auditHeroDeformation(doc,121,{recordFloor:true,only:selection.filter(s=>s.scale!==null).map(s=>s.name)});
