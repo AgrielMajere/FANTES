@@ -1,3 +1,4 @@
+import {SAMURAI_QUALIFIED_MOTION} from './samurai-qualified-motion.mjs';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -45,7 +46,11 @@ for(const prim of node.getMesh().listPrimitives()){
  bladeRegion.push(pinned);ja.setArray(fit.joints);wa.setArray(fit.weights);diffusion.push({...fit.report,rigidCount,rigidError,garmentCorrected,finalWeightError});
 }
 const selection=[],acceptedProfiles=new Map();
-for(const profile of SAMURAI_PROFILES){
+if(process.argv.includes('--qualified')){
+ for(const record of SAMURAI_QUALIFIED_MOTION){
+  addAsteriusAnimations(doc,result.bones,{profiles:[record.selectedProfile]});selection.push(record);
+ }
+}else for(const profile of SAMURAI_PROFILES){
  let scale=null,scales=null,best=null;
  const asProfile=ss=>({...profile,tracks:profile.tracks.map((t,i)=>({...t,angles:t.angles.map(a=>a*ss[i])}))});
  const installProfile=p=>{doc.getRoot().listAnimations().find(a=>a.getName()===profile.name)?.dispose();addAsteriusAnimations(doc,result.bones,{profiles:[p]});};

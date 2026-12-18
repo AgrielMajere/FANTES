@@ -1,3 +1,4 @@
+import {SAMURAI_PREVIEW} from '../src/samurai-preview.mjs';
 import {ELF_WARRIOR_PREVIEW} from '../src/elf-warrior-preview.mjs';
 import {GIANT_PREVIEW,GIANT_ENGINE_ACTIONS,GIANT_IMPACT} from '../src/giant-preview.mjs';
 import {chromium} from 'playwright-core';
@@ -190,6 +191,19 @@ try{
  if(await card.locator('.warrior-original-toggle').count())throw Error('Removed warrior comparison still visible');
  await card.locator('.open-preview').click();console.log('PASS elf warrior diagnostic gallery, seven clips, one-shot death, replay');
  }
+ await page.locator('#review-search').fill('Самурайка');{
+ const card=page.locator('#current-row [data-model-id="game:'+SAMURAI_PREVIEW.body+'"]');
+ if(await card.count()!==1||await card.getAttribute('data-review-state')!=='partial')throw Error('Samurai diagnostic card');
+ await card.locator('.open-preview').click();const host=card.locator('.preview-host'),select=card.locator('.clip');
+ await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.samuraiBones==='22'||!!d?.pilotError;},SAMURAI_PREVIEW.body,{timeout:120000});
+ if(await host.getAttribute('data-pilot-error'))throw Error('Samurai preview '+await host.getAttribute('data-pilot-error'));
+ const opts=await select.locator('option').allTextContents();if(opts.length!==7)throw Error('Samurai clip count');
+ for(const name of SAMURAI_PREVIEW.clips){const i=opts.findIndex(s=>s.startsWith(name+' ·'));if(i<0)throw Error('Missing samurai '+name);await select.selectOption(String(i));if(await host.getAttribute('data-samurai-clip')!==name)throw Error('Samurai clip selection '+name);}
+ await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.samuraiClip==='PilotDeath'&&d.samuraiFinished==='true';},SAMURAI_PREVIEW.body,{timeout:90000});
+ await card.locator('.restart-preview').click();if(await host.getAttribute('data-samurai-finished')!=='false')throw Error('Samurai restart');
+ if(await card.locator('.samurai-original-toggle').count())throw Error('Removed warrior comparison still visible');
+ await card.locator('.open-preview').click();console.log('PASS samurai diagnostic gallery, seven clips, one-shot death, replay');
+ }
  await page.locator('#review-search').fill('Астерій');{
  const card=page.locator('#current-row [data-model-id="game:nm_review_mint_minotaur_creature"]');
  if(await card.count()!==1)throw Error('Asterius card missing');
@@ -271,5 +285,22 @@ try{
  await slow.click({timeout:60000});
  if(await host.getAttribute('data-elf-warrior-speed')!=='1')throw Error('Elf warrior normal speed restore');
  console.log('PASS elf warrior creation preview, seven clips, slow motion, replay and locked gameplay');
+ await page.locator('[data-action=hero-candidate][data-model="'+SAMURAI_PREVIEW.body+'"]').click({timeout:60000});
+ const samuraiSelect=page.getByRole('combobox',{name:'Пробна анімація самурайки'});
+ await samuraiSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
+ if((await samuraiSelect.locator('option').allTextContents()).join(',')!==SAMURAI_PREVIEW.clips.join(','))throw Error('Samurai creation clip mapping');
+ await page.locator('#hero-name').fill('Samurai preview audit');
+ if(!await page.locator('#create-submit').isDisabled())throw Error('Samurai unlocked prematurely');
+ for(const name of SAMURAI_PREVIEW.clips)await samuraiSelect.selectOption({label:name});
+ await page.getByRole('button',{name:'Повторити рух',exact:true}).click({timeout:60000});
+ if(await host.getAttribute('data-samurai-finished')!=='false')throw Error('Samurai death replay');
+ await samuraiSelect.selectOption({label:'SamuraiSlash'});
+ const samuraiSlow=page.getByRole('button',{name:'Уповільнити рух самурайки'});
+ await samuraiSlow.click({timeout:60000});
+ if(await host.getAttribute('data-samurai-speed')!=='0.5'||await samuraiSlow.getAttribute('aria-pressed')!=='true')throw Error('Samurai slow motion');
+ if(await page.getByRole('button',{name:'Оригінал',exact:true}).count()||!await page.locator('#create-submit').isDisabled())throw Error('Samurai comparison or lock failed');
+ await samuraiSlow.click({timeout:60000});
+ if(await host.getAttribute('data-samurai-speed')!=='1')throw Error('Samurai normal speed restore');
+ console.log('PASS samurai creation preview, seven clips, slow motion, replay and locked gameplay');
  if(errors.length)throw Error('Page errors '+errors.join('; '));
 }finally{await browser.close();server.close();}

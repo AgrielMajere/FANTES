@@ -1,0 +1,16 @@
+// Single qualified geometry preview; visual and native gameplay acceptance remain separate.
+export const SAMURAI_PREVIEW=Object.freeze({
+ body:'nm_review_mint_female_samurai_warrior',modelId:'mint-creatures:female-samurai-warrior:model',
+ sourceAsset:'review_e655f08895ed25791c2e.glb',asset:'samurai-rig-preview.glb',sourceBlob:'8d7d1841dffa00473a89ed31c7e808addb3f80e9',
+ vertices:19207,joints:22,clips:Object.freeze(["SamuraiIdle","SamuraiWalk","SamuraiRun","SamuraiSlash","SamuraiHeavy","SamuraiHit","PilotDeath"])
+});
+export function samuraiPreviewModel(m){
+ return {...m,body:SAMURAI_PREVIEW.body,name:'Самурайка',category:'Герої',aliases:[...new Set([...(m.aliases||[]),SAMURAI_PREVIEW.modelId])],kind:'archive',url:'./models/'+SAMURAI_PREVIEW.asset,samuraiRig:true,skins:1,static:false,animations:SAMURAI_PREVIEW.clips,worldLocation:'Створення персонажа · 7 анімацій · візуальна перевірка · не доступна для гри'};
+}
+export function samuraiPreviewQualified(r){
+ if(!r?.qualified||r.source!==SAMURAI_PREVIEW.sourceBlob||r.vertices!==SAMURAI_PREVIEW.vertices||Object.keys(r.joints||{}).length!==SAMURAI_PREVIEW.joints||r.animations?.length!==7||SAMURAI_PREVIEW.clips.some(n=>!r.animations.includes(n)))return false;
+ const d=r.diffusion||[],c=r.deformation?.clips||[],w=r.weaponMotion||[];
+ if(!d.length||d.reduce((s,x)=>s+x.rigidCount,0)!==1560||d.some(x=>!Number.isFinite(x.rigidError)||x.rigidError>1e-6||!Number.isFinite(x.finalWeightError)||x.finalWeightError>1e-5||!Number.isFinite(x.maxWeightError)||x.maxWeightError>1e-5))return false;
+ if(c.length!==7||SAMURAI_PREVIEW.clips.some(n=>!c.some(x=>x.name===n))||!Number.isFinite(r.deformation.restMaxDrift)||r.deformation.restMaxDrift>1e-5||c.some(x=>x.samples!==121||x.maxOverDouble!==0||x.maxUnderHalf!==0||!Number.isFinite(x.maxStretch)||x.maxStretch>2||!Number.isFinite(x.minRatio)||x.minRatio<.5||(x.name!=='PilotDeath'&&(!Number.isFinite(x.minFloorError)||!Number.isFinite(x.maxFloorError)||Math.abs(x.minFloorError)>=.002||Math.abs(x.maxFloorError)>=.002))))return false;
+ return w.length===2&&['SamuraiSlash','SamuraiHeavy'].every(n=>w.some(x=>x.name===n&&Number.isFinite(x.ratio)&&x.ratio>=.10));
+}
