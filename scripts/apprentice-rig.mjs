@@ -34,6 +34,28 @@ export function apprenticeRobeWeights(p,indices,weights){
  const top=Array.from({length:22},(_,i)=>i).sort((a,b)=>field[b]-field[a]||a-b).slice(0,4),sum=top.reduce((a,j)=>a+field[j],0);
  return {indices:top,weights:top.map(j=>field[j]/sum),changed:amount>0||leak>0};
 }
+// A robe can bridge both legs, but its satchel must stay attached to the pelvis.
+// Use a continuous longitudinal field below the waist; progressively narrow
+// the lateral transition at the actual boot height. Staff pins are excluded
+// by the caller. This corrects top-four influence discontinuities in the
+// original torso and robe without editing the rest mesh.
+export function apprenticeLocomotionWeights([x,y],indices,weights){
+ const field=new Float64Array(22);for(let k=0;k<4;k++)field[indices[k]]+=weights[k];
+ const leak=smooth((y+.18+.27)/.27),amount=smooth((-.17-y)/.25);
+ let moved=0;for(let j=14;j<22;j++){const d=field[j]*leak;field[j]-=d;field[0]+=d;moved+=d;}
+ if(amount>0){
+  const spread=.32+(.07-.32)*smooth((-.70-y)/.20),left=smooth((x+spread)/(2*spread));
+  const knee=smooth((-.26-y)/.36),ankle=smooth((-.72-y)/.14);
+  for(let j=0;j<22;j++)field[j]*=1-amount;
+  for(const [side,th,kn,ft] of [[left,14,15,16],[1-left,18,19,20]]){
+   field[th]+=amount*side*(1-knee);field[kn]+=amount*side*knee*(1-ankle);field[ft]+=amount*side*knee*ankle;
+  }
+ }
+ if(!moved&&!amount)return {indices:Array.from(indices),weights:Array.from(weights),changed:false};
+ const top=Array.from({length:22},(_,i)=>i).sort((a,b)=>field[b]-field[a]||a-b).slice(0,4),sum=top.reduce((a,j)=>a+field[j],0);
+ if(!(sum>0))throw Error('Invalid Apprentice locomotion weights');
+ return {indices:top,weights:top.map(j=>field[j]/sum),changed:true};
+}
 export const apprenticeHeadAnchor=([,y])=>{const amount=smooth((y-.49)/.095);return amount>0?{joint:5,amount}:null;};
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],t=(joint,axis,angles)=>({joint,axis,angles});
 export const APPRENTICE_PROFILES=[
