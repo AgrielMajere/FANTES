@@ -38,11 +38,19 @@ try{
  const motion=await page.evaluate(()=>{const g=window.__gm;g.pause(true);const n=g.npcs.find(n=>n.inst&&!n.def.adv&&Math.hypot(n.a.x-g.agent.x,n.a.z-g.agent.z)<40);if(!n)return {missing:true};let frames=0,dtSum=0;const old=n.inst.update;n.inst.update=function(dt,moving){frames++;dtSum+=dt;return old.call(this,dt,moving);};g.teleport(n.a.x+4,n.a.z+4);for(let i=0;i<60;i++)g.sim(1,1/120);n.inst.update=old;g.pause(false);return {frames,dtSum};});if(motion.missing||motion.frames!==60||Math.abs(motion.dtSum-.5)>1e-5)throw Error('Visible NPC animation is not updated each frame '+JSON.stringify(motion));console.log('PASS visible NPC animation cadence 120Hz',motion);
  const cursorAsset=await page.evaluate(async()=>{const img=new Image();img.src='./cursors/fantes-sprite.webp';await img.decode();return [img.naturalWidth,img.naturalHeight];});
  if(cursorAsset.join('x')!=='288x96')throw Error('Invalid cursor sprite '+cursorAsset);
- const canvas=page.locator('.gm-root > canvas').first(),bounds=await canvas.boundingBox();
- await page.mouse.move(bounds.x+bounds.width*.48,bounds.y+bounds.height*.40);
- await page.locator('.fantes-cursor.on').waitFor({state:'visible',timeout:15000});
- await page.mouse.move(5,5);
- console.log('PASS RPG cursor sprite and live overlay');
+ // Choose a real uncovered canvas point; the preceding UI transitions may
+ // leave interactive panels elsewhere on this same viewport.
+ const point=await page.evaluate(()=>{const canvas=window.__gm.renderer.domElement,r=canvas.getBoundingClientRect();for(const fy of [.4,.5,.3,.6,.25,.7])for(const fx of [.48,.55,.4,.65,.3,.75,.2,.8]){const x=Math.round(r.left+r.width*fx),y=Math.round(r.top+r.height*fy);if(document.elementFromPoint(x,y)===canvas)return {x,y};}return null;});
+ if(!point)throw Error('No exposed world canvas for cursor test');
+ const active=async expected=>page.waitForFunction(expected=>{const g=window.__gm,c=g.renderer.domElement,e=g.cursor.element;return e.classList.contains('on')===expected&&c.classList.contains('fantes-cursor-active')===expected;},expected,{timeout:20000,polling:100});
+ await page.mouse.move(point.x,point.y);await active(true);
+ // A HUD/modal can cover a stationary pointer. It must regain a world cursor
+ // after the cover closes, without requiring a second artificial mouse move.
+ await page.evaluate(({x,y})=>{const e=document.createElement('div');e.id='cursor-test-cover';e.style.cssText='position:fixed;z-index:2147483646;pointer-events:auto;width:60px;height:60px;left:'+(x-30)+'px;top:'+(y-30)+'px';document.body.append(e);},point);
+ await active(false);await page.evaluate(()=>document.querySelector('#cursor-test-cover').remove());await active(true);
+ const hudButton=page.locator('.fantes-hud [data-gm=hero]');await hudButton.hover({timeout:30000});await active(false);
+ await page.mouse.move(point.x,point.y);await active(true);
+ console.log('PASS RPG cursor sprite, native HUD behavior and recovery after stationary overlay');
 
 
  const stats=await page.evaluate(()=>{const g=window.__gm;g.setQuality('low');g.pause(true);g.step(2);const low=g.forestStats();g.setQuality('medium');g.step(2);const medium=g.forestStats();g.setQuality('low');g.pause(false);return {low,medium};});
@@ -52,9 +60,10 @@ try{
  if(!pair)throw Error('No combat test pair');
  const loadedPair=await page.evaluate(async ids=>{const g=window.__gm,c=g.combat();const loaded=await Promise.all(ids.map(i=>c.ensureFigure(i)));g.sim(2,1/30);return loaded;},pair);if(loadedPair.some(x=>!x))throw Error('Combat pair figure unavailable');
  await page.waitForFunction(ids=>ids.every(i=>{const m=window.__gm.combat().monsters.find(m=>m.i===i);return m?.fig?.obj.visible&&!m.dead;}),pair,{timeout:30000});
- const combat=await page.evaluate(()=>{const g=window.__gm,c=g.combat();g.pause(true);c.setTarget(null);c.cycleTarget();const first=c.H.target;if(!first)return {first:null};c.cycleTarget();const second=c.H.target;const r=g.renderer.domElement.getBoundingClientRect(),v=new g.T3.Vector3(second.x,second.fig.obj.position.y+second.fig.height*.5,second.z).project(g.camera);const picked=g.pickTarget(r.left+(v.x*.5+.5)*r.width,r.top+(.5-v.y*.5)*r.height);g.kd({code:'KeyW',preventDefault(){}});g.sim(1,1/60);g.ku({code:'KeyW'});const retained=c.H.target===second;const result={first:first.i,second:second.i,picked:picked?.i??null,retained};c.setTarget(null);g.pause(false);return result;});
+ const combat=await page.evaluate(()=>{const g=window.__gm,c=g.combat();g.pause(true);c.setTarget(null);c.cycleTarget();const first=c.H.target;if(!first)return {first:null};c.cycleTarget();const second=c.H.target;const r=g.renderer.domElement.getBoundingClientRect(),v=new g.T3.Vector3(second.x,second.fig.obj.position.y+second.fig.height*.5,second.z).project(g.camera);const px=r.left+(v.x*.5+.5)*r.width,py=r.top+(.5-v.y*.5)*r.height,picked=g.pickTarget(px,py),priorReg=g.P.reg;let combatCursor,guestCursor;try{g.P.reg=true;combatCursor=g.cursorAt(px,py);g.P.reg=false;guestCursor=g.cursorAt(px,py);}finally{g.P.reg=priorReg;}g.kd({code:'KeyW',preventDefault(){}});g.sim(1,1/60);g.ku({code:'KeyW'});const retained=c.H.target===second;const result={first:first.i,second:second.i,picked:picked?.i??null,retained,combatCursor,guestCursor,cls:g.P.cls,dead:c.H.dead};c.setTarget(null);g.pause(false);return result;});
  if(combat.first==null||combat.second==null||combat.first===combat.second||!combat.retained)throw Error('Combat target cycle/lock failed: '+JSON.stringify(combat));
  if(combat.picked==null)throw Error('Combat screen selection failed: '+JSON.stringify(combat));
+ if(combat.cls!=='warrior'||combat.dead||combat.combatCursor!=='melee'||combat.guestCursor!=='blocked')throw Error('Combat cursor target feedback failed: '+JSON.stringify(combat));
  console.log('PASS combat target switching, screen picking and movement retention',combat);
  await page.evaluate(()=>window.__gm.pause(true));await page.locator('.fantes-hud [data-gm=hero]').click({timeout:60000});await page.locator('.gm-sheet.on').waitFor({state:'visible',timeout:10000});console.log('PASS new HUD hero button opens existing menu');
  if(errors.length)throw Error('Game errors: '+errors.join('; '));
