@@ -1,4 +1,5 @@
 import {chromium} from 'playwright-core';
+import {checkCursor,checkTargeting} from './combat-runtime-checks.mjs';
 import {createServer} from 'node:http';
 import {createReadStream,statSync} from 'node:fs';
 import {resolve,extname,sep} from 'node:path';
@@ -18,6 +19,7 @@ try{
  await page.waitForURL('**/world.html?hero=*',{timeout:60000});
  await page.waitForFunction(()=>window.__gm?.isReady(),{},{timeout:240000});
  await page.locator('.gm-load').waitFor({state:'detached',timeout:60000});
+ await page.evaluate(()=>{const g=window.__gm;g.disconnect();if(!g.combat().isHost())throw Error('Solo review must own monster simulation');});
  const hud=await page.evaluate(async()=>{const g=window.__gm,c=g.combat(),root=document.querySelector('.fantes-hud');if(!root)throw Error('New HUD missing');const assets=['hp-frame.png','hp-fill.webp','mp-frame.png','mp-fill.webp','xp-frame.png','xp-fill.webp','divider.png','hero.png','bag.png','quests.png','card.png'];await Promise.all(assets.map(async file=>{const img=new Image();img.src='./hud/'+file;await img.decode();if(!img.naturalWidth)throw Error('HUD asset empty '+file);}));const old=c.H.hp;c.H.hp=c.D.maxHp/2;g.ui.hud();const hp=root.querySelector('.fh-hp'),pct=hp.style.getPropertyValue('--fill'),label=hp.querySelector('.fh-value').textContent;c.H.hp=old;g.ui.hud();return {pct,label,buttons:[...root.querySelectorAll('button')].map(b=>b.dataset.gm),width:root.getBoundingClientRect().width,oldBar:!!document.querySelector('.gm-bottom .gm-bar')};});
  if(hud.pct!=='50%'||hud.buttons.join(',')!=='hero,bag,quests,card'||hud.oldBar||hud.width<=0)throw Error('HUD state/layout failed: '+JSON.stringify(hud));
  console.log('PASS new HUD original assets and live HP',hud);
@@ -36,35 +38,13 @@ try{
  // Verify transformation via the actual fifth skill button on a temporarily configured mage.
  {const prior=await page.evaluate(()=>{const g=window.__gm,c=g.combat();g.pause(false);const saved={cls:g.P.cls,reg:g.P.reg,mp:c.H.mp};g.P.cls='mage';g.P.reg=true;c.recalc();c.H.mp=Math.max(100,c.D.maxMp);g.ui.buildActions();return saved;});await page.locator('[data-skill-id=full_moon]').click({timeout:30000});await page.waitForFunction(()=>window.__gm.heroModel()?.body==='nm_review_moon_werewolf',{},{timeout:120000,polling:300});const state=await page.evaluate(()=>{const g=window.__gm,c=g.combat();g.pause(true);let meshes=0;g.heroModel().obj.traverse(o=>{if(o.isMesh)meshes++;});return {body:g.heroModel().body,left:c.H.moonRemaining,meshes};});if(state.left<=115||state.left>120||!state.meshes)throw Error('Full moon duration/asset '+JSON.stringify(state));await page.evaluate(prior=>{const g=window.__gm,c=g.combat();c.H.moonRemaining=.02;g.sim(3,1/30);if(g.heroModel().body==='nm_review_moon_werewolf'||c.H.moonRemaining>0)throw Error('Moon expiry did not restore hero');g.P.cls=prior.cls;g.P.reg=prior.reg;c.recalc();c.H.mp=prior.mp;g.ui.buildActions();},prior);console.log('PASS full moon exact transformation and original hero restoration',JSON.stringify(state));}
  const motion=await page.evaluate(()=>{const g=window.__gm;g.pause(true);const n=g.npcs.find(n=>n.inst&&!n.def.adv&&Math.hypot(n.a.x-g.agent.x,n.a.z-g.agent.z)<40);if(!n)return {missing:true};let frames=0,dtSum=0;const old=n.inst.update;n.inst.update=function(dt,moving){frames++;dtSum+=dt;return old.call(this,dt,moving);};g.teleport(n.a.x+4,n.a.z+4);for(let i=0;i<60;i++)g.sim(1,1/120);n.inst.update=old;g.pause(false);return {frames,dtSum};});if(motion.missing||motion.frames!==60||Math.abs(motion.dtSum-.5)>1e-5)throw Error('Visible NPC animation is not updated each frame '+JSON.stringify(motion));console.log('PASS visible NPC animation cadence 120Hz',motion);
- const cursorAsset=await page.evaluate(async()=>{const img=new Image();img.src='./cursors/fantes-sprite.webp';await img.decode();return [img.naturalWidth,img.naturalHeight];});
- if(cursorAsset.join('x')!=='288x96')throw Error('Invalid cursor sprite '+cursorAsset);
- // Choose a real uncovered canvas point; the preceding UI transitions may
- // leave interactive panels elsewhere on this same viewport.
- const point=await page.evaluate(()=>{const canvas=window.__gm.renderer.domElement,r=canvas.getBoundingClientRect();for(const fy of [.4,.5,.3,.6,.25,.7])for(const fx of [.48,.55,.4,.65,.3,.75,.2,.8]){const x=Math.round(r.left+r.width*fx),y=Math.round(r.top+r.height*fy);if(document.elementFromPoint(x,y)===canvas)return {x,y};}return null;});
- if(!point)throw Error('No exposed world canvas for cursor test');
- const active=async expected=>page.waitForFunction(expected=>{const g=window.__gm,c=g.renderer.domElement,e=g.cursor.element;return e.classList.contains('on')===expected&&c.classList.contains('fantes-cursor-active')===expected;},expected,{timeout:20000,polling:100});
- await page.mouse.move(point.x,point.y);await active(true);
- // A HUD/modal can cover a stationary pointer. It must regain a world cursor
- // after the cover closes, without requiring a second artificial mouse move.
- await page.evaluate(({x,y})=>{const e=document.createElement('div');e.id='cursor-test-cover';e.style.cssText='position:fixed;z-index:2147483646;pointer-events:auto;width:60px;height:60px;left:'+(x-30)+'px;top:'+(y-30)+'px';document.body.append(e);},point);
- await active(false);await page.evaluate(()=>document.querySelector('#cursor-test-cover').remove());await active(true);
- const hudButton=page.locator('.fantes-hud [data-gm=hero]');await hudButton.hover({timeout:30000});await active(false);
- await page.mouse.move(point.x,point.y);await active(true);
- console.log('PASS RPG cursor sprite, native HUD behavior and recovery after stationary overlay');
+ await checkCursor(page);
 
 
  const stats=await page.evaluate(()=>{const g=window.__gm;g.setQuality('low');g.pause(true);g.step(2);const low=g.forestStats();g.setQuality('medium');g.step(2);const medium=g.forestStats();g.setQuality('low');g.pause(false);return {low,medium};});
  for(const s of Object.values(stats)){if(!s||s.full>s.maxFull||s.triangles>s.maxTriangles||s.full+s.impostors===0)throw Error('Forest budget failed: '+JSON.stringify(stats));}
  console.log('PASS real tree geometry and count budgets',stats);
- const pair=await page.evaluate(()=>{const g=window.__gm;g.pause(true);const ms=g.combat().monsters.filter(m=>!m.dead&&!m.dormant&&!m.eventId&&!m.passive&&!m.def.aquatic&&!m.def.boss&&m.x<2500&&g.town.where(m.x,m.z)!=='town');for(const a of ms){const b=ms.find(b=>b!==a&&Math.hypot(a.x-b.x,a.z-b.z)<10&&Math.hypot(a.x-b.x,a.z-b.z)>2);if(b){g.teleport((a.x+b.x)/2,(a.z+b.z)/2+7);return [a.i,b.i];}}return null;});
- if(!pair)throw Error('No combat test pair');
- const loadedPair=await page.evaluate(async ids=>{const g=window.__gm,c=g.combat();const loaded=await Promise.all(ids.map(i=>c.ensureFigure(i)));g.sim(2,1/30);return loaded;},pair);if(loadedPair.some(x=>!x))throw Error('Combat pair figure unavailable');
- await page.waitForFunction(ids=>ids.every(i=>{const m=window.__gm.combat().monsters.find(m=>m.i===i);return m?.fig?.obj.visible&&!m.dead;}),pair,{timeout:30000});
- const combat=await page.evaluate(()=>{const g=window.__gm,c=g.combat();g.pause(true);c.setTarget(null);c.cycleTarget();const first=c.H.target;if(!first)return {first:null};c.cycleTarget();const second=c.H.target;const r=g.renderer.domElement.getBoundingClientRect(),v=new g.T3.Vector3(second.x,second.fig.obj.position.y+second.fig.height*.5,second.z).project(g.camera);const px=r.left+(v.x*.5+.5)*r.width,py=r.top+(.5-v.y*.5)*r.height,picked=g.pickTarget(px,py),priorReg=g.P.reg;let combatCursor,guestCursor;try{g.P.reg=true;combatCursor=g.cursorAt(px,py);g.P.reg=false;guestCursor=g.cursorAt(px,py);}finally{g.P.reg=priorReg;}g.kd({code:'KeyW',preventDefault(){}});g.sim(1,1/60);g.ku({code:'KeyW'});const retained=c.H.target===second;const result={first:first.i,second:second.i,picked:picked?.i??null,retained,combatCursor,guestCursor,cls:g.P.cls,dead:c.H.dead};c.setTarget(null);g.pause(false);return result;});
- if(combat.first==null||combat.second==null||combat.first===combat.second||!combat.retained)throw Error('Combat target cycle/lock failed: '+JSON.stringify(combat));
- if(combat.picked==null)throw Error('Combat screen selection failed: '+JSON.stringify(combat));
- if(combat.cls!=='warrior'||combat.dead||combat.combatCursor!=='melee'||combat.guestCursor!=='blocked')throw Error('Combat cursor target feedback failed: '+JSON.stringify(combat));
- console.log('PASS combat target switching, screen picking and movement retention',combat);
+ await checkTargeting(page);
  await page.evaluate(()=>window.__gm.pause(true));await page.locator('.fantes-hud [data-gm=hero]').click({timeout:60000});await page.locator('.gm-sheet.on').waitFor({state:'visible',timeout:10000});console.log('PASS new HUD hero button opens existing menu');
  if(errors.length)throw Error('Game errors: '+errors.join('; '));
 }catch(e){console.error('FAIL',String(e));console.log('DIAGNOSTICS',await page.evaluate(()=>({ready:window.__gm?.isReady(),forest:window.__gm?.forestStats(),error:document.querySelector('#error')?.textContent})).catch(()=>null));throw e;}

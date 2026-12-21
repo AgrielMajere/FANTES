@@ -1,4 +1,5 @@
 import {chromium} from 'playwright-core';
+import {checkPuppet} from './combat-runtime-checks.mjs';
 import {TOYS} from '../src/review-toys.mjs';
 import {REVIEW_STATUES} from '../src/review-statues.mjs';
 import {REVIEW_NPCS} from '../src/review-npcs.mjs';
@@ -49,6 +50,7 @@ try{
  await page.waitForURL('**/world.html?hero=*',{timeout:60000});
  await page.waitForFunction(()=>window.__gm?.isReady(),{},{timeout:240000});
  await page.locator('.gm-load').waitFor({state:'detached',timeout:60000});
+ await page.evaluate(()=>{const g=window.__gm;g.disconnect();if(!g.combat().isHost())throw Error('Solo review must own monster simulation');});
  const locomotion=await page.evaluate(()=>{const g=window.__gm;const bars=document.querySelectorAll('.fh-xp[aria-label="Витривалість"][role=progressbar]');const entrances=g.town.pickables.filter(p=>p.userData.entranceProxy);return {stamina:g.stamina(),bars:bars.length,entrances:entrances.length,valid:entrances.every(p=>p.geometry.parameters.width<=2.1&&p.geometry.parameters.height<=2.8)};});if(locomotion.stamina.value!==100||locomotion.bars!==1||!locomotion.entrances||!locomotion.valid)throw Error('Locomotion HUD / building entrance proxies '+JSON.stringify(locomotion));console.log('PASS locomotion HUD and precise entrance proxies',JSON.stringify(locomotion));
  const hero=await page.evaluate(()=>{const g=window.__gm,h=g.heroModel();g.pause(true);const clips=['Idle','Walk','Run','Attack1H','Slash','Hit','Death'];const available=clips.map(name=>[name,!!h.reviewPlay('game:'+name)]);h.reviewPlay('game:Idle');let meshes=0;h.obj.traverse(o=>{if(o.isMesh)meshes++;});return {body:h.body,meshes,available};});if(hero.body!=='nm_review_armored_knight'||!hero.meshes||hero.available.some(x=>!x[1]))throw Error('Playable warrior runtime '+JSON.stringify(hero));console.log('PASS selected playable armored knight',JSON.stringify(hero));
  const mageRoute=await page.evaluate(()=>window.__gm.life.auditMageRoute());console.log('MAGE STRICT WORLD ROUTE',JSON.stringify(mageRoute));if(!mageRoute?.arrival||mageRoute.visits!==1||mageRoute.maxStep>.363||mageRoute.remaining>.05||mageRoute.traveled<=0)throw Error('Mage world route '+JSON.stringify(mageRoute));
@@ -400,55 +402,7 @@ try{
  await page.evaluate(()=>{const g=window.__gm,b=g.town.interactives.find(b=>b.id==='dreyar_home');if(!g.life.building(b))throw Error('Residence entrance unavailable');});await page.waitForFunction(()=>window.__gm.life.interiorDetails()?.decor?.[0]?.status==='ready',{},{timeout:120000,polling:300});const trophy=await page.evaluate(()=>window.__gm.life.interiorDetails());if(trophy.id!=='dreyar_home'||!trophy.standBlocked||trophy.decor[0].body!=='nm_review_dragon_trophy'||!trophy.decor[0].meshes||!trophy.decor[0].onStand)throw Error('Trophy interior '+JSON.stringify(trophy));console.log('PASS real dragon trophy in accessible knight residence',JSON.stringify(trophy));await page.keyboard.press('Escape');await page.waitForFunction(()=>!window.__gm.life.inInterior(),{},{timeout:15000});
  await page.evaluate(()=>{const g=window.__gm,b=g.town.interactives.find(b=>b.id==='medusa_palace');if(!b||g.town.blocked(b.door.x,b.door.z,.35))throw Error('Gorgon palace entrance unavailable');g.teleport(b.door.x,b.door.z);g.pause(true);});await page.keyboard.press('m');await page.locator('.nv-map.on').waitFor({state:'visible'});await page.locator('[data-n=npc]').selectOption('landmark:medusa_palace');if(!(await page.locator('.nv-pop.on').innerText()).includes('Палац Медузи-Горгони'))throw Error('Gorgon palace map');await page.locator('.nv-map.on [data-n=close]').click({timeout:60000});
  await page.evaluate(()=>{const g=window.__gm,b=g.town.interactives.find(b=>b.id==='medusa_palace');if(!g.life.building(b))throw Error('Gorgon palace interaction');});await page.waitForFunction(()=>{const i=window.__gm.life.interiorDetails();return i?.id==='medusa_palace'&&i.decor.length===2&&i.decor.every(x=>x.status==='ready');},{},{timeout:120000});const palace=await page.evaluate(()=>window.__gm.life.interiorDetails());if(!palace.decor.every(x=>x.id===x.body&&x.meshes)||!palace.decor.find(x=>x.id==='nm_review_medusa_minotaur_statue')?.onStand)throw Error('Gorgon palace assets '+JSON.stringify(palace));console.log('PASS Gorgon palace and original statue/resident',JSON.stringify(palace));await page.keyboard.press('Escape');await page.waitForFunction(()=>!window.__gm.life.inInterior(),{},{timeout:15000});
- const summonCheck=await page.evaluate(async()=>{
-  const g=window.__gm,c=g.combat();g.pause(true);const old=g.P.cls,oldAtkCd=c.H.atkCd;
-  g.P.cls='mage';c.recalc();c.fullHeal();g.ui.buildActions();await g.spawnHero();c.setTarget(null);
-  // Use an existing live monster with a walkable approach instead of relying
-  // on a patrol happening to stand near the fixed teleport coordinate.
-  const candidates=c.monsters.filter(m=>!m.dead&&!m.dormant&&!m.passive&&!m.def.passive&&!m.def.aquatic&&!m.def.boss&&!m.horde&&!m.eventId&&m.x<2500&&Math.hypot(m.x,m.z)>75&&m.hp>0)
-    .sort((a,b)=>Math.hypot(a.x,a.z-118)-Math.hypot(b.x,b.z-118)||a.i-b.i);
-  let target=null,spot=null;
-  for(const m of candidates){
-   for(let i=0;i<16;i++){
-    const a=i*Math.PI/8,dx=Math.cos(a),dz=Math.sin(a),x=m.x+dx*4.5,z=m.z+dz*4.5;
-    if(Math.hypot(x,z)<=70||g.town.blocked(x,z,.45))continue;
-    let clear=true;for(let r=.75;r<=4.5;r+=.25)if(g.town.blocked(m.x+dx*r,m.z+dz*r,.35)){clear=false;break;}
-    if(clear){spot={x,z};break;}
-   }
-   if(spot&&await c.ensureFigure(m.i)){target=m;break;}
-   spot=null;
-  }
-  if(!target)throw Error('No loaded live monster with a clear puppet approach');
-  c.H.atkCd=30;g.teleport(spot.x,spot.z);g.sim(2,1/30);
-  if(target.dead||target.fig.obj.visible===false||Math.hypot(target.x-g.agent.x,target.z-g.agent.z)>16)throw Error('Puppet fixture target not active '+target.i);
-  const mp=c.H.mp;g.kd({code:'Digit4',preventDefault(){}});g.ku({code:'Digit4'});
-  let spent=mp-c.H.mp;for(let k=0;k<160;k++){const before=c.H.mp;g.sim(1,1/30);spent=Math.max(spent,before-c.H.mp);if(spent>0&&c.summonedAllies().some(a=>a.kind==='puppet'))break;}
-  return {old,oldAtkCd,targetId:target.i,mpSpent:spent,cd:c.H.cd.puppet};
- });if(!(summonCheck.mpSpent>0&&summonCheck.cd>0))throw Error('Puppet skill did not consume mana/cooldown '+JSON.stringify(summonCheck));
- await page.waitForFunction(()=>window.__gm.combat().summonedAllies().some(a=>a.body==='nm_review_puppet'),{},{timeout:120000});
- const puppet=await page.evaluate(()=>{const g=window.__gm,c=g.combat(),a=c.summonedAllies().find(a=>a.kind==='puppet');let meshes=0;a.obj.traverse(o=>{if(o.isMesh)meshes++;});return {body:a.body,meshes,remaining:a.t,attached:a.obj.parent===g.scene,count:c.summonedAllies().length};});if(puppet.body!=='nm_review_puppet'||!puppet.meshes||!puppet.attached||puppet.count!==1||puppet.remaining<=0||puppet.remaining>25)throw Error('Puppet summon '+JSON.stringify(puppet));console.log('PASS puppet skill creates actual allied model',JSON.stringify(puppet));
- const active=await page.evaluate(({targetId,oldAtkCd})=>{
-  const g=window.__gm,c=g.combat(),p=c.summonedAllies().find(a=>a.kind==='puppet'),m=c.monsters.find(m=>m.i===targetId);
-  try{
-   if(!m||!p||m.dead||m.dormant||!m.fig||m.fig.obj.visible===false||Math.hypot(m.x-g.agent.x,m.z-g.agent.z)>16)return {target:false,targetId,owner:[g.agent.x,g.agent.z],puppet:p&&[p.x,p.z],monster:m&&[m.x,m.z]};
-   c.H.atkCd=30;c.setTarget(m);const hp=m.hp,hitsBefore=p.hits;
-   if(c.H.target!==m)throw Error('Puppet fixture target rejected '+targetId);
-   for(let k=0;k<240;k++){g.sim(1,1/30);if((c.summonedAllies()[0]?.hits||0)>hitsBefore)break;}
-   return {target:true,targetId,hits:(c.summonedAllies()[0]?.hits||0)-hitsBefore,hpBefore:hp,hpAfter:m.hp,owner:[g.agent.x,g.agent.z],puppet:[c.summonedAllies()[0]?.x,c.summonedAllies()[0]?.z],monster:[m.x,m.z],visible:m.fig?.obj.visible,dead:m.dead};
-  }finally{c.H.atkCd=oldAtkCd;c.setTarget(null);}
- },summonCheck);if(!active.target||!active.hits||active.hpAfter>=active.hpBefore)throw Error('Puppet combat '+JSON.stringify(active));console.log('PASS puppet deals real monster damage',JSON.stringify(active));
- const gone=await page.evaluate(async old=>{
-  const g=window.__gm,c=g.combat();c.setTarget(null);g.teleport(0,0);g.sim(2,1/30);
-  let remaining=c.summonedAllies().find(a=>a.kind==='puppet')?.t;
-  if(c.H.dead||!(remaining>0))throw Error('Puppet removed before lifetime check');
-  // Advance until just before expiry in the safe town, so hero death, a
-  // class switch or a dungeon transition cannot masquerade as expiry.
-  for(let k=0;k<300&&remaining>.12;k++){c.update(.1,k*.1);remaining=c.summonedAllies().find(a=>a.kind==='puppet')?.t;if(c.H.dead||!(remaining>0))throw Error('Puppet disappeared before expiration');}
-  if(remaining>.12)throw Error('Puppet lifetime did not advance');
-  c.update(remaining+.01,30);
-  const gone=!c.H.dead&&c.summonedAllies().length===0&&!g.scene.getObjectByName('summon:puppet');
-  g.P.cls=old;c.recalc();c.fullHeal();g.ui.buildActions();await g.spawnHero();g.pause(false);return gone;
- },summonCheck.old);if(!gone)throw Error('Expired puppet remains');console.log('PASS puppet expiry removes world model');
+ await checkPuppet(page);
  await page.evaluate(()=>{const g=window.__gm;g.pause(true);g.life.force({event:null});const d=g.life.demonStatus();if(d.monsters.length!==5||d.monsters.some(m=>!m.dead||!m.dormant)||d.glowing)throw Error('Dormant invasion '+JSON.stringify(d));g.teleport(d.marker[0]+3,d.marker[1]+3);g.life.force({event:'demon'});g.sim(18,1/30);});
  await page.waitForFunction(()=>window.__gm.life.demonStatus().status==='ready'&&window.__gm.combat().monsters.filter(m=>m.eventId==='demon').every(m=>m.fig),{},{timeout:180000,polling:300});
  const invasion=await page.evaluate(()=>{const g=window.__gm,c=g.combat(),d=g.life.demonStatus();return {...d,actualMask:!!g.scene.getObjectByName('hannya:original-model'),maskBlocked:g.town.blocked(d.marker[0],d.marker[1],.3),figs:c.monsters.filter(m=>m.eventId==='demon').map(m=>({body:m.fig.body,visible:m.fig.obj.visible}))};});if(!invasion.active||!invasion.glowing||!invasion.actualMask||!invasion.maskBlocked||!invasion.meshes||invasion.monsters.some(m=>m.dead||m.dormant||m.hp<=0||Math.hypot(m.x,m.z-262)>34)||invasion.figs.some(m=>m.body!=='nm_mx_demon'||!m.visible))throw Error('Active demon invasion '+JSON.stringify(invasion));console.log('PASS demon invasion actual mask and five combatants',JSON.stringify(invasion));

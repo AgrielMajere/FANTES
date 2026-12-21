@@ -113,9 +113,26 @@ jobs:
       - run: npx playwright-core install --with-deps chromium
       - run: node scripts/test-public-discovery.mjs ${{ matrix.peer }}
 
+  combat-core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      FANTES_TEST_WORLD: combat-core-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run assets
+      - run: npm run build
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-combat-core.mjs
+
   combat-forest:
     runs-on: ubuntu-24.04
-    timeout-minutes: 14
+    timeout-minutes: 20
     env:
       FANTES_TEST_WORLD: combat-ci-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
