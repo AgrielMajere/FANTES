@@ -1,4 +1,5 @@
 import {HUNTER_PREVIEW} from '../src/hunter-preview.mjs';
+import {APPRENTICE_PREVIEW} from '../src/apprentice-preview.mjs';
 import {VIKING_PREVIEW} from '../src/viking-preview.mjs';
 import {SORCERESS_PREVIEW} from '../src/sorceress-preview.mjs';
 import {SAMURAI_PREVIEW} from '../src/samurai-preview.mjs';
@@ -246,6 +247,19 @@ try{
  if(await card.locator('.hunter-original-toggle').count())throw Error('Removed warrior comparison still visible');
  await card.locator('.open-preview').click();console.log('PASS hunter diagnostic gallery, seven clips, one-shot death, replay');
  }
+ await page.locator('#review-search').fill('Учень чарівника');{
+ const card=page.locator('#current-row [data-model-id="game:'+APPRENTICE_PREVIEW.body+'"]');
+ if(await card.count()!==1||await card.getAttribute('data-review-state')!=='partial')throw Error('Apprentice diagnostic card');
+ await card.locator('.open-preview').click();const host=card.locator('.preview-host'),select=card.locator('.clip');
+ await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.apprenticeBones==='22'||!!d?.pilotError;},APPRENTICE_PREVIEW.body,{timeout:120000});
+ if(await host.getAttribute('data-pilot-error'))throw Error('Apprentice preview '+await host.getAttribute('data-pilot-error'));
+ const opts=await select.locator('option').allTextContents();if(opts.length!==7)throw Error('Apprentice clip count');
+ for(const name of APPRENTICE_PREVIEW.clips){const i=opts.findIndex(s=>s.startsWith(name+' ·'));if(i<0)throw Error('Missing apprentice '+name);await select.selectOption(String(i));if(await host.getAttribute('data-apprentice-clip')!==name)throw Error('Apprentice clip selection '+name);}
+ await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.apprenticeClip==='PilotDeath'&&d.apprenticeFinished==='true';},APPRENTICE_PREVIEW.body,{timeout:90000});
+ await card.locator('.restart-preview').click();if(await host.getAttribute('data-apprentice-finished')!=='false')throw Error('Apprentice restart');
+ if(await card.locator('.apprentice-original-toggle').count())throw Error('Removed warrior comparison still visible');
+ await card.locator('.open-preview').click();console.log('PASS apprentice diagnostic gallery, seven clips, one-shot death, replay');
+ }
  await page.locator('#review-search').fill('Астерій');{
  const card=page.locator('#current-row [data-model-id="game:nm_review_mint_minotaur_creature"]');
  if(await card.count()!==1)throw Error('Asterius card missing');
@@ -395,6 +409,23 @@ try{
  await hunterSlow.click({timeout:60000});
  if(await host.getAttribute('data-hunter-speed')!=='1')throw Error('Hunter normal speed restore');
  console.log('PASS hunter creation preview, seven clips, slow motion, replay and locked gameplay');
+ await page.locator('[data-action=hero-candidate][data-model="'+APPRENTICE_PREVIEW.body+'"]').click({timeout:60000});
+ const apprenticeSelect=page.getByRole('combobox',{name:'Пробна анімація учня чарівника'});
+ await apprenticeSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
+ if((await apprenticeSelect.locator('option').allTextContents()).join(',')!==APPRENTICE_PREVIEW.clips.join(','))throw Error('Apprentice creation clip mapping');
+ await page.locator('#hero-name').fill('Apprentice preview audit');
+ if(!await page.locator('#create-submit').isDisabled())throw Error('Apprentice unlocked prematurely');
+ for(const name of APPRENTICE_PREVIEW.clips)await apprenticeSelect.selectOption({label:name});
+ await page.getByRole('button',{name:'Повторити рух',exact:true}).click({timeout:60000});
+ if(await host.getAttribute('data-apprentice-finished')!=='false')throw Error('Apprentice death replay');
+ await apprenticeSelect.selectOption({label:'ApprenticeCast'});
+ const apprenticeSlow=page.getByRole('button',{name:'Уповільнити рух учня чарівника'});
+ await apprenticeSlow.click({timeout:60000});
+ if(await host.getAttribute('data-apprentice-speed')!=='0.5'||await apprenticeSlow.getAttribute('aria-pressed')!=='true')throw Error('Apprentice slow motion');
+ if(await page.getByRole('button',{name:'Оригінал',exact:true}).count()||!await page.locator('#create-submit').isDisabled())throw Error('Apprentice comparison or lock failed');
+ await apprenticeSlow.click({timeout:60000});
+ if(await host.getAttribute('data-apprentice-speed')!=='1')throw Error('Apprentice normal speed restore');
+ console.log('PASS apprentice creation preview, seven clips, slow motion, replay and locked gameplay');
  if(errors.length)throw Error('Page errors '+errors.join('; '));
 }finally{await browser.close();server.close();}
 

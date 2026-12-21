@@ -14,7 +14,7 @@ import {skinPilot,addPilotDeath} from './hero-pilot-skin.mjs';
 import {smoothSurfaceWeights} from './surface-weight-diffusion.mjs';
 import {auditHeroDeformation} from './audit-hero-deformation.mjs';
 import {addAsteriusAnimations} from './asterius-pilot-skin.mjs';
-import {APPRENTICE_LANDMARKS,apprenticeStaffPins,apprenticeRobeWeights,apprenticeHeadAnchor,apprenticeCastHand,APPRENTICE_PROFILES} from './apprentice-rig.mjs';
+import {APPRENTICE_LANDMARKS,apprenticeStaffPins,apprenticeRobeWeights,apprenticeHeadAnchor,apprenticeCastHand} from './apprentice-rig.mjs';
 import {surfaceComponents} from './hero-surface-components.mjs';
 const out=process.argv[2]||'apprentice-rig-pilot';
 await mkdir(out,{recursive:true});await MeshoptDecoder.ready;
@@ -52,36 +52,10 @@ for(const prim of node.getMesh().listPrimitives()){
  weaponRegion.push(pinned);tipRegion.push(tip);feetRegion.push(feet);ja.setArray(fit.joints);wa.setArray(fit.weights);diffusion.push({...fit.report,rigidCount,rigidError,garmentCorrected,finalWeightError});
 }
 console.log('APPRENTICE CALIBRATION',JSON.stringify({diffusion,staffVertices:weaponRegion.flat().length,castVertices:tipRegion.flat().length}));
-const selection=[],height=bounds.size[1];
+// Locked single profile set qualified in CI 50791172049 / 156741489329.
+const selection=[{"name":"ApprenticeIdle","scale":1,"selectedProfile":{"name":"ApprenticeIdle","duration":2.7,"tracks":[{"joint":"Spine1","axis":[1,0,0],"angles":[0,0.022,0,-0.022,0]},{"joint":"Head","axis":[0,1,0],"angles":[0,0.035,0,-0.035,0]},{"joint":"LeftForeArm","axis":[1,0,0],"angles":[0,0.025,0,-0.025,0]}]},"regionRatio":0.007161448643470125,"trackScales":[1,1,1]},{"name":"ApprenticeWalk","scale":1,"selectedProfile":{"name":"ApprenticeWalk","duration":1.2,"tracks":[{"joint":"LeftUpLeg","axis":[1,0,0],"angles":[0,0.01375,0,-0.01375,0]},{"joint":"RightUpLeg","axis":[1,0,0],"angles":[0,-0.01375,0,0.01375,0]},{"joint":"LeftLeg","axis":[1,0,0],"angles":[0,0.08,0,0.02,0]},{"joint":"RightLeg","axis":[1,0,0],"angles":[0,0.02,0,0.08,0]},{"joint":"LeftArm","axis":[1,0,0],"angles":[0,-0.0034375,0,0.0034375,0]},{"joint":"Spine1","axis":[0,1,0],"angles":[0,0.00125,0,-0.00125,0]}]},"regionRatio":0.022345221794221392,"trackScales":[0.0625,0.0625,1,1,0.0625,0.0625]},{"name":"ApprenticeRun","scale":1,"selectedProfile":{"name":"ApprenticeRun","duration":0.84,"tracks":[{"joint":"LeftUpLeg","axis":[1,0,0],"angles":[0,0,0,0,0]},{"joint":"RightUpLeg","axis":[1,0,0],"angles":[0,0,0,0,0]},{"joint":"LeftLeg","axis":[1,0,0],"angles":[0,0.13,0,0.025,0]},{"joint":"RightLeg","axis":[1,0,0],"angles":[0,0.025,0,0.13,0]},{"joint":"LeftArm","axis":[1,0,0],"angles":[0,0,0,0,0]},{"joint":"Spine1","axis":[1,0,0],"angles":[0,0,0,0,0]}]},"regionRatio":0.027353307101511792,"trackScales":[0,0,1,1,0,0]},{"name":"ApprenticeCast","scale":1,"selectedProfile":{"name":"ApprenticeCast","duration":1.24,"times":[0,0.24,0.56,0.82,1],"tracks":[{"joint":"Hips","axis":[0,1,0],"angles":[0,-0.1,0.2,0.055,0]},{"joint":"Spine1","axis":[0,1,0],"angles":[0,-0.012,0.024,0.006,0]},{"joint":"LeftArm","axis":[0,0,1],"angles":[0,0.032,0.08000000000000002,0.020000000000000004,0]},{"joint":"LeftForeArm","axis":[1,0,0],"angles":[0,-0.04000000000000001,-0.1,-0.020000000000000004,0]},{"joint":"LeftHand","axis":[0,1,0],"angles":[0,0.024,0.054,0.012,0]},{"joint":"RightArm","axis":[1,0,0],"angles":[0,-0.03,0.045,0.02,0]},{"joint":"Head","axis":[1,0,0],"angles":[0,-0.006,0.008,0.002,0]}]},"regionRatio":0.055288833991773596,"trackScales":[1,0.2,0.2,0.2,0.3,1,0.2]},{"name":"ApprenticeCastLong","scale":1,"selectedProfile":{"name":"ApprenticeCastLong","duration":2.15,"times":[0,0.3,0.65,0.87,1],"tracks":[{"joint":"Hips","axis":[0,1,0],"angles":[0,0.095,-0.19,-0.04,0]},{"joint":"Spine1","axis":[1,0,0],"angles":[0,-0.010000000000000002,0.022000000000000002,0.005000000000000001,0]},{"joint":"LeftArm","axis":[1,0,0],"angles":[0,-0.032,-0.094,-0.022000000000000002,0]},{"joint":"LeftForeArm","axis":[0,0,1],"angles":[0,0.068,0.136,0.034,0]},{"joint":"LeftHand","axis":[0,1,0],"angles":[0,-0.014000000000000002,-0.036,-0.006,0]},{"joint":"RightArm","axis":[1,0,0],"angles":[0,-0.008,-0.016,0.005000000000000001,0]},{"joint":"Head","axis":[0,1,0],"angles":[0,0.008,-0.010000000000000002,-0.004,0]}]},"regionRatio":0.0641264027899818,"trackScales":[1,0.2,0.2,0.4,0.2,0.2,0.2]},{"name":"ApprenticeHit","scale":1,"selectedProfile":{"name":"ApprenticeHit","duration":0.54,"tracks":[{"joint":"Spine1","axis":[1,0,0],"angles":[0,-0.12,0.04,0,0]},{"joint":"Head","axis":[1,0,0],"angles":[0,-0.07,0.03,0,0]},{"joint":"LeftArm","axis":[0,0,1],"angles":[0,0.06,0.02,0,0]}]},"regionRatio":0.027929746813543477,"trackScales":[1,1,1]}],height=bounds.size[1];
 if(weaponRegion.flat().length<1500||tipRegion.flat().length<100||feetRegion.flat().length<16)throw Error('Missing Apprentice surface landmarks');
-for(const profile of APPRENTICE_PROFILES){
- let scales=null,best=null;
- const gait=/Walk|Run/.test(profile.name),combat=/Cast/.test(profile.name);
- const region=gait?feetRegion:tipRegion;
- const install=ss=>{const p={...profile,tracks:profile.tracks.map((t,i)=>({...t,angles:t.angles.map(a=>a*ss[i])}))};doc.getRoot().listAnimations().find(a=>a.getName()===p.name)?.dispose();addAsteriusAnimations(doc,result.bones,{profiles:[p]});return p;};
- const check=n=>auditHeroDeformation(doc,n,{only:[profile.name],recordRegion:region}).clips[0];
- const pass=d=>!d.maxOverDouble&&!d.maxUnderHalf;
- const motion=d=>d.regionMotion?.peakDisplacement||0;
- for(const s of [1,.85,.7,.55,.4,.3,.2,.125,.0625]){
-  const trial=profile.tracks.map(()=>s);install(trial);const d=check(121);
-  if(pass(d)){scales=trial;best=d;break;}
- }
- if(!scales&&(gait||combat)){scales=profile.tracks.map(()=>0);install(scales);best=check(121);if(!pass(best))throw Error('Apprentice rest deformation failed');}
- if(scales&&(gait||combat)){
-  const groups=gait?[['LeftUpLeg','RightUpLeg'],['LeftLeg','RightLeg'],['LeftArm'],['Spine1'],['LeftUpLeg','RightUpLeg']]:[['LeftForeArm'],['LeftArm'],['LeftHand'],['Spine1'],['Hips'],['RightArm'],['LeftArm']];
-  for(const group of groups){
-   const ids=profile.tracks.flatMap((t,i)=>group.includes(t.joint)?[i]:[]);
-   for(const s of [1,.85,.7,.55,.4,.3,.2,.125]){
-    if(!ids.length||ids.every(i=>s<=scales[i]))continue;
-    const trial=scales.map((v,k)=>ids.includes(k)?Math.max(v,s):v);install(trial);
-    const coarse=check(31);if(!pass(coarse)||motion(coarse)<motion(best)*.98)continue;
-    const full=check(121);if(pass(full)&&motion(full)>=motion(best)-1e-7){scales=trial;best=full;break;}
-   }
-  }
- }
- if(!scales)doc.getRoot().listAnimations().find(a=>a.getName()===profile.name)?.dispose();
- selection.push({name:profile.name,scale:scales?Math.max(...scales):null,selectedProfile:scales?install(scales):null,regionRatio:best?motion(best)/height:null,trackScales:scales});
-}
+for(const {selectedProfile} of selection)addAsteriusAnimations(doc,result.bones,{profiles:[selectedProfile]});
 addPilotDeath(doc,result.bones);
 const grounding=auditHeroDeformation(doc,121,{recordFloor:true,only:selection.filter(s=>s.scale!==null).map(s=>s.name)});
 const hip=result.bones.get('Hips'),rest=hip.getTranslation(),buffer=doc.getRoot().listBuffers()[0];
