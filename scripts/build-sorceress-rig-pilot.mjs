@@ -1,3 +1,4 @@
+import {SORCERESS_STAFF_SOCKET,sorceressStaffQualified} from '../src/sorceress-preview.mjs';
 import {SORCERESS_QUALIFIED_MOTION} from './sorceress-qualified-motion.mjs';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -50,7 +51,8 @@ for(const prim of node.getMesh().listPrimitives()){
 console.log('SORCERESS CALIBRATION',JSON.stringify({staff,joints,diffusion,castingVertices:castRegion.reduce((a,x)=>a+x.length,0)}));
 if(staffPoints.length<32||castRegion.reduce((a,x)=>a+x.length,0)<16)throw Error('Insufficient staff or casting hand surface');
 const staffEmission=staffEmissionPoint(staffPoints,joints.RightHand);
-const socket=doc.createNode('FANTES_SorceressStaffEmission').setTranslation(staffEmission.offset);
+if(!sorceressStaffQualified(staffEmission))throw Error('Sorceress staff source mismatch '+JSON.stringify(staffEmission));
+const socket=doc.createNode(SORCERESS_STAFF_SOCKET).setTranslation(staffEmission.offset);
 result.bones.get('RightHand').addChild(socket);
 const selection=[];
 if(process.argv.includes('--qualified')){
@@ -105,8 +107,8 @@ if(after.points.length!==before.points.length||b.min.some((x,i)=>Math.abs(x-boun
 const deformation=auditHeroDeformation(check,121,{recordEdges:true,recordRegion:castRegion});
 const gaitMotion=auditHeroDeformation(check,121,{only:['SorceressWalk','SorceressRun'],recordRegion:feetRegion}).clips.map(c=>({name:c.name,ratio:(c.regionMotion?.peakDisplacement||0)/bounds.size[1]}));
 const castMotion=deformation.clips.filter(c=>c.name.includes('Cast')).map(c=>({name:c.name,ratio:(c.regionMotion?.peakDisplacement||0)/bounds.size[1]}));
-const verifiedStaff=check.getRoot().listNodes().find(n=>n.getName()==='FANTES_SorceressStaffEmission'),verifiedWrist=check.getRoot().listSkins()[0]?.listJoints().find(n=>n.getName()==='RightHand');
-const qualified=check.getRoot().listSkins()[0]?.listJoints().length===22&&selection.every(s=>s.scale!==null)&&diffusion.every(d=>d.rigidCount>=32&&d.rigidError<1e-6&&d.maxWeightError<1e-5&&d.finalWeightError<1e-5&&d.garmentCorrected>1000)&&staffEmission.count>=10&&staffEmission.point[1]>=bounds.max[1]-.14&&!!verifiedStaff&&verifiedWrist?.listChildren().includes(verifiedStaff)&&castMotion.length===2&&castMotion.every(c=>c.ratio>=.05)&&deformation.restMaxDrift<1e-5&&deformation.clips.length===7&&deformation.clips.every(c=>c.maxOverDouble===0&&c.maxUnderHalf===0)&&deformation.clips.filter(c=>c.name!=='PilotDeath').every(c=>Math.abs(c.minFloorError)<.002&&Math.abs(c.maxFloorError)<.002);
+const verifiedStaff=check.getRoot().listNodes().find(n=>n.getName()===SORCERESS_STAFF_SOCKET),verifiedWrist=check.getRoot().listSkins()[0]?.listJoints().find(n=>n.getName()==='RightHand');
+const qualified=check.getRoot().listSkins()[0]?.listJoints().length===22&&selection.every(s=>s.scale!==null)&&diffusion.every(d=>d.rigidCount>=32&&d.rigidError<1e-6&&d.maxWeightError<1e-5&&d.finalWeightError<1e-5&&d.garmentCorrected>1000)&&staffEmission.count>=10&&staffEmission.point[1]>=bounds.max[1]-.14&&!!verifiedStaff&&verifiedWrist?.listChildren().includes(verifiedStaff)&&verifiedStaff.getTranslation().every((v,i)=>Math.abs(v-staffEmission.offset[i])<=1e-6)&&castMotion.length===2&&castMotion.every(c=>c.ratio>=.05)&&deformation.restMaxDrift<1e-5&&deformation.clips.length===7&&deformation.clips.every(c=>c.maxOverDouble===0&&c.maxUnderHalf===0)&&deformation.clips.filter(c=>c.name!=='PilotDeath').every(c=>Math.abs(c.minFloorError)<.002&&Math.abs(c.maxFloorError)<.002);
 const report={stage:'experimental-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,joints,animations:after.animations,staff,staffEmission,diffusion,selection,castMotion,gaitMotion,deformation,qualified,warning:'Estimated covered anatomy, fused staff and robe; visual and gameplay approval outstanding.'};
 await writeFile(join(out,'sorceress-pilot.glb'),glb);await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));console.log('SORCERESS RIG PILOT',JSON.stringify(report));
 if(!qualified)throw Error('Sorceress deformation, staff or cast motion gate failed; not for publication');
