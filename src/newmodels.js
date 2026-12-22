@@ -45,6 +45,7 @@ BODIES[PILOT_EQUIPMENT_BODY]={...BODIES[PILOT_ENGINE_BODY],file:PILOT_HERO.equip
 BODIES[ELF_MAGE_ENGINE_BODY]={file:ELF_MAGE_PREVIEW.asset.replace(/\.glb$/,''),height:1.8,yaw:0,bbox:true,nativeClips:ELF_MAGE_ENGINE_CLIPS,pilotEngine:true,elfMageEngine:true,previewOnly:true};
 // Stable, persistent original model ID; the test-only ID is never persisted.
 BODIES[ELF_MAGE_PREVIEW.body]={...BODIES[ELF_MAGE_ENGINE_BODY],previewOnly:false};
-if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)BODIES[APPRENTICE_ENGINE_BODY]={file:APPRENTICE_PREVIEW.asset.replace(/\.glb$/,''),height:1.75,yaw:0,bbox:true,nativeClips:APPRENTICE_ENGINE_CLIPS,pilotEngine:true,apprenticeEngine:true,previewOnly:true};
+BODIES[APPRENTICE_PREVIEW.body]={file:APPRENTICE_PREVIEW.asset.replace(/\.glb$/,''),height:1.75,yaw:0,bbox:true,nativeClips:APPRENTICE_ENGINE_CLIPS,pilotEngine:true,apprenticeEngine:true,previewOnly:false};
+if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)BODIES[APPRENTICE_ENGINE_BODY]={...BODIES[APPRENTICE_PREVIEW.body],previewOnly:true};
 
 BODIES[GIANT_ENGINE_BODY]={file:GIANT_PREVIEW.asset.replace(/\.glb$/,''),height:3.2,yaw:0,bbox:true,nativeClips:GIANT_ENGINE_CLIPS,pilotEngine:true,giantEngine:true,previewOnly:true};

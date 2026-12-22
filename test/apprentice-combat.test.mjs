@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {APPRENTICE_ENGINE_BODY,APPRENTICE_ENGINE_CLIPS,APPRENTICE_IMPACT,APPRENTICE_PREVIEW,apprenticeStaffQualified,apprenticePreviewQualified} from '../src/apprentice-preview.mjs';
+import {APPRENTICE_ENGINE_BODY,APPRENTICE_PLAYABLE,apprenticeClassCompatible,apprenticeEngineClassCompatible,APPRENTICE_ENGINE_CLIPS,APPRENTICE_IMPACT,APPRENTICE_PREVIEW,apprenticeStaffQualified,apprenticePreviewQualified} from '../src/apprentice-preview.mjs';
+import {MODELS} from '../src/model-catalog.mjs';
+import {HERO_CANDIDATE_IDS,REVIEW_HERO_CANDIDATES} from '../src/review-heroes.mjs';
+test('public apprentice appears exactly once and only accepts the magic class',()=>{
+ assert.equal(APPRENTICE_PLAYABLE.id,APPRENTICE_PREVIEW.body);
+ assert.equal(MODELS.filter(m=>m.id===APPRENTICE_PLAYABLE.id).length,1);
+ assert(!MODELS.some(m=>m.id===APPRENTICE_ENGINE_BODY));assert(!HERO_CANDIDATE_IDS.has(APPRENTICE_PLAYABLE.id));assert(REVIEW_HERO_CANDIDATES.some(m=>m.id===APPRENTICE_PLAYABLE.id));
+ assert(apprenticeClassCompatible(APPRENTICE_PLAYABLE.id,'thinker'));assert(!apprenticeClassCompatible(APPRENTICE_PLAYABLE.id,'strongman'));
+ assert(apprenticeEngineClassCompatible(APPRENTICE_PLAYABLE.id,'mage'));assert(!apprenticeEngineClassCompatible(APPRENTICE_PLAYABLE.id,'warrior'));assert(!apprenticeEngineClassCompatible(APPRENTICE_ENGINE_BODY,'archer'));assert(apprenticeEngineClassCompatible('soldier','warrior'));
+});
 test('apprentice native controller covers every qualified clip and uses authored magic impact phases',()=>{
  assert.notEqual(APPRENTICE_ENGINE_BODY,APPRENTICE_PREVIEW.body);
  assert.deepEqual(new Set(Object.values(APPRENTICE_ENGINE_CLIPS)),new Set(APPRENTICE_PREVIEW.clips));

@@ -1,5 +1,5 @@
 import {HUNTER_PREVIEW,hunterPreviewModel} from '../hunter-preview.mjs';
-import {APPRENTICE_PREVIEW,apprenticePreviewModel} from '../apprentice-preview.mjs';
+import {APPRENTICE_PREVIEW,APPRENTICE_ENGINE_BODY,apprenticePreviewModel} from '../apprentice-preview.mjs';
 import {VIKING_PREVIEW,vikingPreviewModel} from '../viking-preview.mjs';
 import {SORCERESS_PREVIEW,sorceressPreviewModel} from '../sorceress-preview.mjs';
 import {SAMURAI_PREVIEW,samuraiPreviewModel} from '../samurai-preview.mjs';
@@ -45,7 +45,7 @@ const REPO='AgrielMajere/FANTES',API='https://api.github.com/repos/'+REPO,GH='ht
 const app=document.getElementById('review-app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const groups=new Map(GROUPS),names=new Map(MODELS.map(m=>[m.id,m])),newNames=new Map(NEW_MODELS.map(m=>[m.id,m]));
-let current=Object.entries(BODIES).filter(([id])=>id!==ELF_MAGE_ENGINE_BODY&&id!==GIANT_ENGINE_BODY).map(([id,b])=>({id:'game:'+id,body:id,file:b.file,height:b.height,kind:'game',source:'FANTES',name:names.get(id)?.name||newNames.get(id)?.n||(id==='bones'?'Скелет':id),category:names.get(id)?.group||groups.get(newNames.get(id)?.g)||'Основні',static:!!b.static}));
+let current=Object.entries(BODIES).filter(([id])=>id!==ELF_MAGE_ENGINE_BODY&&id!==GIANT_ENGINE_BODY&&id!==APPRENTICE_ENGINE_BODY).map(([id,b])=>({id:'game:'+id,body:id,file:b.file,height:b.height,kind:'game',source:'FANTES',name:names.get(id)?.name||newNames.get(id)?.n||(id==='bones'?'Скелет':id),category:names.get(id)?.group||groups.get(newNames.get(id)?.g)||'Основні',static:!!b.static}));
 for(const [id,m] of Object.entries(MONSTERS)){if(m.slime)current.push({id:'game:monster:'+id,name:m.n,kind:'game',source:'FANTES',category:m.boss?'Боси':'Монстри',slime:m.slime});else if(m.fig?.body&&BODIES[m.fig.body])current.push({id:'game:monster:'+id,name:m.n,kind:'game',source:'FANTES',category:m.boss?'Боси':'Монстри',spec:m.fig});}
 current=groupGameModels(current.map(m=>{const n=integratedNPCs.get(m.body);return n?{...m,name:n.name,category:n.category||'Мешканці',aliases:[...(m.aliases||[]),n.modelId],worldLocation:n.place,integrated:true}:(()=>{const c=integratedCreatures.get(m.body);return c?{...m,name:c.name,category:'Монстри',aliases:[...(m.aliases||[]),c.modelId],worldLocation:c.place||({'grove':'Гоблінський гай','ruins':'Руїни мертвих','mines':'Покинуті шахти','swamp':'Гниле болото','heath':'Вовчі пагорби','darkwood':'Темний ліс'}[c.zone]),integrated:true}:m;})();}));
 for(const x of [...REVIEW_EQUIPMENT,...REVIEW_RELICS])current.push({id:'game:'+x.id,aliases:[x.modelId],name:x.n,kind:'archive',source:'FANTES',category:'Предмети',url:'./models/'+x.asset,components:x.components,animations:[],skins:0,license:x.license,author:x.author,origin:x.origin,worldLocation:x.place||'Місто Шляху · Кузня Назара',integrated:true});

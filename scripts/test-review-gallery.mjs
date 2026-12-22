@@ -409,12 +409,12 @@ try{
  await hunterSlow.click({timeout:60000});
  if(await host.getAttribute('data-hunter-speed')!=='1')throw Error('Hunter normal speed restore');
  console.log('PASS hunter creation preview, seven clips, slow motion, replay and locked gameplay');
- await page.locator('[data-action=hero-candidate][data-model="'+APPRENTICE_PREVIEW.body+'"]').click({timeout:60000});
+ await page.locator('[data-action=model][data-model="'+APPRENTICE_PREVIEW.body+'"]').click({timeout:60000});
  const apprenticeSelect=page.getByRole('combobox',{name:'Пробна анімація учня чарівника'});
  await apprenticeSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
  if((await apprenticeSelect.locator('option').allTextContents()).join(',')!==APPRENTICE_PREVIEW.clips.join(','))throw Error('Apprentice creation clip mapping');
  await page.locator('#hero-name').fill('Apprentice preview audit');
- if(!await page.locator('#create-submit').isDisabled())throw Error('Apprentice unlocked prematurely');
+ if(await page.locator('#create-submit').isDisabled()||await page.locator('#combat-class').inputValue()!=='thinker'||await page.locator('[data-action=hero-candidate][data-model="'+APPRENTICE_PREVIEW.body+'"]').count())throw Error('Apprentice playable magic class missing');
  for(const name of APPRENTICE_PREVIEW.clips)await apprenticeSelect.selectOption({label:name});
  await page.getByRole('button',{name:'Повторити рух',exact:true}).click({timeout:60000});
  if(await host.getAttribute('data-apprentice-finished')!=='false')throw Error('Apprentice death replay');
@@ -422,10 +422,11 @@ try{
  const apprenticeSlow=page.getByRole('button',{name:'Уповільнити рух учня чарівника'});
  await apprenticeSlow.click({timeout:60000});
  if(await host.getAttribute('data-apprentice-speed')!=='0.5'||await apprenticeSlow.getAttribute('aria-pressed')!=='true')throw Error('Apprentice slow motion');
- if(await page.getByRole('button',{name:'Оригінал',exact:true}).count()||!await page.locator('#create-submit').isDisabled())throw Error('Apprentice comparison or lock failed');
+ if(await page.getByRole('button',{name:'Оригінал',exact:true}).count()||await page.locator('#create-submit').isDisabled())throw Error('Apprentice comparison or playable state failed');
  await apprenticeSlow.click({timeout:60000});
  if(await host.getAttribute('data-apprentice-speed')!=='1')throw Error('Apprentice normal speed restore');
- console.log('PASS apprentice creation preview, seven clips, slow motion, replay and locked gameplay');
+ await page.locator('#combat-class').selectOption('strongman');if(!await page.locator('#create-submit').isDisabled())throw Error('Apprentice incompatible class accepted');await page.locator('#combat-class').selectOption('thinker');if(await page.locator('#create-submit').isDisabled())throw Error('Apprentice magic class not restored');
+ console.log('PASS apprentice creation preview, seven clips, slow motion, replay and mage-only selection');
  if(errors.length)throw Error('Page errors '+errors.join('; '));
 }finally{await browser.close();server.close();}
 

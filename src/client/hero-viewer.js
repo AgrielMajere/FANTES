@@ -190,7 +190,7 @@ export function mountViewer(host,id){
     slow.onclick=()=>{slowMotion=!slowMotion;speed();};
     if(clips.length)speed();else delete host.dataset.apprenticeSpeed;
     const idle=clips.find(c=>c.name==='ApprenticeIdle');if(idle){select.value=idle.id;api.select(idle.id);}
-    status.textContent='22 суглоби · 7 анімацій · візуальна перевірка · не у грі';
+    status.textContent='22 суглоби · 7 анімацій · бойовий маг';
    },e=>{if(token===generation)status.textContent='Помилка 3D: '+e;});
   }
   mount();return ()=>{generation++;preview?.dispose();delete host.dataset.apprenticeSpeed;bar.remove();status.remove();};

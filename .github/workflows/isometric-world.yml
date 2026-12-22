@@ -7,8 +7,8 @@ permissions:
   contents: write
 jobs:
   build:
-    # Do not publish a newly selectable mage unless its actual persistent world and gallery tests pass.
-    needs: [elf-mage-combat, review-gallery]
+    # Do not publish newly selectable mages unless their actual persistent worlds and gallery tests pass.
+    needs: [elf-mage-combat, apprentice-combat, review-gallery]
     concurrency:
       group: fantes-preview-publish
       cancel-in-progress: false
@@ -112,6 +112,23 @@ jobs:
       - run: npm ci
       - run: npx playwright-core install --with-deps chromium
       - run: node scripts/test-public-discovery.mjs ${{ matrix.peer }}
+
+  apprentice-combat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      FANTES_TEST_WORLD: apprentice-combat-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run assets
+      - run: npm run build
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/test-apprentice-combat.mjs
 
   combat-core:
     runs-on: ubuntu-24.04
