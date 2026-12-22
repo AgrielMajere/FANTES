@@ -301,18 +301,23 @@ export function createCombat(o){
       else shoot(m, 1, Object.assign({}, c.bolt));
     } });
   }
-  function shoot(m, mult, opt){
+  function hunterLaunch(){
+    const p=heroPos(),socket=hero.inst()?.arrowOrigin?.();
+    return socket&&socket.toArray().every(Number.isFinite)&&socket.distanceTo(new THREE.Vector3(p.x,p.y,p.z))<3?socket:null;
+  }
+  function shoot(m, mult, opt, release){
     opt = opt || {};
     const p = heroPos(); const fallback = new THREE.Vector3(p.x + Math.sin(hero.agent.heading)*.5, p.y + 1.35, p.z + Math.cos(hero.agent.heading)*.5);
-    // Native staff socket on the audited elf mage; other models and arrows
-    // retain their existing launch points. Damage and projectile speed unchanged.
-    const socket=!opt.arrow?hero.inst()?.spellOrigin?.():null;
-    const from=socket&&socket.toArray().every(Number.isFinite)&&socket.distanceTo(new THREE.Vector3(p.x,p.y,p.z))<3?socket:fallback;
-    spawnProj(from, m, opt.color || '#7ad8ff', opt.speed || 22, opt.arrow, (tgt) => { hitMonster(tgt, mult, opt); if(opt.aoe){ const q = tgt; ring(q.x, monsterGround(q), q.z, opt.color, opt.aoe, .5); emit(q.x, monsterGround(q) + .6, q.z, 30, opt.color, 5, .6, .2); monsters.forEach(o2 => { if(o2 !== q && !o2.dead && Math.hypot(o2.x - q.x, o2.z - q.z) < opt.aoe) hitMonster(o2, mult*.6, opt); }); } }, opt.big);
+    // The crossbow rail is attached to the animated wrist. A volley captures
+    // one release point at the authored firing phase, before timed bolts.
+    const bolt=opt.arrow?(release||hunterLaunch()):null;
+    const socket=opt.arrow?bolt:hero.inst()?.spellOrigin?.();
+    const from=bolt||(socket&&socket.toArray().every(Number.isFinite)&&socket.distanceTo(new THREE.Vector3(p.x,p.y,p.z))<3?socket:fallback);
+    spawnProj(from, m, opt.color || '#7ad8ff', opt.speed || 22, opt.arrow, (tgt) => { hitMonster(tgt, mult, opt); if(opt.aoe){ const q = tgt; ring(q.x, monsterGround(q), q.z, opt.color, opt.aoe, .5); emit(q.x, monsterGround(q) + .6, q.z, 30, opt.color, 5, .6, .2); monsters.forEach(o2 => { if(o2 !== q && !o2.dead && Math.hypot(o2.x - q.x, o2.z - q.z) < opt.aoe) hitMonster(o2, mult*.6, opt); }); } }, opt.big,false,!!bolt);
   }
-  function spawnProj(from, target, color, speed, arrow, onHit, big, hostile){
+  function spawnProj(from, target, color, speed, arrow, onHit, big, hostile, crossbow=false){
     let mesh;
-    if(arrow){ mesh = new THREE.Group(); const sh = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .8, 5), new THREE.MeshStandardMaterial({ color: '#8a6a4a', roughness: .8 })); sh.rotation.x = Math.PI/2; mesh.add(sh); const tip = new THREE.Mesh(new THREE.ConeGeometry(.03, .1, 6), new THREE.MeshStandardMaterial({ color: '#aab', metalness: 1, roughness: .3 })); tip.rotation.x = Math.PI/2; tip.position.z = .44; mesh.add(tip); }
+    if(arrow){ mesh = new THREE.Group(); const sh = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, crossbow ? .44 : .8, 5), new THREE.MeshStandardMaterial({ color: '#8a6a4a', roughness: .8 })); sh.rotation.x = Math.PI/2; mesh.add(sh); const tip = new THREE.Mesh(new THREE.ConeGeometry(.03, .1, 6), new THREE.MeshStandardMaterial({ color: '#aab', metalness: 1, roughness: .3 })); tip.rotation.x = Math.PI/2; tip.position.z = crossbow ? .26 : .44; mesh.add(tip);if(crossbow)mesh.name='fantes-crossbow-bolt'; }
     else { mesh = new THREE.Group(); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: softSprite(), color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); s.scale.setScalar(big ? 1.6 : .7); mesh.add(s); const core = new THREE.Mesh(new THREE.SphereGeometry(big ? .22 : .09, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' })); mesh.add(core); }
     mesh.position.copy(from); scene.add(mesh);
     projectiles.push({ mesh, target, color, speed, arrow, onHit, hostile, t: 0 });
@@ -360,7 +365,7 @@ export function createCombat(o){
       case 'buff': inst.oneShot(sk.anim, Object.assign(done, { onHit: () => { H.buffs = H.buffs.filter(b => b.id !== sk.id); H.buffs.push({ id: sk.id, buff: sk.buff, t: sk.dur, n: sk.n, i: sk.i }); const q = heroPos(); ring(q.x, q.y, q.z, '#ffcf5a', 2.5, .6); emit(q.x, q.y + .2, q.z, 40, sk.buff.dr ? '#ffe9a0' : sk.buff.leech ? '#ff3a4a' : '#ffcf5a', 1.2, 1.2, .16, 2.4); ui.toast(sk.i + ' ' + sk.n); } })); break;
       case 'heal': inst.oneShot(sk.anim, Object.assign(done, { onHit: () => { heal(D.maxHp*sk.heal); const q = heroPos(); pillar(q.x, q.y, q.z, '#7aff9a', 1); emit(q.x, q.y + .2, q.z, 50, '#7aff9a', 1, 1.3, .16, 2.6); } })); break;
       case 'proj': inst.oneShot(sk.anim, Object.assign(done, { onHit: () => shoot(m, sk.mult, { color: col, speed: sk.arrow ? 32 : 20, arrow: sk.arrow, aoe: sk.aoe, slow: sk.slow, drain: sk.drain, holy: sk.holy, crit: sk.crit, big: !!sk.aoe }) })); break;
-      case 'multi': inst.oneShot(sk.anim, Object.assign(done, { onHit: () => { const list = monsters.filter(mm => !mm.dead && mm.fig && Math.hypot(mm.x - p.x, mm.z - p.z) < (c.range || 14) + 2).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).slice(0, sk.count); list.forEach((mm, k) => setTimeout(() => shoot(mm, sk.mult, { color: '#e8d8b0', speed: 32, arrow: true }), k*90)); } })); break;
+      case 'multi': inst.oneShot(sk.anim, Object.assign(done, { onHit: () => { const list = monsters.filter(mm => !mm.dead && mm.fig && Math.hypot(mm.x - p.x, mm.z - p.z) < (c.range || 14) + 2).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).slice(0, sk.count); const release=hunterLaunch();list.forEach((mm, k) => setTimeout(() => shoot(mm, sk.mult, { color: '#e8d8b0', speed: 32, arrow: true },release), k*90)); } })); break;
       case 'meteor': { const tx = m ? m.x : p.x + Math.sin(hero.agent.heading)*6, tz = m ? m.z : p.z + Math.cos(hero.agent.heading)*6;
         inst.oneShot(sk.anim, Object.assign(done, { hitAt: .6, onHit: () => { const from = new THREE.Vector3(tx + 6, heightAt(tx, tz) + 22, tz - 4); const fake = { x: tx, z: tz, dead: false, fig: null };
           spawnProj(from, fake, '#ff6a1a', 26, false, () => { const y = heightAt(tx, tz); flashSprite(tx, y + 1, tz, '#ffaa3a', 9, .6); ring(tx, y, tz, '#ff7a2a', sk.radius, .6); emit(tx, y + .5, tz, 90, '#ff8a3a', 8, .9, .25); shake = .5; monsters.forEach(mm => { if(!mm.dead && Math.hypot(mm.x - tx, mm.z - tz) < sk.radius + mm.rad) hitMonster(mm, sk.mult, { color: '#ff7a2a' }); }); }, true); } })); break; }

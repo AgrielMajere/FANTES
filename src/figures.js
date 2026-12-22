@@ -1,6 +1,7 @@
 import {GIANT_CLUB_SOCKET} from './giant-club-contact.mjs';
 import {GIANT_IMPACT} from './giant-preview.mjs';
 import {ELF_MAGE_IMPACT} from './elf-mage-preview.mjs';
+import {HUNTER_BOLT_SOCKET,HUNTER_IMPACT} from './hunter-preview.mjs';
 import {APPRENTICE_IMPACT,APPRENTICE_STAFF_SOCKET} from './apprentice-preview.mjs';
 import {ASTERIUS_PREVIEW} from './asterius-preview.mjs';
 import {createAsteriusMotion} from './asterius-live-motion.mjs';
@@ -484,7 +485,7 @@ export async function make(spec){
     const dur = a.getClip().duration/(o.speed || 1);
     // Native mage casts keep the action locked until the completion callback.
     // A late hit reaction must not overwrite a still-pending cast callback.
-    const nativeImpact=def.giantEngine?GIANT_IMPACT[name]:def.elfMageEngine?ELF_MAGE_IMPACT[name]:def.apprenticeEngine?APPRENTICE_IMPACT[name]:undefined;
+    const nativeImpact=def.giantEngine?GIANT_IMPACT[name]:def.elfMageEngine?ELF_MAGE_IMPACT[name]:def.apprenticeEngine?APPRENTICE_IMPACT[name]:def.hunterEngine?HUNTER_IMPACT[name]:undefined;
     locked = dur*(nativeImpact!=null?1:(o.lockFrac || .92));
     onceCb = { name, t: 0, dur, hitAt: dur*(nativeImpact!=null?nativeImpact:(o.hitAt == null ? .45 : o.hitAt)), hit: o.onHit, done: o.onDone, hitFired: false, back: o.back, keep: o.keep };
     return dur;
@@ -499,11 +500,14 @@ export async function make(spec){
   let talkT = 0, smile = 0, capeT = Math.random()*10;
   const mageStaff=def.elfMageEngine?obj.getObjectByName('FANTES_MageStaffEmission'):def.apprenticeEngine?obj.getObjectByName(APPRENTICE_STAFF_SOCKET):null;
   if((def.elfMageEngine||def.apprenticeEngine)&&(!mageStaff||mageStaff.parent?.name!=='RightHand'))throw Error('Missing mage staff emission socket');
+  const crossbowSocket=def.hunterEngine?obj.getObjectByName(HUNTER_BOLT_SOCKET):null;
+  if(def.hunterEngine&&(!crossbowSocket||crossbowSocket.parent?.name!=='RightHand'))throw Error('Missing hunter crossbow emission socket');
   const clubSocket=def.giantEngine?obj.getObjectByName(GIANT_CLUB_SOCKET):null;
   if(def.giantEngine&&(!clubSocket||clubSocket.parent?.name!=='RightHand'))throw Error('Missing giant club head socket');
   const inst = {
     obj: wrap, inner, body, mixer, play, oneShot, attached, height: H,pilotBlades,handFit,knightHands,knightGrip,
     clubHead:clubSocket?()=>{const center=clubSocket.getWorldPosition(new THREE.Vector3()),root=wrap.getWorldPosition(new THREE.Vector3()),scale=clubSocket.getWorldScale(new THREE.Vector3());return {center:center.sub(root).toArray(),radius:Math.max(Math.abs(scale.x),Math.abs(scale.y),Math.abs(scale.z))};}:undefined,
+    arrowOrigin:crossbowSocket?()=>crossbowSocket.getWorldPosition(new THREE.Vector3()):undefined,
     spellOrigin:mageStaff?()=>mageStaff.getWorldPosition(new THREE.Vector3()):undefined,
     auditHandSurfaces(){if(!def.heroNative)throw Error('Not reviewed hero');return exportHeroHandSurfaces(R.g.scene,findBone);},
     resetPilotMotion(){if(!def.pilotEngine)throw Error('Not a pilot body');mixer.stopAllAction();cur=null;curName='';onceCb=null;locked=0;play('Idle',{fade:0,restart:true});mixer.update(0);},
@@ -520,7 +524,7 @@ export async function make(spec){
       const action=mixer.clipAction(clip);action.reset();action.enabled=true;action.setEffectiveWeight(1);action.setEffectiveTimeScale(1);action.setLoop(THREE.LoopRepeat,Infinity);action.play();cur=action;mixer.update(0);poseKnightHands(0,true);return action;
     },
     current: () => curName,
-    busy: () => locked > 0 || !!(onceCb&&((def.elfMageEngine&&ELF_MAGE_IMPACT[onceCb.name]!=null)||(def.apprenticeEngine&&APPRENTICE_IMPACT[onceCb.name]!=null)||(def.giantEngine&&GIANT_IMPACT[onceCb.name]!=null))),
+    busy: () => locked > 0 || !!(onceCb&&((def.elfMageEngine&&ELF_MAGE_IMPACT[onceCb.name]!=null)||(def.apprenticeEngine&&APPRENTICE_IMPACT[onceCb.name]!=null)||(def.giantEngine&&GIANT_IMPACT[onceCb.name]!=null)||(def.hunterEngine&&HUNTER_IMPACT[onceCb.name]!=null))),
     talk(sec){ talkT = sec; }, smile(v){ smile = v; },
     update(dt, moving){
       mixer.update(dt);

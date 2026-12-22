@@ -23,6 +23,14 @@ export function hunterCrossbowPins(points,components){
  points.forEach((p,i)=>{if(same.has(key(p)))pins.add(i);});
  return pins;
 }
+// At the forward stock/bow junction, select only the upper central rail,
+// never the wide limbs, dangling fitting or bowstring.
+export function hunterBoltEmission(points,wrist){
+ const rail=points.filter(([x,y,z])=>x>-.40&&x<-.33&&z>.32&&z<.39&&y>-.23&&y<-.14);
+ if(!rail.length)throw Error('Hunter rail surface missing');
+ const point=[0,1,2].map(i=>rail.reduce((sum,p)=>sum+p[i],0)/rail.length);
+ return {point,count:rail.length,offset:point.map((x,i)=>x-wrist[i])};
+}
 export function hunterCoatWeights([x,y,z],indices,weights){
  // Only the coat below the hand, blending to the waist and the outer edge.
  const amount=smooth((-.065-y)/.15)*smooth((y+.77)/.12)*smooth((.10-z)/.09)*smooth((x+.255)/.10)*smooth((.555-x)/.11);
