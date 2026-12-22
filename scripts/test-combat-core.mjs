@@ -1,5 +1,5 @@
 import {chromium} from 'playwright-core';
-import {checkCursor,checkTargeting,checkPuppet} from './combat-runtime-checks.mjs';
+import {checkCursor,checkTargeting,checkPuppet,checkApprenticeCombat} from './combat-runtime-checks.mjs';
 import {createServer} from 'node:http';
 import {createReadStream,statSync} from 'node:fs';
 import {resolve,extname,sep} from 'node:path';
@@ -24,6 +24,7 @@ try{
  await checkCursor(page);
  await checkTargeting(page);
  await checkPuppet(page);
+ await checkApprenticeCombat(page);
  if(errors.length)throw Error('Game errors: '+errors.join('; '));
  console.log('PASS focused real world cursor, target lock and puppet audit');
 }catch(e){console.error('FAIL',String(e));console.log('WORLD DIAGNOSTICS',await page.evaluate(()=>({ready:window.__gm?.isReady(),hero:window.__gm?.P?.cls,host:window.__gm?.combat()?.isHost(),error:document.querySelector('#error')?.textContent})).catch(()=>null));throw e;}

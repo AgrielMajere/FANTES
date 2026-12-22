@@ -1,4 +1,5 @@
 import {stageCombatFixture} from './combat-fixture.mjs';
+import {APPRENTICE_ENGINE_BODY,APPRENTICE_ENGINE_CLIPS,APPRENTICE_IMPACT} from '../src/apprentice-preview.mjs';
 
 // Actual keyboard skill and model lifecycle, isolated from unrelated NPC
 // attacks and all other runtime scenarios.
@@ -66,4 +67,44 @@ export async function checkTargeting(page){
  if(combat.picked==null)throw Error('Combat screen selection failed: '+JSON.stringify(combat));
  if(combat.cls!=='warrior'||combat.dead||combat.combatCursor!=='melee'||combat.guestCursor!=='blocked')throw Error('Combat cursor target feedback failed: '+JSON.stringify(combat));
  console.log('PASS combat target switching, screen picking and movement retention',combat);
+}
+
+// Pilot exercises the actual game keyboard, native mixer, combat calculation,
+// mana/cooldown, staff source and completion. The public hero stays locked.
+export async function checkApprenticeCombat(page){
+ const setup=await page.evaluate(async()=>{
+  const g=window.__gm,c=g.combat();g.pause(true);const old={cls:g.P.cls,reg:g.P.reg,atkCd:c.H.atkCd};
+  g.P.cls='mage';g.P.reg=true;c.recalc();c.fullHeal();g.ui.buildActions();await g.testApprenticeAppearance(true);
+  const h=g.heroModel(),bones=new Set();h.obj.traverse(o=>{if(o.isSkinnedMesh)for(const b of o.skeleton.bones)bones.add(b);});
+  const clips=['Idle','Walk','Run','Cast','CastLong','Hit','Death'].map(n=>[n,h.reviewPlay('game:'+n)?.getClip?.().name||null]);h.resetPilotMotion();
+  return {old,body:h.body,bones:bones.size,duplicateStaff:!!h.attached.right||!!h.attached.left,source:typeof h.spellOrigin==='function',clips};
+ });
+ if(setup.body!==APPRENTICE_ENGINE_BODY||setup.bones!==22||setup.duplicateStaff||!setup.source||setup.clips.some(([name,clip])=>clip!==APPRENTICE_ENGINE_CLIPS[name]))throw Error('Apprentice native controller '+JSON.stringify(setup));
+ console.log('PASS apprentice actual native skeleton and seven mapped clips',JSON.stringify(setup));
+ try{
+  for(const spec of [{idx:0,id:'fireball',anim:'Cast',cost:12,cd:4,emissions:1},{idx:1,id:'frost',anim:'Cast',cost:10,cd:6,emissions:1},{idx:2,id:'meteor',anim:'CastLong',cost:30,cd:16,emissions:0}]){
+   const fixture=await page.evaluate(stageCombatFixture,{count:1,origin:[0,118]});
+   const evidence=await page.evaluate(({ids,spec})=>{
+    const g=window.__gm,c=g.combat(),h=g.heroModel(),m=c.monsters.find(m=>m.i===ids[0]);h.resetPilotMotion();c.H.atkCd=30;c.H.cd[spec.id]=0;c.setTarget(m);
+    if(c.H.target!==m||m.dead||!m.fig?.obj.visible)throw Error('Apprentice spell target invalid '+m?.i);
+    const hp=m.hp,mp=c.H.mp,dt=1/30,shots=[],emissions=[];let elapsed=0,firstDamage=null,early=false,unlockedEarly=false;
+    const oneShot=h.oneShot,origin=h.spellOrigin;
+    h.spellOrigin=()=>{const point=origin(),root=h.obj.getWorldPosition(new g.T3.Vector3());emissions.push({point:point.toArray(),relative:point.clone().sub(root).toArray(),distance:point.distanceTo(root)});return point;};
+    h.oneShot=(name,o={})=>{if(name!==spec.anim)return oneShot(name,o);const r={name,hitCount:0,doneCount:0,hitAt:null,duration:0};shots.push(r);r.duration=oneShot(name,{...o,onHit:()=>{r.hitCount++;r.hitAt=elapsed;o.onHit?.();},onDone:()=>{r.doneCount++;o.onDone?.();}});return r.duration;};
+    try{
+     const code='Digit'+(spec.idx+1);g.kd({code,preventDefault(){}});g.ku({code});
+     const spent=mp-c.H.mp,cooldown=c.H.cd[spec.id]||0,shot=shots[0];c.setTarget(null);c.H.atkCd=30;
+     if(!shot||!(shot.duration>0))throw Error('No actual apprentice spell animation '+spec.id);
+     for(let i=0;i<180;i++){elapsed+=dt;g.sim(1,dt);if(shot.doneCount===0&&elapsed<shot.duration&&!h.busy()&&!c.H.dead)unlockedEarly=true;if(m.hp<hp&&firstDamage===null){firstDamage=elapsed;early=shot.hitCount===0;}if(firstDamage!==null&&shot.doneCount===1)break;}
+     return {id:spec.id,target:m.i,spent,cooldown,damage:hp-m.hp,firstDamage,early,unlockedEarly,dead:c.H.dead,shots:shots.length,shot,emissions};
+    }finally{h.oneShot=oneShot;h.spellOrigin=origin;c.setTarget(null);}
+   },{ids:fixture.ids,spec});
+   const r=evidence.shot;
+   if(evidence.dead||evidence.shots!==1||r.hitCount!==1||r.doneCount!==1||evidence.early||evidence.unlockedEarly||evidence.damage<=0||evidence.firstDamage===null||Math.abs(r.hitAt/r.duration-APPRENTICE_IMPACT[spec.anim])>.06||Math.abs(evidence.spent-spec.cost)>.01||evidence.cooldown<spec.cd-.01||evidence.emissions.length!==spec.emissions||evidence.emissions.some(e=>!e.point.every(Number.isFinite)||e.distance>2.2||e.relative[1]<1||e.relative[1]>2.2))throw Error('Apprentice live spell audit '+JSON.stringify(evidence));
+   console.log('PASS apprentice native spell',JSON.stringify(evidence));
+  }
+ }finally{
+  await page.evaluate(async old=>{const g=window.__gm,c=g.combat();g.pause(true);c.setTarget(null);g.teleport(0,0);g.sim(2,1/30);g.P.cls=old.cls;g.P.reg=old.reg;c.recalc();c.fullHeal();c.H.atkCd=old.atkCd;g.ui.buildActions();await g.spawnHero();g.pause(false);},setup.old);
+ }
+ console.log('PASS apprentice native fireball, frost, meteor and staff emission; candidate remains preview-only');
 }

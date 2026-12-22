@@ -1,6 +1,7 @@
 import {GIANT_CLUB_SOCKET} from './giant-club-contact.mjs';
 import {GIANT_IMPACT} from './giant-preview.mjs';
 import {ELF_MAGE_IMPACT} from './elf-mage-preview.mjs';
+import {APPRENTICE_IMPACT,APPRENTICE_STAFF_SOCKET} from './apprentice-preview.mjs';
 import {ASTERIUS_PREVIEW} from './asterius-preview.mjs';
 import {createAsteriusMotion} from './asterius-live-motion.mjs';
 import {modelGroundSupport} from './rigid-ground-support.mjs';
@@ -483,7 +484,7 @@ export async function make(spec){
     const dur = a.getClip().duration/(o.speed || 1);
     // Native mage casts keep the action locked until the completion callback.
     // A late hit reaction must not overwrite a still-pending cast callback.
-    const nativeImpact=def.giantEngine?GIANT_IMPACT[name]:def.elfMageEngine?ELF_MAGE_IMPACT[name]:undefined;
+    const nativeImpact=def.giantEngine?GIANT_IMPACT[name]:def.elfMageEngine?ELF_MAGE_IMPACT[name]:def.apprenticeEngine?APPRENTICE_IMPACT[name]:undefined;
     locked = dur*(nativeImpact!=null?1:(o.lockFrac || .92));
     onceCb = { name, t: 0, dur, hitAt: dur*(nativeImpact!=null?nativeImpact:(o.hitAt == null ? .45 : o.hitAt)), hit: o.onHit, done: o.onDone, hitFired: false, back: o.back, keep: o.keep };
     return dur;
@@ -496,8 +497,8 @@ export async function make(spec){
       b.parent.getWorldQuaternion(_pq); b.getWorldQuaternion(_bq); _aq.setFromAxisAngle(_fw, sgn*a); _bq.premultiply(_aq); b.quaternion.copy(_pq.invert().multiply(_bq)); });
   }
   let talkT = 0, smile = 0, capeT = Math.random()*10;
-  const mageStaff=def.elfMageEngine?obj.getObjectByName('FANTES_MageStaffEmission'):null;
-  if(def.elfMageEngine&&(!mageStaff||mageStaff.parent?.name!=='RightHand'))throw Error('Missing mage staff emission socket');
+  const mageStaff=def.elfMageEngine?obj.getObjectByName('FANTES_MageStaffEmission'):def.apprenticeEngine?obj.getObjectByName(APPRENTICE_STAFF_SOCKET):null;
+  if((def.elfMageEngine||def.apprenticeEngine)&&(!mageStaff||mageStaff.parent?.name!=='RightHand'))throw Error('Missing mage staff emission socket');
   const clubSocket=def.giantEngine?obj.getObjectByName(GIANT_CLUB_SOCKET):null;
   if(def.giantEngine&&(!clubSocket||clubSocket.parent?.name!=='RightHand'))throw Error('Missing giant club head socket');
   const inst = {
@@ -519,7 +520,7 @@ export async function make(spec){
       const action=mixer.clipAction(clip);action.reset();action.enabled=true;action.setEffectiveWeight(1);action.setEffectiveTimeScale(1);action.setLoop(THREE.LoopRepeat,Infinity);action.play();cur=action;mixer.update(0);poseKnightHands(0,true);return action;
     },
     current: () => curName,
-    busy: () => locked > 0 || !!(onceCb&&((def.elfMageEngine&&ELF_MAGE_IMPACT[onceCb.name]!=null)||(def.giantEngine&&GIANT_IMPACT[onceCb.name]!=null))),
+    busy: () => locked > 0 || !!(onceCb&&((def.elfMageEngine&&ELF_MAGE_IMPACT[onceCb.name]!=null)||(def.apprenticeEngine&&APPRENTICE_IMPACT[onceCb.name]!=null)||(def.giantEngine&&GIANT_IMPACT[onceCb.name]!=null))),
     talk(sec){ talkT = sec; }, smile(v){ smile = v; },
     update(dt, moving){
       mixer.update(dt);
