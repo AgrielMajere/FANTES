@@ -1,8 +1,5 @@
-// Surface-connected skin weight diffusion, including near-coincident UV seams.
-// No vertex positions, bone transforms or animation amplitudes are changed.
-export function smoothSurfaceWeights(positions,indices,joints,weights,jointCount,{iterations=240,seam=.00015,minEdge=.002,anchors=null,patches=[],rankFactor=null}={}){
+function surfaceGraph(positions,indices,seam=.00015,minEdge=.002){
  const n=positions.length/3;
- if(!Number.isInteger(n)||!n||joints.length!==n*4||weights.length!==n*4||jointCount<5)throw Error('Invalid surface weights');
  const links=Array.from({length:n},()=>new Map());
  const dist=(i,j)=>Math.hypot(positions[3*i]-positions[3*j],positions[3*i+1]-positions[3*j+1],positions[3*i+2]-positions[3*j+2]);
  const link=(i,j)=>{if(i===j)return;if(i<0||j<0||i>=n||j>=n)throw Error('Invalid surface index');const w=1/Math.max(minEdge,dist(i,j));links[i].set(j,w);links[j].set(i,w);};
@@ -14,6 +11,28 @@ export function smoothSurfaceWeights(positions,indices,joints,weights,jointCount
   const key=cellKey(x,y,z);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(i);
  }
  const neighbors=links.map(m=>{const total=[...m.values()].reduce((s,v)=>s+v,0);return [...m].map(([j,w])=>[j,w/total]);});
+ return {links,neighbors,seamPairs,dist};
+}
+// Scalar harmonic field on the same indexed surface, with measured hard anchors.
+export function diffuseSurfaceScalar(positions,indices,initial,fixed,iterations=400){
+ const n=positions.length/3;
+ if(initial.length!==n||fixed.length!==n)throw Error('Invalid scalar field');
+ const {neighbors}=surfaceGraph(positions,indices);let field=Float64Array.from(initial),next=new Float64Array(n);
+ for(let step=0;step<iterations;step++){
+  for(let i=0;i<n;i++){
+   if(fixed[i]||!neighbors[i].length){next[i]=field[i];continue;}
+   let v=.5*field[i];for(const [j,w] of neighbors[i])v+=.5*w*field[j];next[i]=v;
+  }
+  [field,next]=[next,field];
+ }
+ return field;
+}
+// Surface-connected skin weight diffusion, including near-coincident UV seams.
+// No vertex positions, bone transforms or animation amplitudes are changed.
+export function smoothSurfaceWeights(positions,indices,joints,weights,jointCount,{iterations=240,seam=.00015,minEdge=.002,anchors=null,patches=[],rankFactor=null}={}){
+ const n=positions.length/3;
+ if(!Number.isInteger(n)||!n||joints.length!==n*4||weights.length!==n*4||jointCount<5)throw Error('Invalid surface weights');
+ const {links,neighbors,seamPairs,dist}=surfaceGraph(positions,indices,seam,minEdge);
  let field=new Float64Array(n*jointCount),next=new Float64Array(field.length);
  for(let i=0;i<n;i++)for(let k=0;k<4;k++){const j=joints[i*4+k],w=weights[i*4+k];if(j>=jointCount||!Number.isFinite(w)||w<0)throw Error('Invalid initial influence');field[i*jointCount+j]+=w;}
  const original=field.slice();

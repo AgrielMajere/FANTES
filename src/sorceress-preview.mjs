@@ -16,11 +16,14 @@ export function sorceressStaffQualified(s){
 export function sorceressPreviewModel(m){
  return {...m,body:SORCERESS_PREVIEW.body,name:'Чаклунка',category:'Герої',aliases:[...new Set([...(m.aliases||[]),SORCERESS_PREVIEW.modelId])],kind:'archive',url:'./models/'+SORCERESS_PREVIEW.asset,sorceressRig:true,skins:1,static:false,animations:SORCERESS_PREVIEW.clips,worldLocation:'Створення персонажа · 7 анімацій · візуальна перевірка · не доступна для гри'};
 }
+export function sorceressGaitQualified(gait){
+ return Array.isArray(gait)&&gait.length===2&&[['SorceressWalk',.075],['SorceressRun',.10]].every(([name,minimum])=>gait.some(c=>c.name===name&&[c.leftRatio,c.rightRatio].every(v=>Number.isFinite(v)&&v>=minimum)));
+}
 export function sorceressPreviewQualified(r){
  if(!r?.qualified||r.source!==SORCERESS_PREVIEW.sourceBlob||r.vertices!==SORCERESS_PREVIEW.vertices||Object.keys(r.joints||{}).length!==SORCERESS_PREVIEW.joints||r.animations?.length!==7||SORCERESS_PREVIEW.clips.some(n=>!r.animations.includes(n)))return false;
  const d=r.diffusion||[],c=r.deformation?.clips||[],w=r.castMotion||[];
- if(!d.length||d.reduce((s,x)=>s+x.rigidCount,0)!==1366||d.some(x=>!Number.isFinite(x.rigidError)||x.rigidError>1e-6||!Number.isFinite(x.finalWeightError)||x.finalWeightError>1e-5||!Number.isFinite(x.maxWeightError)||x.maxWeightError>1e-5))return false;
+ if(!d.length||d.reduce((s,x)=>s+x.rigidCount,0)!==2012||d.reduce((s,x)=>s+x.calibratedRigidCount,0)!==1366||d.some(x=>!(x.locomotionCorrected>1000))||d.some(x=>!Number.isFinite(x.rigidError)||x.rigidError>1e-6||!Number.isFinite(x.finalWeightError)||x.finalWeightError>1e-5||!Number.isFinite(x.maxWeightError)||x.maxWeightError>1e-5))return false;
  if(c.length!==7||SORCERESS_PREVIEW.clips.some(n=>!c.some(x=>x.name===n))||!Number.isFinite(r.deformation.restMaxDrift)||r.deformation.restMaxDrift>1e-5||c.some(x=>x.samples!==121||x.maxOverDouble!==0||x.maxUnderHalf!==0||!Number.isFinite(x.maxStretch)||x.maxStretch>2||!Number.isFinite(x.minRatio)||x.minRatio<.5||(x.name!=='PilotDeath'&&(!Number.isFinite(x.minFloorError)||!Number.isFinite(x.maxFloorError)||Math.abs(x.minFloorError)>=.002||Math.abs(x.maxFloorError)>=.002))))return false;
- if(!sorceressStaffQualified(r.staffEmission))return false;
+ if(!sorceressStaffQualified(r.staffEmission)||!sorceressGaitQualified(r.gaitMotion))return false;
  return w.length===2&&['SorceressCast','SorceressCastLong'].every(n=>w.some(x=>x.name===n&&Number.isFinite(x.ratio)&&x.ratio>=.05));
 }

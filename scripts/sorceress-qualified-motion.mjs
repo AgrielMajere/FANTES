@@ -1,4 +1,4 @@
-// Single motion set qualified by CI 50251252682 / 154986898249.
+// Single motion set. Combat timing retained from CI 50251252682; locomotion is requalified against the corrected exported skin.
 export const SORCERESS_QUALIFIED_MOTION=[
   {
     "name": "SorceressIdle",
@@ -64,7 +64,7 @@ export const SORCERESS_QUALIFIED_MOTION=[
   },
   {
     "name": "SorceressWalk",
-    "scale": 0.55,
+    "scale": 1,
     "selectedProfile": {
       "name": "SorceressWalk",
       "duration": 1.25,
@@ -78,9 +78,9 @@ export const SORCERESS_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            0.06,
+            0.18,
             0,
-            -0.06,
+            -0.18,
             0
           ]
         },
@@ -93,9 +93,9 @@ export const SORCERESS_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            -0.06,
+            -0.18,
             0,
-            0.06,
+            0.18,
             0
           ]
         },
@@ -108,9 +108,9 @@ export const SORCERESS_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            0.044000000000000004,
+            0.065,
             0,
-            0.011000000000000001,
+            0.013000000000000001,
             0
           ]
         },
@@ -123,9 +123,9 @@ export const SORCERESS_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            0.011000000000000001,
+            0.013000000000000001,
             0,
-            0.044000000000000004,
+            0.065,
             0
           ]
         },
@@ -138,9 +138,9 @@ export const SORCERESS_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            -0.0105,
+            -0.035,
             0,
-            0.0105,
+            0.035,
             0
           ]
         },
@@ -153,28 +153,28 @@ export const SORCERESS_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            -0.0075,
+            0.025,
             0,
-            0.0075,
+            -0.025,
             0
           ]
         }
       ]
     },
     "castRatio": null,
-    "gaitRatio": 0.01936503017008255,
+    "gaitRatio": null,
     "trackScales": [
-      0.3,
-      0.3,
-      0.55,
-      0.55,
-      0.3,
-      0.3
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
     ]
   },
   {
     "name": "SorceressRun",
-    "scale": 0.4,
+    "scale": 1,
     "selectedProfile": {
       "name": "SorceressRun",
       "duration": 0.86,
@@ -188,9 +188,9 @@ export const SORCERESS_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            0.062,
+            0.24,
             0,
-            -0.062,
+            -0.24,
             0
           ]
         },
@@ -203,9 +203,9 @@ export const SORCERESS_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            -0.062,
+            -0.24,
             0,
-            0.062,
+            0.24,
             0
           ]
         },
@@ -218,9 +218,9 @@ export const SORCERESS_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            0.048,
+            0.085,
             0,
-            0.010000000000000002,
+            0.017,
             0
           ]
         },
@@ -233,9 +233,9 @@ export const SORCERESS_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            0.010000000000000002,
+            0.017,
             0,
-            0.048,
+            0.085,
             0
           ]
         },
@@ -248,38 +248,38 @@ export const SORCERESS_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            -0.012,
+            -0.035,
             0,
-            0.012,
+            0.035,
             0
           ]
         },
         {
           "joint": "Spine1",
           "axis": [
-            0,
             1,
+            0,
             0
           ],
           "angles": [
             0,
-            -0.007000000000000001,
+            0.025,
             0,
-            0.007000000000000001,
+            0.025,
             0
           ]
         }
       ]
     },
     "castRatio": null,
-    "gaitRatio": 0.020354288211601984,
+    "gaitRatio": null,
     "trackScales": [
-      0.2,
-      0.2,
-      0.4,
-      0.4,
-      0.2,
-      0.2
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
     ]
   },
   {

@@ -1,3 +1,5 @@
+import {surfaceComponents} from './hero-surface-components.mjs';
+import {diffuseSurfaceScalar} from './surface-weight-diffusion.mjs';
 // Calibrated to the exact Mint sorceress front/side occupancy, audit
 // 50243943133 / 154962916320. Hidden joints and fused material boundaries
 // are estimated, so this remains a non-playable preview pending visual QA.
@@ -55,13 +57,60 @@ export function sorceressRobeWeights(staff,p,indices,weights){
  const w=top.map(j=>field[j]/sum);
  return {indices:top,weights:w,changed:amount>0||leak>0,armBefore:arm,armAfter:w.reduce((a,v,k)=>a+(top[k]>=6&&top[k]<=13?v:0),0)};
 }
+
+// Exact source islands of the exposed pole/cap, plus matching UV seam vertices.
+// The fused grip remains blended except for the original calibrated hard anchors.
+export function sorceressStaffPins(staff,points,indices){
+ const anchors=points.map(p=>sorceressStaffAnchor(staff,p)?.amount||0);
+ const {components}=surfaceComponents(points,indices);
+ const pinned=new Set(anchors.flatMap((a,i)=>a===1?[i]:[]));
+ for(const c of components)if(c.bounds.max[0]<-.29&&c.bounds.min[2]>.175&&c.vertices.some(i=>anchors[i]>0))for(const i of c.vertices)pinned.add(i);
+ const key=p=>p.map(v=>Math.round(v*1e5)).join(',');
+ const keys=new Set([...pinned].map(i=>key(points[i])));
+ points.forEach((p,i)=>{if(keys.has(key(p)))pinned.add(i);});
+ return {pinned,anchors,componentCount:components.length};
+}
+function dense(joints,weights,i){
+ const a=new Float64Array(22);for(let k=0;k<4;k++)a[joints[i*4+k]]+=weights[i*4+k];return a;
+}
+function sparse(field,joints,weights,i){
+ const top=Array.from({length:22},(_,j)=>j).sort((a,b)=>field[b]-field[a]||a-b).slice(0,4),sum=top.reduce((s,j)=>s+field[j],0);
+ if(!(sum>0))throw Error('Empty sorceress weight field');
+ for(let k=0;k<4;k++){joints[i*4+k]=top[k];weights[i*4+k]=field[top[k]]/sum;}
+}
+// Separate the staff from the garment, then carry boot identity through
+// the connected hem instead of classifying the overlapping feet by X alone.
+export function sorceressRepairLocomotion(points,xyz,indices,joints,weights,pinned){
+ const n=points.length,initial=new Float64Array(n),fixed=new Uint8Array(n);
+ let corrected=0;
+ for(let i=0;i<n;i++){
+  const [x,y]=points[i],f=dense(joints,weights,i);
+  if(pinned.has(i)){f.fill(0);f[13]=1;}
+  else {
+   const remove=smooth((-.38-y)/.25),arm=f.slice(6,14).reduce((a,b)=>a+b,0),non=f.reduce((a,b)=>a+b,0)-arm;
+   if(remove>0){for(let j=0;j<22;j++)f[j]*=j>=6&&j<=13?1-remove:1+(non>1e-9?arm*remove/non:0);corrected++;}
+  }
+  sparse(f,joints,weights,i);
+  const w=dense(joints,weights,i),left=w.slice(14,18).reduce((a,b)=>a+b,0),right=w.slice(18,22).reduce((a,b)=>a+b,0);
+  initial[i]=left+right>1e-8?left/(left+right):smooth((x+.37)/.74);
+  if(pinned.has(i)||y>=-.58)fixed[i]=1;
+  else if(y<-.87){fixed[i]=1;initial[i]=x>.005?1:0;}
+ }
+ const side=diffuseSurfaceScalar(xyz,indices,initial,fixed);
+ for(let i=0;i<n;i++){
+  if(pinned.has(i))continue;
+  const y=points[i][1],amount=.75*smooth((-.55-y)/.24);
+  if(!amount)continue;
+  const f=dense(joints,weights,i),knee=smooth((-.20-y)/.36),ankle=.3*smooth((-.68-y)/.20);
+  for(let j=0;j<22;j++)f[j]*=1-amount;
+  for(const [portion,th,kn,ft] of [[side[i],14,15,16],[1-side[i],18,19,20]]){
+   f[th]+=amount*portion*(1-knee);f[kn]+=amount*portion*knee*(1-ankle);f[ft]+=amount*portion*knee*ankle;
+  }
+  sparse(f,joints,weights,i);
+ }
+ return corrected;
+}
 export function sorceressCastingHand([x,y]){return x>.38&&y>.40;}
-const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],t=(joint,axis,angles)=>({joint,axis,angles});
-export const SORCERESS_PROFILES=[
- {name:'SorceressIdle',duration:2.8,tracks:[t('Spine1',X,[0,.025,0,-.025,0]),t('Head',Y,[0,.04,0,-.04,0]),t('LeftForeArm',X,[0,.025,0,-.025,0])]},
- {name:'SorceressWalk',duration:1.25,tracks:[t('LeftUpLeg',X,[0,.20,0,-.20,0]),t('RightUpLeg',X,[0,-.20,0,.20,0]),t('LeftLeg',X,[0,.08,0,.02,0]),t('RightLeg',X,[0,.02,0,.08,0]),t('LeftArm',X,[0,-.035,0,.035,0]),t('Spine1',Y,[0,-.025,0,.025,0])]},
- {name:'SorceressRun',duration:.86,tracks:[t('LeftUpLeg',X,[0,.31,0,-.31,0]),t('RightUpLeg',X,[0,-.31,0,.31,0]),t('LeftLeg',X,[0,.12,0,.025,0]),t('RightLeg',X,[0,.025,0,.12,0]),t('LeftArm',X,[0,-.06,0,.06,0]),t('Spine1',Y,[0,-.035,0,.035,0])]},
- {name:'SorceressCast',duration:1.22,times:[0,.24,.56,.82,1],tracks:[t('Hips',Y,[0,-.10,.21,.055,0]),t('Spine1',Y,[0,-.07,.12,.03,0]),t('LeftArm',Z,[0,.16,.36,.09,0]),t('LeftForeArm',X,[0,-.20,-.35,-.09,0]),t('LeftHand',Y,[0,.08,.18,.04,0]),t('RightArm',X,[0,-.04,.08,.02,0]),t('Head',X,[0,-.03,.04,.01,0])]},
- {name:'SorceressCastLong',duration:2.15,times:[0,.30,.65,.87,1],tracks:[t('Hips',Y,[0,.10,-.19,-.045,0]),t('Spine1',X,[0,-.06,.13,.025,0]),t('LeftArm',X,[0,-.16,-.37,-.10,0]),t('LeftForeArm',Z,[0,.16,.29,.08,0]),t('LeftHand',Y,[0,-.07,-.20,-.03,0]),t('RightArm',X,[0,-.07,-.12,.03,0]),t('Head',Y,[0,.04,-.05,-.02,0])]},
- {name:'SorceressHit',duration:.54,tracks:[t('Spine1',X,[0,-.13,.04,0,0]),t('Head',X,[0,-.07,.03,0,0]),t('LeftArm',Z,[0,.065,.02,0,0])]}
-];
+// Motion is defined once in sorceress-qualified-motion.mjs.
+import {SORCERESS_QUALIFIED_MOTION} from './sorceress-qualified-motion.mjs';
+export const SORCERESS_PROFILES=SORCERESS_QUALIFIED_MOTION.map(r=>r.selectedProfile);
