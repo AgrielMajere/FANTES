@@ -1,4 +1,4 @@
-// Single motion set. Combat timing retained from CI 50251252682; locomotion is requalified against the corrected exported skin.
+// Single motion set; locomotion carries the staff slightly outward to clear the robe.
 export const SORCERESS_QUALIFIED_MOTION=[
   {
     "name": "SorceressIdle",
@@ -158,12 +158,28 @@ export const SORCERESS_QUALIFIED_MOTION=[
             -0.025,
             0
           ]
+        },
+        {
+          "joint": "RightHand",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "angles": [
+            -0.035,
+            -0.055,
+            -0.035,
+            -0.055,
+            -0.035
+          ]
         }
       ]
     },
     "castRatio": null,
     "gaitRatio": null,
     "trackScales": [
+      1,
       1,
       1,
       1,
@@ -268,12 +284,28 @@ export const SORCERESS_QUALIFIED_MOTION=[
             0.025,
             0
           ]
+        },
+        {
+          "joint": "RightHand",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "angles": [
+            -0.06,
+            -0.085,
+            -0.06,
+            -0.085,
+            -0.06
+          ]
         }
       ]
     },
     "castRatio": null,
     "gaitRatio": null,
     "trackScales": [
+      1,
       1,
       1,
       1,
