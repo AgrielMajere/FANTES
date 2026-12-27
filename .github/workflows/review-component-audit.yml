@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [development/isometric-world]
-    paths: ['.github/workflows/review-component-audit.yml','scripts/prepare-dragon-components.mjs','scripts/prepare-hero-rigging.mjs','scripts/hero-surface-components.mjs','scripts/samurai-qualified-motion.mjs','src/samurai-preview.mjs','scripts/sorceress-qualified-motion.mjs','scripts/audit-sorceress-clearance.py','scripts/audit-viking-clearance.py','scripts/viking-cape.mjs','src/sorceress-preview.mjs','src/hunter-preview.mjs','scripts/hunter-rig.mjs','scripts/build-hunter-rig-pilot.mjs','test/hunter-rig.test.mjs','src/viking-preview.mjs','scripts/viking-rig.mjs','scripts/build-viking-rig-pilot.mjs','test/viking-rig.test.mjs','scripts/sorceress-rig.mjs','scripts/build-sorceress-rig-pilot.mjs','scripts/samurai-rig.mjs','scripts/build-samurai-rig-pilot.mjs','scripts/elf-warrior-rig.mjs','scripts/build-elf-warrior-rig-pilot.mjs','test/elf-warrior-rig.test.mjs','test/hero-surface-components.test.mjs','scripts/hero-rig-geometry.mjs','scripts/hero-pilot-skin.mjs','scripts/build-hero-rig-pilot.mjs','scripts/audit-hero-deformation.mjs','scripts/hero-blade-topology.mjs','scripts/prepare-hero-blade-split.mjs','scripts/hero-seam-closure.mjs','scripts/prepare-hero-blade-closure.mjs','src/pilot-equipment.mjs','scripts/hero-blade-grip-cut.mjs','scripts/prepare-hero-equipment-body.mjs','scripts/elf-mage-rig.mjs','scripts/elf-mage-face-texture.mjs','scripts/build-elf-mage-rig-pilot.mjs','scripts/giant-rig.mjs','scripts/build-giant-rig-pilot.mjs','scripts/surface-weight-diffusion.mjs']
+    paths: ['.github/workflows/review-component-audit.yml','scripts/prepare-dragon-components.mjs','scripts/prepare-hero-rigging.mjs','scripts/hero-surface-components.mjs','scripts/samurai-qualified-motion.mjs','src/samurai-preview.mjs','scripts/sorceress-qualified-motion.mjs','scripts/audit-sorceress-clearance.py','scripts/audit-viking-clearance.py','scripts/viking-cape.mjs','scripts/viking-weapon-split.mjs','scripts/prepare-viking-weapon.mjs','scripts/audit-viking-weapon.py','src/sorceress-preview.mjs','src/hunter-preview.mjs','scripts/hunter-rig.mjs','scripts/build-hunter-rig-pilot.mjs','test/hunter-rig.test.mjs','src/viking-preview.mjs','scripts/viking-rig.mjs','scripts/build-viking-rig-pilot.mjs','test/viking-rig.test.mjs','scripts/sorceress-rig.mjs','scripts/build-sorceress-rig-pilot.mjs','scripts/samurai-rig.mjs','scripts/build-samurai-rig-pilot.mjs','scripts/elf-warrior-rig.mjs','scripts/build-elf-warrior-rig-pilot.mjs','test/elf-warrior-rig.test.mjs','test/hero-surface-components.test.mjs','scripts/hero-rig-geometry.mjs','scripts/hero-pilot-skin.mjs','scripts/build-hero-rig-pilot.mjs','scripts/audit-hero-deformation.mjs','scripts/hero-blade-topology.mjs','scripts/prepare-hero-blade-split.mjs','scripts/hero-seam-closure.mjs','scripts/prepare-hero-blade-closure.mjs','src/pilot-equipment.mjs','scripts/hero-blade-grip-cut.mjs','scripts/prepare-hero-equipment-body.mjs','scripts/elf-mage-rig.mjs','scripts/elf-mage-face-texture.mjs','scripts/build-elf-mage-rig-pilot.mjs','scripts/giant-rig.mjs','scripts/build-giant-rig-pilot.mjs','scripts/surface-weight-diffusion.mjs']
 permissions:
   contents: read
 jobs:
@@ -236,7 +236,7 @@ jobs:
 
   viking-rig-pilot:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -255,6 +255,14 @@ jobs:
         with:
           name: FANTES-viking-rig-pilot
           path: viking-rig-pilot/
+          if-no-files-found: warn
+      - run: node scripts/prepare-viking-weapon.mjs
+      - run: blender -b --python-exit-code 1 --python scripts/audit-viking-weapon.py -- viking-weapon-staging/viking-weapon-staging.glb
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: FANTES-viking-weapon-staging-not-playable
+          path: viking-weapon-staging/
           if-no-files-found: warn
 
   hunter-rig-pilot:
