@@ -50,8 +50,9 @@ BODIES[ELF_MAGE_PREVIEW.body]={...BODIES[ELF_MAGE_ENGINE_BODY],previewOnly:false
 BODIES[APPRENTICE_PREVIEW.body]={file:APPRENTICE_PREVIEW.asset.replace(/\.glb$/,''),height:1.75,yaw:0,bbox:true,nativeClips:APPRENTICE_ENGINE_CLIPS,pilotEngine:true,apprenticeEngine:true,previewOnly:false};
 if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)BODIES[APPRENTICE_ENGINE_BODY]={...BODIES[APPRENTICE_PREVIEW.body],previewOnly:true};
 
-// Private sorceress native controller, compiled only into diagnostic worlds.
-if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)BODIES[SORCERESS_ENGINE_BODY]={file:SORCERESS_PREVIEW.asset.replace(/\.glb$/,''),height:1.8,yaw:0,bbox:true,nativeClips:SORCERESS_ENGINE_CLIPS,pilotEngine:true,sorceressEngine:true,previewOnly:true};
+// Persistent hero uses the audited native controller; test identity is private.
+BODIES[SORCERESS_PREVIEW.body]={file:SORCERESS_PREVIEW.asset.replace(/\.glb$/,''),height:1.8,yaw:0,bbox:true,nativeClips:SORCERESS_ENGINE_CLIPS,pilotEngine:true,sorceressEngine:true,previewOnly:false};
+if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)BODIES[SORCERESS_ENGINE_BODY]={...BODIES[SORCERESS_PREVIEW.body],previewOnly:true};
 // Private crossbow pilot: never register this body in release builds.
 if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)BODIES[HUNTER_ENGINE_BODY]={file:HUNTER_PREVIEW.asset.replace(/\.glb$/,''),height:1.8,yaw:0,bbox:true,nativeClips:HUNTER_ENGINE_CLIPS,pilotEngine:true,hunterEngine:true,previewOnly:true};
 BODIES[GIANT_ENGINE_BODY]={file:GIANT_PREVIEW.asset.replace(/\.glb$/,''),height:3.2,yaw:0,bbox:true,nativeClips:GIANT_ENGINE_CLIPS,pilotEngine:true,giantEngine:true,previewOnly:true};

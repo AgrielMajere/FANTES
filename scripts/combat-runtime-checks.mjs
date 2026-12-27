@@ -1,5 +1,5 @@
 import {stageCombatFixture} from './combat-fixture.mjs';
-import {SORCERESS_ENGINE_BODY,SORCERESS_ENGINE_CLIPS,SORCERESS_IMPACT,SORCERESS_STAFF_SOCKET} from '../src/sorceress-preview.mjs';
+import {SORCERESS_PREVIEW,SORCERESS_ENGINE_BODY,SORCERESS_ENGINE_CLIPS,SORCERESS_IMPACT,SORCERESS_STAFF_SOCKET} from '../src/sorceress-preview.mjs';
 import {APPRENTICE_STAFF_SOCKET,APPRENTICE_PREVIEW,APPRENTICE_ENGINE_BODY,APPRENTICE_ENGINE_CLIPS,APPRENTICE_IMPACT} from '../src/apprentice-preview.mjs';
 
 // Actual keyboard skill and model lifecycle, isolated from unrelated NPC
@@ -75,8 +75,8 @@ export async function checkTargeting(page){
 export function checkApprenticeCombat(page,{playable=false}={}){
  return checkNativeMageCombat(page,{label:'apprentice',body:playable?APPRENTICE_PREVIEW.body:APPRENTICE_ENGINE_BODY,switcher:'testApprenticeAppearance',clips:APPRENTICE_ENGINE_CLIPS,impact:APPRENTICE_IMPACT,socket:APPRENTICE_STAFF_SOCKET,playable});
 }
-export function checkSorceressCombat(page){
- return checkNativeMageCombat(page,{label:'sorceress',body:SORCERESS_ENGINE_BODY,switcher:'testSorceressAppearance',clips:SORCERESS_ENGINE_CLIPS,impact:SORCERESS_IMPACT,socket:SORCERESS_STAFF_SOCKET,playable:false});
+export function checkSorceressCombat(page,{playable=false}={}){
+ return checkNativeMageCombat(page,{label:'sorceress',body:playable?SORCERESS_PREVIEW.body:SORCERESS_ENGINE_BODY,switcher:'testSorceressAppearance',clips:SORCERESS_ENGINE_CLIPS,impact:SORCERESS_IMPACT,socket:SORCERESS_STAFF_SOCKET,playable});
 }
 async function checkNativeMageCombat(page,{label,body,switcher,clips,impact,socket,playable}){
  const setup=await page.evaluate(async ({playable,switcher,socket})=>{

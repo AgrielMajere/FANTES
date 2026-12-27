@@ -1,3 +1,5 @@
+import {sorceressClassCompatible} from '../sorceress-preview.mjs';
+import {apprenticeClassCompatible} from '../apprentice-preview.mjs';
 import {elfMageClassCompatible} from '../elf-mage-preview.mjs';
 import {createHero, type Hero} from '../domain/hero.ts';
 import type {HeroClassId} from '../content/classes.ts';
@@ -15,6 +17,7 @@ export class OpeningFlow {
 
   async createAndChooseHero(input: {name: string; classId: HeroClassId; model?:string}): Promise<Hero> {
     if(!elfMageClassCompatible(input.model,input.classId))throw new Error('Ельф-маг доступний лише для класу Мислитель.');
+    if(!sorceressClassCompatible(input.model,input.classId)||!apprenticeClassCompatible(input.model,input.classId))throw new Error('Цей маг доступний лише для класу Мислитель.');
     const hero = createHero(input);
     if(input.model) hero.appearance={preset:input.model,palette:'original'};
     await this.repository.add(hero);

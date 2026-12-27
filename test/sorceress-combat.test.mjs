@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {SORCERESS_PREVIEW,SORCERESS_ENGINE_BODY,SORCERESS_ENGINE_CLIPS,SORCERESS_IMPACT,sorceressStaffQualified,sorceressPreviewQualified,sorceressGaitQualified} from '../src/sorceress-preview.mjs';
+import {SORCERESS_PLAYABLE,sorceressClassCompatible,sorceressEngineClassCompatible,SORCERESS_PREVIEW,SORCERESS_ENGINE_BODY,SORCERESS_ENGINE_CLIPS,SORCERESS_IMPACT,sorceressStaffQualified,sorceressPreviewQualified,sorceressGaitQualified} from '../src/sorceress-preview.mjs';
 import {SORCERESS_QUALIFIED_MOTION} from '../scripts/sorceress-qualified-motion.mjs';
 import {HERO_CANDIDATE_IDS} from '../src/review-heroes.mjs';
 import {MODELS} from '../src/model-catalog.mjs';
-test('sorceress uses the single qualified clip set and authored impact keyframes, privately',()=>{
- assert(HERO_CANDIDATE_IDS.has(SORCERESS_PREVIEW.body));assert(!MODELS.some(m=>m.id===SORCERESS_PREVIEW.body||m.id===SORCERESS_ENGINE_BODY));
+test('sorceress uses the single qualified clip set and authored impact keyframes, with mage-only persistent identity',()=>{
+ assert(!HERO_CANDIDATE_IDS.has(SORCERESS_PREVIEW.body));assert.equal(MODELS.filter(m=>m.id===SORCERESS_PLAYABLE.id).length,1);assert(!MODELS.some(m=>m.id===SORCERESS_ENGINE_BODY));
+ assert(sorceressClassCompatible(SORCERESS_PREVIEW.body,'thinker'));assert(!sorceressClassCompatible(SORCERESS_PREVIEW.body,'strongman'));assert(!sorceressClassCompatible(SORCERESS_ENGINE_BODY,'thinker'));
+ assert(sorceressEngineClassCompatible(SORCERESS_PREVIEW.body,'mage'));assert(!sorceressEngineClassCompatible(SORCERESS_PREVIEW.body,'warrior'));assert(!sorceressEngineClassCompatible(SORCERESS_ENGINE_BODY,'archer'));
  assert.deepEqual(new Set(Object.values(SORCERESS_ENGINE_CLIPS)),new Set(SORCERESS_PREVIEW.clips));
  for(const anim of ['Cast','CastLong'])assert.equal(SORCERESS_QUALIFIED_MOTION.find(x=>x.name===SORCERESS_ENGINE_CLIPS[anim]).selectedProfile.times[2],SORCERESS_IMPACT[anim]);
 });

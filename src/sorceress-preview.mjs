@@ -6,6 +6,9 @@ export const SORCERESS_PREVIEW=Object.freeze({
 });
 // Native test body is never exposed to hero creation or persistence.
 export const SORCERESS_ENGINE_BODY='nm_review_mint_female_sorceress_engine_pilot';
+export const SORCERESS_PLAYABLE=Object.freeze({id:SORCERESS_PREVIEW.body,name:'Чаклунка',group:'Герої',classId:'thinker',engineClass:'mage'});
+export const sorceressClassCompatible=(body,cls)=>body!==SORCERESS_ENGINE_BODY&&(body!==SORCERESS_PLAYABLE.id||cls==='thinker');
+export const sorceressEngineClassCompatible=(body,cls)=>![SORCERESS_PLAYABLE.id,SORCERESS_ENGINE_BODY].includes(body)||cls==='mage';
 export const SORCERESS_STAFF_SOCKET='FANTES_SorceressStaffEmission';
 export const SORCERESS_ENGINE_CLIPS=Object.freeze({Idle:'SorceressIdle',Walk:'SorceressWalk',Run:'SorceressRun',Cast:'SorceressCast',CastLong:'SorceressCastLong',Raise:'SorceressCastLong',Hit:'SorceressHit',HitB:'SorceressHit',Death:'PilotDeath',DeathB:'PilotDeath',Interact:'SorceressCast',Cheer:'SorceressIdle'});
 export const SORCERESS_IMPACT=Object.freeze({Cast:.56,CastLong:.65,Raise:.65});
@@ -14,7 +17,7 @@ export function sorceressStaffQualified(s){
  return s?.count===98&&Array.isArray(s.point)&&s.point.length===3&&s.point.every((v,i)=>Number.isFinite(v)&&Math.abs(v-point[i])<.0005)&&Array.isArray(s.offset)&&s.offset.length===3&&s.offset.every((v,i)=>Number.isFinite(v)&&Math.abs(v-offset[i])<.0005);
 }
 export function sorceressPreviewModel(m){
- return {...m,body:SORCERESS_PREVIEW.body,name:'Чаклунка',category:'Герої',aliases:[...new Set([...(m.aliases||[]),SORCERESS_PREVIEW.modelId])],kind:'archive',url:'./models/'+SORCERESS_PREVIEW.asset,sorceressRig:true,skins:1,static:false,animations:SORCERESS_PREVIEW.clips,worldLocation:'Створення персонажа · 7 анімацій · візуальна перевірка · не доступна для гри'};
+ return {...m,body:SORCERESS_PREVIEW.body,name:'Чаклунка',category:'Герої',aliases:[...new Set([...(m.aliases||[]),SORCERESS_PREVIEW.modelId])],kind:'archive',url:'./models/'+SORCERESS_PREVIEW.asset,sorceressRig:true,skins:1,static:false,animations:SORCERESS_PREVIEW.clips,worldLocation:'Створення персонажа · Мислитель · оригінальний посох',integrated:true};
 }
 export function sorceressGaitQualified(gait){
  return Array.isArray(gait)&&gait.length===2&&[['SorceressWalk',.075],['SorceressRun',.10]].every(([name,minimum])=>gait.some(c=>c.name===name&&[c.leftRatio,c.rightRatio].every(v=>Number.isFinite(v)&&v>=minimum)));

@@ -358,12 +358,12 @@ try{
  await samuraiSlow.click({timeout:60000});
  if(await host.getAttribute('data-samurai-speed')!=='1')throw Error('Samurai normal speed restore');
  console.log('PASS samurai creation preview, seven clips, slow motion, replay and locked gameplay');
- await page.locator('[data-action=hero-candidate][data-model="'+SORCERESS_PREVIEW.body+'"]').click({timeout:60000});
+ await page.locator('[data-action=model][data-model="'+SORCERESS_PREVIEW.body+'"]').click({timeout:60000});
  const sorceressSelect=page.getByRole('combobox',{name:'Пробна анімація чаклунки'});
  await sorceressSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
  if((await sorceressSelect.locator('option').allTextContents()).join(',')!==SORCERESS_PREVIEW.clips.join(','))throw Error('Sorceress creation clip mapping');
  await page.locator('#hero-name').fill('Sorceress preview audit');
- if(!await page.locator('#create-submit').isDisabled())throw Error('Sorceress unlocked prematurely');
+ if(await page.locator('#create-submit').isDisabled()||await page.locator('#combat-class').inputValue()!=='thinker')throw Error('Sorceress mage selection');
  for(const name of SORCERESS_PREVIEW.clips)await sorceressSelect.selectOption({label:name});
  await page.getByRole('button',{name:'Повторити рух',exact:true}).click({timeout:60000});
  if(await host.getAttribute('data-sorceress-finished')!=='false')throw Error('Sorceress death replay');
@@ -371,10 +371,11 @@ try{
  const sorceressSlow=page.getByRole('button',{name:'Уповільнити рух чаклунки'});
  await sorceressSlow.click({timeout:60000});
  if(await host.getAttribute('data-sorceress-speed')!=='0.5'||await sorceressSlow.getAttribute('aria-pressed')!=='true')throw Error('Sorceress slow motion');
- if(await page.getByRole('button',{name:'Оригінал',exact:true}).count()||!await page.locator('#create-submit').isDisabled())throw Error('Sorceress comparison or lock failed');
+ if(await page.getByRole('button',{name:'Оригінал',exact:true}).count()||await page.locator('#create-submit').isDisabled())throw Error('Sorceress comparison or playable state failed');
  await sorceressSlow.click({timeout:60000});
  if(await host.getAttribute('data-sorceress-speed')!=='1')throw Error('Sorceress normal speed restore');
- console.log('PASS sorceress creation preview, seven clips, slow motion, replay and locked gameplay');
+ await page.locator('#combat-class').selectOption('strongman');if(!await page.locator('#create-submit').isDisabled())throw Error('Sorceress incompatible class accepted');await page.locator('#combat-class').selectOption('thinker');
+ console.log('PASS sorceress creation preview, seven clips, slow motion, replay and mage-only selection');
  await page.locator('[data-action=hero-candidate][data-model="'+VIKING_PREVIEW.body+'"]').click({timeout:60000});
  const vikingSelect=page.getByRole('combobox',{name:'Пробна анімація вікінгки'});
  await vikingSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});

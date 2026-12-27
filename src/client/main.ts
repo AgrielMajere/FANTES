@@ -1,6 +1,7 @@
 import {ELF_WARRIOR_PREVIEW} from '../elf-warrior-preview.mjs';
 import {GIANT_PREVIEW} from '../giant-preview.mjs';
 import {ELF_MAGE_PREVIEW,elfMageClassCompatible} from '../elf-mage-preview.mjs';
+import {SORCERESS_PREVIEW,sorceressClassCompatible} from '../sorceress-preview.mjs';
 import {APPRENTICE_PREVIEW,apprenticeClassCompatible} from '../apprentice-preview.mjs';
 import './styles.css';
 import {heroUrl} from '../rooms.mjs';
@@ -58,7 +59,7 @@ function header(title:string,eyebrow:string){return `<header class="screen-heade
 function classPicker(){return `<nav class="class-picker" aria-label="Клас персонажа">${HERO_CLASSES.map(c=>`<button data-action="class" data-class="${c.id}" class="class-option ${classId===c.id?'active':''}" aria-pressed="${classId===c.id}"><span class="class-thumb">${portrait(c.id)}</span><span><strong>${c.name}</strong><small>${visuals[c.id].attribute}</small></span><span class="class-symbol">${classIcon(c.id)}</span></button>`).join('')}</nav>`;}
 const PICKABLE_MODELS=baseCatalog(MODELS);
 const isHeroCandidate=()=>HERO_CANDIDATE_IDS.has(modelId);
-const incompatibleModel=()=>!elfMageClassCompatible(modelId,classId)||!apprenticeClassCompatible(modelId,classId);
+const incompatibleModel=()=>!elfMageClassCompatible(modelId,classId)||!apprenticeClassCompatible(modelId,classId)||!sorceressClassCompatible(modelId,classId);
 function modelPicker(){return `<nav class="model-catalog" aria-label="3D-персонажі">${[...new Set(PICKABLE_MODELS.map(m=>m.group))].map(group=>`<div class="model-group">${esc(group)}</div>${PICKABLE_MODELS.filter(m=>m.group===group).map(m=>`<button class="model-option ${modelId===m.id?'active':''}" data-action="model" data-model="${esc(m.id)}" aria-pressed="${modelId===m.id}">${esc(m.name)}</button>`).join('')}`).join('')}<div class="model-group">Майбутні герої · 3D-перегляд</div>${REVIEW_HERO_CANDIDATES.filter(h=>HERO_CANDIDATE_IDS.has(h.id)).map(h=>`<button class="model-option ${modelId===h.id?'active':''}" data-action="hero-candidate" data-model="${esc(h.id)}" aria-pressed="${modelId===h.id}">${esc(h.name)} · перегляд</button>`).join('')}</nav>`;}
 function showcase(id:HeroClassId,detail=''){return `<div class="portrait-stage" style="--class-color:${visuals[id].color}"><div class="portrait-light"></div><div class="portrait-border"></div><div class="hero-viewer" aria-label="Інтерактивний 3D-перегляд"></div><span class="stage-sigil" aria-hidden="true">${classIcon(id)}</span>${detail}</div>`;}
 function createScreen(){
@@ -131,7 +132,7 @@ async function action(button:HTMLElement){
   if(command==='new-class'||command==='class'){
     if(isHeroClassId(button.dataset.class)){classId=button.dataset.class;modelId=defaultModel(classId);route(`create/${classId}`);}
   }
-  if((command==='model'&&PICKABLE_MODELS.some(m=>m.id===button.dataset.model))||(command==='hero-candidate'&&HERO_CANDIDATE_IDS.has(button.dataset.model||''))){modelId=button.dataset.model!;if(modelId===ELF_MAGE_PREVIEW.body||modelId===APPRENTICE_PREVIEW.body){classId='thinker';history.replaceState(null,'','#/create/thinker');}const y=app.querySelector('.model-catalog')?.scrollTop||0;render();const nav=app.querySelector('.model-catalog');if(nav)nav.scrollTop=y;}
+  if((command==='model'&&PICKABLE_MODELS.some(m=>m.id===button.dataset.model))||(command==='hero-candidate'&&HERO_CANDIDATE_IDS.has(button.dataset.model||''))){modelId=button.dataset.model!;if(modelId===ELF_MAGE_PREVIEW.body||modelId===APPRENTICE_PREVIEW.body||modelId===SORCERESS_PREVIEW.body){classId='thinker';history.replaceState(null,'','#/create/thinker');}const y=app.querySelector('.model-catalog')?.scrollTop||0;render();const nav=app.querySelector('.model-catalog');if(nav)nav.scrollTop=y;}
   if(command==='preview'){previewId=button.dataset.id??null;render();}
   if(command==='select'&&flow&&button.dataset.id){
     busy=true;

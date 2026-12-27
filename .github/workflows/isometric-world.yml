@@ -8,7 +8,7 @@ permissions:
 jobs:
   build:
     # Do not publish newly selectable mages unless their actual persistent worlds and gallery tests pass.
-    needs: [elf-mage-combat, apprentice-combat, review-gallery]
+    needs: [elf-mage-combat, apprentice-combat, sorceress-combat, review-gallery]
     concurrency:
       group: fantes-preview-publish
       cancel-in-progress: false
@@ -149,7 +149,7 @@ jobs:
 
   sorceress-combat:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 25
     env:
       FANTES_TEST_WORLD: sorceress-combat-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
@@ -161,6 +161,9 @@ jobs:
       - run: npm ci
       - run: npm run assets
       - run: npm run build
+      - name: Install Blender and glTF importer dependency
+        run: sudo apt-get update -qq && sudo apt-get install -y blender python3-numpy
+      - run: blender -b --python-exit-code 1 --python scripts/audit-sorceress-clearance.py -- dist/models/sorceress-rig-preview.glb
       - run: npx playwright-core install --with-deps chromium
       - run: node scripts/test-sorceress-combat.mjs
 
