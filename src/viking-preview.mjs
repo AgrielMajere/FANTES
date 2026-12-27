@@ -4,6 +4,12 @@ export const VIKING_PREVIEW=Object.freeze({
  sourceAsset:'review_ffc0fcefcf21274e757d.glb',asset:'viking-rig-preview.glb',sourceBlob:'29e3c867014ab813c8d7b1acd77ad01c46f2cac0',
  vertices:16605,joints:22,clips:Object.freeze(["VikingIdle","VikingWalk","VikingRun","VikingStrike","VikingGuard","VikingHit","PilotDeath"])
 });
+// Private outdoor warrior pilot. Not selectable or persistable.
+export const VIKING_ENGINE_BODY='nm_review_mint_female_viking_warrior_engine_pilot';
+export const VIKING_ENGINE_CLIPS=Object.freeze({Idle:'VikingIdle',CombatIdle:'VikingIdle',Walk:'VikingWalk',Run:'VikingRun',Attack1H:'VikingStrike',Slash:'VikingStrike',SlashH:'VikingStrike',Attack2H:'VikingStrike',Block:'VikingGuard',Blocking:'VikingGuard',Cheer:'VikingGuard',Hit:'VikingHit',HitB:'VikingHit',Death:'PilotDeath',DeathB:'PilotDeath'});
+// Impact matches the authored strike key, not the legacy retargeted clip fraction.
+export const VIKING_IMPACT=Object.freeze({Attack1H:.53,Slash:.53,SlashH:.53,Attack2H:.53,Cheer:.46});
+export const vikingEngineSupports=action=>Object.hasOwn(VIKING_ENGINE_CLIPS,action);
 export function vikingPreviewModel(m){
  return {...m,body:VIKING_PREVIEW.body,name:'Вікінгка',category:'Герої',aliases:[...new Set([...(m.aliases||[]),VIKING_PREVIEW.modelId])],kind:'archive',url:'./models/'+VIKING_PREVIEW.asset,vikingRig:true,skins:1,static:false,animations:VIKING_PREVIEW.clips,worldLocation:'Створення персонажа · 7 анімацій · візуальна перевірка · не доступна для гри'};
 }

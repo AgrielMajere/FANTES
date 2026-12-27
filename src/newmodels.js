@@ -1,3 +1,4 @@
+import {VIKING_PREVIEW,VIKING_ENGINE_BODY,VIKING_ENGINE_CLIPS} from './viking-preview.mjs';
 import {GIANT_PREVIEW,GIANT_ENGINE_BODY,GIANT_ENGINE_CLIPS} from './giant-preview.mjs';
 import {ELF_MAGE_PREVIEW,ELF_MAGE_ENGINE_BODY,ELF_MAGE_ENGINE_CLIPS} from './elf-mage-preview.mjs';
 import {SORCERESS_PREVIEW,SORCERESS_ENGINE_BODY,SORCERESS_ENGINE_CLIPS} from './sorceress-preview.mjs';
@@ -56,3 +57,6 @@ if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)BODIES[SORC
 // Private crossbow pilot: never register this body in release builds.
 if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)BODIES[HUNTER_ENGINE_BODY]={file:HUNTER_PREVIEW.asset.replace(/\.glb$/,''),height:1.8,yaw:0,bbox:true,nativeClips:HUNTER_ENGINE_CLIPS,pilotEngine:true,hunterEngine:true,previewOnly:true};
 BODIES[GIANT_ENGINE_BODY]={file:GIANT_PREVIEW.asset.replace(/\.glb$/,''),height:3.2,yaw:0,bbox:true,nativeClips:GIANT_ENGINE_CLIPS,pilotEngine:true,giantEngine:true,previewOnly:true};
+
+// The fitted original sword and shield are already part of this native model.
+if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)BODIES[VIKING_ENGINE_BODY]={file:VIKING_PREVIEW.asset.replace(/\.glb$/,''),height:1.8,yaw:0,bbox:true,nativeClips:VIKING_ENGINE_CLIPS,pilotEngine:true,vikingEngine:true,previewOnly:true};

@@ -51,3 +51,18 @@ test('outward weapon fit rotates rigidly around the proximal grip and is reversi
  assert(distance(f(r,{inverse:true}),a)<1e-9);
  assert(Math.abs(Math.hypot(...f([1,0,0],{normal:true}))-1)<1e-9);
 });
+test('Viking private native controller maps only authored actions and stays outside creation',async()=>{
+ const {VIKING_ENGINE_BODY,VIKING_ENGINE_CLIPS,VIKING_IMPACT,VIKING_PREVIEW,vikingEngineSupports}=await import('../src/viking-preview.mjs');
+ const {HERO_CANDIDATE_IDS,REVIEW_HERO_CANDIDATES}=await import('../src/review-heroes.mjs');
+ assert(HERO_CANDIDATE_IDS.has(VIKING_PREVIEW.body));assert(!REVIEW_HERO_CANDIDATES.some(h=>h.id===VIKING_ENGINE_BODY));
+ assert(Object.values(VIKING_ENGINE_CLIPS).every(n=>VIKING_PREVIEW.clips.includes(n)));assert(!vikingEngineSupports('Spin'));assert(!vikingEngineSupports('Cast'));
+ for(const name of ['Attack1H','Slash','SlashH','Attack2H'])assert.equal(VIKING_IMPACT[name],.53);
+});
+
+test('release builds do not register the private Viking combat body',async()=>{
+ const {VIKING_ENGINE_BODY,VIKING_PREVIEW}=await import('../src/viking-preview.mjs');
+ const old=globalThis.window;globalThis.window={};
+ try{const {BODIES}=await import('../src/figures.js');await import('../src/newmodels.js');
+ assert(!BODIES[VIKING_ENGINE_BODY]);assert.equal(BODIES[VIKING_PREVIEW.body].previewOnly,true);}
+ finally{if(old===undefined)delete globalThis.window;else globalThis.window=old;}
+});

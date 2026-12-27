@@ -1,3 +1,4 @@
+import {VIKING_IMPACT,vikingEngineSupports} from './viking-preview.mjs';
 import {GIANT_CLUB_SOCKET} from './giant-club-contact.mjs';
 import {GIANT_IMPACT} from './giant-preview.mjs';
 import {ELF_MAGE_IMPACT} from './elf-mage-preview.mjs';
@@ -482,11 +483,12 @@ export async function make(spec){
   // one-shot action that returns to `back` afterwards; `hitAt` fraction triggers onHit
   function oneShot(name, o){
     o = o || {};
+    if(def.vikingEngine&&(!vikingEngineSupports(name)||!clipFrom(R,name)))return 0;
     const a = play(name, { once: true, fade: o.fade == null ? .12 : o.fade, speed: o.speed, restart: true }); if(!a) { o.onHit && o.onHit(); o.onDone && o.onDone(); return 0; }
     const dur = a.getClip().duration/(o.speed || 1);
     // Native mage casts keep the action locked until the completion callback.
     // A late hit reaction must not overwrite a still-pending cast callback.
-    const nativeImpact=def.giantEngine?GIANT_IMPACT[name]:def.elfMageEngine?ELF_MAGE_IMPACT[name]:def.apprenticeEngine?APPRENTICE_IMPACT[name]:def.hunterEngine?HUNTER_IMPACT[name]:def.sorceressEngine?SORCERESS_IMPACT[name]:undefined;
+    const nativeImpact=def.giantEngine?GIANT_IMPACT[name]:def.elfMageEngine?ELF_MAGE_IMPACT[name]:def.apprenticeEngine?APPRENTICE_IMPACT[name]:def.hunterEngine?HUNTER_IMPACT[name]:def.sorceressEngine?SORCERESS_IMPACT[name]:def.vikingEngine?VIKING_IMPACT[name]:undefined;
     locked = dur*(nativeImpact!=null?1:(o.lockFrac || .92));
     onceCb = { name, t: 0, dur, hitAt: dur*(nativeImpact!=null?nativeImpact:(o.hitAt == null ? .45 : o.hitAt)), hit: o.onHit, done: o.onDone, hitFired: false, back: o.back, keep: o.keep };
     return dur;
@@ -506,7 +508,8 @@ export async function make(spec){
   const clubSocket=def.giantEngine?obj.getObjectByName(GIANT_CLUB_SOCKET):null;
   if(def.giantEngine&&(!clubSocket||clubSocket.parent?.name!=='RightHand'))throw Error('Missing giant club head socket');
   const inst = {
-    obj: wrap, inner, body, mixer, play, oneShot, attached, height: H,pilotBlades,handFit,knightHands,knightGrip,
+    obj: wrap, inner, body, mixer, play, oneShot, attached,
+    supportsAction:def.vikingEngine?name=>vikingEngineSupports(name)&&!!clipFrom(R,name):undefined, height: H,pilotBlades,handFit,knightHands,knightGrip,
     clubHead:clubSocket?()=>{const center=clubSocket.getWorldPosition(new THREE.Vector3()),root=wrap.getWorldPosition(new THREE.Vector3()),scale=clubSocket.getWorldScale(new THREE.Vector3());return {center:center.sub(root).toArray(),radius:Math.max(Math.abs(scale.x),Math.abs(scale.y),Math.abs(scale.z))};}:undefined,
     arrowOrigin:crossbowSocket?()=>crossbowSocket.getWorldPosition(new THREE.Vector3()):undefined,
     spellOrigin:mageStaff?()=>mageStaff.getWorldPosition(new THREE.Vector3()):undefined,
@@ -525,7 +528,7 @@ export async function make(spec){
       const action=mixer.clipAction(clip);action.reset();action.enabled=true;action.setEffectiveWeight(1);action.setEffectiveTimeScale(1);action.setLoop(THREE.LoopRepeat,Infinity);action.play();cur=action;mixer.update(0);poseKnightHands(0,true);return action;
     },
     current: () => curName,
-    busy: () => locked > 0 || !!(onceCb&&((def.elfMageEngine&&ELF_MAGE_IMPACT[onceCb.name]!=null)||(def.apprenticeEngine&&APPRENTICE_IMPACT[onceCb.name]!=null)||(def.giantEngine&&GIANT_IMPACT[onceCb.name]!=null)||(def.hunterEngine&&HUNTER_IMPACT[onceCb.name]!=null)||(def.sorceressEngine&&SORCERESS_IMPACT[onceCb.name]!=null))),
+    busy: () => locked > 0 || !!(onceCb&&((def.elfMageEngine&&ELF_MAGE_IMPACT[onceCb.name]!=null)||(def.apprenticeEngine&&APPRENTICE_IMPACT[onceCb.name]!=null)||(def.giantEngine&&GIANT_IMPACT[onceCb.name]!=null)||(def.hunterEngine&&HUNTER_IMPACT[onceCb.name]!=null)||(def.sorceressEngine&&SORCERESS_IMPACT[onceCb.name]!=null)||(def.vikingEngine&&VIKING_IMPACT[onceCb.name]!=null))),
     talk(sec){ talkT = sec; }, smile(v){ smile = v; },
     update(dt, moving){
       mixer.update(dt);

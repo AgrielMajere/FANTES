@@ -348,6 +348,8 @@ export function createCombat(o){
     if(H.moonRemaining>0){ui.toast('Магічні заклинання недоступні у формі вовкулаки');return;}
     if(sk.kind==='transform'){if(hero.inst()?.busy()){H.queued=idx;return;}castMoon(sk);return;}
     const inst = hero.inst(); if(!inst)return;
+    // A private native pilot must not consume mana or deal invisible damage for an unauthored action.
+    if(inst.supportsAction&&!inst.supportsAction(sk.anim)){ui.toast('Анімація навички ще не готова');return;}
     const needT = ['melee', 'proj', 'dash', 'multi'].includes(sk.kind);
     if(needT && !validTarget(H.target,heroPos(),40)){ const n = nearestMonster(sk.kind === 'melee' ? 12 : 24); if(n) setTarget(n); else { ui.toast('Немає цілі поруч'); return; } }
     const m = H.target, p = heroPos();

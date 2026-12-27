@@ -13,17 +13,33 @@ import {REVIEW_MINOTAUR} from '../src/review-minotaur.mjs';
 import {verifyReviewAsset} from './verify-review-asset.mjs';
 // Archive manifest sha256 describes the original before texture optimization.
 // gitBlobSha pins the actual optimized bytes from the immutable archive tree.
+// Stagger concurrent CI downloads during transient archive/CDN failures, while
+// preserving exact length and Git-blob verification. Permanent failures fail fast.
+export async function downloadVerifiedReviewAsset(t,{request=fetch,sleep=ms=>new Promise(r=>setTimeout(r,ms)),jitter=()=>Math.random()*500}={}){
+ const maxAttempts=5;
+ for(let attempt=0;attempt<maxAttempts;attempt++){
+  let response,bytes,error;
+  try{
+   response=await request(TOY_SOURCE+t.sourceCommit+'/'+t.sourcePath,{signal:AbortSignal.timeout(60000)});
+   if(response.ok)bytes=Buffer.from(await response.arrayBuffer());
+   else error=Error('HTTP '+response.status);
+  }catch(e){error=e;}
+  if(bytes){
+   if(!verifyReviewAsset(bytes,t))throw Error('GLB archive blob mismatch: '+bytes.length+' bytes; expected '+t.bytes+', blob '+t.gitBlobSha);
+   return bytes;
+  }
+  const status=response?.status,transient=status==null||response?.ok||status===408||status===429||status>=500;
+  if(!transient||attempt===maxAttempts-1)throw error||Error('Empty archive response');
+  await sleep(1000*2**attempt+jitter());
+ }
+}
 export async function syncReviewToys(){
  await mkdir('public/models',{recursive:true});
  for(const t of [...TOYS,...REVIEW_STATUES,...REVIEW_BUILDINGS,...REVIEW_NPCS,...REVIEW_NPC_OUTFITS,...REVIEW_CREATURES,...REVIEW_EQUIPMENT,...REVIEW_RELICS,...REVIEW_HEROES,...REVIEW_HERO_CANDIDATES,...REVIEW_SUMMONS,MOON_FORM,...REVIEW_INTERIOR_DECOR,...REVIEW_EVENTS,REVIEW_MINOTAUR]){
   const dest='public/models/'+t.asset;
   const existing=await readFile(dest).catch(()=>null); if(existing&&verifyReviewAsset(existing,t))continue;
-  let error; for(let attempt=0;attempt<3;attempt++)try{
-   const res=await fetch(TOY_SOURCE+t.sourceCommit+'/'+t.sourcePath,{signal:AbortSignal.timeout(60000)});
-   if(!res.ok)throw Error('HTTP '+res.status);
-   const bytes=Buffer.from(await res.arrayBuffer()); if(!verifyReviewAsset(bytes,t))throw Error('GLB archive blob mismatch: '+bytes.length+' bytes; expected '+t.bytes+', blob '+t.gitBlobSha);
-   await writeFile(dest+'.tmp',bytes);await rename(dest+'.tmp',dest);error=null;break;
-  }catch(e){error=e;}
-  if(error)throw Error('Reviewed asset '+t.id+': '+error.message);
+  try{const bytes=await downloadVerifiedReviewAsset(t);await writeFile(dest+'.tmp',bytes);await rename(dest+'.tmp',dest);}
+  catch(e){throw Error('Reviewed asset '+t.id+': '+e.message,{cause:e});}
+
  }
 }
