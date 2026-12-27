@@ -24,6 +24,19 @@ export function samuraiGarmentWeights([x,y,z],indices,weights){
  if(!amount||!a||n<.05)return null;
  return Array.from(weights,(w,k)=>w*(arm(indices[k])?1-amount:1+a*amount/n));
 }
+// Preserve the fused pole while keeping the central armor skirt attached
+// to the pelvis and upper legs instead of pulling it from both knees.
+export function samuraiSkirtWeights([x,y,z],indices,weights){
+ const a=.75*smooth((.24-Math.abs(x+.035))/.14)*smooth((y+.38)/.18)*smooth((.08-y)/.18)*(1-(samuraiBladeAnchor([x,y,z])?.amount||0));
+ if(!a)return null;
+ const f=new Float64Array(22);
+ for(let k=0;k<4;k++)f[indices[k]]+=weights[k];
+ f[14]+=f[15]*a;f[18]+=f[19]*a;f[15]*=1-a;f[19]*=1-a;
+ for(let k=14;k<22;k++){const v=f[k]*a*.65;f[k]-=v;f[0]+=v;}
+ const top=Array.from({length:22},(_,i)=>i).sort((a,b)=>f[b]-f[a]||a-b).slice(0,4),sum=top.reduce((s,i)=>s+f[i],0);
+ if(!(sum>0))throw Error('Empty samurai armor weights');
+ return {indices:top,weights:top.map(i=>f[i]/sum)};
+}
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],t=(joint,axis,angles)=>({joint,axis,angles});
 export const SAMURAI_PROFILES=[
  {name:'SamuraiIdle',duration:2.6,tracks:[t('Spine1',X,[0,.025,0,-.025,0]),t('Head',Y,[0,.035,0,-.035,0])]},

@@ -1,4 +1,4 @@
-// Motion profiles selected and audited in CI 50241837719 / job 154956041672.
+// Single authored motion set; strike profiles preserved, bilateral gait requalified by the exported skin audit.
 export const SAMURAI_QUALIFIED_MOTION=[
   {
     "name": "SamuraiIdle",
@@ -47,14 +47,14 @@ export const SAMURAI_QUALIFIED_MOTION=[
   },
   {
     "name": "SamuraiWalk",
-    "scale": 0.8,
+    "scale": 1,
     "tracks": {
-      "LeftUpLeg": 0.8,
-      "RightUpLeg": 0.8,
-      "LeftLeg": 0.8,
-      "RightLeg": 0.8,
-      "LeftArm": 0.8,
-      "Spine1": 0.8
+      "LeftUpLeg": 1,
+      "RightUpLeg": 1,
+      "LeftLeg": 1,
+      "RightLeg": 1,
+      "LeftArm": 1,
+      "Spine1": 1
     },
     "variant": null,
     "selectedProfile": {
@@ -100,9 +100,9 @@ export const SAMURAI_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            0.072,
+            0.075,
             0,
-            0.020000000000000004,
+            0.015,
             0
           ]
         },
@@ -115,9 +115,9 @@ export const SAMURAI_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            0.020000000000000004,
+            0.015,
             0,
-            0.072,
+            0.075,
             0
           ]
         },
@@ -130,9 +130,9 @@ export const SAMURAI_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            -0.05600000000000001,
+            -0.035,
             0,
-            0.05600000000000001,
+            0.035,
             0
           ]
         },
@@ -145,9 +145,9 @@ export const SAMURAI_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            0.020000000000000004,
+            0.025,
             0,
-            -0.020000000000000004,
+            -0.025,
             0
           ]
         }
@@ -156,14 +156,15 @@ export const SAMURAI_QUALIFIED_MOTION=[
   },
   {
     "name": "SamuraiRun",
-    "scale": 0.5,
+    "scale": 1,
     "tracks": {
-      "LeftUpLeg": 0.5,
-      "RightUpLeg": 0.5,
-      "LeftLeg": 0.5,
-      "RightLeg": 0.5,
-      "LeftArm": 0.5,
-      "Spine1": 0.5
+      "LeftUpLeg": 1,
+      "RightUpLeg": 1,
+      "LeftLeg": 1,
+      "RightLeg": 1,
+      "LeftArm": 1,
+      "Spine1": 1,
+      "RightHand": 1
     },
     "variant": null,
     "selectedProfile": {
@@ -179,9 +180,9 @@ export const SAMURAI_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            0.185,
+            0.31,
             0,
-            -0.185,
+            -0.31,
             0
           ]
         },
@@ -194,9 +195,9 @@ export const SAMURAI_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            -0.185,
+            -0.31,
             0,
-            0.185,
+            0.31,
             0
           ]
         },
@@ -209,9 +210,9 @@ export const SAMURAI_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            0.075,
+            0.115,
             0,
-            0.015,
+            0.023000000000000003,
             0
           ]
         },
@@ -224,9 +225,9 @@ export const SAMURAI_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            0.015,
+            0.023000000000000003,
             0,
-            0.075,
+            0.115,
             0
           ]
         },
@@ -239,9 +240,9 @@ export const SAMURAI_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            -0.06,
+            -0.035,
             0,
-            0.06,
+            0.035,
             0
           ]
         },
@@ -254,9 +255,24 @@ export const SAMURAI_QUALIFIED_MOTION=[
           ],
           "angles": [
             0,
-            0.0175,
+            0.025,
             0,
-            0.0175,
+            0.025,
+            0
+          ]
+        },
+        {
+          "joint": "RightHand",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "angles": [
+            0,
+            -0.07,
+            0,
+            -0.07,
             0
           ]
         }
