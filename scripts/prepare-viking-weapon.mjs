@@ -3,6 +3,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {NodeIO} from '@gltf-transform/core';
+import {fitVikingWeapon} from './viking-weapon-fit.mjs';
 import {splitVikingWeapon} from './viking-weapon-split.mjs';
 import {closeSeams,meshEdges} from './hero-seam-closure.mjs';
 import {auditHeroDeformation} from './audit-hero-deformation.mjs';
@@ -48,6 +49,7 @@ function compact(indices,rigid,cap){
 }
 for(let i=0;i<2;i++){mesh.addPrimitive(compact(parts[i],i===1,false));mesh.addPrimitive(compact(closures[i].caps,i===1,true));}
 mesh.removePrimitive(source);source.dispose();
+const gripFit=process.argv.includes('--fit')?fitVikingWeapon(mesh.listPrimitives()):null;
 const glb=await io.writeBinary(doc),check=await io.readBinary(glb),prims=check.getRoot().listNodes().find(n=>n.getSkin()&&n.getMesh()).getMesh().listPrimitives();
 if(prims.length!==4||check.getRoot().listAnimations().length!==7)throw Error('Export integrity');
 for(const part of ['body','weapon']){
@@ -58,7 +60,7 @@ for(const part of ['body','weapon']){
 }
 const region=prims.map(p=>p.getExtras().fantesVikingPart==='weapon'?Array.from({length:p.getAttribute('POSITION').getCount()},(_,i)=>i):[]);
 const deformation=auditHeroDeformation(check,121,{recordRegion:region,recordEdges:true});
-const report={stage:'rigid-weapon-staging-not-playable',sourceSha256:hash(bytes),outputSha256:hash(glb),originalTriangles:idx.length/3,components:closures.map(r=>r.report),weaponJoint:'RightHand',weaponMorphsZero:true,deformation,warning:'Grip fitting, weapon/cape collision and gameplay qualification are outstanding. Do not publish as a playable model.'};
+const report={stage:gripFit?'grip-fitted-preview-not-playable':'rigid-weapon-staging-not-playable',gripFit,sourceSha256:hash(bytes),outputSha256:hash(glb),originalTriangles:idx.length/3,components:closures.map(r=>r.report),weaponJoint:'RightHand',weaponMorphsZero:true,deformation,warning:'Independent Blender clearance and grip contact audit required before gallery publication. Gameplay qualification remains outstanding.'};
 await writeFile(join(out,'viking-weapon-staging.glb'),glb);await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
 console.log('VIKING WEAPON STAGING',JSON.stringify({...report,deformation:{restMaxDrift:deformation.restMaxDrift,clips:deformation.clips.map(({worstEdges,...c})=>c)}}));
 if(deformation.restMaxDrift>1e-5||deformation.clips.length!==7||deformation.clips.some(c=>c.maxOverDouble||c.maxUnderHalf))throw Error('Rigid weapon deformation');

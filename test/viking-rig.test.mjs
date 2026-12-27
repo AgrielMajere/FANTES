@@ -43,3 +43,11 @@ test('cape bend is anchored at the hem cut and gait correction loops to rest',as
  }
  assert.equal(vikingCapeWeight('VikingStrike',.25),0);
 });
+test('outward weapon fit rotates rigidly around the proximal grip and is reversible',async()=>{
+ const {VIKING_GRIP_FIT:{pivot},vikingGripTransform:f}=await import('../scripts/viking-weapon-fit.mjs');
+ assert.deepEqual(f(pivot),[...pivot]);
+ const a=[-.37,-.34,-.31],b=[-.35,-.18,-.17],distance=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i])),r=f(a);
+ assert(r[0]<a[0]-.08);assert(Math.abs(distance(f(a),f(b))-distance(a,b))<1e-9);
+ assert(distance(f(r,{inverse:true}),a)<1e-9);
+ assert(Math.abs(Math.hypot(...f([1,0,0],{normal:true}))-1)<1e-9);
+});

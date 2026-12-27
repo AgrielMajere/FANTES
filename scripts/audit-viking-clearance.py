@@ -16,7 +16,15 @@ bpy.ops.import_scene.gltf(filepath=os.path.abspath(path))
 arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 mesh = max((o for o in bpy.data.objects if o.type == "MESH"), key=lambda o: len(o.data.vertices))
 rest = [mesh.matrix_world @ v.co for v in mesh.data.vertices]
-low = {i for i, p in enumerate(rest) if p.z < -.20}
+mesh.data.calc_loop_triangles()
+weapon_names = ("Viking original weapon", "Viking weapon seam closure")
+body_tri = [tuple(t.vertices) for t in mesh.data.loop_triangles
+            if not mesh.data.materials[t.material_index].name.startswith(weapon_names)]
+body_ids = {i for f in body_tri for i in f}
+split_weapon = len(body_tri) != len(mesh.data.loop_triangles)
+if split_weapon and (len(body_tri) != 19564 or len(mesh.data.loop_triangles) != 19896):
+    raise RuntimeError("Unexpected split Viking body topology")
+low = {i for i in body_ids if rest[i].z < -.20}
 parent = list(range(len(rest)))
 def root(i):
     while parent[i] != i:
@@ -41,7 +49,7 @@ for edge in mesh.data.edges:
 components = defaultdict(set)
 for i in low:
     components[root(i)].add(i)
-if sorted(map(len, components.values())) != [970, 3293]:
+if sorted(map(len, components.values())) != ([824, 3293] if split_weapon else [970, 3293]):
     raise RuntimeError("Unexpected Viking lower topology; recalibrate")
 cape, legs = sorted(components.values(), key=len)
 mesh.data.calc_loop_triangles()
@@ -49,6 +57,8 @@ def triangles(region):
     return [tuple(t.vertices) for t in mesh.data.loop_triangles
             if all(i in region for i in t.vertices)]
 cape_tri, leg_tri = triangles(cape), triangles(legs)
+if (len(cape_tri), len(leg_tri)) != ((1199, 4261) if split_weapon else (1355, 4261)):
+    raise RuntimeError("Unexpected Viking region triangles")
 print("VIKING REGIONS", len(cape), len(legs), len(cape_tri), len(leg_tri), flush=True)
 for track in arm.animation_data.nla_tracks:
     track.mute = True

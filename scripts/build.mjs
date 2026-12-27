@@ -80,7 +80,11 @@ try{
  execFileSync(process.execPath,['scripts/build-viking-rig-pilot.mjs',vikingDir,'public/models/'+VIKING_PREVIEW.sourceAsset,'--qualified'],{stdio:'inherit'});
  const report=JSON.parse(readFileSync(join(vikingDir,'report.json'),'utf8')),file=join(vikingDir,'viking-pilot.glb');
  if(!vikingPreviewQualified(report)||createHash('sha256').update(readFileSync(file)).digest('hex')!==report.outputSha256)throw Error('Viking preview failed numerical or artifact integrity gate');
- cpSync(file,'public/models/'+VIKING_PREVIEW.asset);
+ const fittedDir=join(vikingDir,'fitted');
+ execFileSync(process.execPath,['scripts/prepare-viking-weapon.mjs',vikingDir,fittedDir,'--fit'],{stdio:'inherit'});
+ const fit=JSON.parse(readFileSync(join(fittedDir,'report.json'),'utf8')),fitted=join(fittedDir,'viking-weapon-staging.glb');
+ if(fit.stage!=='grip-fitted-preview-not-playable'||fit.gripFit?.degrees!==25||fit.sourceSha256!==report.outputSha256||fit.outputSha256!==createHash('sha256').update(readFileSync(fitted)).digest('hex')||fit.deformation?.clips?.length!==7||fit.deformation.clips.some(c=>c.samples!==121||c.maxOverDouble!==0||c.maxUnderHalf!==0))throw Error('Viking fitted weapon integrity gate');
+ cpSync(fitted,'public/models/'+VIKING_PREVIEW.asset);
 }finally{rmSync(vikingDir,{recursive:true,force:true});}
 // Publish only the single qualified hunter clip set, not diagnostic alternatives.
 const hunterDir=mkdtempSync(join(tmpdir(),'fantes-hunter-'));
