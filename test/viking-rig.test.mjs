@@ -33,3 +33,13 @@ test('cape smoothing retains exactly rigid shield and normalizes all influences'
  for(let i=0;i<3;i++){assert.equal(r.joints[i*4],9);assert.equal(r.weights[i*4],1);}
  assert.equal(r.joints[12],0);assert(r.weights[12]>.95);
 });
+test('cape bend is anchored at the hem cut and gait correction loops to rest',async()=>{
+ const {vikingCapeBend,vikingCapeWeight}=await import('../scripts/viking-cape.mjs');
+ for(const z of [-.22,-.27,-.35])assert.deepEqual(vikingCapeBend(-.2,z),{dy:0,dz:0,theta:0});
+ const b=vikingCapeBend(-.65,-.27);assert(b.dz<-.2);assert(b.dy>0);
+ for(const name of ['VikingWalk','VikingRun']){
+  assert.equal(vikingCapeWeight(name,0),0);assert(vikingCapeWeight(name,1)<1e-12);
+  assert(vikingCapeWeight(name,.25)>.6);assert(vikingCapeWeight(name,.5)<1e-12);
+ }
+ assert.equal(vikingCapeWeight('VikingStrike',.25),0);
+});

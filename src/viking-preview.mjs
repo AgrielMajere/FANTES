@@ -9,6 +9,7 @@ export function vikingPreviewModel(m){
 }
 export function vikingPreviewQualified(r){
  if(!r?.qualified||r.source!==VIKING_PREVIEW.sourceBlob||r.vertices!==VIKING_PREVIEW.vertices||Object.keys(r.joints||{}).length!==VIKING_PREVIEW.joints||r.animations?.length!==7||VIKING_PREVIEW.clips.some(n=>!r.animations.includes(n)))return false;
+ if(r.capeCorrection?.regionSizes?.join(',')!=='970'||r.capeCorrection.keys!==61||r.capeCorrection.walkAmplitude!==.65||r.capeCorrection.runAmplitude!==.85)return false;
  const d=r.diffusion||[],c=r.deformation?.clips||[],w=r.strikeMotion||[],g=r.guardMotion||[],l=r.gaitMotion||[];
  if(!d.length||d.reduce((s,x)=>s+x.rigidCount,0)!==1082||d.some(x=>!Number.isFinite(x.rigidError)||x.rigidError>1e-6||!Number.isFinite(x.finalWeightError)||x.finalWeightError>1e-5||!Number.isFinite(x.maxWeightError)||x.maxWeightError>1e-5))return false;
  if(c.length!==7||VIKING_PREVIEW.clips.some(n=>!c.some(x=>x.name===n))||!Number.isFinite(r.deformation.restMaxDrift)||r.deformation.restMaxDrift>1e-5||c.some(x=>x.samples!==121||x.maxOverDouble!==0||x.maxUnderHalf!==0||!Number.isFinite(x.maxStretch)||x.maxStretch>2||!Number.isFinite(x.minRatio)||x.minRatio<.5||(x.name!=='PilotDeath'&&(!Number.isFinite(x.minFloorError)||!Number.isFinite(x.maxFloorError)||Math.abs(x.minFloorError)>=.002||Math.abs(x.maxFloorError)>=.002))))return false;

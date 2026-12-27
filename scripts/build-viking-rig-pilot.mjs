@@ -1,3 +1,4 @@
+import {addVikingCapeCorrection} from './viking-cape.mjs';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -57,6 +58,7 @@ const height=bounds.size[1];
 if(shieldRegion.flat().length<500||strikeRegion.flat().length<16||feetRegion.flat().length<16)throw Error('Missing Viking surface landmarks');
 for(const {selectedProfile} of selection)addAsteriusAnimations(doc,result.bones,{profiles:[selectedProfile]});
 addPilotDeath(doc,result.bones);
+const capeCorrection=addVikingCapeCorrection(doc,node);
 const grounding=auditHeroDeformation(doc,121,{recordFloor:true,only:selection.filter(s=>s.scale!==null).map(s=>s.name)});
 const hip=result.bones.get('Hips'),rest=hip.getTranslation(),buffer=doc.getRoot().listBuffers()[0];
 for(const {name,floorCurve:curve} of grounding.clips){
@@ -71,6 +73,6 @@ const strikeMotion=auditHeroDeformation(check,121,{only:['VikingStrike'],recordR
 const guardMotion=deformation.clips.filter(c=>c.name==='VikingGuard').map(c=>({name:c.name,ratio:(c.regionMotion?.peakDisplacement||0)/height}));
 const gaitMotion=auditHeroDeformation(check,121,{only:['VikingWalk','VikingRun'],recordRegion:feetRegion}).clips.map(c=>({name:c.name,ratio:(c.regionMotion?.peakDisplacement||0)/height}));
 const qualified=check.getRoot().listSkins()[0]?.listJoints().length===22&&selection.every(s=>s.scale!==null)&&diffusion.every(d=>d.rigidCount>=500&&d.rigidError<1e-6&&d.maxWeightError<1e-5&&d.finalWeightError<1e-5&&d.garmentCorrected>100)&&strikeMotion.length===1&&strikeMotion[0].ratio>=.05&&guardMotion.length===1&&guardMotion[0].ratio>=.05&&gaitMotion.length===2&&gaitMotion.every(c=>c.ratio>=(c.name==='VikingRun'?.16:.12))&&deformation.restMaxDrift<1e-5&&deformation.clips.length===7&&deformation.clips.every(c=>c.maxOverDouble===0&&c.maxUnderHalf===0)&&deformation.clips.filter(c=>c.name!=='PilotDeath').every(c=>Math.abs(c.minFloorError)<.002&&Math.abs(c.maxFloorError)<.002);
-const report={stage:'experimental-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,joints,animations:after.animations,diffusion,selection,strikeMotion,guardMotion,gaitMotion,deformation,qualified,warning:'Anatomical landmarks estimated; fused shield and cloak. Visual and gameplay approval outstanding.'};
+const report={stage:'experimental-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,joints,capeCorrection,animations:after.animations,diffusion,selection,strikeMotion,guardMotion,gaitMotion,deformation,qualified,warning:'Anatomical landmarks estimated; fused shield and cloak. Visual and gameplay approval outstanding.'};
 await writeFile(join(out,'viking-pilot.glb'),glb);await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));console.log('VIKING RIG PILOT',JSON.stringify(report));
 if(!qualified)throw Error('Viking deformation, shield or meaningful motion gate failed; not for publication');

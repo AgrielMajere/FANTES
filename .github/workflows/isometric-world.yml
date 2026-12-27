@@ -237,7 +237,7 @@ jobs:
 
   review-gallery:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -247,6 +247,8 @@ jobs:
       - run: npm ci
       - run: npm run assets
       - run: npm run build
+      - run: sudo apt-get update -qq && sudo apt-get install -y blender python3-numpy
+      - run: blender -b --python-exit-code 1 --python scripts/audit-viking-clearance.py -- dist/models/viking-rig-preview.glb
       - run: npx playwright-core install --with-deps chromium
       - run: node scripts/test-review-gallery.mjs
 

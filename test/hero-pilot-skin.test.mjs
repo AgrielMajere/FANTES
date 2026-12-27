@@ -48,3 +48,13 @@ test('warrior skills use distinct profiles and a complete spin rather than alias
  const spin=PILOT_WARRIOR_PROFILES.find(p=>p.name==='PilotSpin').tracks.find(([n])=>n==='Hips');assert.deepEqual(spin[2],[0,Math.PI/2,Math.PI,3*Math.PI/2,2*Math.PI]);
  for(const p of PILOT_WARRIOR_PROFILES){assert.ok(p.duration>0&&p.tracks.length>=6);for(const [n,a,v] of p.tracks){assert.ok(REQUIRED_JOINTS.includes(n));assert.equal(v.length,5);assert.ok(v.every(Number.isFinite));assert.equal(Math.hypot(...a),1);}}
 });
+test('deformation audit includes morph channels before skeletal skinning',()=>{
+ const d=new Document(),buf=d.createBuffer(),access=(type,a)=>d.createAccessor().setType(type).setArray(new Float32Array(a)).setBuffer(buf);
+ const prim=d.createPrimitive().setAttribute('POSITION',access('VEC3',[0,0,0,1,0,0,0,1,0]));
+ prim.addTarget(d.createPrimitiveTarget().setAttribute('POSITION',access('VEC3',[0,0,0,2,0,0,0,0,0])));
+ const mesh=d.createMesh().addPrimitive(prim),node=d.createNode().setMesh(mesh),scene=d.createScene().addChild(node);d.getRoot().setDefaultScene(scene);
+ skinPilot(d,darkElfLandmarks(b));const anim=d.createAnimation('morph-only');
+ const sampler=d.createAnimationSampler().setInput(access('SCALAR',[0,1])).setOutput(access('SCALAR',[0,1])).setInterpolation('LINEAR');
+ anim.addSampler(sampler).addChannel(d.createAnimationChannel().setTargetNode(node).setTargetPath('weights').setSampler(sampler));
+ const r=auditHeroDeformation(d,5);assert.equal(r.clips.length,1);assert(r.clips[0].maxStretch>2.9);assert(r.clips[0].maxOverDouble>0);assert.equal(node.getWeights().length,0);
+});
