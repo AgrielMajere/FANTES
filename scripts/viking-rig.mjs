@@ -1,3 +1,5 @@
+import {smoothSurfaceWeights} from './surface-weight-diffusion.mjs';
+import {gaitAngle} from './asterius-pilot-skin.mjs';
 // Calibrated from the exact Mint Viking surface and orthographic geometry.
 // Shield faces: x=0.328..0.398, y=-0.171..0.442, z=-0.274..0.360.
 // Covered anatomical landmarks are estimates, not a visual approval.
@@ -32,3 +34,35 @@ export const VIKING_PROFILES=[
  {name:'VikingGuard',duration:1.10,times:[0,.23,.46,.75,1],tracks:[t('Hips',Y,[0,-.18,.34,.11,0]),t('Spine1',Y,[0,-.12,.24,.07,0]),t('LeftArm',X,[0,-.26,-.42,-.16,0]),t('LeftForeArm',X,[0,-.24,-.42,-.16,0]),t('LeftHand',Y,[0,-.20,-.38,-.15,0])]},
  {name:'VikingHit',duration:.55,tracks:[t('Spine1',X,[0,-.12,.035,0,0]),t('Head',X,[0,-.08,.025,0,0]),t('RightArm',Z,[0,-.06,-.02,0,0])]}
 ];
+
+// Spatially continuous pelvis/cape and lower-limb weights, followed by
+// surface-connected diffusion across UV seams. Preserve rigid shield pins.
+export function refineVikingWeights(positions,indices,joints,weights){
+ const j=Uint16Array.from(joints),w=Float32Array.from(weights);
+ for(let i=0;i<positions.length/3;i++){
+  const [x,y,z]=positions.subarray(i*3,i*3+3);
+  if(vikingShieldAnchor([x,y,z])?.amount===1)continue;
+  const rear=smooth((-.12-z-.045*smooth((-.25-y)/.32))/.12)*smooth((.68-y)/.22);
+  const skirt=smooth((y+.43)/.18)*smooth((.14-y)/.12)*smooth((.30-Math.abs(x))/.06);
+  const a=Math.max(rear,skirt),spine=smooth((y-.04)/.47),leg=smooth((-.14-y)/.28);
+  const m=new Map(),add=(k,v)=>m.set(k,(m.get(k)||0)+v);
+  for(let k=0;k<4;k++)add(j[i*4+k],w[i*4+k]*(1-a)*(1-leg));
+  add(0,a*(1-spine));add(2,a*spine);
+  const left=smooth((x+.06)/.12),knee=smooth((-.32-y)/.24),ankle=smooth((-.73-y)/.21);
+  for(const [side,off] of [[left,14],[1-left,18]]){
+   const f=leg*(1-a)*side;add(off,f*(1-knee));add(off+1,f*knee*(1-ankle));add(off+2,f*knee*ankle);
+  }
+  const top=[...m].sort((a,b)=>b[1]-a[1]).slice(0,4),sum=top.reduce((a,b)=>a+b[1],0);
+  for(let k=0;k<4;k++){j[i*4+k]=top[k]?.[0]||0;w[i*4+k]=(top[k]?.[1]||0)/sum;}
+ }
+ return smoothSurfaceWeights(positions,indices,j,w,22,{iterations:60,anchors:i=>{
+  const a=vikingShieldAnchor(Array.from(positions.subarray(i*3,i*3+3)));return a?.amount===1?a:null;
+ },rankFactor:()=>1});
+}
+export function vikingQualifiedMotion(profile){
+ const gait=/Walk|Run/.test(profile.name);
+ const scales=profile.name==='VikingWalk'?[1,1,1,1,1,1]:profile.name==='VikingRun'?[.85,.85,.85,.85,.85,.85]:profile.name==='VikingStrike'?[1,.25,.2,.2,1,.0625]:profile.name==='VikingGuard'?[.55,.55,.55,.55,.55]:null;
+ if(!scales)return profile;
+ const tracks=profile.tracks.map((t,i)=>({...t,angles:t.angles.map(a=>a*scales[i])}));
+ return gait?{...profile,times:Array.from({length:61},(_,i)=>i/60),tracks:tracks.map(t=>({...t,angles:Array.from({length:61},(_,i)=>gaitAngle(t.angles,i/60))}))}:{...profile,tracks};
+}

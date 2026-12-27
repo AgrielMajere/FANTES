@@ -14,3 +14,22 @@ test('each animation has unique joint channels and closes to rest',()=>{
  assert.equal(VIKING_PROFILES.length,6);
  for(const p of VIKING_PROFILES){assert.equal(new Set(p.tracks.map(t=>t.joint)).size,p.tracks.length);for(const t of p.tracks){assert.equal(t.angles[0],0);assert.equal(t.angles.at(-1),0);}}
 });
+test('qualified Viking gait uses dense periodic tracks with stronger articulation',async()=>{
+ const {vikingQualifiedMotion}=await import('../scripts/viking-rig.mjs');
+ for(const name of ['VikingWalk','VikingRun']){
+  const p=vikingQualifiedMotion(VIKING_PROFILES.find(p=>p.name===name));
+  assert.equal(p.times.length,61);
+  for(const t of p.tracks){assert.equal(t.angles.length,61);assert.equal(t.angles[0],t.angles.at(-1));assert(t.angles.every(Number.isFinite));}
+  assert(Math.max(...p.tracks[0].angles)>=.25);
+ }
+});
+test('cape smoothing retains exactly rigid shield and normalizes all influences',async()=>{
+ const {refineVikingWeights}=await import('../scripts/viking-rig.mjs');
+ const xyz=new Float64Array([.36,.135,.043,.36,.15,.045,.36,.14,.06,-.1,-.4,-.31,-.12,-.42,-.31,-.1,-.42,-.29]);
+ const ids=new Uint16Array([9,0,0,0,9,0,0,0,9,0,0,0,18,0,0,0,18,0,0,0,18,0,0,0]);
+ const weights=new Float32Array([1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0]);
+ const r=refineVikingWeights(xyz,new Uint16Array([0,1,2,3,4,5]),ids,weights);
+ for(let i=0;i<6;i++)assert(Math.abs(r.weights.slice(i*4,i*4+4).reduce((s,x)=>s+x,0)-1)<1e-6);
+ for(let i=0;i<3;i++){assert.equal(r.joints[i*4],9);assert.equal(r.weights[i*4],1);}
+ assert.equal(r.joints[12],0);assert(r.weights[12]>.95);
+});

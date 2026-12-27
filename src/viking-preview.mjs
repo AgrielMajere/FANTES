@@ -12,6 +12,6 @@ export function vikingPreviewQualified(r){
  const d=r.diffusion||[],c=r.deformation?.clips||[],w=r.strikeMotion||[],g=r.guardMotion||[],l=r.gaitMotion||[];
  if(!d.length||d.reduce((s,x)=>s+x.rigidCount,0)!==1082||d.some(x=>!Number.isFinite(x.rigidError)||x.rigidError>1e-6||!Number.isFinite(x.finalWeightError)||x.finalWeightError>1e-5||!Number.isFinite(x.maxWeightError)||x.maxWeightError>1e-5))return false;
  if(c.length!==7||VIKING_PREVIEW.clips.some(n=>!c.some(x=>x.name===n))||!Number.isFinite(r.deformation.restMaxDrift)||r.deformation.restMaxDrift>1e-5||c.some(x=>x.samples!==121||x.maxOverDouble!==0||x.maxUnderHalf!==0||!Number.isFinite(x.maxStretch)||x.maxStretch>2||!Number.isFinite(x.minRatio)||x.minRatio<.5||(x.name!=='PilotDeath'&&(!Number.isFinite(x.minFloorError)||!Number.isFinite(x.maxFloorError)||Math.abs(x.minFloorError)>=.002||Math.abs(x.maxFloorError)>=.002))))return false;
- return w.length===1&&w[0].name==='VikingStrike'&&Number.isFinite(w[0].ratio)&&w[0].ratio>=.05&&g.length===1&&g[0].name==='VikingGuard'&&Number.isFinite(g[0].ratio)&&g[0].ratio>=.05&&l.length===2&&['VikingWalk','VikingRun'].every(n=>l.some(x=>x.name===n&&Number.isFinite(x.ratio)&&x.ratio>=.02));
+ return w.length===1&&w[0].name==='VikingStrike'&&Number.isFinite(w[0].ratio)&&w[0].ratio>=.05&&g.length===1&&g[0].name==='VikingGuard'&&Number.isFinite(g[0].ratio)&&g[0].ratio>=.05&&l.length===2&&['VikingWalk','VikingRun'].every(n=>l.some(x=>x.name===n&&Number.isFinite(x.ratio)&&x.ratio>=(n==='VikingRun'?.16:.12)));
 }
 
