@@ -1,5 +1,6 @@
 """Run with blender -b --python-exit-code 1 --python scripts/audit-samurai-clearance.py -- model.glb.
-Check the actual exported lower pole against the lower body through both gait cycles.
+Check the rigid shaft and blade, excluding the intentionally fused grip, against
+ the non-rigid body through both gait cycles and both authored strikes.
 """
 import bpy
 import json
@@ -18,18 +19,21 @@ rigid = {v.index for v in mesh.data.vertices
          if any(g.group == group and g.weight > .9999 for g in v.groups)}
 rest = [mesh.matrix_world @ v.co for v in mesh.data.vertices]
 bottom, top = min(v.z for v in rest), max(v.z for v in rest)
-low = {i for i, v in enumerate(rest) if v.z < bottom + .48 * (top - bottom)}
+# The source grip is near 66% of the rest height. Exclude its blended
+# attachment band; check both exposed ends against the full body.
+exposed = {i for i, v in enumerate(rest)
+           if v.z < bottom + .58 * (top - bottom) or v.z > bottom + .75 * (top - bottom)}
 mesh.data.calc_loop_triangles()
 pole = [tuple(t.vertices) for t in mesh.data.loop_triangles
-         if all(i in rigid and i in low for i in t.vertices)]
+         if all(i in rigid and i in exposed for i in t.vertices)]
 body = [tuple(t.vertices) for t in mesh.data.loop_triangles
-        if all(i not in rigid and i in low for i in t.vertices)]
-if len(pole) < 100 or len(body) < 2000:
-    raise RuntimeError("Unexpected lower pole/body topology; recalibrate regions")
+        if all(i not in rigid for i in t.vertices)]
+if len(pole) < 1000 or len(body) < 16000 or len(rigid & exposed) < 1200:
+    raise RuntimeError("Unexpected exposed pole/body topology; recalibrate regions")
 for track in arm.animation_data.nla_tracks:
     track.mute = True
 results = []
-for name in ("SamuraiWalk", "SamuraiRun"):
+for name in ("SamuraiWalk", "SamuraiRun", "SamuraiSlash", "SamuraiHeavy"):
     action = next(a for a in bpy.data.actions if a.name == name or a.name.startswith(name + "_"))
     arm.animation_data.action = action
     total = 0
@@ -42,9 +46,9 @@ for name in ("SamuraiWalk", "SamuraiRun"):
         pole_tree = BVHTree.FromPolygons(vertices, pole, all_triangles=True)
         body_tree = BVHTree.FromPolygons(vertices, body, all_triangles=True)
         total += len(pole_tree.overlap(body_tree))
-        nearest = min(nearest, min(body_tree.find_nearest(vertices[j])[3] for j in rigid & low))
+        nearest = min(nearest, min(body_tree.find_nearest(vertices[j])[3] for j in rigid & exposed))
     results.append({"clip": name, "poses": 121, "overlappingTrianglePairs": total,
                     "minSampledVertexClearance": nearest})
 print("SAMURAI CLEARANCE " + json.dumps(results), flush=True)
 if any(r["overlappingTrianglePairs"] or r["minSampledVertexClearance"] < .005 for r in results):
-    raise RuntimeError("Pole crosses or approaches the lower body within 5 mm")
+    raise RuntimeError("Exposed pole crosses or approaches the body within 5 mm")
