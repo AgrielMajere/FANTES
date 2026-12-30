@@ -1,3 +1,4 @@
+import {SAMURAI_ENGINE_BODY} from './samurai-preview.mjs';
 import {VIKING_ENGINE_BODY} from './viking-preview.mjs';
 import {handDigitBones} from './retarget.js';
 import {PILOT_ENGINE_BODY} from './pilot-combat.mjs';
@@ -431,9 +432,10 @@ export function open(ctx){
   }
   let spawnSeq = 0;
   async function spawnHero(testBody){
-    if(testBody&&(!(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)||![PILOT_ENGINE_BODY,ELF_MAGE_ENGINE_BODY,APPRENTICE_ENGINE_BODY,HUNTER_ENGINE_BODY,SORCERESS_ENGINE_BODY,VIKING_ENGINE_BODY].includes(testBody)))throw Error('Pilot body restricted to test builds');
+    if(testBody&&(!(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)||![PILOT_ENGINE_BODY,ELF_MAGE_ENGINE_BODY,APPRENTICE_ENGINE_BODY,HUNTER_ENGINE_BODY,SORCERESS_ENGINE_BODY,VIKING_ENGINE_BODY,SAMURAI_ENGINE_BODY].includes(testBody)))throw Error('Pilot body restricted to test builds');
     if(testBody===SORCERESS_ENGINE_BODY&&P.cls!=='mage')throw Error('Sorceress test requires mage class');
     if(testBody===VIKING_ENGINE_BODY&&P.cls!=='warrior')throw Error('Viking test requires warrior class');
+    if(testBody===SAMURAI_ENGINE_BODY&&P.cls!=='warrior')throw Error('Samurai test requires warrior class');
     if(testBody===HUNTER_ENGINE_BODY&&P.cls!=='archer')throw Error('Hunter test requires archer class');
     if(moonOriginal||combat?.H.moonRemaining>0)combat?.stopMoon();
     const seq = ++spawnSeq;
@@ -1072,6 +1074,7 @@ export function open(ctx){
   const onPageShow=e=>{if(e.persisted)location.reload();};window.addEventListener('pageshow',onPageShow);
   state.stamina=()=>({...stamina});state.heroModel=()=>heroInst;if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__){state.auditKnightHandPilot=()=>F.auditKnightHandPilot();state.auditKnightHandMotion=()=>F.auditKnightHandMotion();state.auditAsteriusMotion=()=>F.auditAsteriusMotion();}
   if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)state.testVikingAppearance=async enabled=>{if(!paused||P.cls!=='warrior'||combat?.H.dead||life.inInterior()||life.riding())throw Error('Viking test requires paused outdoor warrior');combat?.setTarget(null);await spawnHero(enabled?VIKING_ENGINE_BODY:undefined);return heroInst.body;};
+  if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)state.testSamuraiAppearance=async enabled=>{if(!paused||P.cls!=='warrior'||combat?.H.dead||life.inInterior()||life.riding())throw Error('Samurai test requires paused outdoor warrior');combat?.setTarget(null);await spawnHero(enabled?SAMURAI_ENGINE_BODY:undefined);return heroInst.body;};
   if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)state.testPilotAppearance=async enabled=>{if(!paused||P.cls!=='warrior'||combat?.H.dead||life.inInterior()||life.riding())throw Error('Pilot test requires paused outdoor warrior');combat?.setTarget(null);await spawnHero(enabled?PILOT_ENGINE_BODY:undefined);return heroInst.body;};
   if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)state.testElfMageAppearance=async enabled=>{if(!paused||P.cls!=='mage'||combat?.H.dead||life.inInterior()||life.riding())throw Error('Elf mage test requires paused outdoor mage');combat?.setTarget(null);await spawnHero(enabled?ELF_MAGE_ENGINE_BODY:undefined);return heroInst.body;};
   if(typeof __FANTES_TEST_WORLD__!=='undefined'&&__FANTES_TEST_WORLD__)state.testSorceressAppearance=async enabled=>{if(!paused||P.cls!=='mage'||combat?.H.dead||life.inInterior()||life.riding())throw Error('Sorceress test requires paused outdoor mage');combat?.setTarget(null);await spawnHero(enabled?SORCERESS_ENGINE_BODY:undefined);return heroInst.body;};

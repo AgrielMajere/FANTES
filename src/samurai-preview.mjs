@@ -4,6 +4,13 @@ export const SAMURAI_PREVIEW=Object.freeze({
  sourceAsset:'review_e655f08895ed25791c2e.glb',asset:'samurai-rig-preview.glb',sourceBlob:'8d7d1841dffa00473a89ed31c7e808addb3f80e9',
  vertices:19207,joints:22,clips:Object.freeze(["SamuraiIdle","SamuraiWalk","SamuraiRun","SamuraiSlash","SamuraiHeavy","SamuraiHit","PilotDeath"])
 });
+// Test-only native melee identity. Keep the fused original equipment and do
+// not expose a hero until all required class actions and visual checks pass.
+export const SAMURAI_ENGINE_BODY='nm_review_mint_female_samurai_warrior_engine_pilot';
+export const SAMURAI_ENGINE_CLIPS=Object.freeze({Idle:'SamuraiIdle',CombatIdle:'SamuraiIdle',Walk:'SamuraiWalk',Run:'SamuraiRun',Attack1H:'SamuraiSlash',Slash:'SamuraiSlash',SlashH:'SamuraiSlash',Attack2H:'SamuraiHeavy',Hit:'SamuraiHit',HitB:'SamuraiHit',Death:'PilotDeath',DeathB:'PilotDeath'});
+// Authored strike peaks: slash key .53, heavy key .62.
+export const SAMURAI_IMPACT=Object.freeze({Attack1H:.53,Slash:.53,SlashH:.53,Attack2H:.62});
+export const samuraiEngineSupports=action=>Object.hasOwn(SAMURAI_ENGINE_CLIPS,action);
 export function samuraiPreviewModel(m){
  return {...m,body:SAMURAI_PREVIEW.body,name:'Самурайка',category:'Герої',aliases:[...new Set([...(m.aliases||[]),SAMURAI_PREVIEW.modelId])],kind:'archive',url:'./models/'+SAMURAI_PREVIEW.asset,samuraiRig:true,skins:1,static:false,animations:SAMURAI_PREVIEW.clips,worldLocation:'Створення персонажа · 7 анімацій · візуальна перевірка · не доступна для гри'};
 }
