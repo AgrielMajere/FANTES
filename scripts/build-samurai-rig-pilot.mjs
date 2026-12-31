@@ -1,4 +1,4 @@
-import {samuraiGaitQualified} from '../src/samurai-preview.mjs';
+import {SAMURAI_PREVIEW,samuraiGaitQualified} from '../src/samurai-preview.mjs';
 import {SAMURAI_QUALIFIED_MOTION} from './samurai-qualified-motion.mjs';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -61,11 +61,11 @@ for(const {name,floorCurve:curve} of grounding.clips){
 const glb=await io.writeBinary(doc),check=await io.readBinary(glb),after=analyzeRigGeometry(check),b=boundsOf(after.points);
 if(after.points.length!==before.points.length||b.min.some((x,i)=>Math.abs(x-bounds.min[i])>1e-5)||b.max.some((x,i)=>Math.abs(x-bounds.max[i])>1e-5))throw Error('Samurai rest geometry changed');
 const deformation=auditHeroDeformation(check,121,{recordEdges:true,recordRegion:bladeRegion});
-const weaponMotion=deformation.clips.filter(c=>['SamuraiSlash','SamuraiHeavy'].includes(c.name)).map(c=>({name:c.name,ratio:(c.regionMotion?.peakDisplacement||0)/bounds.size[1]}));
+const weaponMotion=deformation.clips.filter(c=>['SamuraiSlash','SamuraiHeavy','SamuraiSpin'].includes(c.name)).map(c=>({name:c.name,ratio:(c.regionMotion?.peakDisplacement||0)/bounds.size[1]}));
 const feetAudit=region=>auditHeroDeformation(check,121,{only:['SamuraiWalk','SamuraiRun'],recordRegion:region}).clips;
 const rightGait=feetAudit(rightFeet);
 const gaitMotion=feetAudit(leftFeet).map(c=>({name:c.name,leftRatio:(c.regionMotion?.peakDisplacement||0)/bounds.size[1],rightRatio:(rightGait.find(r=>r.name===c.name)?.regionMotion?.peakDisplacement||0)/bounds.size[1]}));
-const qualified=check.getRoot().listSkins()[0]?.listJoints().length===22&&selection.every(s=>s.scale!==null)&&diffusion.every(d=>d.rigidCount===1560&&d.skirtCorrected>100&&d.rigidError<1e-6&&d.maxWeightError<1e-5&&d.finalWeightError<1e-5)&&samuraiGaitQualified(gaitMotion)&&weaponMotion.length===2&&weaponMotion.every(c=>c.ratio>=.10)&&deformation.restMaxDrift<1e-5&&deformation.clips.length===7&&deformation.clips.every(c=>c.maxOverDouble===0&&c.maxUnderHalf===0)&&deformation.clips.filter(c=>c.name!=='PilotDeath').every(c=>Math.abs(c.minFloorError)<.002&&Math.abs(c.maxFloorError)<.002);
+const qualified=check.getRoot().listSkins()[0]?.listJoints().length===22&&selection.every(s=>s.scale!==null)&&diffusion.every(d=>d.rigidCount===1560&&d.skirtCorrected>100&&d.rigidError<1e-6&&d.maxWeightError<1e-5&&d.finalWeightError<1e-5)&&samuraiGaitQualified(gaitMotion)&&weaponMotion.length===3&&weaponMotion.every(c=>c.ratio>=(c.name==='SamuraiSpin'?.25:.10))&&deformation.restMaxDrift<1e-5&&deformation.clips.length===SAMURAI_PREVIEW.clips.length&&deformation.clips.every(c=>c.maxOverDouble===0&&c.maxUnderHalf===0)&&deformation.clips.filter(c=>c.name!=='PilotDeath').every(c=>Math.abs(c.minFloorError)<.002&&Math.abs(c.maxFloorError)<.002);
 const report={stage:'experimental-not-playable',source:h.gitBlobSha,outputSha256:createHash('sha256').update(glb).digest('hex'),vertices:result.vertices,joints,animations:after.animations,diffusion,selection,weaponMotion,gaitMotion,deformation,qualified,warning:'Source-preserving experimental rig; fused grip, estimated landmarks, visual approval and gameplay integration outstanding.'};
 await writeFile(join(out,'samurai-pilot.glb'),glb);await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));console.log('SAMURAI RIG PILOT',JSON.stringify(report));
 if(!qualified)throw Error('Samurai deformation or weapon motion gate failed; not for gallery publication');

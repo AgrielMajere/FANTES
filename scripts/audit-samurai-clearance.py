@@ -1,6 +1,6 @@
 """Run with blender -b --python-exit-code 1 --python scripts/audit-samurai-clearance.py -- model.glb.
 Check the rigid shaft and blade, excluding the intentionally fused grip, against
- the non-rigid body through both gait cycles and both authored strikes.
+ the non-rigid body through both gait cycles and all four authored combat motions.
 """
 import bpy
 import json
@@ -33,7 +33,7 @@ if len(pole) < 1000 or len(body) < 16000 or len(rigid & exposed) < 1200:
 for track in arm.animation_data.nla_tracks:
     track.mute = True
 results = []
-for name in ("SamuraiWalk", "SamuraiRun", "SamuraiSlash", "SamuraiHeavy"):
+for name in ("SamuraiWalk", "SamuraiRun", "SamuraiSlash", "SamuraiHeavy", "SamuraiCry", "SamuraiSpin"):
     action = next(a for a in bpy.data.actions if a.name == name or a.name.startswith(name + "_"))
     arm.animation_data.action = action
     total = 0

@@ -29,7 +29,7 @@ try{
  await page.evaluate(()=>{const g=window.__gm;g.disconnect();g.pause(true);if(!g.combat().isHost()||g.P.cls!=='warrior')throw Error('Expected isolated warrior world');});
  if(await page.evaluate(()=>window.__gm.testSamuraiAppearance(true))!==SAMURAI_ENGINE_BODY)throw Error('Samurai pilot not loaded');
  try{
-  for(const skill of ['basic','heavy']){
+  for(const skill of ['basic','heavy','spin']){
    const fixture=await page.evaluate(stageCombatFixture,{count:1,origin:[0,118]});
    const result=await page.evaluate(({id,skill})=>{
     const g=window.__gm,c=g.combat(),h=g.heroModel(),m=c.monsters.find(m=>m.i===id);
@@ -38,13 +38,13 @@ try{
     if(!spot)throw Error('No melee position');
     g.teleport(spot.x,spot.z);g.sim(2,1/30);h.resetPilotMotion();c.H.queued=null;c.H.atkCd=30;c.setTarget(m);
     const shots=[],original=h.oneShot,dt=1/30;let elapsed=0,early=false,unlockedEarly=false,spent=0,cooldown=0;
-    h.oneShot=(name,o={})=>{if(!['Attack1H','Slash','SlashH','Attack2H'].includes(name))return original(name,o);
+    h.oneShot=(name,o={})=>{if(!['Attack1H','Slash','SlashH','Attack2H','Spin'].includes(name))return original(name,o);
      const r={name,start:elapsed,duration:0,hitCount:0,doneCount:0,hitAt:null,damage:0};shots.push(r);
      r.duration=original(name,{...o,onHit:()=>{r.hitCount++;r.hitAt=elapsed-r.start;const hp=m.hp;o.onHit?.();r.damage=hp-m.hp;},onDone:()=>{r.doneCount++;o.onDone?.();}});return r.duration;};
     const hp0=m.hp;
     try{
-     if(skill==='heavy'){
-      c.H.mp=c.D.maxMp;c.H.cd.power=0;const mana=c.H.mp;c.useSkill(0);spent=mana-c.H.mp;cooldown=c.H.cd.power;
+     if(skill!=='basic'){
+      const key=skill==='heavy'?'power':'whirl';c.H.mp=c.D.maxMp;c.H.cd[key]=0;const mana=c.H.mp;c.useSkill(skill==='heavy'?0:2);spent=mana-c.H.mp;cooldown=c.H.cd[key];
      }else{c.H.atkCd=0;for(let i=0;i<45&&!shots.length;i++){elapsed+=dt;g.sim(1,dt);}}
      const shot=shots[0];if(!shot||shot.duration<=0)throw Error('No actual Samurai '+skill+' attack');
      c.H.atkCd=30;c.setTarget(null);
@@ -56,15 +56,22 @@ try{
     }finally{h.oneShot=original;c.setTarget(null);}
    },{id:fixture.ids[0],skill});
    const s=result.shot;
-   if(result.body!==SAMURAI_ENGINE_BODY||result.shots!==1||result.early||result.unlockedEarly||result.dead||s.hitCount!==1||s.doneCount!==1||s.damage<=0||Math.abs(s.hitAt/s.duration-SAMURAI_IMPACT[s.name])>.08||(skill==='heavy'&&(s.name!=='Attack2H'||result.spent<=0||result.cooldown<=0))||(skill==='basic'&&!['Attack1H','Slash','SlashH'].includes(s.name)))throw Error('Samurai actual combat '+JSON.stringify(result));
+   if(result.body!==SAMURAI_ENGINE_BODY||result.shots!==1||result.early||result.unlockedEarly||result.dead||s.hitCount!==1||s.doneCount!==1||s.damage<=0||Math.abs(s.hitAt/s.duration-SAMURAI_IMPACT[s.name])>.08||(skill==='heavy'&&(s.name!=='Attack2H'||result.spent!==8||result.cooldown<=0))||(skill==='spin'&&(s.name!=='Spin'||result.spent!==20||result.cooldown<=0))||(skill==='basic'&&!['Attack1H','Slash','SlashH'].includes(s.name)))throw Error('Samurai actual combat '+JSON.stringify(result));
    console.log('PASS Samurai '+skill+' live monster damage',JSON.stringify(result));
   }
-  const unsupported=await page.evaluate(()=>{
-   const g=window.__gm,c=g.combat(),h=g.heroModel();g.teleport(0,118);g.sim(2,1/30);c.setTarget(null);h.resetPilotMotion();c.H.queued=null;c.H.mp=c.D.maxMp;
-   return [[1,'cry'],[2,'whirl']].map(([idx,id])=>{c.H.cd[id]=0;const mp=c.H.mp;c.useSkill(idx);return {id,spent:mp-c.H.mp,cooldown:c.H.cd[id],action:h.current(),queued:c.H.queued};});
+  const cry=await page.evaluate(()=>{
+   const g=window.__gm,c=g.combat(),h=g.heroModel();g.teleport(0,118);g.sim(2,1/30);c.setTarget(null);h.resetPilotMotion();c.H.queued=null;c.H.mp=c.D.maxMp;c.H.cd.cry=0;c.H.buffs=c.H.buffs.filter(b=>b.id!=='cry');
+   const mp=c.H.mp,dt=1/30,original=h.oneShot;let elapsed=0,duration=0,hitAt=null,hits=0,done=0,earlyBuff=false,unlockedEarly=false;
+   h.oneShot=(name,o={})=>{if(name!=='Cheer')return original(name,o);duration=original(name,{...o,onHit:()=>{hits++;hitAt=elapsed;o.onHit?.();},onDone:()=>{done++;o.onDone?.();}});return duration;};
+   try{
+    c.useSkill(1);const spent=mp-c.H.mp,cooldown=c.H.cd.cry;
+    for(let i=0;i<120&&!done;i++){elapsed+=dt;g.sim(1,dt);if(!hits&&c.H.buffs.some(b=>b.id==='cry'))earlyBuff=true;if(!done&&elapsed<duration&&!h.busy())unlockedEarly=true;}
+    g.sim(5,dt);const buffs=c.H.buffs.filter(b=>b.id==='cry');
+    return {spent,cooldown,duration,hits,done,hitAt,earlyBuff,unlockedEarly,buffs};
+   }finally{h.oneShot=original;}
   });
-  if(unsupported.some(x=>x.spent!==0||x.cooldown!==0||x.action!=='Idle'||x.queued!=null))throw Error('Unsupported Samurai skill '+JSON.stringify(unsupported));
-  console.log('PASS Samurai unsupported skill gates',JSON.stringify(unsupported));
+  if(cry.spent!==14||cry.cooldown<=0||cry.hits!==1||cry.done!==1||cry.earlyBuff||cry.unlockedEarly||cry.buffs.length!==1||Math.abs(cry.hitAt/cry.duration-SAMURAI_IMPACT.Cheer)>.08||cry.buffs[0].buff?.atk!==.35)throw Error('Samurai cheer actual buff '+JSON.stringify(cry));
+  console.log('PASS Samurai cheer actual buff',JSON.stringify(cry));
  }finally{
   await page.evaluate(async()=>{const g=window.__gm,c=g.combat();c.setTarget(null);g.teleport(0,118);if(!c.H.dead)await g.testSamuraiAppearance(false);});
  }

@@ -201,12 +201,18 @@ try{
  await card.locator('.open-preview').click();const host=card.locator('.preview-host'),select=card.locator('.clip');
  await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.samuraiBones==='22'||!!d?.pilotError;},SAMURAI_PREVIEW.body,{timeout:120000});
  if(await host.getAttribute('data-pilot-error'))throw Error('Samurai preview '+await host.getAttribute('data-pilot-error'));
- const opts=await select.locator('option').allTextContents();if(opts.length!==7)throw Error('Samurai clip count');
+ const opts=await select.locator('option').allTextContents();if(opts.length!==SAMURAI_PREVIEW.clips.length)throw Error('Samurai clip count');
  for(const name of SAMURAI_PREVIEW.clips){const i=opts.findIndex(s=>s.startsWith(name+' ·'));if(i<0)throw Error('Missing samurai '+name);await select.selectOption(String(i));if(await host.getAttribute('data-samurai-clip')!==name)throw Error('Samurai clip selection '+name);}
  await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.samuraiClip==='PilotDeath'&&d.samuraiFinished==='true';},SAMURAI_PREVIEW.body,{timeout:90000});
  await card.locator('.restart-preview').click();if(await host.getAttribute('data-samurai-finished')!=='false')throw Error('Samurai restart');
+ for(const name of ['SamuraiCry','SamuraiSpin']){
+  const i=opts.findIndex(s=>s.startsWith(name+' ·'));await select.selectOption(String(i));
+  await page.waitForFunction(({id,name})=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.samuraiClip===name&&d.samuraiFinished==='true';},{id:SAMURAI_PREVIEW.body,name},{timeout:90000});
+  await card.locator('.restart-preview').click();if(await host.getAttribute('data-samurai-finished')!=='false')throw Error('Samurai skill replay '+name);
+ }
+
  if(await card.locator('.samurai-original-toggle').count())throw Error('Removed warrior comparison still visible');
- await card.locator('.open-preview').click();console.log('PASS samurai diagnostic gallery, seven clips, one-shot death, replay');
+ await card.locator('.open-preview').click();console.log('PASS samurai diagnostic gallery, nine clips, one-shot death, replay');
  }
  await page.locator('#review-search').fill('Чаклунка');{
  const card=page.locator('#current-row [data-model-id="game:'+SORCERESS_PREVIEW.body+'"]');
@@ -344,7 +350,7 @@ try{
  console.log('PASS elf warrior creation preview, seven clips, slow motion, replay and locked gameplay');
  await page.locator('[data-action=hero-candidate][data-model="'+SAMURAI_PREVIEW.body+'"]').click({timeout:60000});
  const samuraiSelect=page.getByRole('combobox',{name:'Пробна анімація самурайки'});
- await samuraiSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
+ await samuraiSelect.locator('option').nth(SAMURAI_PREVIEW.clips.length-1).waitFor({state:'attached',timeout:120000});
  if((await samuraiSelect.locator('option').allTextContents()).join(',')!==SAMURAI_PREVIEW.clips.join(','))throw Error('Samurai creation clip mapping');
  await page.locator('#hero-name').fill('Samurai preview audit');
  if(!await page.locator('#create-submit').isDisabled())throw Error('Samurai unlocked prematurely');
@@ -358,7 +364,7 @@ try{
  if(await page.getByRole('button',{name:'Оригінал',exact:true}).count()||!await page.locator('#create-submit').isDisabled())throw Error('Samurai comparison or lock failed');
  await samuraiSlow.click({timeout:60000});
  if(await host.getAttribute('data-samurai-speed')!=='1')throw Error('Samurai normal speed restore');
- console.log('PASS samurai creation preview, seven clips, slow motion, replay and locked gameplay');
+ console.log('PASS samurai creation preview, nine clips, slow motion, replay and locked gameplay');
  await page.locator('[data-action=model][data-model="'+SORCERESS_PREVIEW.body+'"]').click({timeout:60000});
  const sorceressSelect=page.getByRole('combobox',{name:'Пробна анімація чаклунки'});
  await sorceressSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});

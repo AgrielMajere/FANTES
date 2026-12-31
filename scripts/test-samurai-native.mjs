@@ -36,21 +36,21 @@ window.audit=async()=>{
  }
  const attacks=[];
  for(const [name,phase] of Object.entries(SAMURAI_IMPACT)){
-  h.resetPilotMotion();const start=center();let hits=0,done=0,impactTravel=0;
-  const duration=h.oneShot(name,{speed:1.15,fade:0,hitAt:.05,onHit:()=>{hits++;impactTravel=center().distanceTo(start)/h.height;},onDone:()=>done++});
+  h.resetPilotMotion();const start=center(),hand=h.obj.getObjectByName('LeftHand'),handStart=hand.getWorldPosition(new THREE.Vector3());let hits=0,done=0,impactTravel=0,handTravel=0;
+  const duration=h.oneShot(name,{speed:1.15,fade:0,hitAt:.05,onHit:()=>{hits++;impactTravel=center().distanceTo(start)/h.height;handTravel=hand.getWorldPosition(new THREE.Vector3()).distanceTo(handStart)/h.height;},onDone:()=>done++});
   if(!(duration>0))throw Error('Missing strike '+name);
   h.update(duration*(phase-.01),false);if(hits||done||!h.busy())throw Error('Early impact '+name);
   h.update(duration*.02,false);if(hits!==1||done||!h.busy())throw Error('Wrong impact phase '+name);
   h.update(duration,false);h.update(.3,false);if(hits!==1||done!==1||h.busy()||h.current()!=='Idle')throw Error('Wrong recovery '+name);
-  if(impactTravel<.1)throw Error('Weapon did not travel at actual impact '+name+' '+impactTravel);
-  attacks.push({name,duration,phase,hits,done,impactTravel});
+  if(name==='Cheer'?handTravel<.035:impactTravel<(name==='Spin'?.25:.1))throw Error('Insufficient authored motion at impact '+name+' '+JSON.stringify({impactTravel,handTravel}));
+  attacks.push({name,duration,phase,hits,done,impactTravel,handTravel});
  }
- for(const name of ['Cheer','Spin','Cast','Block']){
+ for(const name of ['Cast','Block']){
   h.resetPilotMotion();let fired=0;if(h.supportsAction(name)||h.oneShot(name,{onHit:()=>fired++,onDone:()=>fired++})!==0||fired||h.busy()||h.current()!=='Idle')throw Error('Unsupported action fired '+name);
  }
  const death=h.oneShot('Death',{keep:true,fade:0});h.update(death+.1,false);if(h.current()!=='Death'||h.busy())throw Error('Death state');
  h.resetPilotMotion();if(h.current()!=='Idle')throw Error('Reset');
- return {bones:bones.size,vertices,pinned:pinned.length,mapped:clips.length,attacks,unsupported:['Cheer','Spin','Cast','Block'],death};
+ return {bones:bones.size,vertices,pinned:pinned.length,mapped:clips.length,attacks,unsupported:['Cast','Block'],death};
 };`;
 const bundle=(await build({stdin:{contents:entry,resolveDir:process.cwd(),sourcefile:'samurai-native-audit.js'},bundle:true,write:false,format:'iife',define:{__FANTES_TEST_WORLD__:'"samurai-native-audit"'}})).outputFiles[0].contents;
 const server=createServer((req,res)=>{if(req.url==='/'){res.setHeader('Content-Type','text/html');res.end('<script src="/audit.js"></script>');}else if(req.url==='/audit.js'){res.setHeader('Content-Type','text/javascript');res.end(bundle);}else if(req.url==='/models/'+SAMURAI_PREVIEW.asset){res.setHeader('Content-Type','model/gltf-binary');res.end(model);}else{res.writeHead(404);res.end();}});

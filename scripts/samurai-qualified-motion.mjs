@@ -591,4 +591,25 @@ export const SAMURAI_QUALIFIED_MOTION=[
       ]
     }
   }
+,
+ // A rally lifts the free arm and chest while the polearm stays planted in
+ // the right-hand grip. The full turn is authored on the root, not a fake hit.
+ {name:'SamuraiCry',scale:1,tracks:{},variant:null,selectedProfile:{
+  name:'SamuraiCry',duration:1.1,times:[0,.23,.48,.70,1],tracks:[
+   {joint:'Spine1',axis:[1,0,0],angles:[0,.035,-.09,-.04,0]},
+   {joint:'Head',axis:[1,0,0],angles:[0,.025,-.12,-.045,0]},
+   {joint:'LeftArm',axis:[0,0,1],angles:[0,.04,.145,.085,0]},
+   {joint:'LeftForeArm',axis:[0,0,1],angles:[0,.03,.12,.07,0]},
+   {joint:'LeftHand',axis:[0,0,1],angles:[0,.01,.045,.025,0]}
+  ]}},
+ {name:'SamuraiSpin',scale:1,tracks:{},variant:null,selectedProfile:{
+  name:'SamuraiSpin',duration:1.30,times:[0,.12,.25,.39,.52,.66,.80,.91,1],tracks:[
+   {joint:'Hips',axis:[0,1,0],angles:[0,-.20,.28,1.50,Math.PI,4.65,5.83,6.25,2*Math.PI]},
+   {joint:'RightHand',axis:[0,0,1],angles:[0,-.025,-.05,-.075,-.085,-.075,-.05,-.025,0]},
+   {joint:'RightForeArm',axis:[1,0,0],angles:[0,.015,.025,.035,.045,.035,.025,.015,0]},
+   {joint:'LeftUpLeg',axis:[1,0,0],angles:[0,.07,.12,-.06,-.12,.05,.08,.035,0]},
+   {joint:'RightUpLeg',axis:[1,0,0],angles:[0,-.07,-.12,.06,.12,-.05,-.08,-.035,0]},
+   {joint:'LeftLeg',axis:[1,0,0],angles:[0,.025,.045,.02,.05,.02,.035,.02,0]},
+   {joint:'RightLeg',axis:[1,0,0],angles:[0,.025,.035,.05,.02,.035,.02,.02,0]}
+  ]}}
 ];
