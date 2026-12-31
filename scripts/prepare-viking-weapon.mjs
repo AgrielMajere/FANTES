@@ -51,7 +51,7 @@ for(let i=0;i<2;i++){mesh.addPrimitive(compact(parts[i],i===1,false));mesh.addPr
 mesh.removePrimitive(source);source.dispose();
 const gripFit=process.argv.includes('--fit')?fitVikingWeapon(mesh.listPrimitives()):null;
 const glb=await io.writeBinary(doc),check=await io.readBinary(glb),prims=check.getRoot().listNodes().find(n=>n.getSkin()&&n.getMesh()).getMesh().listPrimitives();
-if(prims.length!==4||check.getRoot().listAnimations().length!==7)throw Error('Export integrity');
+if(prims.length!==4||check.getRoot().listAnimations().length!==8)throw Error('Export integrity');
 for(const part of ['body','weapon']){
  const positions=[],indices=[];for(const p of prims.filter(p=>p.getExtras().fantesVikingPart===part)){const offset=positions.length/3;positions.push(...p.getAttribute('POSITION').getArray());for(const i of p.getIndices().getArray())indices.push(i+offset);
   if(part==='weapon'){const j=p.getAttribute('JOINTS_0').getArray(),w=p.getAttribute('WEIGHTS_0').getArray();for(let i=0;i<w.length;i++){if(w[i]!== (i%4===0?1:0)||i%4===0&&j[i]!==joint)throw Error('Not rigid');}for(const t of p.listTargets())for(const sem of t.listSemantics())if(t.getAttribute(sem).getArray().some(v=>v!==0))throw Error('Weapon morph');}
@@ -63,4 +63,4 @@ const deformation=auditHeroDeformation(check,121,{recordRegion:region,recordEdge
 const report={stage:gripFit?'grip-fitted-preview-not-playable':'rigid-weapon-staging-not-playable',gripFit,sourceSha256:hash(bytes),outputSha256:hash(glb),originalTriangles:idx.length/3,components:closures.map(r=>r.report),weaponJoint:'RightHand',weaponMorphsZero:true,deformation,warning:'Independent Blender clearance and grip contact audit required before gallery publication. Gameplay qualification remains outstanding.'};
 await writeFile(join(out,'viking-weapon-staging.glb'),glb);await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
 console.log('VIKING WEAPON STAGING',JSON.stringify({...report,deformation:{restMaxDrift:deformation.restMaxDrift,clips:deformation.clips.map(({worstEdges,...c})=>c)}}));
-if(deformation.restMaxDrift>1e-5||deformation.clips.length!==7||deformation.clips.some(c=>c.maxOverDouble||c.maxUnderHalf))throw Error('Rigid weapon deformation');
+if(deformation.restMaxDrift>1e-5||deformation.clips.length!==8||deformation.clips.some(c=>c.maxOverDouble||c.maxUnderHalf))throw Error('Rigid weapon deformation');

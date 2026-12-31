@@ -11,8 +11,8 @@ test('rear cloak reduces arm influence without changing normalized weight sum',(
  assert.equal(vikingCloakWeights([.36,.135,-.24],[9,2,0,0],[.7,.3,0,0]),null);
 });
 test('each animation has unique joint channels and closes to rest',()=>{
- assert.equal(VIKING_PROFILES.length,6);
- for(const p of VIKING_PROFILES){assert.equal(new Set(p.tracks.map(t=>t.joint)).size,p.tracks.length);for(const t of p.tracks){assert.equal(t.angles[0],0);assert.equal(t.angles.at(-1),0);}}
+ assert.equal(VIKING_PROFILES.length,7);
+ for(const p of VIKING_PROFILES){assert.equal(new Set(p.tracks.map(t=>t.joint)).size,p.tracks.length);for(const t of p.tracks){assert.equal(t.angles[0],0);assert(Math.abs(Math.sin(t.angles.at(-1)/2))<1e-8);}}
 });
 test('qualified Viking gait uses dense periodic tracks with stronger articulation',async()=>{
  const {vikingQualifiedMotion}=await import('../scripts/viking-rig.mjs');
@@ -55,7 +55,7 @@ test('Viking private native controller maps only authored actions and stays outs
  const {VIKING_ENGINE_BODY,VIKING_ENGINE_CLIPS,VIKING_IMPACT,VIKING_PREVIEW,vikingEngineSupports}=await import('../src/viking-preview.mjs');
  const {HERO_CANDIDATE_IDS,REVIEW_HERO_CANDIDATES}=await import('../src/review-heroes.mjs');
  assert(HERO_CANDIDATE_IDS.has(VIKING_PREVIEW.body));assert(!REVIEW_HERO_CANDIDATES.some(h=>h.id===VIKING_ENGINE_BODY));
- assert(Object.values(VIKING_ENGINE_CLIPS).every(n=>VIKING_PREVIEW.clips.includes(n)));assert(!vikingEngineSupports('Spin'));assert(!vikingEngineSupports('Cast'));
+ assert(Object.values(VIKING_ENGINE_CLIPS).every(n=>VIKING_PREVIEW.clips.includes(n)));assert(vikingEngineSupports('Spin'));assert.equal(VIKING_IMPACT.Spin,.52);assert(!vikingEngineSupports('Cast'));
  for(const name of ['Attack1H','Slash','SlashH','Attack2H'])assert.equal(VIKING_IMPACT[name],.53);
 });
 
@@ -65,4 +65,10 @@ test('release builds do not register the private Viking combat body',async()=>{
  try{const {BODIES}=await import('../src/figures.js');await import('../src/newmodels.js');
  assert(!BODIES[VIKING_ENGINE_BODY]);assert.equal(BODIES[VIKING_PREVIEW.body].previewOnly,true);}
  finally{if(old===undefined)delete globalThis.window;else globalThis.window=old;}
+});
+test('whirlwind rotates a full turn before returning to rest',()=>{
+ const p=VIKING_PROFILES.find(p=>p.name==='VikingSpin'),a=p.tracks.find(t=>t.joint==='Hips').angles;
+ assert.equal(a.at(-1),2*Math.PI);
+ assert.equal(a[p.times.indexOf(.52)],Math.PI);
+ assert(a.slice(2).every((v,i)=>v>a[i+1]));
 });

@@ -56,7 +56,7 @@ if shape and shape.animation_data:
     for track in shape.animation_data.nla_tracks:
         track.mute = True
 results = []
-for name in ("VikingIdle", "VikingWalk", "VikingRun", "VikingStrike", "VikingGuard", "VikingHit", "PilotDeath"):
+for name in ("VikingIdle", "VikingWalk", "VikingRun", "VikingStrike", "VikingGuard", "VikingSpin", "VikingHit", "PilotDeath"):
     arm.animation_data.action = None
     for bone in arm.pose.bones:
         bone.matrix_basis.identity()

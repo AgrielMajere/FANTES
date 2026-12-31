@@ -234,12 +234,16 @@ try{
  await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.vikingBones==='22'||!!d?.pilotError;},VIKING_PREVIEW.body,{timeout:120000});
  if(await host.getAttribute('data-pilot-error'))throw Error('Viking preview '+await host.getAttribute('data-pilot-error'));
  if(await host.getAttribute('data-viking-weapon-parts')!=='2')throw Error('Missing fitted Viking weapon components');
- const opts=await select.locator('option').allTextContents();if(opts.length!==7)throw Error('Viking clip count');
+ const opts=await select.locator('option').allTextContents();if(opts.length!==VIKING_PREVIEW.clips.length)throw Error('Viking clip count');
  for(const name of VIKING_PREVIEW.clips){const i=opts.findIndex(s=>s.startsWith(name+' ·'));if(i<0)throw Error('Missing viking '+name);await select.selectOption(String(i));if(await host.getAttribute('data-viking-clip')!==name)throw Error('Viking clip selection '+name);if(['VikingWalk','VikingRun'].includes(name))await page.waitForFunction(id=>Number(document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset.vikingCapeWeight)>.2,VIKING_PREVIEW.body,{timeout:30000});else if(name==='VikingStrike')await page.waitForFunction(id=>Number(document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset.vikingCapeWeight)<.001,VIKING_PREVIEW.body,{timeout:30000});}
  await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.vikingClip==='PilotDeath'&&d.vikingFinished==='true';},VIKING_PREVIEW.body,{timeout:90000});
  await card.locator('.restart-preview').click();if(await host.getAttribute('data-viking-finished')!=='false')throw Error('Viking restart');
+ const spinIndex=opts.findIndex(s=>s.startsWith('VikingSpin ·'));
+ await select.selectOption(String(spinIndex));
+ await page.waitForFunction(id=>{const d=document.querySelector('[data-model-id="game:'+id+'"] .preview-host')?.dataset;return d?.vikingClip==='VikingSpin'&&d.vikingFinished==='true';},VIKING_PREVIEW.body,{timeout:90000});
+ await card.locator('.restart-preview').click();if(await host.getAttribute('data-viking-finished')!=='false')throw Error('Viking whirlwind replay');
  if(await card.locator('.viking-original-toggle').count())throw Error('Removed warrior comparison still visible');
- await card.locator('.open-preview').click();console.log('PASS viking diagnostic gallery, seven clips, one-shot death, replay');
+ await card.locator('.open-preview').click();console.log('PASS viking diagnostic gallery, eight clips, one-shot death, replay');
  }
  await page.locator('#review-search').fill('Мисливець на вампірів');{
  const card=page.locator('#current-row [data-model-id="game:'+HUNTER_PREVIEW.body+'"]');
@@ -385,7 +389,7 @@ try{
  console.log('PASS sorceress creation preview, seven clips, slow motion, replay and mage-only selection');
  await page.locator('[data-action=hero-candidate][data-model="'+VIKING_PREVIEW.body+'"]').click({timeout:60000});
  const vikingSelect=page.getByRole('combobox',{name:'Пробна анімація вікінгки'});
- await vikingSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});
+ await vikingSelect.locator('option').nth(VIKING_PREVIEW.clips.length-1).waitFor({state:'attached',timeout:120000});
  if((await vikingSelect.locator('option').allTextContents()).join(',')!==VIKING_PREVIEW.clips.join(','))throw Error('Viking creation clip mapping');
  await page.locator('#hero-name').fill('Viking preview audit');
  if(!await page.locator('#create-submit').isDisabled())throw Error('Viking unlocked prematurely');
@@ -399,7 +403,7 @@ try{
  if(await page.getByRole('button',{name:'Оригінал',exact:true}).count()||!await page.locator('#create-submit').isDisabled())throw Error('Viking comparison or lock failed');
  await vikingSlow.click({timeout:60000});
  if(await host.getAttribute('data-viking-speed')!=='1')throw Error('Viking normal speed restore');
- console.log('PASS viking creation preview, seven clips, slow motion, replay and locked gameplay');
+ console.log('PASS viking creation preview, eight clips, slow motion, replay and locked gameplay');
  await page.locator('[data-action=hero-candidate][data-model="'+HUNTER_PREVIEW.body+'"]').click({timeout:60000});
  const hunterSelect=page.getByRole('combobox',{name:'Пробна анімація мисливця на вампірів'});
  await hunterSelect.locator('option').nth(6).waitFor({state:'attached',timeout:120000});

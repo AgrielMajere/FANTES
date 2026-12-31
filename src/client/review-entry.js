@@ -195,7 +195,8 @@ function selectCard(el,model,force=false){
   if(model.elfMageRig)status.textContent='22 суглоби · 18 активних · 7 скелетних анімацій · клас Мислитель';
   if(model.elfWarriorRig)status.textContent='22 суглоби · 7 рухів · діагностика зброї, не у грі';
   if(model.samuraiRig)status.textContent='22 суглоби · 9 анімацій · не у грі';
-  if(model.sorceressRig||model.vikingRig||model.hunterRig||model.apprenticeRig)status.textContent='22 суглоби · 7 анімацій · не у грі';
+  if(model.vikingRig)status.textContent='22 суглоби · 8 анімацій · не у грі';
+  if(model.sorceressRig||model.hunterRig||model.apprenticeRig)status.textContent='22 суглоби · 7 анімацій · не у грі';
   if(model.giantRig)status.textContent='22 суглоби · 7 скелетних рухів · пробний перегляд, не у грі';
   if(knightHandMotion)status.textContent='30 кісток · пробні ігрові рухи · не у грі';
   if(knightHandPreview)status.textContent='30 кісток · '+(host.dataset.knightHandStatus==='qualified'?'числова перевірка пройдена':'експеримент · деформація ще не прийнята')+' · не у грі';

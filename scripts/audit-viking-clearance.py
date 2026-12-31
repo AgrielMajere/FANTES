@@ -72,7 +72,7 @@ edge_lengths = np.linalg.norm(rest_xyz[edge_indices[:, 0]] - rest_xyz[edge_indic
 edge_indices = edge_indices[edge_lengths > .001]
 edge_lengths = edge_lengths[edge_lengths > .001]
 results = []
-for name in ("VikingIdle", "VikingWalk", "VikingRun", "VikingStrike", "VikingGuard", "VikingHit", "PilotDeath"):
+for name in ("VikingIdle", "VikingWalk", "VikingRun", "VikingStrike", "VikingGuard", "VikingSpin", "VikingHit", "PilotDeath"):
     arm.animation_data.action = None
     for bone in arm.pose.bones:
         bone.matrix_basis.identity()

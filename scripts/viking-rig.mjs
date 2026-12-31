@@ -32,6 +32,7 @@ export const VIKING_PROFILES=[
  {name:'VikingRun',duration:.77,tracks:[t('LeftUpLeg',X,[0,.40,0,-.40,0]),t('RightUpLeg',X,[0,-.40,0,.40,0]),t('LeftLeg',X,[0,.16,0,.035,0]),t('RightLeg',X,[0,.035,0,.16,0]),t('RightArm',X,[0,.15,0,-.15,0]),t('Spine1',X,[0,.035,0,.035,0])]},
  {name:'VikingStrike',duration:1.03,times:[0,.28,.53,.80,1],tracks:[t('Hips',Y,[0,-.18,.30,.10,0]),t('Spine1',Y,[0,-.12,.20,.05,0]),t('RightArm',X,[0,.33,-.62,-.12,0]),t('RightForeArm',X,[0,.22,-.36,-.08,0]),t('RightHand',Z,[0,-.10,.16,.03,0]),t('LeftArm',X,[0,.04,-.06,0,0])]},
  {name:'VikingGuard',duration:1.10,times:[0,.23,.46,.75,1],tracks:[t('Hips',Y,[0,-.18,.34,.11,0]),t('Spine1',Y,[0,-.12,.24,.07,0]),t('LeftArm',X,[0,-.26,-.42,-.16,0]),t('LeftForeArm',X,[0,-.24,-.42,-.16,0]),t('LeftHand',Y,[0,-.20,-.38,-.15,0])]},
+ {name:'VikingSpin',duration:1.30,times:[0,.14,.26,.39,.52,.66,.82,.94,1],tracks:[t('Hips',Y,[0,-.20,.28,1.50,Math.PI,4.65,5.83,6.25,2*Math.PI]),t('Spine1',Y,[0,-.04,.03,.05,.06,.04,-.02,0,0]),t('RightArm',X,[0,.06,-.04,-.08,-.12,-.08,-.03,0,0]),t('RightForeArm',X,[0,.04,-.03,-.06,-.07,-.04,0,0,0]),t('RightHand',Z,[0,-.08,.04,.12,.16,.12,.04,0,0]),t('LeftUpLeg',X,[0,.06,.08,0,-.07,0,.06,0,0]),t('RightUpLeg',X,[0,-.06,-.08,0,.07,0,-.06,0,0])]},
  {name:'VikingHit',duration:.55,tracks:[t('Spine1',X,[0,-.12,.035,0,0]),t('Head',X,[0,-.08,.025,0,0]),t('RightArm',Z,[0,-.06,-.02,0,0])]}
 ];
 
